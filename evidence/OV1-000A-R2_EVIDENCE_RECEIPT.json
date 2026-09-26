@@ -1,0 +1,247 @@
+{
+  "task_id": "OV1-000A-R2_AUDIT_FINDINGS_CLOSURE",
+  "mode": "BOUNDED_REPAIR_TO_COMPLETION",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "summary": "All bounded P1/P2 repairs and requested verification gates passed. OV1-000A remains awaiting independent audit; this receipt does not claim VERIFIED_CLOSED.",
+  "generated_at_utc": "2026-09-26T13:37:50Z",
+  "target_repository_root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000a-repository-contract-freeze",
+  "starting_head": "c15118d4eba05c8f0276291df2f73aba4dffc6dd",
+  "head_at_receipt_generation": "692b0185d4ac80a9d14501db47db97c5b85d75b7",
+  "implementation_commit": {
+    "hash": "692b0185d4ac80a9d14501db47db97c5b85d75b7",
+    "message": "fix: close OV1 audit findings"
+  },
+  "receipt_parent": "692b0185d4ac80a9d14501db47db97c5b85d75b7",
+  "commit_semantics": {
+    "receipt_parent_meaning": "HEAD immediately before the separate evidence-receipt commit",
+    "ending_head_field": "omitted; the receipt does not claim its own commit hash or conflate it with the implementation commit",
+    "r1_receipt": "preserved unchanged"
+  },
+  "initial_audit_findings_reproduced": {
+    "old_manifest": {
+      "entries": 147,
+      "hash_mismatches": 31,
+      "missing_tracked_entries": 9,
+      "unexpected_entries": 2,
+      "r1_claimed_mismatches": 0,
+      "r1_claimed_result": "PASS"
+    },
+    "risk_authority": [
+      {
+        "risk_capital": 0,
+        "final_fraction": 0.01,
+        "quantity": 1,
+        "old_result": "permitted"
+      },
+      {
+        "risk_capital": 100,
+        "final_fraction": 0,
+        "quantity": 1,
+        "old_result": "permitted"
+      }
+    ],
+    "fill": "SIMULATED_EXECUTION was constructible without any price-source reference.",
+    "schema": "OrderIntent model rejected empty and whitespace-only identifiers while its schema only required minLength 1.",
+    "r1_head_semantics": {
+      "ending_head": "c603cdbe6216ad83b2f122829df5b6b62fd05747",
+      "implementation_commit": "c603cdbe6216ad83b2f122829df5b6b62fd05747",
+      "actual_r1_receipt_commit": "c15118d4eba05c8f0276291df2f73aba4dffc6dd"
+    }
+  },
+  "findings_disposition": [
+    {
+      "finding": "P1 stale/incomplete manifest",
+      "disposition": "CLOSED_BY_REPAIR; independent audit pending",
+      "evidence": "MANIFEST_SHA256.json; tools/ai_harness/manifest.py; tests/test_manifest.py"
+    },
+    {
+      "finding": "P1 positive quantity with zero or insufficient risk budget; missing executable loss input",
+      "disposition": "CLOSED_BY_REPAIR; independent audit pending",
+      "evidence": "src/ov1/risk/authority.py; tests/test_domain_contracts.py"
+    },
+    {
+      "finding": "P1 Fill without executable price provenance",
+      "disposition": "CLOSED_BY_REPAIR; independent audit pending",
+      "evidence": "src/ov1/domain/models.py; schemas/domain_contracts.schema.json; tests/test_domain_contracts.py"
+    },
+    {
+      "finding": "P2 schema accepts whitespace-only identifiers rejected by Python models",
+      "disposition": "CLOSED_BY_REPAIR; independent audit pending",
+      "evidence": "schemas/domain_contracts.schema.json; tests/test_domain_contracts.py"
+    },
+    {
+      "finding": "P2 ambiguous ending_head in R1 evidence semantics",
+      "disposition": "CLOSED_BY_R2_SEMANTICS; R1 preserved unchanged",
+      "evidence": "This receipt names head_at_receipt_generation, implementation_commit, and receipt_parent separately and omits ending_head."
+    }
+  ],
+  "manifest_contract": {
+    "scope": "Git-index tracked artifacts, hashed from current worktree bytes; non-ignored untracked files are reported until staged.",
+    "included": "Tracked repository docs, schemas, source, tests, tools, configs, and evidence artifacts other than receipt JSON.",
+    "excluded": [
+      "MANIFEST_SHA256.json itself",
+      "local .env files other than .env.example",
+      ".ai/generated/ context",
+      ".git and virtual environments",
+      "cache and build outputs",
+      "evidence/*_EVIDENCE_RECEIPT.json to avoid a circular hash dependency"
+    ],
+    "verification": {
+      "expected_count": 153,
+      "manifest_entry_count": 153,
+      "missing_entries": [],
+      "unexpected_entries": [],
+      "missing_files": [],
+      "hash_mismatches": [],
+      "untracked_files": [],
+      "result": "PASS"
+    }
+  },
+  "risk_budget_contract": {
+    "authorized_risk_budget": "risk_capital × final_fraction",
+    "required_risk": "quantity × realistic_loss_per_unit",
+    "calculation": "Convert accepted finite numeric values through Decimal(str(value)); positive quantity requires positive capital, fraction, loss per unit, and budget, with required_risk <= authorized_risk_budget.",
+    "rejection_reasons": ["NO_RISK_BUDGET", "INVALID_LOSS_PER_UNIT", "RISK_BUDGET_EXCEEDED"],
+    "loss_input_validation": "RiskAssessment accepts missing loss for fail-closed evaluation; supplied loss is validated finite and nonnegative at model construction, and must be strictly positive for positive quantity.",
+    "calibration": "No empirical risk percentages, loss assumptions, or minimum-size overrides were introduced. Test values are synthetic arithmetic fixtures only."
+  },
+  "fill_provenance_contract": {
+    "required_fields": ["source_kind", "observed_at", "reference"],
+    "accepted_source_kinds": ["EXCHANGE_EXECUTION_REPORT", "SIMULATED_EXECUTABLE_BOOK"],
+    "matching_rule": "Source kind must match exchange or simulated evidence kind; source timestamp must be UTC and no later than fill timestamp.",
+    "mark_mid_rule": "MARK_PRICE and MID_PRICE are rejected by the typed model and absent from the executable source enum.",
+    "simulator": "No fill simulator or market collector was added. The reference is structurally required but its external artifact is not fetched or verified by this bounded contract repair."
+  },
+  "schema_and_model_parity": {
+    "identifier_pattern": "Nonempty, at least one non-whitespace character, matching Python strip validation for tested empty, space, tab, and newline values.",
+    "additional_schema_fields": ["FillPriceSource", "FillPriceSourceKind", "RiskAssessment.realistic_loss_per_unit"],
+    "json_documents_parsed": 5,
+    "result": "PASS"
+  },
+  "tests_added_or_extended": [
+    "Decimal risk-budget boundary and derived quantity-risk products",
+    "Zero capital, zero fraction, missing/zero loss, and exceeded-budget rejection",
+    "Invalid nonfinite, negative, boolean, and nonnumeric loss rejected by model validation",
+    "Whitespace-only identifiers rejected in Python models and checked against schema patterns",
+    "Fill requires source provenance; simulated executable-book source accepted",
+    "Exchange execution-report source accepted only with matching evidence kind",
+    "MARK/MID, blank source reference, mismatched source kind, and future source timestamp rejected",
+    "Manifest scope exclusions, repeatable output, untracked detection, missing/unexpected entries, missing files, and hash mismatch reporting"
+  ],
+  "verification_results": {
+    "preflight": "PASS",
+    "pytest": "PASS; 27 passed",
+    "unittest": "PASS; 27 passed",
+    "ruff_check": "PASS; all checks passed",
+    "ruff_format_check": "PASS; 55 files already formatted",
+    "mypy": "PASS; 52 source files checked",
+    "pip_check": "PASS; no broken requirements",
+    "yaml_determinism": "PASS; 8 configuration files",
+    "manifest": "PASS; 153 expected and 153 entries; zero missing, unexpected, absent, mismatched, or untracked paths",
+    "schema_json_parse": "PASS; 5 documents",
+    "adversarial_risk_provenance_matrix": "PASS; 11 direct checks",
+    "canonical_document_identity": "PASS; both root owner-confirmed documents are byte-identical to canonical copies",
+    "git_diff_check": "PASS",
+    "python": "3.12.10",
+    "pytest_version": "8.4.2",
+    "ruff_version": "0.16.9",
+    "mypy_version": "1.20.2",
+    "pip_version": "25.0.1"
+  },
+  "live_safety": {
+    "live_trading_enabled": false,
+    "owner_live_authorized": false,
+    "deribit_env": "test",
+    "client_id_present": false,
+    "client_secret_present": false,
+    "execution_settings_and_live_adapter_changed": false,
+    "private_execution_or_order_routes_added": false,
+    "live_test_or_order_placed": false
+  },
+  "security_and_parent_repository": {
+    "implementation_commit_paths_scanned": 12,
+    "receipt_commit_staged_paths_scanned": 1,
+    "total_task_paths_scanned": 13,
+    "credential_findings": 0,
+    "private_key_headers": false,
+    "local_env_staged": false,
+    "parent_root": "F:/quant",
+    "parent_head": "ec6a9a665ebc1993ea3ecd75b6f84cb5006ba071",
+    "parent_status_lines": 179,
+    "parent_status_sha256": "13be9d5d1b06309e1b1d3ff8ab6df2a7252b03b20c5e127f1c635062fbca2814",
+    "matches_recorded_snapshot": true,
+    "parent_repository_modified": false
+  },
+  "commands": [
+    ".\\.venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+    ".\\.venv\\Scripts\\python.exe -m pytest",
+    ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests -v",
+    ".\\.venv\\Scripts\\ruff.exe check .",
+    ".\\.venv\\Scripts\\ruff.exe format --check src tests tools",
+    ".\\.venv\\Scripts\\mypy.exe src tests",
+    ".\\.venv\\Scripts\\python.exe -m pip check",
+    "PowerShell here-string piped to .\\.venv\\Scripts\\python.exe -: YAML safe_load/safe_dump deterministic round-trip over configs/*.yaml",
+    ".\\.venv\\Scripts\\python.exe tools/ai_harness/manifest.py generate",
+    ".\\.venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify",
+    "Python JSON parse check over schemas/*.json",
+    "PowerShell here-string adversarial risk/provenance matrix (11 assertions)",
+    "PowerShell here-string canonical document SHA-256 and byte comparison",
+    "PowerShell here-string parent-repository status hash comparison",
+    "PowerShell here-string credential/private-key scan over 12 implementation paths plus the staged receipt",
+    "git diff --cached --check",
+    "git commit -m \"fix: close OV1 audit findings\""
+  ],
+  "artifacts": [
+    "AI_HARNESS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "schemas/domain_contracts.schema.json",
+    "src/ov1/domain/__init__.py",
+    "src/ov1/domain/enums.py",
+    "src/ov1/domain/models.py",
+    "src/ov1/risk/authority.py",
+    "tests/test_domain_contracts.py",
+    "tests/test_manifest.py",
+    "tools/ai_harness/manifest.py",
+    "evidence/OV1-000A-R2_EVIDENCE_RECEIPT.json"
+  ],
+  "claims": [
+    {
+      "claim": "The manifest policy deterministically covers all in-scope tracked repository files and detects each discrepancy category.",
+      "evidence": "MANIFEST_SHA256.json; tools/ai_harness/manifest.py; tests/test_manifest.py; manifest verify PASS with 153 entries and zero discrepancies."
+    },
+    {
+      "claim": "Positive requested quantity cannot pass risk authority without a positive budget and realistic unit loss sufficient to cover required risk.",
+      "evidence": "src/ov1/risk/authority.py; tests/test_domain_contracts.py; 9-check adversarial matrix; pytest and unittest each passed 27 cases."
+    },
+    {
+      "claim": "A Fill requires matched executable provenance, a UTC source observation time no later than the fill, and a nonblank reference; mark/mid sources are rejected.",
+      "evidence": "src/ov1/domain/models.py; schemas/domain_contracts.schema.json; tests/test_domain_contracts.py."
+    },
+    {
+      "claim": "Schema identifier patterns and Python strip checks reject the tested empty and whitespace-only values.",
+      "evidence": "schemas/domain_contracts.schema.json; tests/test_domain_contracts.py; all five schema JSON files parse."
+    },
+    {
+      "claim": "R2 separates implementation commit, receipt-generation HEAD, and receipt parent without rewriting R1 or asserting a self-referential ending head.",
+      "evidence": "This receipt; evidence/OV1-000A-R1_EVIDENCE_RECEIPT.json remains unchanged."
+    },
+    {
+      "claim": "Live trading remains disabled and no private/order execution route or secret was introduced.",
+      "evidence": "tools/ai_harness/preflight.py PASS; live-guard and public-client safety tests; staged-path secret scan; no live-settings or executor files changed."
+    },
+    {
+      "claim": "The parent F:/quant repository was not modified.",
+      "evidence": "Read-only root, HEAD, and porcelain status hash match the recorded parent snapshot: 179 lines, SHA-256 13be9d5d1b06309e1b1d3ff8ab6df2a7252b03b20c5e127f1c635062fbca2814."
+    }
+  ],
+  "remaining_blockers": [
+    "Independent verification remains required; OV1-000A is not declared VERIFIED_CLOSED.",
+    "Realistic loss inputs remain uncalibrated, and executable fill simulation, market/account truth collection, and strategy validation remain out of scope.",
+    "Live trading remains blocked by design."
+  ],
+  "project_status_id": "OV1-000A_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT",
+  "next_critical_path_task": "OV1-000A-INDEPENDENT-AUDIT-002"
+}
