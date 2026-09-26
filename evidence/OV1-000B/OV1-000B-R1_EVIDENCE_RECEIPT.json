@@ -1,0 +1,206 @@
+{
+  "task_id": "OV1-000B-R1_RUNTIME_FRESHNESS_AND_VIP7_FEE_SCOPE_CLOSURE",
+  "mode": "COMPLETE_BOUNDED_REPAIR",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000b-deribit-truth-pack",
+  "starting_head": "f1d6d6cbb07c3c6e6bbd9a5ea839a7c9088a4de4",
+  "audit_001_reference": {
+    "task_id": "OV1-000B-INDEPENDENT-AUDIT-001",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "findings_addressed": ["P1-A runtime observation freshness", "P1-B VIP7 settlement-fee waiver scope", "response-body hash reproducibility wording"],
+    "reference_note": "Owner-provided Audit 001 task/findings in the preceding task record; no separate Audit 001 report file was present in this repository."
+  },
+  "original_receipt": {
+    "path": "evidence/OV1-000B/OV1-000B_EVIDENCE_RECEIPT.json",
+    "sha256": "94d27fb4fc296b99e60f6b68b9e291bd41bb1c10d78ba5b6f1b70853e87782b5",
+    "implementation_commit": "dec22366330a9e54dd2a9857dfb3c80bada4cacd",
+    "modified": false
+  },
+  "pre_change_design": {
+    "objective": "Close Audit 001 currentness and fee-scope defects, preserve historical evidence, make response-hash claims reproducible, and leave OV1-000B ready for Independent Audit 002.",
+    "why_it_matters": "Stale runtime state and unscoped fee rules can be mistaken for current venue or owner-account truth and leak into later risk/economic decisions.",
+    "freshness_root_cause": "The resolver checked effective/version windows but treated runtime-backed facts as current without considering observation time or a temporal class.",
+    "vip7_root_cause": "The generic no-delivery-discount statement lacked a scoped relationship to the official VIP7 options-settlement waiver.",
+    "current_fact_resolution_flow_before": "fact_is_current_verified checked effective dates/status; current_facts selected using that result and surfaced 64 facts despite old runtime observations.",
+    "observation_model_before": "Eight bounded normalized public snapshots were stored. Their files and normalized content were available, but raw response bodies were not retained; existing receipt wording did not distinguish reproducible snapshot hashes from recorded response hashes.",
+    "fee_resolution_flow_before": "Published base fees and broad discounts coexisted with unresolved daily USDC expiry delivery and unknown owner fees, without an explicit VIP7 scope exception.",
+    "in_scope": ["explicit runtime temporal classes", "freshness-aware current resolver", "historical evidence access", "VIP7 published rule and scoped exception", "account-effective fee unknowns", "hash semantics and snapshot integrity", "regression tests", "derived reports", "status/handoff, manifest, and durable receipt"],
+    "out_of_scope": ["OV1-000C", "new public API calls", "private/authenticated API", "account reads", "strategy/backtest/execution", "orders or account mutations", "market collector/database", "guessing external ambiguities"],
+    "risks_and_failure_modes": ["point-in-time values could remain current indefinitely", "structural facts could be expired because corroborating observations are old", "VIP7 could be inferred as the owner's tier", "VIP7 could erase daily-fee ambiguity without source support", "historical body hashes could be misrepresented as re-computable"],
+    "verification_plan": ["focused temporal/fee/hash regression tests", "full pytest and unittest", "Ruff check and format", "mypy", "pip check", "preflight", "Draft 2020-12 schema and deterministic YAML/truth/report validation", "adversarial consumer and current-count checks", "manifest, safety, and Git checks"],
+    "success_criteria": ["dynamic runtime facts are current only under explicit semantics", "historical lookup remains available", "structural documented facts survive stale corroboration", "VIP7 is scoped and not attributed to the owner", "daily and owner-effective fees fail closed", "hash claims match stored artifacts", "all verification passes and worktree is clean"]
+  },
+  "runtime_freshness_model": {
+    "machine_readable_field": "temporal_class",
+    "point_in_time": "Current only at its exact observed_at instant; any later as_of_utc excludes it.",
+    "ttl_bounded": "Current only within explicit positive freshness_ttl_seconds from observation time; both boundaries are covered by tests. No TTL was invented or assigned to existing facts.",
+    "structural_runtime_confirmation": "A runtime capture corroborates a documented/versioned structural fact; currentness follows the documented effective window, and the old capture does not refresh or eternally validate dynamic values.",
+    "historical_only": "Never current by default; remains available through historical fact/observation access.",
+    "unknown_or_missing_temporal_metadata": "Validation rejects invalid runtime classifications; absent runtime evidence is safely non-current.",
+    "default_as_of": "UTC now"
+  },
+  "runtime_backed_fact_inventory": [
+    {"fact_id":"api.server_time_ms","temporal_class":"POINT_IN_TIME","observation_id":"prod_get_time"},
+    {"fact_id":"api.production_status_capture","temporal_class":"POINT_IN_TIME","observation_id":"prod_status"},
+    {"fact_id":"option.discovery","temporal_class":"POINT_IN_TIME","observation_id":"prod_btc_usdc_options_discovery"},
+    {"fact_id":"option.product_contract","temporal_class":"STRUCTURAL_RUNTIME_CONFIRMATION","observation_ids":["prod_primary_option_metadata","prod_btc_usdc_index"]},
+    {"fact_id":"option.naming","temporal_class":"STRUCTURAL_RUNTIME_CONFIRMATION","observation_id":"prod_primary_option_metadata"},
+    {"fact_id":"option.contract_size","temporal_class":"STRUCTURAL_RUNTIME_CONFIRMATION","observation_id":"prod_primary_option_metadata"},
+    {"fact_id":"option.minimum_quantity","temporal_class":"POINT_IN_TIME","observation_id":"prod_primary_option_metadata"},
+    {"fact_id":"option.price_tick","temporal_class":"STRUCTURAL_RUNTIME_CONFIRMATION","observation_id":"prod_primary_option_metadata"},
+    {"fact_id":"option.expiration_timestamp","temporal_class":"POINT_IN_TIME","observation_id":"prod_primary_option_metadata"},
+    {"fact_id":"option.tick_sample_other_strike","temporal_class":"POINT_IN_TIME","observation_id":"prod_btc_usdc_options_discovery"},
+    {"fact_id":"option.sample_other_expiry","temporal_class":"POINT_IN_TIME","observation_id":"prod_btc_usdc_options_discovery"},
+    {"fact_id":"option.index_runtime","temporal_class":"POINT_IN_TIME","observation_id":"prod_btc_usdc_index"},
+    {"fact_id":"option.expiry_future","temporal_class":"POINT_IN_TIME","observation_id":"prod_matching_expiry_future_metadata"},
+    {"fact_id":"option.mark_price","temporal_class":"STRUCTURAL_RUNTIME_CONFIRMATION","observation_id":"prod_primary_option_order_book","scope":"mark-price semantics; no sampled mark value is asserted current"},
+    {"fact_id":"option.orderbook_sample","temporal_class":"POINT_IN_TIME","observation_id":"prod_primary_option_order_book"}
+  ],
+  "current_facts": {
+    "before_repair_reported_count": 64,
+    "after_repair_derived_count": 54,
+    "before_reproducer": "At a later as_of_utc, the pre-change resolver still returned runtime-backed point observations after their capture times.",
+    "after_reproducer": "At observed_at, a point fact is current; at observed_at + 1 microsecond it is excluded. The production current report derives 54 by invoking the repaired resolver.",
+    "report_resolver_agreement": "PASS; report is generated from resolver output, with a regression asserting agreement."
+  },
+  "historical_access": {
+    "result": "PASS",
+    "details": "Stale observations and fact records are retained and accessible for historical/as-of inspection; only current verification excludes stale point observations."
+  },
+  "vip7_primary_source": {
+    "url": "https://support.deribit.com/hc/en-us/articles/25944746248989-Fees",
+    "retrieved_at_utc": "2026-09-26T18:57:46Z",
+    "page_updated_at_utc": "2026-09-25T10:24:00Z",
+    "verified_semantics": "The official Fees page states that VIP7 receives a full waiver of options settlement fees. This is represented as a published tier rule, not an owner-effective fee.",
+    "raw_response_body_retained": false,
+    "source_response_body_sha256": null
+  },
+  "fee_truth_repair": {
+    "vip7_fact_id": "fee.vip7_options_settlement_waiver",
+    "generic_rule_scope": "fee.discounts is narrowed to regular published trading-fee discounts; it no longer states an unqualified universal absence of delivery/settlement discounts.",
+    "scope_relation": "A typed SCOPE_EXCEPTION links the general fee rule to the VIP7 options settlement waiver.",
+    "owner_tier_fact_id": "account.fee_tier",
+    "owner_effective_trading_fact_id": "fee.account_effective_trading",
+    "owner_effective_delivery_fact_id": "fee.account_effective_delivery",
+    "owner_effective_state": "UNKNOWN / account-specific unverified; no Standard, VIP7, zero, 3 bps, or 0.015% fallback is produced.",
+    "consumer_checks": {
+      "standard_maker_taker_and_option_premium_cap": "Published facts resolve with documented scope.",
+      "generic_non_daily_usdc_linear_delivery": "Published fact resolves with non-daily scope.",
+      "daily_btc_linear_usdc_delivery": "Unresolved; dependent consumer remains blocked.",
+      "vip7_settlement_waiver": "Resolves only as a published VIP7 tier rule.",
+      "owner_tier_and_effective_trading_delivery": "Unknown/unresolved; fail closed."
+    },
+    "precedence": "VIP7 and daily-option facts remain separate. No source-backed precedence is asserted between them; combined owner-effective fee remains unresolved."
+  },
+  "contradiction_and_scope_ledger": {
+    "scope_exceptions": ["fee.vip7_options_settlement_waiver scoped against the generic discount wording"],
+    "contradiction_count": 4,
+    "unresolved_count": 3,
+    "unresolved_ids": ["fee_daily_usdc_option_delivery", "settlement_transaction_log_sequence", "rate_limit_nonmatching_units"],
+    "relationship_semantics": "VIP7 is a scoped exception, not a fabricated contradiction. Daily delivery applicability remains independently unresolved."
+  },
+  "response_hash_semantics": {
+    "snapshot_file_hash": "Recomputed from the stored observation file and verified.",
+    "normalized_payload_hash": "Recomputed from stored normalized fields and verified.",
+    "capture_recorded_response_hash": "Preserved as historical capture metadata; raw response body is absent and the hash is NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS.",
+    "false_full_response_claim_rejected": true,
+    "raw_market_responses_added": false
+  },
+  "snapshot_integrity": {
+    "result": "PASS",
+    "checks": ["file hashes", "normalized payload hashes", "observation IDs", "source references", "public method allowlist", "UTC-aware timestamps", "credential/private-method absence", "recorded response-hash format", "non-recomputability declaration"]
+  },
+  "direct_adversarial_checks": [
+    "POINT_IN_TIME is current at capture instant and false at +1 microsecond.",
+    "POINT_IN_TIME with missing observation metadata is false.",
+    "TTL boundary is current; immediately after expiry is false.",
+    "HISTORICAL_ONLY is never current by default.",
+    "Old structural runtime corroboration does not expire an in-window documented fact.",
+    "Historical fact-by-ID access still returns old evidence.",
+    "Superseded, conflicted, and account-specific unknown facts remain excluded.",
+    "Stale runtime facts do not increase current_verified_fact_count; resolver/report count is 54.",
+    "Daily delivery ambiguity does not resolve through VIP7 and owner-effective fees remain unknown.",
+    "Snapshot validation rejects a FULL_RESPONSE_HASH_VERIFIED claim without raw response content."
+  ],
+  "verification": {
+    "focused_deribit_tests": {"result":"PASS","pytest_and_unittest_count":28},
+    "pytest": {"command":"python -m pytest","result":"PASS","passed":77},
+    "unittest": {"command":"python -m unittest discover","result":"PASS","passed":77},
+    "ruff_check": {"command":"ruff check .","result":"PASS"},
+    "ruff_format": {"command":"ruff format --check .","result":"PASS","files_checked":129},
+    "mypy": {"command":"mypy src tests","result":"PASS","source_files_checked":57},
+    "pip_check": {"command":"python -m pip check","result":"PASS","broken_requirements":0},
+    "preflight": {"command":"python tools/ai_harness/preflight.py","result":"PASS"},
+    "schema_yaml_truth": {"result":"PASS","schema":"JSON Schema Draft 2020-12","deterministic_yaml_files":13,"sources":38,"facts":87,"observations":8,"contradictions":4,"scope_exceptions":1,"unresolved_contradictions":3,"current_verified_facts":54},
+    "truth_report": {"command":"python tools/market_truth/deribit_truth_report.py","result":"PASS"},
+    "manifest": {"commands":["python tools/ai_harness/manifest.py generate --root .","python tools/ai_harness/manifest.py verify --root ."],"result":"PASS","entries":180,"discrepancies":0},
+    "git_diff_check": {"command":"git diff --check; git diff --cached --check","result":"PASS"},
+    "secret_scan": {"result":"PASS","staged_secret_pattern_candidates":0}
+  },
+  "live_security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "promotion_receipt": false,
+    "credentials_added": false,
+    "private_executor_added": false,
+    "authenticated_or_private_requests": 0,
+    "orders_placed": 0,
+    "account_mutations": 0,
+    ".env_ignored": true,
+    ".venv_ignored": true
+  },
+  "network_activity": {
+    "new_public_deribit_api_requests": 0,
+    "private_request_count": 0,
+    "public_web_source_rechecks": 1,
+    "note": "Re-opened the official public Fees documentation page only; no transient API response was written to repository evidence. Existing eight public observations were retained."
+  },
+  "changed_files": [
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "configs/market_truth/deribit_btc_usdc.yaml",
+    "docs/market_truth/deribit/API_RUNTIME.md",
+    "docs/market_truth/deribit/CONTRADICTIONS.md",
+    "docs/market_truth/deribit/FEES.md",
+    "docs/market_truth/deribit/README.md",
+    "docs/market_truth/deribit/SOURCE_POLICY.md",
+    "evidence/OV1-000B/contradiction_report.json",
+    "evidence/OV1-000B/public_observations/prod_btc_usdc_futures_discovery.json",
+    "evidence/OV1-000B/public_observations/prod_btc_usdc_index.json",
+    "evidence/OV1-000B/public_observations/prod_btc_usdc_options_discovery.json",
+    "evidence/OV1-000B/public_observations/prod_get_time.json",
+    "evidence/OV1-000B/public_observations/prod_matching_expiry_future_metadata.json",
+    "evidence/OV1-000B/public_observations/prod_primary_option_metadata.json",
+    "evidence/OV1-000B/public_observations/prod_primary_option_order_book.json",
+    "evidence/OV1-000B/public_observations/prod_status.json",
+    "evidence/OV1-000B/source_inventory.json",
+    "schemas/deribit_market_truth.schema.json",
+    "src/ov1/market/deribit/truth.py",
+    "tests/test_deribit_truth.py",
+    "tools/market_truth/deribit_truth_report.py",
+    "evidence/OV1-000B/OV1-000B-R1_EVIDENCE_RECEIPT.json"
+  ],
+  "commits": {
+    "implementation": "805d798",
+    "implementation_message": "fix: close OV1-000B R1 freshness and VIP7 fee scope",
+    "evidence_only_commit": "This receipt is committed as the subsequent evidence-only commit; its identifier is present in repository Git history and final task report. A commit cannot contain its own final object ID without changing that ID."
+  },
+  "issue_disposition": {
+    "P0": "None.",
+    "P1_A_runtime_freshness": "Closed by explicit temporal classes and resolver checks; awaiting independent audit.",
+    "P1_B_VIP7_scope": "Closed by published scoped VIP7 rule and typed scope exception; owner tier remains unknown.",
+    "remaining_P1_external": ["daily BTC Linear USDC delivery-fee applicability", "exact private transaction-log type/count/order mapping"],
+    "remaining_P2_external": ["non-matching-engine rate-limit numeric/unit presentation"]
+  },
+  "remaining_external_unknowns": [
+    {"id":"fee_daily_usdc_option_delivery","status":"unresolved; dependent fee/expiry consumers blocked; no guessed precedence"},
+    {"id":"settlement_transaction_log_sequence","status":"unresolved; exact private API enum mapping not inferred"},
+    {"id":"rate_limit_nonmatching_units","status":"unresolved; no guessed static budget"}
+  ],
+  "project_status": "OV1-000B_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002",
+  "next_critical_path_task": "OV1-000B-INDEPENDENT-AUDIT-002",
+  "independent_gate_closure_claimed": false,
+  "verdict": "PASS_WITH_BLOCKERS"
+}
