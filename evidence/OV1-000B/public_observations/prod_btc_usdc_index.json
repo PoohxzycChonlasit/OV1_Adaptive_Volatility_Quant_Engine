@@ -13,7 +13,7 @@
     "index_name": "btc_usdc"
   },
   "request_sequence_in_capture": 3,
-  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_hash_scope": "CAPTURE_RECORDED_RESPONSE_HASH over the canonical JSON-RPC result value, as recorded by the earlier capture. The raw result is not stored; NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS.",
   "response_schema_assumption": "JSON-RPC 2.0 result with index_price and estimated_delivery_price per public/get_index_price documentation.",
   "response_sha256": "aa9dde1376e58d8ccb7fbf68657c33bb776c4d20108055cb05a91f5bfa18a633",
   "server_timestamp_ms": null,
@@ -21,5 +21,10 @@
     "public_get_index_price",
     "linear_usdc_options"
   ],
-  "source_relation": "observed BTC-USDC index value; does not represent the expiry delivery TWAP"
+  "source_relation": "observed BTC-USDC index value; does not represent the expiry delivery TWAP",
+  "file_hash_type": "SNAPSHOT_FILE_HASH",
+  "normalized_payload_sha256": "aa9dde1376e58d8ccb7fbf68657c33bb776c4d20108055cb05a91f5bfa18a633",
+  "normalized_payload_hash_type": "NORMALIZED_PAYLOAD_HASH",
+  "response_hash_type": "CAPTURE_RECORDED_RESPONSE_HASH",
+  "response_hash_reproducibility": "NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS"
 }

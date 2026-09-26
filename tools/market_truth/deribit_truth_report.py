@@ -60,12 +60,23 @@ def validate_pack() -> tuple[dict[str, Any], dict[str, Any]]:
         "yaml_files_checked": yaml_files_checked,
         "sources": [source.model_dump(mode="json") for source in pack.sources],
         "observations": [item.model_dump(mode="json") for item in pack.observation_files],
+        "runtime_fact_temporal_classes": {
+            fact.fact_id: {
+                "temporal_class": fact.temporal_class,
+                "freshness_ttl_seconds": fact.freshness_ttl_seconds,
+                "observation_ids": fact.runtime_observation_ids,
+            }
+            for fact in pack.facts
+            if fact.runtime_observation_ids
+        },
         "truth_pack_sha256": hashlib.sha256(original).hexdigest(),
     }
     contradiction_report = {
         "report_type": "derived_contradiction_report",
         "truth_pack_version": pack.truth_pack_version,
         "contradiction_count": len(pack.contradictions),
+        "scope_exception_count": len(pack.scope_exceptions),
+        "scope_exceptions": [item.model_dump(mode="json") for item in pack.scope_exceptions],
         "resolved": [
             item.model_dump(mode="json")
             for item in pack.contradictions
@@ -128,6 +139,7 @@ def main(argv: list[str] | None = None) -> int:
                     "observation_count": source_report["observation_count"],
                     "yaml_file_count": len(source_report["yaml_files_checked"]),
                     "contradiction_count": contradiction_report["contradiction_count"],
+                    "scope_exception_count": contradiction_report["scope_exception_count"],
                     "unresolved_count": len(contradiction_report["unresolved"]),
                     "current_verified_fact_count": contradiction_report[
                         "current_verified_fact_count"

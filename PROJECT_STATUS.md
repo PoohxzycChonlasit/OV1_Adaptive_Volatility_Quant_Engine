@@ -1,7 +1,7 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000B_TRUTH_PACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`
-- **Last update:** 2026-09-26
+- **Status ID:** `OV1-000B_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002`
+- **Last update:** 2026-09-27
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
@@ -15,7 +15,7 @@
 | Canonical economic thesis | PASS | Volume I |
 | Quant/math specification | PASS as design | Volume II |
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
-| Versioned Deribit truth pack | IMPLEMENTED — awaiting independent audit | `evidence/OV1-000B_EVIDENCE_RECEIPT.json`; 3 unresolved contradictions safely block dependent consumers |
+| Versioned Deribit truth pack | R1 bounded repairs implemented — awaiting independent audit 002 | `evidence/OV1-000B/OV1-000B-R1_EVIDENCE_RECEIPT.json`; 3 unresolved contradictions remain explicit |
 | Causal historical data pipeline | NOT STARTED | — |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
@@ -31,7 +31,7 @@
 
 ## Current critical path
 
-1. `OV1-000B-INDEPENDENT-AUDIT-001` — independently review the versioned truth pack and evidence receipt.
+1. `OV1-000B-INDEPENDENT-AUDIT-002` — independently review the R1 runtime freshness, VIP7 fee scope, and evidence-hash repairs.
 2. `OV1-000C` research governance + trial ledger implementation.
 3. `OV1-000D` causal raw market capture + normalization.
 4. `OV1-000E` executable surface/Q + physical P baseline contract.
@@ -59,10 +59,13 @@ Audit 004 concluded PASS with zero P0, zero P1, no required repairs, and status 
 - no claim of strategy profitability;
 - no expanding to multiple venues before Deribit BTC complete-loop evidence.
 
-## OV1-000B implementation findings awaiting independent review
+## OV1-000B R1 repair state awaiting independent review
 
-- P1: daily BTC linear USDC option delivery-fee exemption scope is unresolved; daily expiry cost decisions remain blocked.
-- P1: exact transaction-log event labels and ordering for 2026 linear USDC expiry remain unresolved; ledger reconciliation remains blocked.
-- P2: current rate-limit documentation contains conflicting non-matching-engine numeric presentations; no static rate is a safety guarantee.
+- Runtime-backed facts now declare temporal classes. Point observations cease to resolve as current after their exact capture instant; documented structural facts can use old runtime evidence only as corroboration. No implicit TTL is assigned.
+- The official Fees page was re-opened for R1. VIP7's published full options settlement-fee waiver is represented as a scoped tier rule linked to the general discount rule; this does not establish the owner's tier.
+- Daily BTC Linear USDC delivery-fee applicability remains unresolved; daily expiry cost decisions remain blocked.
+- Exact transaction-log event labels and ordering for linear USDC expiry remain unresolved; ledger reconciliation remains blocked.
+- Current rate-limit documentation still contains difficult-to-reconcile non-matching-engine numeric presentations; no static rate is a safety guarantee.
+- Snapshot-file and normalized-payload hashes are independently verified. Existing response digests are explicitly capture-recorded and not independently recomputable because raw response data was not retained.
 - Owner-effective fees, margin mode, limits, balances, positions, API permissions and subaccount configuration remain unverified because no authenticated/private access was used.
-- Production observations are eight point-in-time unauthenticated public calls; no Testnet observations were made.
+- Production observations remain the original eight point-in-time unauthenticated public calls; no fresh market observations or Testnet observations were added during R1.

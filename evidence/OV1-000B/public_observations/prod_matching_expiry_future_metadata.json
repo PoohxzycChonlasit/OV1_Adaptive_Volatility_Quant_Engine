@@ -29,7 +29,7 @@
     "instrument_name": "BTC_USDC-27SEP26"
   },
   "request_sequence_in_capture": 7,
-  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_hash_scope": "CAPTURE_RECORDED_RESPONSE_HASH over the canonical JSON-RPC result value, as recorded by the earlier capture. The raw result is not stored; NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS.",
   "response_schema_assumption": "JSON-RPC 2.0 instrument object per public/get_instrument documentation; matching expiry future metadata only.",
   "response_sha256": "809ac32c7f4326e96fa550f651e28e484c8a3cfad861441b717a28d5a35723f6",
   "server_timestamp_ms": null,
@@ -37,5 +37,10 @@
     "public_get_instrument",
     "linear_futures"
   ],
-  "source_relation": "specific future with the same expiration timestamp as the sampled option"
+  "source_relation": "specific future with the same expiration timestamp as the sampled option",
+  "file_hash_type": "SNAPSHOT_FILE_HASH",
+  "normalized_payload_sha256": "4fe3f2cfb042e06c8c2bf8ccd6fda9c93b0b39d4f75d207761dfb0e373712122",
+  "normalized_payload_hash_type": "NORMALIZED_PAYLOAD_HASH",
+  "response_hash_type": "CAPTURE_RECORDED_RESPONSE_HASH",
+  "response_hash_reproducibility": "NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS"
 }

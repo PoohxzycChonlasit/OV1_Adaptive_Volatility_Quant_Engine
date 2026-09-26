@@ -255,6 +255,19 @@
           "title": "Fact Id",
           "type": "string"
         },
+        "freshness_ttl_seconds": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Freshness Ttl Seconds"
+        },
         "notes": {
           "title": "Notes",
           "type": "string"
@@ -290,6 +303,18 @@
           },
           "title": "Supersedes",
           "type": "array"
+        },
+        "temporal_class": {
+          "default": "STATIC_VERSIONED",
+          "enum": [
+            "STATIC_VERSIONED",
+            "STRUCTURAL_RUNTIME_CONFIRMATION",
+            "POINT_IN_TIME",
+            "TTL_BOUNDED",
+            "HISTORICAL_ONLY"
+          ],
+          "title": "Temporal Class",
+          "type": "string"
         },
         "unit": {
           "minLength": 1,
@@ -380,6 +405,11 @@
           "title": "Environment",
           "type": "string"
         },
+        "file_hash_type": {
+          "const": "SNAPSHOT_FILE_HASH",
+          "title": "File Hash Type",
+          "type": "string"
+        },
         "file_path": {
           "minLength": 1,
           "title": "File Path",
@@ -394,6 +424,15 @@
           "title": "Method",
           "type": "string"
         },
+        "normalized_payload_hash_type": {
+          "const": "NORMALIZED_PAYLOAD_HASH",
+          "title": "Normalized Payload Hash Type",
+          "type": "string"
+        },
+        "normalized_payload_sha256": {
+          "title": "Normalized Payload Sha256",
+          "type": "string"
+        },
         "observation_id": {
           "minLength": 1,
           "title": "Observation Id",
@@ -402,6 +441,16 @@
         "observed_at_utc": {
           "format": "date-time",
           "title": "Observed At Utc",
+          "type": "string"
+        },
+        "response_hash_reproducibility": {
+          "const": "NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS",
+          "title": "Response Hash Reproducibility",
+          "type": "string"
+        },
+        "response_hash_type": {
+          "const": "CAPTURE_RECORDED_RESPONSE_HASH",
+          "title": "Response Hash Type",
           "type": "string"
         },
         "response_sha256": {
@@ -413,12 +462,77 @@
         "observation_id",
         "file_path",
         "file_sha256",
+        "file_hash_type",
+        "normalized_payload_sha256",
+        "normalized_payload_hash_type",
         "response_sha256",
+        "response_hash_type",
+        "response_hash_reproducibility",
         "environment",
         "method",
         "observed_at_utc"
       ],
       "title": "ObservationRef",
+      "type": "object"
+    },
+    "ScopeException": {
+      "additionalProperties": false,
+      "properties": {
+        "exception_fact_id": {
+          "minLength": 1,
+          "title": "Exception Fact Id",
+          "type": "string"
+        },
+        "fee_type": {
+          "minLength": 1,
+          "title": "Fee Type",
+          "type": "string"
+        },
+        "general_rule_fact_id": {
+          "minLength": 1,
+          "title": "General Rule Fact Id",
+          "type": "string"
+        },
+        "product_scope": {
+          "minLength": 1,
+          "title": "Product Scope",
+          "type": "string"
+        },
+        "relationship_type": {
+          "const": "SCOPE_EXCEPTION",
+          "title": "Relationship Type",
+          "type": "string"
+        },
+        "scope_exception_id": {
+          "minLength": 1,
+          "title": "Scope Exception Id",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "tier": {
+          "minLength": 1,
+          "title": "Tier",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope_exception_id",
+        "relationship_type",
+        "general_rule_fact_id",
+        "exception_fact_id",
+        "fee_type",
+        "tier",
+        "product_scope",
+        "source_ids"
+      ],
+      "title": "ScopeException",
       "type": "object"
     },
     "Source": {
@@ -627,9 +741,16 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "1.0.0",
+      "const": "2.0.0",
       "title": "Schema Version",
       "type": "string"
+    },
+    "scope_exceptions": {
+      "items": {
+        "$ref": "#/$defs/ScopeException"
+      },
+      "title": "Scope Exceptions",
+      "type": "array"
     },
     "source_precedence_policy": {
       "items": {

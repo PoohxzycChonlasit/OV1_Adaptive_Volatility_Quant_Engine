@@ -24,7 +24,7 @@
     "instrument_name": "BTC_USDC-27SEP26-84000-C"
   },
   "request_sequence_in_capture": 8,
-  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_hash_scope": "CAPTURE_RECORDED_RESPONSE_HASH over the canonical JSON-RPC result value, as recorded by the earlier capture. The raw result is not stored; NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS.",
   "response_schema_assumption": "JSON-RPC 2.0 depth-one order-book object per public/get_order_book; only top-of-book and reference-price fields retained.",
   "response_sha256": "93a11328bb8e873c7b87db6e6412918a4939adc4cad2bf0275705c87072843fd",
   "server_timestamp_ms": 1790442459695,
@@ -33,5 +33,10 @@
     "public_ticker",
     "public_get_instrument"
   ],
-  "source_relation": "depth-one book and instrument state; bid/ask remain distinct executable-side observations; mark/index/last are not fills"
+  "source_relation": "depth-one book and instrument state; bid/ask remain distinct executable-side observations; mark/index/last are not fills",
+  "file_hash_type": "SNAPSHOT_FILE_HASH",
+  "normalized_payload_sha256": "d6dc805dfa34749e794dc4ced726cd3bbd38bdaddae730266036086f55c2561d",
+  "normalized_payload_hash_type": "NORMALIZED_PAYLOAD_HASH",
+  "response_hash_type": "CAPTURE_RECORDED_RESPONSE_HASH",
+  "response_hash_reproducibility": "NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS"
 }

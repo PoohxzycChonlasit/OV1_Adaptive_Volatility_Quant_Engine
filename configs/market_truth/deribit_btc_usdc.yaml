@@ -1,6 +1,6 @@
-schema_version: 1.0.0
-truth_pack_version: OV1-DERIBIT-2026-09-26.1
-created_at_utc: &id002 2026-09-26 17:42:08+00:00
+schema_version: 2.0.0
+truth_pack_version: OV1-DERIBIT-2026-09-26.2
+created_at_utc: &id002 2026-09-26 19:00:00+00:00
 venue: Deribit
 primary_market: BTC Linear USDC Options
 source_precedence_policy:
@@ -646,60 +646,117 @@ sources:
   product_scope: Public streaming
   account_scope: venue_general
   notes: Deprecation postponed until further notice; availability must be runtime checked.
+- source_id: fees_r1_recheck
+  publisher: Deribit
+  source_class: official_support_article
+  title: Fees (R1 official-page recheck)
+  canonical_url: https://support.deribit.com/hc/en-us/articles/25944746248989-Fees
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
+  published_at_or_updated_at: 2026-09-25 10:24 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: null
+  hash_scope: No response-body bytes retained during the R1 web recheck; no content digest asserted.
+  environment_scope: venue
+  product_scope: Fees
+  account_scope: venue_general
+  notes: Re-opened for R1 via the public official support page. VIP7 footnote at page lines 40-51; generic delivery-discount rule at lines 186-194; daily/product delivery table at lines 146-156. Raw page bytes were not stored.
 observation_files:
 - observation_id: prod_btc_usdc_futures_discovery
   file_path: evidence/OV1-000B/public_observations/prod_btc_usdc_futures_discovery.json
-  file_sha256: 85ca504d112aaf10bbc567f29b56e9d312da167281af3703c2f87ecc6c95e379
+  file_sha256: 30fc840f4c37c43c4b8a706be5875468db85c33e11dc2b453609890e9e6fb4c8
+  file_hash_type: SNAPSHOT_FILE_HASH
+  normalized_payload_sha256: 6da5b64adb30f33ace190d8481638638104ed5ac90c040b3e4f857dd85a91533
+  normalized_payload_hash_type: NORMALIZED_PAYLOAD_HASH
   response_sha256: 8261e332c9ce1adf21319abb4291acd92a1a5204a1bb4ebeabc8a9618f50946f
+  response_hash_type: CAPTURE_RECORDED_RESPONSE_HASH
+  response_hash_reproducibility: NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS
   environment: production
   method: public/get_instruments
   observed_at_utc: 2026-09-26 17:07:39.924000+00:00
 - observation_id: prod_btc_usdc_index
   file_path: evidence/OV1-000B/public_observations/prod_btc_usdc_index.json
-  file_sha256: ddda60bc41fd062f29f28d8b1c2b6ece9dbadc52f89f4bf658b286130f2bb6cd
+  file_sha256: 8f2bb5cbe8a1098977652b62f7476e0f641c1bb06b9568b2615e0cc356ccba1b
+  file_hash_type: SNAPSHOT_FILE_HASH
+  normalized_payload_sha256: aa9dde1376e58d8ccb7fbf68657c33bb776c4d20108055cb05a91f5bfa18a633
+  normalized_payload_hash_type: NORMALIZED_PAYLOAD_HASH
   response_sha256: aa9dde1376e58d8ccb7fbf68657c33bb776c4d20108055cb05a91f5bfa18a633
+  response_hash_type: CAPTURE_RECORDED_RESPONSE_HASH
+  response_hash_reproducibility: NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS
   environment: production
   method: public/get_index_price
   observed_at_utc: 2026-09-26 17:07:36.907000+00:00
 - observation_id: prod_btc_usdc_options_discovery
   file_path: evidence/OV1-000B/public_observations/prod_btc_usdc_options_discovery.json
-  file_sha256: 05f24497ee8ff6852f49a98ba6197f0b4859add092f80bfe496d9040cfea245f
+  file_sha256: 747a590ee7a9c48f91b3937beb59964052dc16e18632a8d2f43b622661e38854
+  file_hash_type: SNAPSHOT_FILE_HASH
+  normalized_payload_sha256: 4e5f5cae1193e7a6512fbb43189ec75d5b94f61fa97afe66495af5b310a2847c
+  normalized_payload_hash_type: NORMALIZED_PAYLOAD_HASH
   response_sha256: 44efac01524e0d27c214cfcb245fe17f7a004579cff8413ba85b73dd958ac79c
+  response_hash_type: CAPTURE_RECORDED_RESPONSE_HASH
+  response_hash_reproducibility: NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS
   environment: production
   method: public/get_instruments
   observed_at_utc: 2026-09-26 17:07:37.132000+00:00
 - observation_id: prod_get_time
   file_path: evidence/OV1-000B/public_observations/prod_get_time.json
-  file_sha256: c6d7afb8d835e92067c9a2d31ca8b0755b904f7b29c41872d6f3d49b1fbc5e02
+  file_sha256: 592231ca0fb594bcb477e5407627004710fbae0eef86f8a5a82600fd3cb54c06
+  file_hash_type: SNAPSHOT_FILE_HASH
+  normalized_payload_sha256: ee8294af4e843a6074b1de546b99a2d8def76f43b79291f00b5f3440351a6f70
+  normalized_payload_hash_type: NORMALIZED_PAYLOAD_HASH
   response_sha256: e7e0442938c87b6c9d5c3b6d9060aea771bf12d5bebac13fb380f0f27dec5164
+  response_hash_type: CAPTURE_RECORDED_RESPONSE_HASH
+  response_hash_reproducibility: NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS
   environment: production
   method: public/get_time
   observed_at_utc: 2026-09-26 17:07:36.282000+00:00
 - observation_id: prod_matching_expiry_future_metadata
   file_path: evidence/OV1-000B/public_observations/prod_matching_expiry_future_metadata.json
-  file_sha256: fee33ffe2b202ff940e8458677727ff164bf8fe18f1834e80675d994a177a9d9
+  file_sha256: 4c66f75a7a997796ed826d94ad5301bd8145b4f96c0ca66e20aceb6930a7950e
+  file_hash_type: SNAPSHOT_FILE_HASH
+  normalized_payload_sha256: 4fe3f2cfb042e06c8c2bf8ccd6fda9c93b0b39d4f75d207761dfb0e373712122
+  normalized_payload_hash_type: NORMALIZED_PAYLOAD_HASH
   response_sha256: 809ac32c7f4326e96fa550f651e28e484c8a3cfad861441b717a28d5a35723f6
+  response_hash_type: CAPTURE_RECORDED_RESPONSE_HASH
+  response_hash_reproducibility: NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS
   environment: production
   method: public/get_instrument
   observed_at_utc: 2026-09-26 17:07:40.448000+00:00
 - observation_id: prod_primary_option_metadata
   file_path: evidence/OV1-000B/public_observations/prod_primary_option_metadata.json
-  file_sha256: 7113c3aae28cf216c5f178c70e5104470e76cdd2cb6dc8610beebab761228038
+  file_sha256: 5eeb88645afd01f3aeb88e297f4182bd97dcaced1929b0b98dab97fe74428d3e
+  file_hash_type: SNAPSHOT_FILE_HASH
+  normalized_payload_sha256: 9ec233ee1db5d589eb6838c2b2d87b05c700cac923121c7661e78aa3d9cc3f4e
+  normalized_payload_hash_type: NORMALIZED_PAYLOAD_HASH
   response_sha256: 2acf33ad4ee2066ad620065c94b780f2db4d30e477204b16c84b746f34ff563e
+  response_hash_type: CAPTURE_RECORDED_RESPONSE_HASH
+  response_hash_reproducibility: NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS
   environment: production
   method: public/get_instrument
   observed_at_utc: 2026-09-26 17:07:40.220000+00:00
 - observation_id: prod_primary_option_order_book
   file_path: evidence/OV1-000B/public_observations/prod_primary_option_order_book.json
-  file_sha256: 0ea9bb883e426af62c660fb14ef7d0f40636ad9a8c720524aae725865c116fdf
+  file_sha256: d422d902ff2f3f9474cdb98d6fd3e8b192f905240239a52512d6e78d144716ab
+  file_hash_type: SNAPSHOT_FILE_HASH
+  normalized_payload_sha256: d6dc805dfa34749e794dc4ced726cd3bbd38bdaddae730266036086f55c2561d
+  normalized_payload_hash_type: NORMALIZED_PAYLOAD_HASH
   response_sha256: 93a11328bb8e873c7b87db6e6412918a4939adc4cad2bf0275705c87072843fd
+  response_hash_type: CAPTURE_RECORDED_RESPONSE_HASH
+  response_hash_reproducibility: NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS
   environment: production
   method: public/get_order_book
   observed_at_utc: 2026-09-26 17:07:40.674000+00:00
 - observation_id: prod_status
   file_path: evidence/OV1-000B/public_observations/prod_status.json
-  file_sha256: 47c2e503a39350682dbeebb9be9ee594812da8b9199ea57784f7eede36c80d5a
+  file_sha256: 09a689b8ccbb7a6ecb1ab8d30dc2873e3eae00ff2491e9f1cf3784fc4cd8208d
+  file_hash_type: SNAPSHOT_FILE_HASH
+  normalized_payload_sha256: c8f05b713e8592942af7c38d9808bf6f9c99a22408b483544b7f66761b784273
+  normalized_payload_hash_type: NORMALIZED_PAYLOAD_HASH
   response_sha256: c8f05b713e8592942af7c38d9808bf6f9c99a22408b483544b7f66761b784273
+  response_hash_type: CAPTURE_RECORDED_RESPONSE_HASH
+  response_hash_reproducibility: NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS
   environment: production
   method: public/status
   observed_at_utc: 2026-09-26 17:07:36.683000+00:00
@@ -912,6 +969,7 @@ facts:
   source_ids:
   - public_get_time
   - json_rpc
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_get_time
   contradiction_ids: []
@@ -962,6 +1020,7 @@ facts:
   verification_state: DOCUMENTED_AND_RUNTIME_OBSERVED
   source_ids:
   - public_status
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_status
   contradiction_ids: []
@@ -1311,6 +1370,7 @@ facts:
   source_ids:
   - public_get_instruments
   - options_data_guide
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_btc_usdc_options_discovery
   contradiction_ids: []
@@ -1381,6 +1441,7 @@ facts:
   verification_state: DOCUMENTED_AND_RUNTIME_OBSERVED
   source_ids:
   - linear_usdc_options
+  temporal_class: STRUCTURAL_RUNTIME_CONFIRMATION
   runtime_observation_ids:
   - prod_primary_option_metadata
   - prod_btc_usdc_index
@@ -1409,6 +1470,7 @@ facts:
   source_ids:
   - linear_usdc_options
   - public_get_instrument
+  temporal_class: STRUCTURAL_RUNTIME_CONFIRMATION
   runtime_observation_ids:
   - prod_primary_option_metadata
   contradiction_ids: []
@@ -1432,6 +1494,7 @@ facts:
   source_ids:
   - linear_usdc_options
   - public_get_instrument
+  temporal_class: STRUCTURAL_RUNTIME_CONFIRMATION
   runtime_observation_ids:
   - prod_primary_option_metadata
   contradiction_ids: []
@@ -1456,6 +1519,7 @@ facts:
   source_ids:
   - linear_usdc_options
   - public_get_instrument
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_primary_option_metadata
   contradiction_ids: []
@@ -1505,6 +1569,7 @@ facts:
   source_ids:
   - linear_usdc_options
   - public_get_instrument
+  temporal_class: STRUCTURAL_RUNTIME_CONFIRMATION
   runtime_observation_ids:
   - prod_primary_option_metadata
   contradiction_ids: []
@@ -1666,6 +1731,7 @@ facts:
   source_ids:
   - public_get_instrument
   - linear_usdc_options
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_primary_option_metadata
   contradiction_ids: []
@@ -1691,6 +1757,7 @@ facts:
   source_ids:
   - public_get_instruments
   - linear_usdc_options
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_btc_usdc_options_discovery
   contradiction_ids: []
@@ -1716,6 +1783,7 @@ facts:
   source_ids:
   - public_get_instruments
   - linear_usdc_options
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_btc_usdc_options_discovery
   contradiction_ids: []
@@ -1742,6 +1810,7 @@ facts:
   source_ids:
   - public_get_index_price
   - linear_usdc_options
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_btc_usdc_index
   contradiction_ids: []
@@ -1771,6 +1840,7 @@ facts:
   - linear_usdc_options
   - linear_futures
   - public_get_instrument
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_matching_expiry_future_metadata
   contradiction_ids: []
@@ -1875,6 +1945,7 @@ facts:
   - linear_usdc_options
   - public_ticker
   - public_get_order_book
+  temporal_class: STRUCTURAL_RUNTIME_CONFIRMATION
   runtime_observation_ids:
   - prod_primary_option_order_book
   contradiction_ids: []
@@ -1909,6 +1980,7 @@ facts:
   - public_get_order_book
   - public_ticker
   - public_get_instrument
+  temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_primary_option_order_book
   contradiction_ids: []
@@ -1956,10 +2028,11 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -1977,10 +2050,11 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -1998,10 +2072,11 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -2021,14 +2096,40 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
   notes: ''
+- fact_id: fee.vip7_options_settlement_waiver
+  category: fee_tier_rule
+  venue: Deribit
+  product_scope: All options settlement fees, as stated for VIP7
+  environment_scope: venue
+  account_scope: venue_general
+  value:
+    tier: VIP7
+    eligibility: $15b on futures, or $15b on options
+    available_for_own_account_not_broker: true
+    options_settlement_fee_waiver: full
+  unit: published tier-specific fee rule; not an owner-effective fee
+  basis: The current Fees page VIP7 footnote describes a full waiver of all options settlement fees.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - fees_r1_recheck
+  runtime_observation_ids: []
+  contradiction_ids: []
+  supersedes: []
+  notes: This published VIP7 rule does not establish the owner's tier or effective fees.
 - fact_id: fee.daily_option_delivery
   category: fee
   venue: Deribit
@@ -2043,10 +2144,11 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: CONFLICT_REQUIRES_REVIEW
   source_ids:
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids:
   - fee_daily_usdc_option_delivery
@@ -2067,10 +2169,11 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -2085,19 +2188,23 @@ facts:
     tier_basis:
     - volume
     - equity
-    tiers_alter_fee: true
-    discounts_stack: false
-    delivery_or_liquidation_discount: false
+    volume_and_affiliate_discounts_stack: false
+    volume_discount_precedence_when_both_eligible: true
+    general_discount_applies_to: regular_trading_fees
+    general_discount_excluded_from:
+    - delivery_fees
+    - liquidation_fees
   unit: fee tier semantics
-  basis: Actual tier and affiliate/account configuration remain unverified.
+  basis: Published general volume/equity and affiliate discount scope; VIP7 settlement waiver is a linked tier-specific exception. Owner/account configuration remains unverified.
   effective_from_utc: null
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -2122,10 +2229,11 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -2146,11 +2254,12 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
   - cross_collateral
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -2169,15 +2278,64 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
   verification_state: ACCOUNT_SPECIFIC_UNVERIFIED
   source_ids:
   - private_account_summary
   - fees
+  - fees_r1_recheck
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
   notes: ''
+- fact_id: fee.account_effective_trading
+  category: account_fee
+  venue: Deribit
+  product_scope: Owner option trading fee
+  environment_scope: venue
+  account_scope: account_specific
+  value:
+    status: unverified; no effective trade-fee schedule resolved
+  unit: account-specific fee
+  basis: Owner fee tier, discount status, and account configuration were not inspected; published Standard or VIP rates are not substitutes.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
+  verification_state: ACCOUNT_SPECIFIC_UNVERIFIED
+  source_ids:
+  - private_account_summary
+  - fees
+  - fees_r1_recheck
+  runtime_observation_ids: []
+  contradiction_ids: []
+  supersedes: []
+  notes: No default fee rate is provided.
+- fact_id: fee.account_effective_delivery
+  category: account_fee
+  venue: Deribit
+  product_scope: Owner option delivery/settlement fee
+  environment_scope: venue
+  account_scope: account_specific
+  value:
+    status: unverified; owner tier unknown and daily USDC product scope unresolved
+  unit: account-specific fee
+  basis: No owner tier or account-effective fee evidence was inspected; the daily BTC Linear USDC delivery fee remains ambiguous.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-09-26 18:57:46+00:00
+  verification_state: ACCOUNT_SPECIFIC_UNVERIFIED
+  source_ids:
+  - private_account_summary
+  - fees
+  - fees_r1_recheck
+  runtime_observation_ids: []
+  contradiction_ids: []
+  supersedes: []
+  notes: Do not substitute Standard, VIP7, zero, or the published non-daily row.
 - fact_id: settlement.daily
   category: daily_settlement
   venue: Deribit
@@ -2891,6 +3049,16 @@ contradictions:
   blocking: false
   blocker_level: none
   blocking_for: []
+scope_exceptions:
+- scope_exception_id: vip7_options_settlement_waiver
+  relationship_type: SCOPE_EXCEPTION
+  general_rule_fact_id: fee.discounts
+  exception_fact_id: fee.vip7_options_settlement_waiver
+  fee_type: all_options_settlement_fees
+  tier: VIP7
+  product_scope: All options settlement fees under the published VIP7 rule
+  source_ids:
+  - fees_r1_recheck
 coverage_matrix:
 - category: environment_endpoints
   documented: true
@@ -2978,12 +3146,63 @@ coverage_matrix:
   runtime_observed: false
   account_specific: true
   versioned: true
-  source_count: 4
+  source_count: 5
   contradiction_ids:
   - fee_daily_usdc_option_delivery
   current_consumer_ready: false
   blocker: true
   blocker_reason: Daily USDC expiry delivery-fee scope unresolved; account-effective fees unverified.
+- category: published_base_fees
+  documented: true
+  runtime_observed: false
+  account_specific: false
+  versioned: true
+  source_count: 2
+  contradiction_ids: []
+  current_consumer_ready: true
+  blocker: false
+  blocker_reason: ''
+- category: published_fee_tier_rules
+  documented: true
+  runtime_observed: false
+  account_specific: false
+  versioned: true
+  source_count: 2
+  contradiction_ids: []
+  current_consumer_ready: true
+  blocker: false
+  blocker_reason: ''
+- category: non_daily_delivery_settlement_fees
+  documented: true
+  runtime_observed: false
+  account_specific: false
+  versioned: true
+  source_count: 2
+  contradiction_ids: []
+  current_consumer_ready: true
+  blocker: false
+  blocker_reason: ''
+- category: daily_option_fee_ambiguity
+  documented: true
+  runtime_observed: false
+  account_specific: false
+  versioned: true
+  source_count: 2
+  contradiction_ids:
+  - fee_daily_usdc_option_delivery
+  current_consumer_ready: false
+  blocker: true
+  blocker_reason: Daily BTC Linear USDC delivery-fee applicability remains unresolved.
+- category: owner_effective_fees
+  documented: false
+  runtime_observed: false
+  account_specific: true
+  versioned: false
+  source_count: 2
+  contradiction_ids: []
+  current_consumer_ready: false
+  blocker: false
+  blocker_reason: Owner tier and effective trading/delivery fees require authorized account evidence.
 - category: daily_settlement
   documented: true
   runtime_observed: false
@@ -3042,7 +3261,7 @@ coverage_matrix:
   runtime_observed: false
   account_specific: false
   versioned: true
-  source_count: 37
+  source_count: 38
   contradiction_ids: []
   current_consumer_ready: true
   blocker: false

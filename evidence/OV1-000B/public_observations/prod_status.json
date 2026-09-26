@@ -10,7 +10,7 @@
   "request_count_in_capture": 8,
   "request_parameters": {},
   "request_sequence_in_capture": 2,
-  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_hash_scope": "CAPTURE_RECORDED_RESPONSE_HASH over the canonical JSON-RPC result value, as recorded by the earlier capture. The raw result is not stored; NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS.",
   "response_schema_assumption": "JSON-RPC 2.0 result object with venue locked-status fields per public/status documentation.",
   "response_sha256": "c8f05b713e8592942af7c38d9808bf6f9c99a22408b483544b7f66761b784273",
   "server_timestamp_ms": null,
@@ -18,5 +18,10 @@
     "public_status",
     "api_changelog"
   ],
-  "source_relation": "public lock-state mechanism; no maintenance state inferred from this response alone"
+  "source_relation": "public lock-state mechanism; no maintenance state inferred from this response alone",
+  "file_hash_type": "SNAPSHOT_FILE_HASH",
+  "normalized_payload_sha256": "c8f05b713e8592942af7c38d9808bf6f9c99a22408b483544b7f66761b784273",
+  "normalized_payload_hash_type": "NORMALIZED_PAYLOAD_HASH",
+  "response_hash_type": "CAPTURE_RECORDED_RESPONSE_HASH",
+  "response_hash_reproducibility": "NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS"
 }

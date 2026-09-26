@@ -29,6 +29,8 @@ The current rate page's general non-matching-engine section describes 500 credit
 
 ## Bounded production observations
 
-Eight public requests captured server time/status, BTC/USDC index, BTC USDC option and future discovery, one option, its matching expiry future, and a depth-one option book. The JSON snapshots record the complete-result SHA-256, file SHA-256, params, UTC capture time, selected normalized fields, and source IDs. See `evidence/OV1-000B/public_observations/`.
+Eight public requests captured server time/status, BTC/USDC index, BTC USDC option and future discovery, one option, its matching expiry future, and a depth-one option book. Point-in-time facts resolve as current only at the exact `observed_at_utc` instant; the stored values and observation references remain available as historical evidence. Structural product facts may use old runtime captures as corroboration without treating them as fresh market state.
+
+Each snapshot records a SHA-256 of its snapshot file (`SNAPSHOT_FILE_HASH`) and of its stored `normalized_fields` (`NORMALIZED_PAYLOAD_HASH`); both are recomputed by validation. The retained `response_sha256` is a `CAPTURE_RECORDED_RESPONSE_HASH` from the earlier capture. Raw response values were not retained, so this digest is `NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS`. No full-response-body verification is claimed. See `evidence/OV1-000B/public_observations/`.
 
 The observed status response was `locked=false`. It proves only that value at that instant. The captured best bid/ask remain book-side observations with sizes and timestamp; no fill was inferred.

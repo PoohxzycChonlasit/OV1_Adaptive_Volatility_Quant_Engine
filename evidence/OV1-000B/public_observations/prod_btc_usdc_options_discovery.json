@@ -98,7 +98,7 @@
     "kind": "option"
   },
   "request_sequence_in_capture": 4,
-  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_hash_scope": "CAPTURE_RECORDED_RESPONSE_HASH over the canonical JSON-RPC result value, as recorded by the earlier capture. The raw result is not stored; NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS.",
   "response_schema_assumption": "JSON-RPC 2.0 array of instrument objects per public/get_instruments; discovery result is reduced to a bounded BTC linear option sample.",
   "response_sha256": "44efac01524e0d27c214cfcb245fe17f7a004579cff8413ba85b73dd958ac79c",
   "server_timestamp_ms": null,
@@ -108,5 +108,10 @@
     "linear_usdc_options",
     "contract_introduction"
   ],
-  "source_relation": "full public response hashed; only a bounded future-dated BTC linear USDC sample retained"
+  "source_relation": "full public response hashed; only a bounded future-dated BTC linear USDC sample retained",
+  "file_hash_type": "SNAPSHOT_FILE_HASH",
+  "normalized_payload_sha256": "4e5f5cae1193e7a6512fbb43189ec75d5b94f61fa97afe66495af5b310a2847c",
+  "normalized_payload_hash_type": "NORMALIZED_PAYLOAD_HASH",
+  "response_hash_type": "CAPTURE_RECORDED_RESPONSE_HASH",
+  "response_hash_reproducibility": "NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS"
 }

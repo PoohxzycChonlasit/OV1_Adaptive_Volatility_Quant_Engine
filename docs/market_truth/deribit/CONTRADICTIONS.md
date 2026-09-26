@@ -10,3 +10,7 @@ The canonical ledger is `contradictions` in `configs/market_truth/deribit_btc_us
 | `generic_cash_vs_linear_two_stage` | Generic cash settlement vs specific two-stage USDC linear expiry. | Resolved by level: economic cash-equivalent result; ITM mechanics pass through same-expiry future. | Nonblocking for product economics; private ledger row semantics remain separately blocked. |
 
 The first three remain explicit blocker facts and are omitted from `current_facts`. The fourth is resolved through product-specific detail and does not assert that the intermediate future is absent.
+
+## Scoped fee-rule exception
+
+`fee.discounts` records the page's general volume/equity and affiliate discount scope. The current VIP7 footnote separately publishes a full waiver of all options settlement fees. This is a `SCOPE_EXCEPTION`, not an additional contradiction: `scope_exceptions` in the truth pack links the general rule, `fee.vip7_options_settlement_waiver`, the VIP7 tier, the fee type, product scope, and the rechecked official source. The daily USDC delivery-row ambiguity and owner-effective fee unknown remain independent.

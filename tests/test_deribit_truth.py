@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unittest
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import ClassVar
 
@@ -21,6 +22,7 @@ from ov1.market.deribit.truth import (
     validate_observation_capture,
     validate_snapshot_endpoint,
 )
+from tools.market_truth.deribit_truth_report import validate_pack as build_truth_reports
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK_PATH = ROOT / "configs" / "market_truth" / "deribit_btc_usdc.yaml"
@@ -55,6 +57,7 @@ class DeribitTruthPackTests(unittest.TestCase):
     def test_draft_2020_12_schema_validates_truth_and_schema(self) -> None:
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+        self.assertEqual(self.pack.schema_version, "2.0.0")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema, format_checker=FormatChecker()).validate(
             json.loads(self.pack.model_dump_json())
@@ -82,6 +85,7 @@ class DeribitTruthPackTests(unittest.TestCase):
                 "contract_introduction",
                 "account_order_limits",
                 "public_set_heartbeat",
+                "fees_r1_recheck",
             },
         )
 
@@ -104,6 +108,300 @@ class DeribitTruthPackTests(unittest.TestCase):
             if fact.verification_state in unavailable_states:
                 self.assertNotIn(fact.fact_id, current_ids)
         self.assertIn("fee.daily_option_delivery", {f.fact_id for f in self.pack.facts})
+
+    def test_every_runtime_fact_has_a_temporal_class(self) -> None:
+        runtime_facts = [fact for fact in self.pack.facts if fact.runtime_observation_ids]
+        self.assertEqual(len(runtime_facts), 15)
+        self.assertTrue(all(fact.temporal_class != "STATIC_VERSIONED" for fact in runtime_facts))
+        self.assertEqual(
+            {fact.temporal_class for fact in runtime_facts},
+            {"POINT_IN_TIME", "STRUCTURAL_RUNTIME_CONFIRMATION"},
+        )
+
+    def test_superseded_fact_is_never_current(self) -> None:
+        raw = fact_by_id(self.pack, "option.product_contract").model_dump(mode="python")
+        raw["fact_id"] = "test.superseded"
+        raw["verification_state"] = "HISTORICAL_SUPERSEDED"
+        raw["runtime_observation_ids"] = []
+        raw["temporal_class"] = "STATIC_VERSIONED"
+        raw["freshness_ttl_seconds"] = None
+        fact = Fact.model_validate(raw)
+        self.assertFalse(fact_is_current_verified(fact, as_of_utc=datetime.now(UTC)))
+
+    def test_point_observation_is_current_only_at_capture_and_remains_historical(self) -> None:
+        fact = fact_by_id(self.pack, "option.orderbook_sample")
+        observation = next(
+            item
+            for item in self.pack.observation_files
+            if item.observation_id == fact.runtime_observation_ids[0]
+        )
+        observed_at = observation.observed_at_utc
+        observation_times = {observation.observation_id: observed_at}
+
+        self.assertTrue(
+            fact_is_current_verified(
+                fact, as_of_utc=observed_at, observation_times=observation_times
+            )
+        )
+        self.assertFalse(
+            fact_is_current_verified(
+                fact,
+                as_of_utc=observed_at + timedelta(microseconds=1),
+                observation_times=observation_times,
+            )
+        )
+        self.assertFalse(
+            fact_is_current_verified(
+                fact,
+                as_of_utc=observed_at - timedelta(microseconds=1),
+                observation_times=observation_times,
+            )
+        )
+        self.assertFalse(fact_is_current_verified(fact, as_of_utc=observed_at))
+
+        historical = fact_by_id(self.pack, "option.orderbook_sample")
+        self.assertEqual(historical.value, fact.value)
+        self.assertEqual(historical.runtime_observation_ids, [observation.observation_id])
+
+    def test_ttl_bounded_fact_requires_and_obeys_explicit_window(self) -> None:
+        source = fact_by_id(self.pack, "option.index_runtime")
+        observed_at = next(
+            item.observed_at_utc
+            for item in self.pack.observation_files
+            if item.observation_id == source.runtime_observation_ids[0]
+        )
+        raw = source.model_dump(mode="python")
+        raw["fact_id"] = "test.ttl_bounded"
+        raw["temporal_class"] = "TTL_BOUNDED"
+        raw["freshness_ttl_seconds"] = 10
+        fact = Fact.model_validate(raw)
+        observation_times = {source.runtime_observation_ids[0]: observed_at}
+
+        self.assertTrue(
+            fact_is_current_verified(
+                fact, as_of_utc=observed_at, observation_times=observation_times
+            )
+        )
+        self.assertTrue(
+            fact_is_current_verified(
+                fact,
+                as_of_utc=observed_at + timedelta(seconds=10),
+                observation_times=observation_times,
+            )
+        )
+        self.assertFalse(
+            fact_is_current_verified(
+                fact,
+                as_of_utc=observed_at + timedelta(seconds=10, microseconds=1),
+                observation_times=observation_times,
+            )
+        )
+
+    def test_historical_only_fact_never_resolves_as_current(self) -> None:
+        source = fact_by_id(self.pack, "option.index_runtime")
+        observed_at = next(
+            item.observed_at_utc
+            for item in self.pack.observation_files
+            if item.observation_id == source.runtime_observation_ids[0]
+        )
+        raw = source.model_dump(mode="python")
+        raw["fact_id"] = "test.historical_only"
+        raw["temporal_class"] = "HISTORICAL_ONLY"
+        fact = Fact.model_validate(raw)
+
+        self.assertFalse(
+            fact_is_current_verified(
+                fact,
+                as_of_utc=observed_at,
+                observation_times={source.runtime_observation_ids[0]: observed_at},
+            )
+        )
+
+    def test_old_structural_runtime_confirmation_does_not_expire_documented_fact(self) -> None:
+        fact = fact_by_id(self.pack, "option.product_contract")
+        observation_times = {
+            item.observation_id: item.observed_at_utc for item in self.pack.observation_files
+        }
+        later = max(observation_times.values()) + timedelta(days=365)
+
+        self.assertTrue(
+            fact_is_current_verified(fact, as_of_utc=later, observation_times=observation_times)
+        )
+        self.assertIn(
+            fact.fact_id, {item.fact_id for item in current_facts(self.pack, as_of_utc=later)}
+        )
+
+    def test_runtime_fact_without_freshness_class_or_ttl_is_rejected(self) -> None:
+        raw = fact_by_id(self.pack, "option.index_runtime").model_dump(mode="python")
+        raw.pop("temporal_class")
+        raw.pop("freshness_ttl_seconds")
+        with self.assertRaises(ValidationError):
+            Fact.model_validate(raw)
+
+        raw["temporal_class"] = "TTL_BOUNDED"
+        with self.assertRaises(ValidationError):
+            Fact.model_validate(raw)
+
+    def test_stale_runtime_fact_does_not_inflate_current_count(self) -> None:
+        fact = fact_by_id(self.pack, "option.orderbook_sample")
+        observation = next(
+            item
+            for item in self.pack.observation_files
+            if item.observation_id == fact.runtime_observation_ids[0]
+        )
+        at_capture = len(current_facts(self.pack, as_of_utc=observation.observed_at_utc))
+        after_capture = len(
+            current_facts(
+                self.pack,
+                as_of_utc=observation.observed_at_utc + timedelta(microseconds=1),
+            )
+        )
+        self.assertIn(
+            fact.fact_id,
+            {
+                item.fact_id
+                for item in current_facts(self.pack, as_of_utc=observation.observed_at_utc)
+            },
+        )
+        self.assertNotIn(
+            fact.fact_id,
+            {
+                item.fact_id
+                for item in current_facts(
+                    self.pack,
+                    as_of_utc=observation.observed_at_utc + timedelta(microseconds=1),
+                )
+            },
+        )
+        self.assertGreater(at_capture, after_capture)
+
+    def test_derived_report_count_matches_current_fact_resolver(self) -> None:
+        _, report = build_truth_reports()
+        self.assertEqual(report["current_verified_fact_count"], len(current_facts(self.pack)))
+
+    def test_vip7_scope_exception_and_fee_facts_do_not_leak_into_owner_fees(self) -> None:
+        facts = {fact.fact_id: fact_by_id(self.pack, fact.fact_id) for fact in self.pack.facts}
+        standard = facts["fee.standard_option"]
+        cap = facts["fee.option_cap"]
+        non_daily_delivery = facts["fee.usdc_linear_delivery"]
+        daily_delivery = facts["fee.daily_option_delivery"]
+        vip7 = facts["fee.vip7_options_settlement_waiver"]
+        owner_tier = facts["account.fee_tier"]
+        owner_trade = facts["fee.account_effective_trading"]
+        owner_delivery = facts["fee.account_effective_delivery"]
+        assert isinstance(non_daily_delivery.value, dict)
+        assert isinstance(vip7.value, dict)
+        discount_rules = facts["fee.discounts"].value
+        assert isinstance(discount_rules, dict)
+        assert isinstance(owner_trade.value, dict)
+        assert isinstance(owner_delivery.value, dict)
+
+        self.assertEqual(standard.value, {"maker": 3, "taker": 3})
+        self.assertEqual(cap.value, 0.125)
+        self.assertEqual(non_daily_delivery.value["rate"], 0.00015)
+        self.assertEqual(non_daily_delivery.value["cap"], 0.125)
+        self.assertIn("non-daily", non_daily_delivery.product_scope)
+        self.assertEqual(daily_delivery.verification_state, "CONFLICT_REQUIRES_REVIEW")
+        self.assertEqual(vip7.value["tier"], "VIP7")
+        self.assertEqual(vip7.value["options_settlement_fee_waiver"], "full")
+        self.assertEqual(vip7.account_scope, "venue_general")
+        rechecked_source = next(
+            source for source in self.pack.sources if source.source_id == "fees_r1_recheck"
+        )
+        self.assertEqual(
+            rechecked_source.retrieved_at_utc,
+            datetime(2026, 9, 26, 18, 57, 46, tzinfo=UTC),
+        )
+        self.assertIsNone(rechecked_source.content_sha256)
+        self.assertTrue(discount_rules["volume_discount_precedence_when_both_eligible"])
+        self.assertIn(vip7.fact_id, {fact.fact_id for fact in current_facts(self.pack)})
+        self.assertEqual(owner_tier.verification_state, "ACCOUNT_SPECIFIC_UNVERIFIED")
+        self.assertEqual(owner_trade.verification_state, "ACCOUNT_SPECIFIC_UNVERIFIED")
+        self.assertEqual(owner_delivery.verification_state, "ACCOUNT_SPECIFIC_UNVERIFIED")
+        current_ids = {fact.fact_id for fact in current_facts(self.pack)}
+        self.assertTrue(
+            {
+                standard.fact_id,
+                cap.fact_id,
+                non_daily_delivery.fact_id,
+                vip7.fact_id,
+            }
+            <= current_ids
+        )
+        self.assertTrue(
+            {
+                owner_tier.fact_id,
+                owner_trade.fact_id,
+                owner_delivery.fact_id,
+                daily_delivery.fact_id,
+            }.isdisjoint(current_ids)
+        )
+        self.assertEqual(
+            discount_rules["general_discount_applies_to"],
+            "regular_trading_fees",
+        )
+        self.assertEqual(
+            owner_trade.value["status"],
+            "unverified; no effective trade-fee schedule resolved",
+        )
+        self.assertIn("owner tier unknown", owner_delivery.value["status"])
+
+        relation = self.pack.scope_exceptions[0]
+        self.assertEqual(relation.relationship_type, "SCOPE_EXCEPTION")
+        self.assertEqual(relation.general_rule_fact_id, "fee.discounts")
+        self.assertEqual(relation.exception_fact_id, vip7.fact_id)
+        self.assertEqual(relation.tier, "VIP7")
+        self.assertIn("fees_r1_recheck", relation.source_ids)
+        tier_coverage = next(
+            item
+            for item in self.pack.coverage_matrix
+            if item.category == "published_fee_tier_rules"
+        )
+        base_coverage = next(
+            item for item in self.pack.coverage_matrix if item.category == "published_base_fees"
+        )
+        delivery_coverage = next(
+            item
+            for item in self.pack.coverage_matrix
+            if item.category == "non_daily_delivery_settlement_fees"
+        )
+        self.assertTrue(tier_coverage.current_consumer_ready)
+        self.assertTrue(base_coverage.current_consumer_ready)
+        self.assertTrue(delivery_coverage.current_consumer_ready)
+        daily_coverage = next(
+            item
+            for item in self.pack.coverage_matrix
+            if item.category == "daily_option_fee_ambiguity"
+        )
+        owner_coverage = next(
+            item for item in self.pack.coverage_matrix if item.category == "owner_effective_fees"
+        )
+        self.assertFalse(daily_coverage.current_consumer_ready)
+        self.assertTrue(daily_coverage.blocker)
+        self.assertFalse(owner_coverage.current_consumer_ready)
+
+    def test_snapshot_file_normalized_hash_and_response_hash_scope_are_truthful(self) -> None:
+        snapshots = self._load_snapshots()
+        refs = {item.observation_id: item for item in self.pack.observation_files}
+        for snapshot in snapshots:
+            ref = refs[snapshot.observation_id]
+            path = ROOT / Path(*Path(ref.file_path).parts)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), ref.file_sha256)
+            self.assertEqual(snapshot.file_hash_type, "SNAPSHOT_FILE_HASH")
+            self.assertEqual(snapshot.normalized_payload_hash_type, "NORMALIZED_PAYLOAD_HASH")
+            self.assertEqual(snapshot.normalized_payload_sha256, ref.normalized_payload_sha256)
+            self.assertEqual(snapshot.response_hash_type, "CAPTURE_RECORDED_RESPONSE_HASH")
+            self.assertEqual(
+                snapshot.response_hash_reproducibility,
+                "NOT_INDEPENDENTLY_RECOMPUTABLE_FROM_STORED_ARTIFACTS",
+            )
+            self.assertNotIn("FULL_RESPONSE_HASH_VERIFIED", snapshot.model_dump_json())
+            self.assertNotIn("raw_response", snapshot.model_dump(mode="python"))
+
+        unsafe = snapshots[0].model_dump(mode="python")
+        unsafe["response_hash_scope"] = "FULL_RESPONSE_HASH_VERIFIED"
+        with self.assertRaises(ValidationError):
+            ObservationSnapshot.model_validate(unsafe)
 
     def test_all_conflicted_facts_reference_real_unresolved_ledger_entries(self) -> None:
         unresolved = {
