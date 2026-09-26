@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 from dataclasses import replace
 from decimal import (
@@ -16,6 +17,9 @@ from decimal import (
     Underflow,
     localcontext,
 )
+from fractions import Fraction
+from math import inf, nextafter
+from random import Random
 from typing import Any, cast
 
 from ov1.domain.enums import (
@@ -120,17 +124,166 @@ class RiskNumericContractTests(unittest.TestCase):
         self.assertGreater(tiny.required_risk, Decimal(0))  # type: ignore[arg-type]
         self.assertTrue(evaluate_new_risk(tiny).permitted)
 
-    def test_reported_permitted_quantity_never_rounds_above_exact_request(self) -> None:
-        requested = Decimal("0.100000000000000015")
+    def test_audit_003_point_one_reproducer_preserves_exact_authorized_quantity(self) -> None:
+        requested = Decimal("0.1")
         assessment = self.assessment(
-            risk_capital=Decimal("10"),
+            risk_capital=requested,
             final_fraction=Decimal("1"),
             quantity=requested,
             realistic_loss_per_unit=Decimal("1"),
         )
         decision = evaluate_new_risk(assessment)
         self.assertTrue(decision.permitted)
-        self.assertLessEqual(Decimal(str(decision.quantity)), requested)
+        self.assertIsInstance(decision.quantity, Decimal)
+        exact_requested = Fraction(requested)
+        exact_returned = Fraction(decision.quantity)
+        exact_budget = Fraction(requested)
+        exact_returned_risk = exact_returned * Fraction(Decimal("1"))
+        self.assertLessEqual(exact_returned, exact_requested)
+        self.assertLessEqual(exact_returned_risk, exact_budget)
+        self.assertEqual(decision.quantity, requested)
+
+    def test_required_decimal_quantities_and_numeric_boundaries_are_exact(self) -> None:
+        values = (
+            Decimal("0.1"),
+            Decimal("0.3"),
+            Decimal("1.1"),
+            Decimal("1e-10"),
+            Decimal("1e100"),
+            Decimal("0.100000000000000003"),
+            Decimal("0.125"),
+            Decimal("1e-307"),
+            Decimal("9.99e307"),
+        )
+        for requested in values:
+            with self.subTest(requested=requested):
+                assessment = self.assessment(
+                    risk_capital=requested,
+                    final_fraction=Decimal("1"),
+                    quantity=requested,
+                    realistic_loss_per_unit=Decimal("1"),
+                )
+                decision = evaluate_new_risk(assessment)
+                self.assertTrue(decision.permitted)
+                self.assertEqual(decision.quantity, requested)
+                exact_returned = Fraction(decision.quantity)
+                exact_requested = Fraction(requested)
+                exact_budget = Fraction(requested)
+                exact_loss = Fraction(Decimal("1"))
+                self.assertLessEqual(exact_returned, exact_requested)
+                self.assertLessEqual(exact_returned * exact_loss, exact_budget)
+
+    def test_next_float_above_request_cannot_become_authoritative_quantity(self) -> None:
+        requested = Decimal("0.1")
+        next_float_below = Decimal.from_float(nextafter(0.1, 0.0))
+        next_float_above = Decimal.from_float(nextafter(0.1, inf))
+        assessment = self.assessment(
+            risk_capital=requested,
+            final_fraction=Decimal("1"),
+            quantity=requested,
+            realistic_loss_per_unit=Decimal("1"),
+        )
+        decision = evaluate_new_risk(assessment)
+        self.assertTrue(decision.permitted)
+        self.assertGreater(decision.quantity, next_float_below)
+        self.assertLess(decision.quantity, next_float_above)
+        self.assertEqual(decision.quantity, requested)
+
+    def test_smaller_exact_quantity_remains_permitted_when_budget_covers_it(self) -> None:
+        requested_cap = Decimal("0.100000000000000003")
+        smaller_quantity = Decimal.from_float(nextafter(0.1, 0.0))
+        assessment = self.assessment(
+            risk_capital=requested_cap,
+            final_fraction=Decimal("1"),
+            quantity=smaller_quantity,
+            realistic_loss_per_unit=Decimal("1"),
+        )
+        decision = evaluate_new_risk(assessment)
+        self.assertTrue(decision.permitted)
+        self.assertEqual(decision.quantity, smaller_quantity)
+        self.assertLess(decision.quantity, requested_cap)
+
+    def test_exact_output_serialization_round_trip_never_changes_quantity(self) -> None:
+        for requested in (
+            Decimal("0.1"),
+            Decimal("0.100000000000000003"),
+            Decimal("1e-10"),
+            Decimal("1e100"),
+        ):
+            with self.subTest(requested=requested):
+                assessment = self.assessment(
+                    risk_capital=requested,
+                    final_fraction=Decimal("1"),
+                    quantity=requested,
+                    realistic_loss_per_unit=Decimal("1"),
+                )
+                decision = evaluate_new_risk(assessment)
+                encoded = json.dumps(decision.to_dict())
+                decoded = json.loads(encoded)
+                round_tripped = Decimal(decoded["quantity"])
+                self.assertEqual(round_tripped, decision.quantity)
+                self.assertEqual(round_tripped, requested)
+
+    def test_generated_exact_quantity_matrix_has_no_upward_or_risk_violations(self) -> None:
+        generator = Random(20260926)
+        tested = 0
+        maximum_downward_difference = Fraction(0)
+        for _ in range(512):
+            coefficient = generator.randrange(1, 10**30)
+            digits = tuple(int(digit) for digit in str(coefficient))
+            exponent = generator.randrange(-307, min(1001, 308 - len(digits)))
+            requested = Decimal((0, digits, exponent))
+            assessment = self.assessment(
+                risk_capital=requested,
+                final_fraction=Decimal("1"),
+                quantity=requested,
+                realistic_loss_per_unit=Decimal("1"),
+            )
+            decision = evaluate_new_risk(assessment)
+            self.assertTrue(decision.permitted)
+            returned = Fraction(decision.quantity)
+            exact_request = Fraction(requested)
+            exact_budget = Fraction(requested)
+            exact_loss = Fraction(Decimal("1"))
+            self.assertLessEqual(returned, exact_request)
+            self.assertLessEqual(returned * exact_loss, exact_budget)
+            maximum_downward_difference = max(maximum_downward_difference, exact_request - returned)
+            tested += 1
+        self.assertEqual(tested, 512)
+        self.assertEqual(maximum_downward_difference, 0)
+
+    def test_quantity_authority_is_monotone_in_requested_size_and_budget(self) -> None:
+        fixed_budget = Decimal("1")
+        returned_for_increasing_requests: list[Decimal] = []
+        for requested in map(Decimal, ("0.1", "0.3", "1", "1.1", "10")):
+            decision = evaluate_new_risk(
+                self.assessment(
+                    risk_capital=fixed_budget,
+                    final_fraction=Decimal("1"),
+                    quantity=requested,
+                    realistic_loss_per_unit=Decimal("1"),
+                )
+            )
+            returned_for_increasing_requests.append(decision.quantity)
+            if decision.permitted:
+                self.assertLessEqual(Fraction(decision.quantity), Fraction(fixed_budget))
+        self.assertEqual(
+            returned_for_increasing_requests,
+            [Decimal("0.1"), Decimal("0.3"), Decimal("1"), Decimal(0), Decimal(0)],
+        )
+
+        returned_for_decreasing_budgets: list[Decimal] = []
+        for budget in map(Decimal, ("2", "1", "0.5")):
+            decision = evaluate_new_risk(
+                self.assessment(
+                    risk_capital=budget,
+                    final_fraction=Decimal("1"),
+                    quantity=Decimal("1"),
+                    realistic_loss_per_unit=Decimal("1"),
+                )
+            )
+            returned_for_decreasing_budgets.append(decision.quantity)
+        self.assertEqual(returned_for_decreasing_budgets, [Decimal("1"), Decimal("1"), Decimal(0)])
 
     def test_supported_decimal_domain_limits_underflow_and_extreme_exponents(self) -> None:
         for field, value in (

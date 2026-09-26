@@ -188,9 +188,9 @@ class DomainContractTests(unittest.TestCase):
         self.assertEqual(denied.decision.value, "NO_TRADE")
         self.assertEqual(denied.reason, NoTradeReason.FINAL_QUANTITY_NONPOSITIVE)
         with self.assertRaises(ValueError):
-            RiskDecision("candidate", 100, 0, 0, True)
+            RiskDecision("candidate", 100, 0, Decimal(0), True)
         with self.assertRaises(ValueError):
-            RiskDecision("candidate", 100, 0, 1, False, NoTradeReason.NO_EDGE)
+            RiskDecision("candidate", 100, 0, Decimal(1), False, NoTradeReason.NO_EDGE)
         for whitespace in (
             "",
             " ",
@@ -204,7 +204,19 @@ class DomainContractTests(unittest.TestCase):
             "\u0085",
         ):
             with self.subTest(candidate_id=repr(whitespace)), self.assertRaises(ValueError):
-                RiskDecision(whitespace, 100, 0.01, 1, True)
+                RiskDecision(whitespace, 100, 0.01, Decimal(1), True)
+
+    def test_risk_decision_keeps_exact_decimal_quantity_for_json_serialization(self) -> None:
+        exact_quantity = Decimal("0.100000000000000003")
+        decision = RiskDecision("candidate", 100, 0.01, exact_quantity, True)
+        self.assertIs(decision.quantity, exact_quantity)
+        self.assertEqual(decision.to_dict()["quantity"], "0.100000000000000003")
+        decoded = json.loads(json.dumps(decision.to_dict()))
+        self.assertEqual(Decimal(decoded["quantity"]), exact_quantity)
+
+        for invalid in (Decimal("-1"), Decimal("NaN"), Decimal("sNaN"), Decimal("Infinity")):
+            with self.subTest(quantity=invalid), self.assertRaises(ValueError):
+                RiskDecision("candidate", 100, 0.01, invalid, True)
 
     def test_risk_budget_uses_decimal_products_and_accepts_exact_boundary(self) -> None:
         assessment = replace(

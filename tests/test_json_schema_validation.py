@@ -4,6 +4,7 @@ import json
 import re
 import unittest
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
@@ -20,6 +21,7 @@ from ov1.domain.models import (
     Fill,
     FillPriceSource,
     OrderIntent,
+    RiskDecision,
     has_identifier_content,
 )
 
@@ -105,13 +107,35 @@ class Draft2020SchemaTests(unittest.TestCase):
             "decision": "TRADE",
             "risk_capital": 100,
             "final_fraction": 0.01,
-            "quantity": 1,
+            "quantity": "1",
             "permitted": True,
             "reason": None,
         }
         validator.validate(valid)
         self.assertTrue(list(validator.iter_errors({**valid, "candidate_id": "\u0085"})))
         self.assertTrue(list(validator.iter_errors({"candidate_id": "candidate-1"})))
+        for invalid_quantity in (1, "-1", "0", "not-a-number"):
+            self.assertTrue(
+                list(validator.iter_errors({**valid, "quantity": invalid_quantity})),
+                msg=f"permitted quantity should reject {invalid_quantity!r}",
+            )
+        rejected = {
+            **valid,
+            "decision": "NO_TRADE",
+            "quantity": "0",
+            "permitted": False,
+            "reason": "NO_EDGE",
+        }
+        validator.validate(rejected)
+
+        for exact_quantity in (
+            Decimal("0.1"),
+            Decimal("0.100000000000000003"),
+            Decimal("1e-10"),
+            Decimal("1e100"),
+        ):
+            decision = RiskDecision("candidate-1", 100.0, 0.01, exact_quantity, True)
+            validator.validate(decision.to_dict())
 
     def test_fill_schema_validates_provenance_shape_and_rejects_mark_mid(self) -> None:
         validator = _validator("Fill")

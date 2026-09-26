@@ -94,12 +94,12 @@
         "decision": {"$ref": "#/$defs/Decision"},
         "risk_capital": {"type": "number", "minimum": 0},
         "final_fraction": {"type": "number", "minimum": 0},
-        "quantity": {"type": "number", "minimum": 0},
+        "quantity": {"type": "string", "pattern": "^(?:0|[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?:[eE][+-]?[0-9]+)?$"},
         "permitted": {"type": "boolean"},
         "reason": {"anyOf": [{"$ref": "#/$defs/NoTradeReason"}, {"type": "null"}]}
       },
       "allOf": [
-        {"if": {"properties": {"permitted": {"const": true}}, "required": ["permitted"]}, "then": {"properties": {"decision": {"const": "TRADE"}, "quantity": {"exclusiveMinimum": 0}, "reason": {"type": "null"}}}, "else": {"properties": {"decision": {"const": "NO_TRADE"}, "quantity": {"const": 0}, "reason": {"$ref": "#/$defs/NoTradeReason"}}}}
+        {"if": {"properties": {"permitted": {"const": true}}, "required": ["permitted"]}, "then": {"properties": {"decision": {"const": "TRADE"}, "quantity": {"pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?:[eE][+-]?[0-9]+)?$"}, "reason": {"type": "null"}}}, "else": {"properties": {"decision": {"const": "NO_TRADE"}, "quantity": {"const": "0"}, "reason": {"$ref": "#/$defs/NoTradeReason"}}}}
       ]
     },
     "Fill": {

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from decimal import Decimal
 from math import isfinite
 from typing import Literal
 
@@ -52,7 +53,7 @@ class RiskDecision:
     candidate_id: str
     risk_capital: float
     final_fraction: float
-    quantity: float
+    quantity: Decimal
     permitted: bool
     reason: NoTradeReason | None = None
 
@@ -62,12 +63,29 @@ class RiskDecision:
         for name, value in (
             ("risk_capital", self.risk_capital),
             ("final_fraction", self.final_fraction),
-            ("quantity", self.quantity),
         ):
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ValueError(f"{name} must be a numeric value")
             if not isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be finite and nonnegative")
+        quantity = self.quantity
+        if isinstance(quantity, bool):
+            raise ValueError("quantity must be a finite nonnegative decimal")
+        if isinstance(quantity, Decimal):
+            exact_quantity = quantity
+        elif isinstance(quantity, int):
+            exact_quantity = Decimal(quantity)
+        elif isinstance(quantity, float) and isfinite(quantity):
+            # Preserve the historical constructor convention for direct float
+            # inputs. Risk Authority passes its exact Decimal without conversion.
+            exact_quantity = Decimal(str(quantity))
+        else:
+            raise ValueError("quantity must be a finite nonnegative decimal")
+        if not exact_quantity.is_finite() or exact_quantity < 0:
+            raise ValueError("quantity must be a finite nonnegative decimal")
+        if exact_quantity.is_zero():
+            exact_quantity = Decimal(0)
+        object.__setattr__(self, "quantity", exact_quantity)
         if not isinstance(self.permitted, bool):
             raise ValueError("permitted must be a bool")
         if self.reason is not None and not isinstance(self.reason, NoTradeReason):
@@ -89,7 +107,9 @@ class RiskDecision:
             "decision": self.decision.value,
             "risk_capital": self.risk_capital,
             "final_fraction": self.final_fraction,
-            "quantity": self.quantity,
+            # JSON has no exact Decimal number type. Preserve the authorized
+            # value as decimal text rather than introducing binary float error.
+            "quantity": str(self.quantity),
             "permitted": self.permitted,
             "reason": self.reason.value if self.reason is not None else None,
         }

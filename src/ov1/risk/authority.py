@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
-from math import isfinite, nextafter
+from math import isfinite
 
 from ov1.domain.enums import (
     CapabilityState,
@@ -23,8 +23,8 @@ from ov1.domain.enums import (
 from ov1.domain.models import RiskDecision, has_identifier_content
 
 # These are computational representation limits, not financial limits. They keep
-# conversion and exact rational products bounded, and keep RiskDecision's public
-# JSON-number fields finite and nonzero for positive inputs.
+# conversion and exact rational products bounded, and keep reported risk fields
+# within the finite float64 range. RiskDecision quantity remains an exact Decimal.
 MAX_COEFFICIENT_DIGITS = 256
 MAX_ABS_DECIMAL_EXPONENT = 1_000
 MAX_ADJUSTED_DECIMAL_EXPONENT = 307
@@ -90,21 +90,13 @@ def _decimal_product(left: Decimal, right: Decimal) -> Decimal:
 
 
 def _reporting_float(value: object) -> float:
-    """Convert validated-range input for RiskDecision's existing JSON contract."""
+    """Convert validated-range risk metadata for the reporting fields."""
     try:
         number = _as_decimal(value)
         result = float(number)
     except (_NumericInputError, OverflowError, ValueError):
         return 0.0
     return result if isfinite(result) and not _is_negative(number) else 0.0
-
-
-def _approved_quantity_float(quantity: Decimal) -> float:
-    """Encode a permitted quantity without rounding the serialized size upward."""
-    result = float(quantity)
-    if Decimal(str(result)) > quantity:
-        result = nextafter(result, 0.0)
-    return result
 
 
 @dataclass(frozen=True)
@@ -150,6 +142,8 @@ class RiskAssessment:
         )
 
     def to_dict(self) -> dict[str, object]:
+        """Return display-only reporting values, never an authorization payload."""
+
         def value(item: object) -> object:
             return item.value if isinstance(item, StrEnum) else item
 
@@ -189,7 +183,7 @@ def _reject(assessment: RiskAssessment, reason: NoTradeReason) -> RiskDecision:
         candidate_id=candidate_id,
         risk_capital=_reporting_float(assessment.risk_capital),
         final_fraction=_reporting_float(assessment.final_fraction),
-        quantity=0.0,
+        quantity=Decimal(0),
         permitted=False,
         reason=reason,
     )
@@ -330,7 +324,7 @@ def evaluate_new_risk(assessment: RiskAssessment) -> RiskDecision:
         candidate_id=assessment.candidate_id,
         risk_capital=float(risk_capital),
         final_fraction=float(final_fraction),
-        quantity=_approved_quantity_float(quantity),
+        quantity=quantity,
         permitted=True,
         reason=None,
     )
