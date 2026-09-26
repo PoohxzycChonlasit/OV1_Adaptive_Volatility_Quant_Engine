@@ -1,20 +1,39 @@
 # Current Handoff
 
-## Current state
+## Task / verdict
 
-OV1 now has an independent Git repository and a frozen central domain contract set for runtime, evidence, capital, capability, strategy, no-trade reasons, model/data validity, order intents, fills, risk decisions, and promotion state. The implementation commit is `c603cdbe6216ad83b2f122829df5b6b62fd05747`. Volume I and Volume II root documents were byte-verified against their `docs/canonical/` copies. The codebase contains mathematical/safety primitives and a read-only public Deribit HTTP client. Live execution is absent by design. See `evidence/OV1-000A-R1_EVIDENCE_RECEIPT.json` for hashes, commands, checks, and parent-repository proof.
+`OV1-000A-R2_AUDIT_FINDINGS_CLOSURE` — `PASS_WITH_BLOCKERS`: the bounded repair checks pass; independent audit is still required. Current status is `OV1-000A_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT`.
 
-## Next recommended bounded task
+## What actually changed
 
-`OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK`
+- Added deterministic manifest generation and verification over an explicitly documented Git-index scope, with exclusions and discrepancy reporting.
+- Risk authority now computes `risk_capital × final_fraction` and `quantity × realistic_loss_per_unit` using `Decimal` arithmetic, failing closed for zero/missing budgets, invalid unit loss, and exceeded budget.
+- Fill records now require typed executable price provenance with source kind, observation time, and reference; marks/mids do not qualify.
+- Central schemas now reject whitespace-only identifiers and match the Python contracts.
+- Added focused regression coverage. The R1 receipt remains unchanged; R2 records its corrected manifest and commit semantics.
 
-Freeze Deribit BTC option market, account, fee, instrument, and settlement facts from versioned primary sources. Keep the collector read-only and do not add private API calls or live execution.
+## Evidence / commands run
 
-## Required verification
+See `evidence/OV1-000A-R2_EVIDENCE_RECEIPT.json` for the starting state, implementation commit, receipt parent, exact verification commands and results, manifest report, adversarial checks, and security/live-safety disposition.
 
-- capture source URLs, retrieval timestamps, hashes, and effective dates;
-- distinguish documented exchange facts from empirical OV1 assumptions;
-- preserve live gate false and owner authorization absent;
-- no private API or order placement.
+## Files changed
 
-Use `.ai/prompts/HANDOFF_TEMPLATE.md` after completing work.
+The R2 receipt lists the complete changed-file set. The manifest policy is documented in `AI_HARNESS.md` and implemented by `tools/ai_harness/manifest.py`.
+
+## Runtime/live state
+
+Live trading remains OFF; owner live authorization is absent; Deribit environment remains test; private/order execution remains unimplemented. This repair did not add an execution route.
+
+## Known limitations / blockers
+
+- OV1-000A is not independently verified closed yet.
+- No empirical loss-per-unit calibration, executable fill simulator, validated strategy, or market/account truth pack was added.
+- Live eligibility remains blocked.
+
+## Exact next bounded task
+
+`OV1-000A-INDEPENDENT-AUDIT-002` — independently verify the five findings, R2 receipt, manifest contract, risk-budget enforcement, provenance parity, test results, and unchanged live-safety boundary. After that, resume the planned OV1-000B truth-pack task.
+
+## Clean-tree / commit state
+
+The repair implementation and its R2 evidence receipt are committed on `task/ov1-000a-repository-contract-freeze`; the final worktree is clean. The implementation commit and receipt parent are recorded separately in the R2 receipt. No push was performed.

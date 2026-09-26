@@ -25,7 +25,7 @@
     },
     "NoTradeReason": {
       "type": "string",
-      "enum": ["NO_EDGE", "EDGE_TOO_SMALL", "CAPITAL_INFEASIBLE", "MIN_SIZE_INFEASIBLE", "LIQUIDITY_INFEASIBLE", "EXECUTION_TOO_EXPENSIVE", "MODEL_UNCERTAIN", "MODEL_INVALID", "SURFACE_INVALID", "DATA_STALE", "DATA_INCOMPLETE", "DATA_INVALID", "EVENT_AMBIGUOUS", "PORTFOLIO_LIMIT", "CORRELATION_LIMIT", "DRAWDOWN_LOCK", "TREASURY_LIMIT", "HEDGE_RESERVE_INSUFFICIENT", "SETTLEMENT_WINDOW", "RUNTIME_DEGRADED", "VENUE_UNAVAILABLE", "EVIDENCE_TIER_INSUFFICIENT", "STRATEGY_DISABLED", "OWNER_HALT", "UNKNOWN_STATE", "INCONSISTENT_STATE", "FINAL_QUANTITY_NONPOSITIVE", "CAPABILITY_INSUFFICIENT", "OWNER_AUTHORIZATION_ABSENT", "LIVE_FORBIDDEN", "NAKED_SHORT_PROHIBITED", "PROHIBITED_BEHAVIOR", "LLM_AUTHORITY_FORBIDDEN", "LIVE_EXECUTION_NOT_IMPLEMENTED"]
+      "enum": ["NO_EDGE", "EDGE_TOO_SMALL", "CAPITAL_INFEASIBLE", "MIN_SIZE_INFEASIBLE", "LIQUIDITY_INFEASIBLE", "EXECUTION_TOO_EXPENSIVE", "MODEL_UNCERTAIN", "MODEL_INVALID", "SURFACE_INVALID", "DATA_STALE", "DATA_INCOMPLETE", "DATA_INVALID", "EVENT_AMBIGUOUS", "PORTFOLIO_LIMIT", "CORRELATION_LIMIT", "DRAWDOWN_LOCK", "TREASURY_LIMIT", "HEDGE_RESERVE_INSUFFICIENT", "SETTLEMENT_WINDOW", "RUNTIME_DEGRADED", "VENUE_UNAVAILABLE", "EVIDENCE_TIER_INSUFFICIENT", "STRATEGY_DISABLED", "OWNER_HALT", "UNKNOWN_STATE", "INCONSISTENT_STATE", "FINAL_QUANTITY_NONPOSITIVE", "NO_RISK_BUDGET", "INVALID_LOSS_PER_UNIT", "RISK_BUDGET_EXCEEDED", "CAPABILITY_INSUFFICIENT", "OWNER_AUTHORIZATION_ABSENT", "LIVE_FORBIDDEN", "NAKED_SHORT_PROHIBITED", "PROHIBITED_BEHAVIOR", "LLM_AUTHORITY_FORBIDDEN", "LIVE_EXECUTION_NOT_IMPLEMENTED"]
     },
     "ModelValidity": {
       "type": "string",
@@ -67,14 +67,18 @@
       "type": "string",
       "enum": ["EXCHANGE_EXECUTION_REPORT", "SIMULATED_EXECUTION"]
     },
+    "FillPriceSourceKind": {
+      "type": "string",
+      "enum": ["EXCHANGE_EXECUTION_REPORT", "SIMULATED_EXECUTABLE_BOOK"]
+    },
     "OrderIntent": {
       "type": "object",
       "additionalProperties": false,
       "required": ["intent_id", "strategy_id", "instrument", "side", "quantity", "mode", "created_at"],
       "properties": {
-        "intent_id": {"type": "string", "minLength": 1},
-        "strategy_id": {"type": "string", "minLength": 1},
-        "instrument": {"type": "string", "minLength": 1},
+        "intent_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "strategy_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "instrument": {"type": "string", "minLength": 1, "pattern": "\\S"},
         "side": {"$ref": "#/$defs/OrderSide"},
         "quantity": {"type": "number", "exclusiveMinimum": 0},
         "mode": {"$ref": "#/$defs/OrderMode"},
@@ -86,7 +90,7 @@
       "additionalProperties": false,
       "required": ["candidate_id", "decision", "risk_capital", "final_fraction", "quantity", "permitted", "reason"],
       "properties": {
-        "candidate_id": {"type": "string", "minLength": 1},
+        "candidate_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
         "decision": {"$ref": "#/$defs/Decision"},
         "risk_capital": {"type": "number", "minimum": 0},
         "final_fraction": {"type": "number", "minimum": 0},
@@ -101,24 +105,40 @@
     "Fill": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["fill_id", "intent_id", "quantity", "price", "timestamp", "evidence_kind"],
+      "required": ["fill_id", "intent_id", "quantity", "price", "timestamp", "evidence_kind", "price_source"],
       "properties": {
-        "fill_id": {"type": "string", "minLength": 1},
-        "intent_id": {"type": "string", "minLength": 1},
+        "fill_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "intent_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
         "quantity": {"type": "number", "exclusiveMinimum": 0},
         "price": {"type": "number", "exclusiveMinimum": 0},
         "timestamp": {"type": "string", "format": "date-time", "pattern": "(?:Z|\\+00:00)$"},
-        "evidence_kind": {"$ref": "#/$defs/FillEvidenceKind"}
+        "evidence_kind": {"$ref": "#/$defs/FillEvidenceKind"},
+        "price_source": {"$ref": "#/$defs/FillPriceSource"}
+      },
+      "allOf": [
+        {"if": {"properties": {"evidence_kind": {"const": "EXCHANGE_EXECUTION_REPORT"}}, "required": ["evidence_kind"]}, "then": {"properties": {"price_source": {"properties": {"source_kind": {"const": "EXCHANGE_EXECUTION_REPORT"}}}}}},
+        {"if": {"properties": {"evidence_kind": {"const": "SIMULATED_EXECUTION"}}, "required": ["evidence_kind"]}, "then": {"properties": {"price_source": {"properties": {"source_kind": {"const": "SIMULATED_EXECUTABLE_BOOK"}}}}}}
+      ]
+    },
+    "FillPriceSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_kind", "observed_at", "reference"],
+      "properties": {
+        "source_kind": {"$ref": "#/$defs/FillPriceSourceKind"},
+        "observed_at": {"type": "string", "format": "date-time", "pattern": "(?:Z|\\+00:00)$"},
+        "reference": {"type": "string", "minLength": 1, "pattern": "\\S"}
       }
     },
     "RiskAssessment": {
       "type": "object",
-      "required": ["candidate_id", "risk_capital", "final_fraction", "quantity", "runtime_state", "data_validity", "model_validity", "capital_tier", "capability_state", "evidence_tier", "live_promotion_state", "mode"],
+      "required": ["candidate_id", "risk_capital", "final_fraction", "quantity", "realistic_loss_per_unit", "runtime_state", "data_validity", "model_validity", "capital_tier", "capability_state", "evidence_tier", "live_promotion_state", "mode"],
       "properties": {
-        "candidate_id": {"type": "string", "minLength": 1},
+        "candidate_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
         "risk_capital": {"type": "number", "minimum": 0},
         "final_fraction": {"type": "number", "minimum": 0},
         "quantity": {"type": "number"},
+        "realistic_loss_per_unit": {"type": ["number", "null"], "minimum": 0},
         "runtime_state": {"$ref": "#/$defs/RuntimeState"},
         "data_validity": {"$ref": "#/$defs/DataValidity"},
         "model_validity": {"$ref": "#/$defs/ModelValidity"},

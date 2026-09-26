@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from math import isfinite
 
@@ -46,11 +47,38 @@ class RiskAssessment:
     evidence_tier: EvidenceTier | str
     live_promotion_state: LivePromotionState | str
     mode: OrderMode | str
+    realistic_loss_per_unit: Decimal | float | int | None = None
     position_structure: PositionStructure | str = PositionStructure.LONG_PREMIUM
     behavior: RiskBehavior | str = RiskBehavior.STANDARD
     decision_authority: DecisionAuthority | str = DecisionAuthority.DETERMINISTIC
     live_trading_enabled: bool = False
     owner_live_authorized: bool = False
+
+    def __post_init__(self) -> None:
+        loss = self.realistic_loss_per_unit
+        if loss is None:
+            return
+        if isinstance(loss, bool) or not isinstance(loss, (Decimal, int, float)):
+            raise ValueError("realistic_loss_per_unit must be a finite nonnegative number")
+        try:
+            decimal_loss = loss if isinstance(loss, Decimal) else Decimal(str(loss))
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError("realistic_loss_per_unit must be a finite nonnegative number") from exc
+        if not decimal_loss.is_finite() or decimal_loss < 0:
+            raise ValueError("realistic_loss_per_unit must be a finite nonnegative number")
+        object.__setattr__(self, "realistic_loss_per_unit", decimal_loss)
+
+    @property
+    def authorized_risk_budget(self) -> Decimal:
+        """Exact decimal product risk_capital × final_fraction."""
+        return Decimal(str(self.risk_capital)) * Decimal(str(self.final_fraction))
+
+    @property
+    def required_risk(self) -> Decimal | None:
+        """Exact decimal product quantity × realistic loss per unit."""
+        if self.realistic_loss_per_unit is None:
+            return None
+        return Decimal(str(self.quantity)) * Decimal(str(self.realistic_loss_per_unit))
 
     def to_dict(self) -> dict[str, object]:
         def value(item: object) -> object:
@@ -61,6 +89,11 @@ class RiskAssessment:
             "risk_capital": self.risk_capital,
             "final_fraction": self.final_fraction,
             "quantity": self.quantity,
+            "realistic_loss_per_unit": (
+                float(self.realistic_loss_per_unit)
+                if self.realistic_loss_per_unit is not None
+                else None
+            ),
             "runtime_state": value(self.runtime_state),
             "data_validity": value(self.data_validity),
             "model_validity": value(self.model_validity),
@@ -180,6 +213,19 @@ def evaluate_new_risk(assessment: RiskAssessment) -> RiskDecision:
         ):
             return _reject(assessment, NoTradeReason.INCONSISTENT_STATE)
         return _reject(assessment, NoTradeReason.FINAL_QUANTITY_NONPOSITIVE)
+    if assessment.risk_capital == 0 or assessment.final_fraction == 0:
+        return _reject(assessment, NoTradeReason.NO_RISK_BUDGET)
+    loss_per_unit = assessment.realistic_loss_per_unit
+    if not isinstance(loss_per_unit, Decimal) or loss_per_unit <= 0:
+        return _reject(assessment, NoTradeReason.INVALID_LOSS_PER_UNIT)
+    authorized_budget = assessment.authorized_risk_budget
+    required_risk = assessment.required_risk
+    if authorized_budget <= 0:
+        return _reject(assessment, NoTradeReason.NO_RISK_BUDGET)
+    if required_risk is None:
+        return _reject(assessment, NoTradeReason.INVALID_LOSS_PER_UNIT)
+    if required_risk > authorized_budget:
+        return _reject(assessment, NoTradeReason.RISK_BUDGET_EXCEEDED)
     if structure in {
         PositionStructure.NAKED_SHORT_CALL,
         PositionStructure.NAKED_SHORT_PUT,

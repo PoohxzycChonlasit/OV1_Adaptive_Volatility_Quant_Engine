@@ -8,6 +8,7 @@ from typing import Literal
 from ov1.domain.enums import (
     Decision,
     FillEvidenceKind,
+    FillPriceSourceKind,
     NoTradeReason,
     OrderMode,
     OrderSide,
@@ -143,6 +144,7 @@ class Fill:
     price: float
     timestamp: datetime
     evidence_kind: FillEvidenceKind
+    price_source: FillPriceSource
 
     def __post_init__(self) -> None:
         if not self.fill_id.strip() or not self.intent_id.strip():
@@ -173,6 +175,18 @@ class Fill:
                 object.__setattr__(self, "evidence_kind", FillEvidenceKind(self.evidence_kind))
             except (TypeError, ValueError) as exc:
                 raise ValueError("fills require exchange or simulated execution evidence") from exc
+        if not isinstance(self.price_source, FillPriceSource):
+            raise ValueError("fills require typed price-source provenance")
+        expected_source = {
+            FillEvidenceKind.EXCHANGE_EXECUTION_REPORT: (
+                FillPriceSourceKind.EXCHANGE_EXECUTION_REPORT
+            ),
+            FillEvidenceKind.SIMULATED_EXECUTION: FillPriceSourceKind.SIMULATED_EXECUTABLE_BOOK,
+        }[self.evidence_kind]
+        if self.price_source.source_kind is not expected_source:
+            raise ValueError("fill price-source kind must match executable evidence")
+        if self.price_source.observed_at > self.timestamp:
+            raise ValueError("fill price-source timestamp cannot be later than the fill")
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -182,4 +196,35 @@ class Fill:
             "price": self.price,
             "timestamp": self.timestamp.astimezone(UTC).isoformat(),
             "evidence_kind": self.evidence_kind.value,
+            "price_source": self.price_source.to_dict(),
+        }
+
+
+@dataclass(frozen=True)
+class FillPriceSource:
+    """Typed reference to the executable observation supporting a fill price."""
+
+    source_kind: FillPriceSourceKind
+    observed_at: datetime
+    reference: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.source_kind, FillPriceSourceKind):
+            try:
+                object.__setattr__(self, "source_kind", FillPriceSourceKind(self.source_kind))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("price source must identify an executable source kind") from exc
+        if not isinstance(self.observed_at, datetime):
+            raise ValueError("price-source observed_at must be a datetime")
+        offset = self.observed_at.utcoffset()
+        if self.observed_at.tzinfo is None or offset is None or offset.total_seconds() != 0:
+            raise ValueError("price-source observed_at must be timezone-aware UTC")
+        if not isinstance(self.reference, str) or not self.reference.strip():
+            raise ValueError("price-source reference must not be empty")
+
+    def to_dict(self) -> dict[str, str]:
+        return {
+            "source_kind": self.source_kind.value,
+            "observed_at": self.observed_at.astimezone(UTC).isoformat(),
+            "reference": self.reference,
         }

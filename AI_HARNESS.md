@@ -71,3 +71,14 @@ python tools/ai_harness/build_context_pack.py
 ```
 
 The pack intentionally summarizes references; canonical source files remain authoritative.
+
+## Integrity manifest
+
+`MANIFEST_SHA256.json` covers files in the Git index, hashing their current worktree bytes. Stage new repository files before generating or verifying it; the verifier reports non-ignored untracked files so they cannot be omitted silently. It reports expected files, missing manifest entries, unexpected entries, missing worktree files, and SHA-256 mismatches.
+
+The scope excludes the manifest itself, local `.env` files except `.env.example`, `.ai/generated/` context, virtual environments, caches, build outputs, and `evidence/*_EVIDENCE_RECEIPT.json`. Receipts report the manifest result, so excluding all receipt JSON avoids a circular hash dependency. Other tracked docs and evidence artifacts, including the canonical owner documents and parent status snapshot, are included.
+
+```powershell
+python tools/ai_harness/manifest.py generate
+python tools/ai_harness/manifest.py verify
+```
