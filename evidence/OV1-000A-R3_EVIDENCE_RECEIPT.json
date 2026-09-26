@@ -1,0 +1,331 @@
+{
+  "task_id": "OV1-000A-R3_EXACT_RISK_ARITHMETIC_AND_INPUT_RANGE_CLOSURE",
+  "mode": "COMPLETE_BOUNDED_REPAIR",
+  "verdict": "PASS",
+  "summary": "Bounded R3 repair and local verification passed. OV1-000A still awaits Independent Audit 003; this receipt does not claim independent closure.",
+  "generated_at_utc": "2026-09-26T15:06:26.305Z",
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000a-repository-contract-freeze",
+  "previous_audit": {
+    "task_id": "OV1-000A-INDEPENDENT-AUDIT-002",
+    "verdict": "FAIL",
+    "r1_receipt": "evidence/OV1-000A-R1_EVIDENCE_RECEIPT.json",
+    "r1_sha256": "9b461228eee1e35c2acbe1c43a5d00f3cf325aaf68f2b500a95d6ef5f573c716",
+    "r2_receipt": "evidence/OV1-000A-R2_EVIDENCE_RECEIPT.json",
+    "r2_sha256": "0042f145230266152bc12f7a804d8b3b9046fd7baafcd1feb4178f804327a837",
+    "historical_receipts_modified": false,
+    "supersession": "R3 supersedes inaccurate material risk-arithmetic claims in R2. R1 and R2 remain unchanged."
+  },
+  "starting_head": "a9e38d3148523cd1f87f07babf13279bb4b1b9d2",
+  "head_at_receipt_generation": "17304d77b9277da530928e33bc367dd07a23f4ff",
+  "implementation_commit": {
+    "hash": "17304d77b9277da530928e33bc367dd07a23f4ff",
+    "message": "fix: make OV1 risk authorization exact and fail closed"
+  },
+  "receipt_parent": "17304d77b9277da530928e33bc367dd07a23f4ff",
+  "commit_semantics": {
+    "receipt_parent_meaning": "HEAD immediately before the separate receipt-only follow-up commit.",
+    "head_at_receipt_generation_meaning": "Implementation commit HEAD at generation time.",
+    "ending_head": "Omitted to avoid self-reference or conflating implementation and receipt commits.",
+    "receipt_followup_contains": [
+      "evidence/OV1-000A-R3_EVIDENCE_RECEIPT.json"
+    ],
+    "push_performed": false
+  },
+  "audit_002_reproduction": {
+    "precision_rounding": "At Decimal precision 28, budget 1 and required risk 1.0000000000000000000000000001 rounded to equality and the old path permitted.",
+    "underflow": "The old small-positive product class using quantity 5e-324 and loss 1e-999999 became zero and was permitted.",
+    "extreme_integer": "The old risk_capital=10**1000 case raised OverflowError instead of returning NO_TRADE."
+  },
+  "numeric_design": {
+    "accepted_input_types": [
+      "Decimal",
+      "int",
+      "float"
+    ],
+    "float_interpretation": "Finite float inputs are parsed from Decimal(str(value)).",
+    "authorization": "Convert validated finite Decimals to Fraction and compare exact rational products: capital × fraction versus quantity × realistic loss. Fraction conversion, multiplication, and comparison are independent of Decimal context and do not round or underflow.",
+    "exact_decimal_properties": "RiskAssessment public product properties construct coefficient/exponent tuples, not context-sensitive Decimal products.",
+    "output_encoding": "RiskDecision quantity remains a float; if nearest float exceeds exact requested quantity, nextafter steps it down. Output conversion does not participate in authorization."
+  },
+  "supported_numeric_domain": {
+    "max_significant_digits": 256,
+    "max_abs_decimal_exponent": 1000,
+    "adjusted_exponent_range_inclusive": [
+      -307,
+      307
+    ],
+    "integer_bit_length_precheck": 852,
+    "boolean_or_string_inputs": "Rejected; malformed inputs yield INVALID_NUMERIC_INPUT.",
+    "nonfinite_inputs": "NaN, sNaN, and ±Infinity yield NONFINITE_NUMERIC_INPUT.",
+    "unsupported_range": "NUMERIC_RANGE_EXCEEDED, NO_TRADE, quantity 0.",
+    "rationale": "Computational representation/resource bounds only; no economic or bankroll calibration."
+  },
+  "ambient_context_invariance": {
+    "result": "PASS",
+    "precisions": [
+      6,
+      10,
+      28,
+      50,
+      100
+    ],
+    "rounding_modes": [
+      "ROUND_DOWN",
+      "ROUND_UP",
+      "ROUND_HALF_EVEN",
+      "ROUND_FLOOR",
+      "ROUND_CEILING"
+    ],
+    "traps": [
+      "Inexact",
+      "Rounded",
+      "Underflow",
+      "Overflow",
+      "InvalidOperation"
+    ],
+    "outcome": "Over-budget remains rejected and equality/under-budget remains numerically eligible in all contexts."
+  },
+  "risk_arithmetic_results": {
+    "audit_precision_input": {
+      "capital": "100",
+      "fraction": "0.01",
+      "quantity": "1",
+      "loss_per_unit": "1.0000000000000000000000000001",
+      "exact_budget": "1",
+      "exact_required_risk": "1.0000000000000000000000000001",
+      "outcome": "RISK_BUDGET_EXCEEDED; permitted=false; quantity=0 in five precision/rounding configurations."
+    },
+    "supported_tiny_product": "1e-300 × 1e-300 = 1e-600 remains mathematically positive and exact.",
+    "unsupported_1e_minus_999999": "NUMERIC_RANGE_EXCEEDED; NO_TRADE; quantity=0.",
+    "extreme_inputs": [
+      "10**1000",
+      "1e999999",
+      "1e-999999"
+    ],
+    "boundary_property_matrix": "21 scale pairs × equality/below/one-decimal-unit-in-last-place excess = 63 assertions; PASS.",
+    "prohibited_or_malformed": [
+      "NaN",
+      "sNaN",
+      "±Infinity",
+      "malformed string",
+      "bool",
+      "negative prohibited values",
+      "zero prohibited values"
+    ],
+    "result": "PASS; no tested input leaked Decimal arithmetic or overflow exceptions."
+  },
+  "unicode_identifier_parity": {
+    "rule": "Identifiers contain at least one character outside the frozen Python 3.12 str.strip whitespace set.",
+    "set_size": 29,
+    "tested": [
+      "empty",
+      "ASCII whitespace",
+      "U+001C",
+      "U+001D",
+      "U+001E",
+      "U+001F",
+      "U+0085",
+      "valid ASCII and Unicode"
+    ],
+    "result": "PASS; Python and JSON Schema agree."
+  },
+  "schema_and_fill_validation": {
+    "dev_dependency": "jsonschema>=4.23,<5; no runtime dependency added.",
+    "installed_version": "4.26.0",
+    "validator": "Draft202012Validator and FormatChecker",
+    "schema_documents_checked": 5,
+    "schema_test_cases": [
+      "valid/invalid OrderIntent, whitespace identifiers, required fields",
+      "valid/invalid RiskDecision, whitespace identifiers, required fields",
+      "valid Fill provenance; required provenance; MARK/MID evidence/source rejected",
+      "schema-valid future source timestamp is rejected by Python Fill model"
+    ],
+    "boundary": "JSON Schema checks structural shape; Python enforces source_observed_at <= fill timestamp.",
+    "result": "PASS"
+  },
+  "r2_9_vs_11_count_discrepancy": {
+    "disposition": "Historical R2 retained unchanged.",
+    "r3_resolution": "R3 uses the five individually named direct checks below; the count equals the list length."
+  },
+  "direct_adversarial_checks": [
+    {
+      "id": "R3-DIRECT-01",
+      "name": "Audit-002 precision reproducer and context invariance",
+      "result": "PASS; excess rejects and equality permits across five contexts."
+    },
+    {
+      "id": "R3-DIRECT-02",
+      "name": "Supported tiny positive exact product",
+      "result": "PASS; 1e-300 remains positive and is compared exactly."
+    },
+    {
+      "id": "R3-DIRECT-03",
+      "name": "Extreme finite Decimal and huge integer",
+      "result": "PASS; 1e999999, 1e-999999, and 10**1000 return range rejection and zero quantity."
+    },
+    {
+      "id": "R3-DIRECT-04",
+      "name": "Exact equality and smallest represented excess",
+      "result": "PASS; equality passes numeric gate; excess rejects."
+    },
+    {
+      "id": "R3-DIRECT-05",
+      "name": "Nonfinite and malformed values",
+      "result": "PASS; NaN, sNaN, ±Infinity, string, and bool reject centrally."
+    }
+  ],
+  "verification_results": {
+    "preflight": "PASS",
+    "pytest": "PASS; 42 passed",
+    "unittest": "PASS; 42 tests",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS; 118 files",
+    "mypy": "PASS; 55 source files",
+    "pip_check": "PASS",
+    "yaml_roundtrip": "PASS; 12 files",
+    "draft_2020_12": "PASS; five schema docs and six executable schema tests",
+    "manifest": "PASS; 156 entries; zero missing, unexpected, missing-file, mismatch, or relevant-untracked entries",
+    "git_diff_check": "PASS",
+    "staged_secret_scan": "PASS; 14 implementation paths, no credential/private-key patterns; values not emitted",
+    "historical_receipts": "PASS; R1/R2 byte-for-byte unchanged from starting HEAD"
+  },
+  "receipt_validation": {
+    "result": "PASS",
+    "validator": "Draft202012Validator",
+    "schema": ".ai/harness/evidence_receipt.schema.json",
+    "historical_receipt_hashes_recomputed": true
+  },
+  "live_safety": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "promotion_receipt_present": false,
+    "credentials_present": false,
+    "live_adapter": "Unconditional RuntimeError stub remains.",
+    "public_client": "Only public/* methods are permitted.",
+    "live_test_or_order_run": false,
+    "env_and_venv_ignored": true
+  },
+  "parent_repository_isolation": {
+    "root": "F:/quant",
+    "head": "ec6a9a665ebc1993ea3ecd75b6f84cb5006ba071",
+    "porcelain_v1_line_count": 179,
+    "porcelain_v1_sha256": "13be9d5d1b06309e1b1d3ff8ab6df2a7252b03b20c5e127f1c635062fbca2814",
+    "matches_preserved_snapshot": true,
+    "modified_or_staged": false
+  },
+  "canonical_document_hashes": {
+    "volume_i_source_and_copy_sha256": "a1c5d3d2003c3b4de560e778a6e67413ae2ab481fcbdecd7f5566c16ab89a1e1",
+    "volume_ii_source_and_copy_sha256": "64c5a745872bd2630befb8bd504126b8fd63384b6d676a2492281b4edb56288a",
+    "byte_identical": true
+  },
+  "versions": {
+    "python": "3.12.10",
+    "pytest": "8.4.2",
+    "ruff": "0.16.9",
+    "mypy": "1.20.2",
+    "pip": "25.0.1",
+    "jsonschema": "4.26.0"
+  },
+  "files_changed": [
+    "AI_HARNESS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "pyproject.toml",
+    "requirements-dev.txt",
+    "schemas/domain_contracts.schema.json",
+    "src/ov1/domain/enums.py",
+    "src/ov1/domain/models.py",
+    "src/ov1/risk/authority.py",
+    "tests/__init__.py",
+    "tests/test_domain_contracts.py",
+    "tests/test_json_schema_validation.py",
+    "tests/test_risk_numeric_contract.py"
+  ],
+  "tests_added_or_extended": [
+    "exact risk arithmetic and computational range cases",
+    "ambient precision, rounding mode, Decimal arithmetic trap matrix",
+    "scaled exact boundary matrix and permitted quantity float-output bound",
+    "Unicode identifier Python/schema parity",
+    "Draft 2020-12 schema and instance validation",
+    "structural versus semantic Fill time validation",
+    "tests package marker enabling standard unittest discovery"
+  ],
+  "commands": [
+    ".\\.venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".\\.venv\\Scripts\\python.exe -B -m pytest -p no:cacheprovider",
+    ".\\.venv\\Scripts\\python.exe -B -m unittest discover",
+    ".\\.venv\\Scripts\\ruff.exe check . --no-cache",
+    ".\\.venv\\Scripts\\ruff.exe format --check . --no-cache",
+    ".\\.venv\\Scripts\\mypy.exe --no-incremental src tests",
+    ".\\.venv\\Scripts\\python.exe -m pip check",
+    "Local Python -B YAML safe_load/safe_dump/safe_load round-trip over repository YAML files",
+    ".\\.venv\\Scripts\\python.exe -B -m unittest tests.test_json_schema_validation -v",
+    "Local Draft202012Validator validation of R3 receipt against .ai/harness/evidence_receipt.schema.json",
+    ".\\.venv\\Scripts\\python.exe -B tools\\ai_harness\\manifest.py generate",
+    ".\\.venv\\Scripts\\python.exe -B tools\\ai_harness\\manifest.py verify",
+    "Independent direct adversarial script; five named R3-DIRECT checks",
+    "Read-only parent HEAD/status hash, canonical hashes, and R1/R2 unchanged checks",
+    "Settings.from_env live-safety assertions with credential values suppressed",
+    "git check-ignore -v .env .venv",
+    "Staged-path literal credential/private-key pattern scan",
+    "git diff --cached --check",
+    "git commit -m \"fix: make OV1 risk authorization exact and fail closed\""
+  ],
+  "artifacts": [
+    "AI_HARNESS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "pyproject.toml",
+    "requirements-dev.txt",
+    "schemas/domain_contracts.schema.json",
+    "src/ov1/domain/enums.py",
+    "src/ov1/domain/models.py",
+    "src/ov1/risk/authority.py",
+    "tests/test_domain_contracts.py",
+    "tests/test_json_schema_validation.py",
+    "tests/test_risk_numeric_contract.py",
+    "evidence/OV1-000A-R3_EVIDENCE_RECEIPT.json"
+  ],
+  "claims": [
+    {
+      "claim": "Risk authorization is exact and independent of ambient Decimal context.",
+      "evidence": "src/ov1/risk/authority.py; tests/test_risk_numeric_contract.py; R3-DIRECT-01."
+    },
+    {
+      "claim": "Supported tiny positive risk cannot underflow and exact over-budget risk is rejected.",
+      "evidence": "tests/test_risk_numeric_contract.py; R3-DIRECT-01 and R3-DIRECT-02."
+    },
+    {
+      "claim": "Out-of-range, malformed, and nonfinite inputs fail closed with zero quantity.",
+      "evidence": "central NoTradeReason enum; tests/test_risk_numeric_contract.py; R3-DIRECT-03 and R3-DIRECT-05."
+    },
+    {
+      "claim": "Python and Draft 2020-12 schema identifier whitespace rules agree.",
+      "evidence": "src/ov1/domain/models.py; schemas/domain_contracts.schema.json; tests/test_json_schema_validation.py."
+    },
+    {
+      "claim": "Schema validation is structural; Python enforces Fill source timestamp ordering.",
+      "evidence": "AI_HARNESS.md; tests/test_json_schema_validation.py."
+    },
+    {
+      "claim": "Local test/tooling, manifest, live-safety, and parent-isolation checks passed.",
+      "evidence": "verification_results; manifest; live_safety; parent_repository_isolation."
+    },
+    {
+      "claim": "R3 supersedes R2's inaccurate risk-arithmetic claims without rewriting R1/R2.",
+      "evidence": "previous_audit; starting-HEAD byte comparisons."
+    }
+  ],
+  "p0": "None identified.",
+  "remaining_blockers": [
+    "Independent Audit 003 must verify R3 before OV1-000A is declared closed.",
+    "Live eligibility remains blocked; no private executor or owner live authorization exists."
+  ],
+  "project_status_id": "OV1-000A_R3_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003",
+  "next_critical_path_task": "OV1-000A-INDEPENDENT-AUDIT-003",
+  "final_verdict": "PASS"
+}
