@@ -1,0 +1,275 @@
+{
+  "task_id": "OV1-000C_RESEARCH_GOVERNANCE_AND_TRIAL_LEDGER",
+  "mode": "COMPLETE_GATE_IMPLEMENTATION",
+  "role": "PRIMARY_RESEARCH_GOVERNANCE_IMPLEMENTER",
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "starting_state": {
+    "starting_branch": "task/ov1-000b-deribit-truth-pack",
+    "starting_head": "dae552fdf38b6babbbfb6d0ed26e1ec9d26e2260",
+    "starting_worktree": "clean",
+    "audited_ov1_000b_head": "dae552fdf38b6babbbfb6d0ed26e1ec9d26e2260"
+  },
+  "ov1_000b_closure": {
+    "source_type": "OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT",
+    "audit_id": "OV1-000B-INDEPENDENT-AUDIT-003",
+    "audited_head": "dae552fdf38b6babbbfb6d0ed26e1ec9d26e2260",
+    "verdict": "PASS",
+    "p0_count": 0,
+    "p1_count": 0,
+    "required_repairs": [],
+    "closed_status": "OV1-000B_VERIFIED_CLOSED",
+    "next_task": "OV1-000C_RESEARCH_GOVERNANCE_AND_TRIAL_LEDGER",
+    "closure_commit": "5715b639c11d13bdabc9f2172839096434da7aaa",
+    "independent_audit_generated_by_repository": false
+  },
+  "main_integration": {
+    "method": "git merge --ff-only task/ov1-000b-deribit-truth-pack",
+    "result": "PASS_FAST_FORWARD",
+    "main_head_after_integration": "5715b639c11d13bdabc9f2172839096434da7aaa",
+    "merge_commit_created": false,
+    "ov1_000c_branch": "task/ov1-000c-research-governance",
+    "ov1_000c_branch_base": "5715b639c11d13bdabc9f2172839096434da7aaa",
+    "outer_repository_modified": false,
+    "push_performed": false
+  },
+  "design": {
+    "objective": "Prevent unregistered, uncounted, mutable, contaminated, or irreproducible research results from influencing OV1 model or strategy selection before substantive research begins.",
+    "in_scope": [
+      "typed research governance contracts",
+      "preregistration and immutable plan versions",
+      "frozen search spaces and trial budgets",
+      "append-only local research ledger and replay",
+      "dataset and split identity",
+      "trial counting and multiple-testing lineage",
+      "locked-OOS access and contamination tracking",
+      "baseline and cost-model requirements",
+      "deterministic acceptance criteria and promotion gating",
+      "operator CLI, schemas, tests, documentation, and synthetic evidence"
+    ],
+    "out_of_scope_and_not_performed": [
+      "real market-data capture or BTC dataset creation",
+      "strategy optimization or backtesting",
+      "real DSR, PBO/CSCV, or other advanced multiple-testing mathematics",
+      "real cost/fill simulator",
+      "paper or shadow execution",
+      "private Deribit access, account mutation, or orders"
+    ],
+    "governance_schema_version": "ov1-research-governance-v1",
+    "ledger_format_version": "ov1-jsonl-hash-chain-v1"
+  },
+  "contracts_and_policies": {
+    "hypothesis_model": "Independent hypothesis identity, scientific/economic statement, mechanism, expected observable effect, falsification conditions, known failure modes, optional family/parent/references, UTC creation time, status, and HUMAN/AI/HUMAN_AI_COLLABORATIVE actor types. All actor types share identical counting rules.",
+    "preregistration_model": "Frozen, versioned experiment plan binds hypothesis, planned dataset specification, frozen split, parameter space, maximum attempts, baselines, cost policy, metrics, exact acceptance criteria, seed policy, intended stages, locked-OOS intent, code/config expectations, and multiplicity family. Changes create a new version or hypothesis; history is retained.",
+    "search_space_and_budget": "Typed fixed values, allowed values or closed ranges with optional conditions; maximum evaluations are explicit. Out-of-space candidates and over-budget attempts are preserved as governance rejections; no optimizer is implemented.",
+    "trial_count_policy": "OV1_ALL_INSPECTED_RESULTS_COUNT_V1. Every inspected material result counts, including negative, failed, abandoned, AI-selected, and rejected-candidate results. Technical failures are statistically excluded only with no observed/used material outcome plus recorded reason and technical evidence. Pre-result cancellations remain operationally recorded but are not statistical trials.",
+    "technical_failure_exclusion_policy": "NO_OUTCOME_PLUS_REASON_AND_TECHNICAL_EVIDENCE_V1",
+    "multiplicity_lineage": "Records trial family, multiple-testing family, sequence, plan/hypothesis, selection ancestry, searched parameters, result/metric history, and replay-derived family/global counts. DSR/PBO/CSCV values are not fabricated; future methods are explicitly unevaluated or required later.",
+    "dataset_spec_model": "Planned venue/product scope, instrument selection, UTC time range, causal timestamp requirements, raw source classes, normalization intent, and split intent; planned specifications cannot masquerade as materialized data or support promotion.",
+    "materialized_dataset_identity_model": "Content-addressed SHA-256 manifest binds dataset spec, schema version, source artifact identities and hashes, UTC bounds, partitions, and normalization/transformation versions. Identity is recomputed and immutable; only fake deterministic fixture artifacts were used.",
+    "dataset_immutability": "Trials bind an exact registered materialized dataset and split. Unregistered/substituted identities are rejected; changed source/schema/time/partition/transformation content requires a new identity.",
+    "split_model": "Content-addressed UTC split with causal chronological development, validation, and locked-OOS ranges, non-overlap checks, purge/embargo fields, unique OOS segment derived from its exact range, and optional walk-forward fold records.",
+    "oos_lock_policy": "Lock receipt binds hypothesis and plan version/hash, materialized dataset, split and exact segment, code commit, config hash, and UTC lock time; OOS results require a prior matching lock and revealed access.",
+    "oos_access_and_contamination_policy": "Every access records actor, purpose, code/config lineage, result/evidence reference, timestamp, and reveal state. Reveal is irreversible. Post-reveal design change contaminates the old context; overlapping revealed UTC ranges in the same venue/product scope cannot be relocked. A new untouched segment under a new plan is allowed.",
+    "baseline_policy": "Plans record required registered baseline identities; missing required comparisons block promotion. No baseline strategy is implemented.",
+    "cost_model_policy": "Economic/PnL/edge claims require a versioned cost-model reference; absent/unavailable cost blocks promotion. NOT_APPLICABLE is limited to explicitly non-economic work. No cost assumptions are invented.",
+    "acceptance_criteria_model": "Criteria are preregistered metric/operator/finite exact-decimal threshold/unit/scope records, frozen within a plan version, evaluated deterministically, and recomputed against persisted result metrics. Missing or failed required criteria block promotion.",
+    "research_stage_and_evidence_tier": "Typed research stages and canonical E0-E7 evidence taxonomy are represented. Research eligibility is limited to the next research gate and does not grant paper, shadow, live, or E2-E7 authority.",
+    "promotion_gate": "Returns typed fail-closed reasons for invalid ledger/lineage, missing or superseded preregistration, invalid or mismatched data/split, search/budget violations, missing baseline/cost/evidence, failed criteria, dirty/nonreproducible state, missing stages/OOS lock, or OOS contamination. Owner/AI recommendations cannot bypass it.",
+    "reproducibility_lineage": "Trial identity binds commit, branch, dirty state, config hash, dataset, split, plan hash, seed, runtime/software versions, and model/strategy/cost references where applicable. Dirty state is non-promotable when clean evidence is required.",
+    "ledger_integrity_mechanism": "Versioned canonical JSONL events with sequence, UTC timestamp, SHA-256 event hash and previous-hash chain; lifecycle replay; exclusive fail-closed writer lock; fsynced durable head checkpoint detects tail deletion; secret-like content rejection; no mutation/deletion API.",
+    "ledger_storage": "Repository-local data/research/trial_ledger.jsonl configured by configs/research.yaml. Verification of the absent default ledger returns PASS_EMPTY and does not create it.",
+    "operator_interface": [
+      "ov1 research validate-config",
+      "ov1 research verify-ledger",
+      "ov1 research summary",
+      "ov1 research trial-counts",
+      "ov1 research oos-state",
+      "ov1 research evaluate-promotion"
+    ]
+  },
+  "synthetic_evidence": {
+    "synthetic_fixtures_only": true,
+    "real_market_data_used": false,
+    "real_strategy_run": false,
+    "profitability_or_alpha_claimed": false,
+    "lifecycle_artifact": "evidence/OV1-000C/OV1-000C_SYNTHETIC_LIFECYCLE_EVIDENCE.json",
+    "ledger_artifact": "evidence/OV1-000C/OV1-000C_SYNTHETIC_GOVERNANCE_DEMO.jsonl",
+    "ledger_integrity": "PASS",
+    "ledger_event_count": 12,
+    "trial_attempt_count": 2,
+    "statistical_trial_count": 2,
+    "oos_lock_count": 1,
+    "oos_access_count": 1,
+    "oos_revealed": true,
+    "oos_contaminated": false,
+    "promotion_eligible_for_next_research_gate": true,
+    "promotion_claimed_tier": "E1",
+    "promotion_blockers": [],
+    "claim_scope": "Synthetic governance demonstration only; no market data, strategy result, or research conclusion."
+  },
+  "adversarial_evidence": {
+    "artifact": "evidence/OV1-000C/OV1-000C_DIRECT_ADVERSARIAL_RESULTS.json",
+    "result": "PASS",
+    "checks_passed": 15,
+    "checks": [
+      "result before trial registration rejected",
+      "hidden extra attempt remains in operational/statistical counts",
+      "dataset identity substitution rejected",
+      "out-of-search-space inspected candidate retained and counted",
+      "OOS access without lock rejected",
+      "OOS result without matching lock/revealed access rejected",
+      "same OOS reuse after reveal/design change rejected as contaminated",
+      "new untouched non-overlapping OOS segment allowed under new plan",
+      "tampered event rejected by hash-chain verification",
+      "deleted final negative result detected by durable head checkpoint",
+      "AI/owner promotion recommendation bypass rejected",
+      "missing economic cost model blocks promotion",
+      "missing required baseline blocks promotion",
+      "failed acceptance criterion blocks promotion",
+      "dirty/nonreproducible trial blocks promotion"
+    ]
+  },
+  "verification": {
+    "preflight": {
+      "command": ".venv/Scripts/python.exe -B tools/ai_harness/preflight.py",
+      "result": "PASS"
+    },
+    "pytest": {
+      "command": ".venv/Scripts/python.exe -B -m pytest",
+      "result": "PASS",
+      "passed": 116
+    },
+    "unittest": {
+      "command": ".venv/Scripts/python.exe -B -m unittest discover",
+      "result": "PASS",
+      "passed": 116
+    },
+    "ruff_check": {
+      "command": ".venv/Scripts/ruff.exe check .",
+      "result": "PASS"
+    },
+    "ruff_format": {
+      "command": ".venv/Scripts/ruff.exe format --check .",
+      "result": "PASS",
+      "formatted_files": 137
+    },
+    "mypy": {
+      "command": ".venv/Scripts/mypy.exe src tests",
+      "result": "PASS",
+      "source_files": 63
+    },
+    "pip_check": {
+      "command": ".venv/Scripts/python.exe -B -m pip check",
+      "result": "PASS"
+    },
+    "json_schema": {
+      "draft": "2020-12",
+      "schemas_checked": 6,
+      "result": "PASS"
+    },
+    "yaml": {
+      "documents_loaded_twice": 13,
+      "deterministic": true,
+      "result": "PASS"
+    },
+    "truth_pack_and_repository_yaml": {
+      "command": ".venv/Scripts/python.exe -B tools/market_truth/deribit_truth_report.py",
+      "result": "PASS",
+      "reports_written": false,
+      "yaml_file_count": 13
+    },
+    "research_config": {
+      "command": ".venv/Scripts/python.exe -B -m ov1.cli research validate-config",
+      "result": "PASS",
+      "orders_enabled": false,
+      "private_execution_enabled": false,
+      "baseline_count": 8,
+      "stage_count": 9
+    },
+    "default_ledger": {
+      "command": ".venv/Scripts/python.exe -B -m ov1.cli research verify-ledger",
+      "result": "PASS_EMPTY",
+      "event_count": 0,
+      "operational_ledger_created": false
+    },
+    "synthetic_ledger_replay": {
+      "result": "PASS",
+      "events": 12,
+      "replay_matches_lifecycle_evidence": true
+    },
+    "manifest": {
+      "command": ".venv/Scripts/python.exe -B tools/ai_harness/manifest.py verify",
+      "result": "PASS",
+      "entries": 193,
+      "missing_entries": 0,
+      "unexpected_entries": 0,
+      "missing_files": 0,
+      "hash_mismatches": 0,
+      "untracked_files": 0
+    },
+    "git_diff_check": "PASS",
+    "secret_scan": {
+      "result": "PASS_NO_REAL_CREDENTIALS",
+      "note": "A single heuristic match is a deliberately fake api_key sentinel in tests/test_research_governance.py used to verify secret-like ledger content is rejected; no credential value is present in tracked changes."
+    }
+  },
+  "live_and_security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "live_trading": "BLOCKED",
+    "private_execution": "NOT_IMPLEMENTED",
+    "credentials_added": false,
+    "private_api_calls": 0,
+    "orders": 0,
+    "account_mutations": 0,
+    "remote_telemetry_added": false,
+    "ledger_contains_secrets": false
+  },
+  "changed_files": [
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "configs/research.yaml",
+    "docs/research/OV1_RESEARCH_GOVERNANCE.md",
+    "evidence/OV1-000C/OV1-000C_DIRECT_ADVERSARIAL_RESULTS.json",
+    "evidence/OV1-000C/OV1-000C_SYNTHETIC_GOVERNANCE_DEMO.jsonl",
+    "evidence/OV1-000C/OV1-000C_SYNTHETIC_GOVERNANCE_DEMO.jsonl.head.json",
+    "evidence/OV1-000C/OV1-000C_SYNTHETIC_LIFECYCLE_EVIDENCE.json",
+    "schemas/research_governance.schema.json",
+    "schemas/trial_record.schema.json (removed; superseded by compositional governance schema)",
+    "src/ov1/cli.py",
+    "src/ov1/research/__init__.py",
+    "src/ov1/research/cli.py",
+    "src/ov1/research/config.py",
+    "src/ov1/research/governance.py",
+    "src/ov1/research/models.py",
+    "src/ov1/research/trial_ledger.py",
+    "tests/research_fixtures.py",
+    "tests/test_research_governance.py",
+    "tools/research/generate_governance_schema.py"
+  ],
+  "commits": {
+    "ov1_000b_closure": "5715b639c11d13bdabc9f2172839096434da7aaa",
+    "ov1_000c_implementation": "2f3f37680264c17cf23dfe2990f7fab7e7eb592b",
+    "push_performed": false,
+    "evidence_receipt_commit": "This receipt is added in a separate evidence-only commit; its own hash is the final HEAD reported by the task completion."
+  },
+  "findings": {
+    "p0": [],
+    "p1": [],
+    "p2": [],
+    "remaining_ov1_000c_blockers": [],
+    "preexisting_ov1_000b_external_unknowns_remain_documented": [
+      "daily BTC Linear USDC expiry delivery-fee applicability",
+      "exact private transaction-log event labels/order",
+      "non-matching-engine rate-limit numeric/unit interpretation",
+      "owner-specific account, permissions, fees, limits, balances, and positions"
+    ]
+  },
+  "project_status": "OV1-000C_RESEARCH_GOVERNANCE_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001",
+  "next_critical_path_task": "OV1-000C-INDEPENDENT-AUDIT-001",
+  "independent_closure_claimed": false,
+  "research_alpha_claimed": false,
+  "verdict": "PASS"
+}
