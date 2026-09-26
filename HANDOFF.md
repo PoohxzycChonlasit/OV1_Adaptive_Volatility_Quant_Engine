@@ -48,4 +48,4 @@ Live trading remains OFF, owner live authorization is absent, Deribit environmen
 
 ## Clean-tree / commit state
 
-The implementation, documentation, status/handoff, and regenerated manifest are in the implementation commit. The R4 evidence receipt is in a separate evidence-only follow-up commit. No push was performed; final HEAD and clean-tree state are recorded in the R4 receipt.
+The implementation, documentation, status/handoff, and regenerated manifest are in the implementation commit. The R4 evidence receipt is in a separate evidence-only follow-up commit. The receipt records its parent and implementation HEAD but omits its own ending hash to avoid self-reference. The final worktree was verified clean after the receipt commit; the final HEAD hash is reported in the completion summary. No push was performed.
