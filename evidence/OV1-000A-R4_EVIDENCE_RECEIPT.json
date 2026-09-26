@@ -1,0 +1,395 @@
+{
+  "task_id": "OV1-000A-R4_EXACT_QUANTITY_OUTPUT_AND_NUMERIC_BOUNDARY_CLOSURE",
+  "mode": "COMPLETE_BOUNDED_REPAIR_TO_FINAL_REVIEW",
+  "role": "PRIMARY_REPAIR_IMPLEMENTER",
+  "verdict": "PASS",
+  "generated_at_utc": "2026-09-26T16:12:04Z",
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000a-repository-contract-freeze",
+  "starting_state": {
+    "head": "54ae62aff6afd34c36c857055a000f9f03586a32",
+    "worktree_clean": true,
+    "local_venv_python": "3.12.10",
+    "parent_root": "F:/quant",
+    "parent_head": "ec6a9a665ebc1993ea3ecd75b6f84cb5006ba071",
+    "parent_status_lines": 179,
+    "parent_status_sha256": "13be9d5d1b06309e1b1d3ff8ab6df2a7252b03b20c5e127f1c635062fbca2814",
+    "parent_snapshot_matched_before_changes": true
+  },
+  "previous_audit": {
+    "task_id": "OV1-000A-INDEPENDENT-AUDIT-003",
+    "verdict": "FAIL",
+    "p0": "None",
+    "p1": "A permitted RiskDecision quantity encoded as float could be exactly greater than the authorized Decimal quantity; the Decimal(str(float)) guard hid the binary excess.",
+    "audit_artifact": "Final Audit 003 result in the prior task history; no standalone Audit 003 receipt is present in this repository.",
+    "independent_sample": "49 of 500 supported generated Decimal quantities had a returned binary float greater than the exact request.",
+    "supersession": "R4 supersedes R3's inaccurate claim that its returned-float conversion guaranteed quantity never exceeded exact authorization. R3's exact Fraction authorization arithmetic is retained. R1, R2, and R3 receipts remain byte-for-byte unchanged."
+  },
+  "pre_change_design_review": {
+    "objective": "Preserve the exact risk-authorized quantity through RiskDecision and serialization, and ensure exact returned risk never exceeds the exact authorized budget.",
+    "why_this_matters": "A rounded-up binary float at the authority boundary can authorize more exposure than the deterministic risk gate approved.",
+    "root_cause": "The exact Fraction risk comparison was followed by float(quantity); Decimal(str(float_result)) checked the shortest decimal display, not the exact binary float value.",
+    "current_flow_before_repair": "candidate -> bounded Decimal normalization -> exact Fraction budget comparison -> float RiskDecision quantity -> JSON numeric quantity",
+    "in_scope": [
+      "RiskDecision quantity type",
+      "exact quantity serialization",
+      "RiskDecision JSON Schema",
+      "risk quantity tests",
+      "risk-boundary documentation",
+      "status, handoff, manifest, and evidence"
+    ],
+    "out_of_scope": [
+      "OrderIntent/Fill/PaperFill execution changes",
+      "venue quantization and lot-size rules",
+      "market, strategy, private API, live execution, and OV1-000B"
+    ],
+    "options": {
+      "A_exact_decimal_core": {
+        "correctness": "Exact Decimal remains unchanged after authorization; exact Fraction tests prove output quantity and returned risk.",
+        "compatibility_impact": "RiskDecision.quantity Python type changes from float to Decimal; no production caller required float.",
+        "schema_impact": "RiskDecision JSON quantity changes from number to exact decimal string; numeric and conditionally invalid zero forms are rejected.",
+        "call_site_impact": "Only Risk Authority produced RiskDecision in source; tests and schema fixtures updated.",
+        "future_execution_implications": "A future venue boundary must quantize downward and enforce venue_quantized_order_quantity <= risk_authorized_quantity.",
+        "serialization_implications": "to_dict emits exact Decimal text; Decimal parsing round-trip preserves the value.",
+        "testing_burden": "Exact output/risk comparisons, generated quantity cases, JSON round-trip, schema instances, and full regression.",
+        "future_misuse_risk": "Lower at this boundary because the authoritative output is not an approximate float."
+      },
+      "B_exact_downward_float_conversion": {
+        "correctness": "Could be safe only with exact binary comparisons, repeated nextafter-down steps, exact returned-risk rechecks, and fail-closed behavior.",
+        "compatibility_impact": "Keeps the current Python float API.",
+        "schema_impact": "Could keep JSON number shape, but ordinary JSON consumers may parse to binary float and lose exact decimal fidelity.",
+        "call_site_impact": "No current production caller demonstrated a stable float requirement.",
+        "future_execution_implications": "Would still need another conservative venue conversion and risk check.",
+        "serialization_implications": "Cannot provide exact decimal output for non-binary-representable values.",
+        "testing_burden": "Must prove bounded termination, downward movement, exact risk, and underflow/no-trade behavior.",
+        "future_misuse_risk": "Higher; callers could treat the approximate float as exact authorization."
+      }
+    },
+    "choice": "Option A: keep exact Decimal in RiskDecision and serialize quantity as exact decimal text."
+  },
+  "quantity_architecture": {
+    "RiskDecision_quantity_type": "Decimal",
+    "authority_output_conversion": "None; the validated Decimal quantity is passed directly into RiskDecision.",
+    "rejected_quantity": "Decimal(0), serialized canonically as the string '0'.",
+    "risk_capital_and_final_fraction": "Remain float reporting fields on RiskDecision; exact authorization uses the validated Decimal/Fraction values before constructing the output.",
+    "direct_constructor_compatibility": "RiskDecision accepts exact Decimal; runtime int inputs are converted exactly and finite float constructor inputs use Decimal(str(value)). The authoritative Risk Authority path passes Decimal and does not take the float branch.",
+    "JSON_quantity": "Exact decimal string from str(Decimal); never converted through float.",
+    "schema": "Draft 2020-12 RiskDecision quantity is a nonnegative decimal string; permitted decisions require a positive decimal string and rejected decisions require canonical '0'."
+  },
+  "call_site_and_conversion_audit": {
+    "RiskDecision.quantity": "CORE_EXACT_DOMAIN and SERIALIZATION; one production producer in evaluate_new_risk; no production consumer found.",
+    "RiskAssessment.quantity": "CORE_EXACT_DOMAIN candidate input; its to_dict float quantity is DISPLAY_ONLY reporting and has no production consumer or rehydration path. That serializer is documented as display-only.",
+    "OrderIntent.quantity": "VENUE_BOUNDARY model/schema field remains float; no construction or conversion from RiskDecision exists in source.",
+    "Fill.quantity": "SIMULATION_BOUNDARY/execution observation record remains float; no conversion from RiskDecision exists in source.",
+    "PaperFill.quantity": "SIMULATION_BOUNDARY float field; no construction or conversion from RiskDecision exists in source.",
+    "position_quantity": "No position-quantity model or consumer was found; PositionStructure is an enum only.",
+    "serialization_consumers": "RiskDecision.to_dict is the current decision serialization boundary; no deserializer or production caller was found. Exact round-trip is tested with JSON string parsing to Decimal.",
+    "conversion_classifications": [
+      {
+        "category": "CORE_EXACT_DOMAIN",
+        "occurrences": "bounded _as_decimal input normalization; exact Fraction authorization products; exact RiskDecision Decimal output"
+      },
+      {
+        "category": "SERIALIZATION",
+        "occurrences": "RiskDecision.to_dict exact string; JSON schema exact-string contract; RiskAssessment.to_dict reporting payload"
+      },
+      {
+        "category": "DISPLAY_ONLY",
+        "occurrences": "_reporting_float for assessment/reporting metadata; it is not consumed to authorize risk"
+      },
+      {
+        "category": "VENUE_BOUNDARY",
+        "occurrences": "OrderIntent float field; no current transformation from RiskDecision"
+      },
+      {
+        "category": "SIMULATION_BOUNDARY",
+        "occurrences": "Fill and PaperFill float fields; no current transformation from RiskDecision"
+      },
+      {
+        "category": "TEST_ONLY",
+        "occurrences": "Fraction exact comparisons and nextafter-generated adjacent float test values"
+      },
+      {
+        "category": "UNRELATED",
+        "occurrences": "Other model/pricing float conversions outside quantity authorization; not refactored"
+      }
+    ],
+    "double_rounding_audit": "No Decimal -> float -> string -> Decimal sequence proves safety. Decimal(str(float)) remains only for external float input normalization/direct legacy constructor input, not for checking an authorized output."
+  },
+  "exact_output_invariants": {
+    "returned_quantity_le_authorized_quantity": "Exact Fraction(decision.quantity) <= Fraction(validated requested Decimal) for every permitted tested decision.",
+    "exact_returned_risk_le_exact_budget": "Exact Fraction(decision.quantity) * Fraction(loss_per_unit) <= Fraction(risk_capital) * Fraction(final_fraction) for every permitted tested decision.",
+    "output_conversion_algorithm": "Not applicable; no post-authorization quantity conversion remains.",
+    "downward_adjustments": 0,
+    "maximum_downward_difference": "0",
+    "minimum_size_policy": "No venue-size rules added; future infeasible minimum size remains zero quantity."
+  },
+  "audit_003_reproducer": {
+    "risk_capital": "0.1",
+    "final_fraction": "1",
+    "requested_exact_quantity": "0.1",
+    "loss_per_unit": "1",
+    "authorized_risk_budget": "0.1",
+    "old_returned_float": "0.1",
+    "old_exact_binary_float": "3602879701896397/36028797018963968",
+    "old_excess_over_one_tenth": "1/180143985094819840",
+    "R4_returned_quantity_type": "Decimal",
+    "R4_returned_exact_quantity": "0.1",
+    "R4_exact_returned_risk": "0.1",
+    "result": "PASS; output equals the exact request and exact risk equals the exact budget."
+  },
+  "representative_exact_quantity_results": [
+    {
+      "requested": "0.1",
+      "returned": "0.1",
+      "exact_budget": "0.1",
+      "exact_returned_risk": "0.1",
+      "permitted": true
+    },
+    {
+      "requested": "0.3",
+      "returned": "0.3",
+      "exact_budget": "0.3",
+      "exact_returned_risk": "0.3",
+      "permitted": true
+    },
+    {
+      "requested": "1.1",
+      "returned": "1.1",
+      "exact_budget": "1.1",
+      "exact_returned_risk": "1.1",
+      "permitted": true
+    },
+    {
+      "requested": "1e-10",
+      "returned": "1E-10",
+      "exact_budget": "1e-10",
+      "exact_returned_risk": "1E-10",
+      "permitted": true
+    },
+    {
+      "requested": "1e100",
+      "returned": "1E+100",
+      "exact_budget": "1e100",
+      "exact_returned_risk": "1E+100",
+      "permitted": true
+    },
+    {
+      "requested": "0.100000000000000003",
+      "returned": "0.100000000000000003",
+      "exact_budget": "0.100000000000000003",
+      "exact_returned_risk": "0.100000000000000003",
+      "permitted": true
+    }
+  ],
+  "generated_property_matrix": {
+    "unit_test_generated_supported_decimals": 512,
+    "direct_adversarial_permitted_cases": 524,
+    "direct_adversarial_generated_cases": 512,
+    "representative_and_float_boundary_cases": 12,
+    "additional_over_budget_rejection_cases": 1,
+    "quantity_over_request_violations": 0,
+    "returned_risk_over_budget_violations": 0,
+    "serialization_round_trip_violations": 0,
+    "maximum_downward_difference": "0",
+    "random_seed": 20260926,
+    "result": "PASS"
+  },
+  "monotonicity_and_conservatism": {
+    "increasing_requested_quantity_with_fixed_budget": "Returned permitted quantity never exceeded request or fixed budget; above-budget requests returned NO_TRADE with zero quantity.",
+    "decreasing_budget_with_fixed_quantity": "Returned quantity sequence was 1, 1, 0 for budgets 2, 1, 0.5; non-increasing.",
+    "safe_smaller_exact_quantity": "A smaller exact Decimal quantity is permitted when the authorized budget covers its exact loss.",
+    "tiny_supported_quantity": "1e-307 remains positive and exact; no float underflow conversion exists."
+  },
+  "serialization_round_trip": {
+    "encoding": "RiskDecision.to_dict quantity is exact decimal text; json.dumps/json.loads preserve it as a string.",
+    "rehydration": "Decimal(decoded['quantity']) equals the exact RiskDecision.quantity.",
+    "tested_values": [
+      "0.1",
+      "0.100000000000000003",
+      "1e-10",
+      "1e100"
+    ],
+    "schema_instance_validation": "PASS; exact serialized decisions validate against the updated Draft 2020-12 schema.",
+    "result": "PASS; quantity cannot increase or lose decimal precision through the current decision serializer."
+  },
+  "R3_exact_arithmetic_regression": {
+    "result": "PASS",
+    "evidence": "Full 49-case pytest/unittest suite includes exact Fraction budget comparison, exact decimal products, context/trap invariance, underflow/range rejection, NaN/Infinity handling, and R3 precision reproducer.",
+    "ambient_context_cases": "Precisions 6, 10, 28, 50, and 100; existing rounding-mode and Decimal arithmetic-trap cases remain passing.",
+    "authorization": "Exact Fraction comparison remains the same; no output float participates."
+  },
+  "previous_foundation_regressions": {
+    "result": "PASS",
+    "fill_provenance": "Existing Fill source/evidence-kind and source-time validation tests pass.",
+    "unicode_identifier_parity": "Python/schema frozen whitespace parity tests pass.",
+    "draft_2020_12": "All five schema documents pass Draft 2020-12 meta-schema validation; updated RiskDecision valid/invalid instances pass.",
+    "live_safety": "Live-guard and public-client safety tests pass.",
+    "original_OV1_000A_invariants": "Full project suite passes; no live, authorization, naked-short, tier/capability, timestamp, or provenance contract was weakened."
+  },
+  "verification_results": {
+    "preflight": "PASS; required context present, live flags false, starter secrets blank.",
+    "pytest": "PASS; 49 passed.",
+    "unittest": "PASS; 49 tests.",
+    "ruff_check": "PASS.",
+    "ruff_format": "PASS; 118 files already formatted.",
+    "mypy": "PASS; 55 source files.",
+    "pip_check": "PASS; no broken requirements.",
+    "yaml_roundtrip": "PASS; 12 YAML files loaded and round-tripped deterministically.",
+    "draft_2020_12_schema": "PASS; all five schema documents and RiskDecision instances validated in the suite.",
+    "manifest": "PASS; 156 entries; zero missing, unexpected, missing-file, hash-mismatch, or relevant-untracked discrepancies.",
+    "git_diff_check": "PASS; staged diff clean.",
+    "staged_secret_scan": "PASS; 10 staged paths scanned; zero private-key headers and zero nonempty credential assignments."
+  },
+  "live_safety": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "promotion_receipt_present": false,
+    "credentials_present": false,
+    "live_gate_permitted": false,
+    "private_execution_adapter": "Unimplemented; live gate remains blocked.",
+    "public_deribit_client": "Rejects any method not prefixed public/ before network access.",
+    "env_and_venv_ignored": true,
+    "live_test_or_order": false
+  },
+  "parent_repository_isolation": {
+    "root": "F:/quant",
+    "head": "ec6a9a665ebc1993ea3ecd75b6f84cb5006ba071",
+    "porcelain_v1_line_count": 179,
+    "porcelain_v1_sha256": "13be9d5d1b06309e1b1d3ff8ab6df2a7252b03b20c5e127f1c635062fbca2814",
+    "matches_recorded_snapshot": true,
+    "parent_modified_by_R4": false
+  },
+  "preserved_artifacts": {
+    "R1_sha256": "9b461228eee1e35c2acbe1c43a5d00f3cf325aaf68f2b500a95d6ef5f573c716",
+    "R2_sha256": "0042f145230266152bc12f7a804d8b3b9046fd7baafcd1feb4178f804327a837",
+    "R3_sha256": "8627e515927201267fa0d76de76b2a2129432003fce53f99d801e51be1d43a24",
+    "R1_R2_R3_unchanged": true,
+    "Volume_I_sha256": "a1c5d3d2003c3b4de560e778a6e67413ae2ab481fcbdecd7f5566c16ab89a1e1",
+    "Volume_II_sha256": "64c5a745872bd2630befb8bd504126b8fd63384b6d676a2492281b4edb56288a",
+    "canonical_documents_unchanged": true
+  },
+  "head_at_receipt_generation": "21a74945bbe7b0ce6b31a80222452e36cfe66fad",
+  "implementation_commit": {
+    "hash": "21a74945bbe7b0ce6b31a80222452e36cfe66fad",
+    "message": "fix: keep OV1 risk quantity exact",
+    "paths": [
+      "AI_HARNESS.md",
+      "HANDOFF.md",
+      "MANIFEST_SHA256.json",
+      "PROJECT_STATUS.md",
+      "schemas/domain_contracts.schema.json",
+      "src/ov1/domain/models.py",
+      "src/ov1/risk/authority.py",
+      "tests/test_domain_contracts.py",
+      "tests/test_json_schema_validation.py",
+      "tests/test_risk_numeric_contract.py"
+    ]
+  },
+  "receipt_parent": "21a74945bbe7b0ce6b31a80222452e36cfe66fad",
+  "commit_semantics": {
+    "receipt_parent_meaning": "HEAD immediately before the separate evidence-only commit.",
+    "receipt_commit": "Omitted to avoid self-reference.",
+    "receipt_followup_contains": [
+      "evidence/OV1-000A-R4_EVIDENCE_RECEIPT.json"
+    ],
+    "push_performed": false
+  },
+  "files_changed": [
+    "AI_HARNESS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "schemas/domain_contracts.schema.json",
+    "src/ov1/domain/models.py",
+    "src/ov1/risk/authority.py",
+    "tests/test_domain_contracts.py",
+    "tests/test_json_schema_validation.py",
+    "tests/test_risk_numeric_contract.py",
+    "evidence/OV1-000A-R4_EVIDENCE_RECEIPT.json"
+  ],
+  "tests_added_or_modified": [
+    "Audit-003 exact 0.1 quantity and exact returned-risk reproducer",
+    "Required Decimal quantities and supported numeric-domain boundaries",
+    "Float-adjacent boundary and smaller exact quantity permit cases",
+    "512 deterministic generated exact output/risk property cases",
+    "Requested-size and decreasing-budget monotonicity",
+    "Exact JSON quantity string round-trips",
+    "RiskDecision Decimal model validation and Draft 2020-12 schema instances",
+    "Existing R3 numeric, provenance, Unicode, live-safety, manifest, and foundation tests retained"
+  ],
+  "commands": [
+    "Pre-change Audit-003 exact binary float reproducer using Fraction.from_float",
+    ".venv\\Scripts\\python.exe -B -m pytest -p no:cacheprovider",
+    ".venv\\Scripts\\python.exe -B -m unittest discover",
+    ".venv\\Scripts\\ruff.exe check . --no-cache",
+    ".venv\\Scripts\\ruff.exe format --check . --no-cache",
+    ".venv\\Scripts\\mypy.exe --no-incremental src tests",
+    ".venv\\Scripts\\python.exe -m pip check",
+    ".venv\\Scripts\\python.exe -B tools\\ai_harness\\preflight.py",
+    "Python YAML safe_load/safe_dump/safe_load round-trip over all 12 repository YAML files",
+    "Draft202012Validator schema and instance tests within pytest/unittest suite",
+    "Independent direct adversarial matrix: six required quantity values, three additional boundaries, three nextafter-adjacent values, and 512 generated supported Decimals",
+    ".venv\\Scripts\\python.exe -B tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe -B tools\\ai_harness\\manifest.py verify",
+    "git diff --cached --check",
+    "Settings.from_env live-safety assertions with credentials reported only as booleans",
+    "Public Deribit client private-method rejection without network access",
+    "git check-ignore -v .env .venv",
+    "Staged-path credential/private-key scan with values suppressed",
+    "Read-only R1/R2/R3 and canonical SHA-256 comparison",
+    "Read-only parent F:/quant HEAD and porcelain status hash comparison",
+    "git commit -m 'fix: keep OV1 risk quantity exact'"
+  ],
+  "artifacts": [
+    "AI_HARNESS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "schemas/domain_contracts.schema.json",
+    "src/ov1/domain/models.py",
+    "src/ov1/risk/authority.py",
+    "tests/test_domain_contracts.py",
+    "tests/test_json_schema_validation.py",
+    "tests/test_risk_numeric_contract.py",
+    "evidence/OV1-000A-R4_EVIDENCE_RECEIPT.json"
+  ],
+  "claims": [
+    {
+      "claim": "The authorized quantity remains exact after Risk Authority returns.",
+      "evidence": "RiskDecision.quantity is Decimal; src/ov1/risk/authority.py returns the already-validated Decimal; Audit-003 reproducer and generated Fraction comparisons pass."
+    },
+    {
+      "claim": "No permitted output quantity or its exact loss exceeds authorization in tested cases.",
+      "evidence": "tests/test_risk_numeric_contract.py and direct 524-case matrix; zero quantity/risk violations."
+    },
+    {
+      "claim": "Decision serialization preserves exact quantity.",
+      "evidence": "RiskDecision.to_dict emits decimal text; JSON round-trip and updated Draft 2020-12 schema tests pass."
+    },
+    {
+      "claim": "R3 exact authorization arithmetic and prior foundation invariants remain intact.",
+      "evidence": "Full 49-test pytest/unittest runs, Ruff, mypy, schema, provenance, Unicode, and live-guard checks pass."
+    },
+    {
+      "claim": "Live remains disabled and private execution is blocked.",
+      "evidence": "Preflight, Settings.from_env assertions, live gate, public-only client check, and staged secret scan."
+    },
+    {
+      "claim": "Parent F:/quant and historical receipts remain unchanged.",
+      "evidence": "Parent HEAD/status hash and R1/R2/R3 receipt digests match the preserved snapshot."
+    }
+  ],
+  "p0": "None identified.",
+  "p1": "Audit-003 quantity-conversion defect closed by R4 implementation; independent Audit 004 confirmation remains pending. No independent gate closure is claimed.",
+  "p2": "None identified for this bounded repair. Uncalibrated loss inputs and missing market/execution evidence remain broader project limitations.",
+  "remaining_blockers": [
+    "Independent Audit 004 must verify this repair before OV1-000A is declared closed.",
+    "Realistic loss-per-unit inputs remain uncalibrated; no empirical risk or strategy claim is made.",
+    "Market/account truth, fill simulation, strategy validation, and live execution remain out of scope."
+  ],
+  "project_status_id": "OV1-000A_R4_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_004",
+  "next_critical_path_task": "OV1-000A-INDEPENDENT-AUDIT-004",
+  "final_verdict": "PASS"
+}
