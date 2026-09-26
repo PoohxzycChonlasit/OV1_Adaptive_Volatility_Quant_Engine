@@ -1,0 +1,2935 @@
+{
+  "$defs": {
+    "AcceptanceCriterion": {
+      "additionalProperties": false,
+      "properties": {
+        "evaluation_scope": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Evaluation Scope",
+          "type": "string"
+        },
+        "metric_name": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Metric Name",
+          "type": "string"
+        },
+        "operator": {
+          "$ref": "#/$defs/ComparisonOperator"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "threshold": {
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+          "title": "Threshold",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric_name",
+        "operator",
+        "threshold",
+        "unit",
+        "evaluation_scope"
+      ],
+      "title": "AcceptanceCriterion",
+      "type": "object"
+    },
+    "ActorType": {
+      "enum": [
+        "HUMAN",
+        "AI",
+        "HUMAN_AI_COLLABORATIVE"
+      ],
+      "title": "ActorType",
+      "type": "string"
+    },
+    "BaselineComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Baseline Id",
+          "type": "string"
+        },
+        "evidence_ref": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Evidence Ref",
+          "type": "string"
+        },
+        "metrics_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Metrics Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "baseline_id",
+        "evidence_ref",
+        "metrics_hash"
+      ],
+      "title": "BaselineComparison",
+      "type": "object"
+    },
+    "BaselineRequirement": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Baseline Id",
+          "type": "string"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "baseline_id"
+      ],
+      "title": "BaselineRequirement",
+      "type": "object"
+    },
+    "ComparisonOperator": {
+      "enum": [
+        ">",
+        ">=",
+        "<",
+        "<=",
+        "=="
+      ],
+      "title": "ComparisonOperator",
+      "type": "string"
+    },
+    "CorrectionRecorded": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_type": {
+          "$ref": "#/$defs/ActorType"
+        },
+        "corrected_fields": {
+          "minProperties": 1,
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Corrected Fields",
+          "type": "object"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "original_event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Original Event Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "original_event_id",
+        "reason",
+        "actor_type",
+        "occurred_at_utc",
+        "corrected_fields"
+      ],
+      "title": "CorrectionRecorded",
+      "type": "object"
+    },
+    "CorrectionRecordedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "CORRECTION_RECORDED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/CorrectionRecorded"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "CorrectionRecordedEvent",
+      "type": "object"
+    },
+    "CostModelPolicy": {
+      "enum": [
+        "REQUIRED",
+        "NOT_APPLICABLE",
+        "NOT_AVAILABLE_BLOCKING",
+        "VERSIONED_REF"
+      ],
+      "title": "CostModelPolicy",
+      "type": "string"
+    },
+    "DatasetMaterializedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "DATASET_MATERIALIZED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/MaterializedDataset"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "DatasetMaterializedEvent",
+      "type": "object"
+    },
+    "DatasetSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "causal_timestamp_requirements": {
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Causal Timestamp Requirements",
+          "type": "array"
+        },
+        "created_at_utc": {
+          "format": "date-time",
+          "title": "Created At Utc",
+          "type": "string"
+        },
+        "dataset_spec_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Dataset Spec Id",
+          "type": "string"
+        },
+        "instrument_selection_rule": {
+          "title": "Instrument Selection Rule",
+          "type": "string"
+        },
+        "normalization_version_intent": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Normalization Version Intent",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "raw_source_classes": {
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Raw Source Classes",
+          "type": "array"
+        },
+        "split_intent": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Split Intent",
+          "type": "string"
+        },
+        "time_range": {
+          "$ref": "#/$defs/TimeRange"
+        },
+        "venue_product_scope": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Venue Product Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset_spec_id",
+        "venue_product_scope",
+        "instrument_selection_rule",
+        "time_range",
+        "causal_timestamp_requirements",
+        "raw_source_classes",
+        "normalization_version_intent",
+        "split_intent",
+        "created_at_utc"
+      ],
+      "title": "DatasetSpec",
+      "type": "object"
+    },
+    "DatasetSpecRegisteredEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "DATASET_SPEC_REGISTERED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/DatasetSpec"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "DatasetSpecRegisteredEvent",
+      "type": "object"
+    },
+    "EvidenceTier": {
+      "enum": [
+        "E0",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7"
+      ],
+      "title": "EvidenceTier",
+      "type": "string"
+    },
+    "ExperimentPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptance_criteria": {
+          "items": {
+            "$ref": "#/$defs/AcceptanceCriterion"
+          },
+          "minItems": 1,
+          "title": "Acceptance Criteria",
+          "type": "array"
+        },
+        "baseline_requirements": {
+          "items": {
+            "$ref": "#/$defs/BaselineRequirement"
+          },
+          "title": "Baseline Requirements",
+          "type": "array"
+        },
+        "code_commit_expectation": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Code Commit Expectation",
+          "type": "string"
+        },
+        "config_hash_expectation": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Hash Expectation",
+          "type": "string"
+        },
+        "cost_model_policy": {
+          "$ref": "#/$defs/CostModelPolicy"
+        },
+        "cost_model_ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Model Ref"
+        },
+        "created_at_utc": {
+          "format": "date-time",
+          "title": "Created At Utc",
+          "type": "string"
+        },
+        "dataset_spec_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Dataset Spec Id",
+          "type": "string"
+        },
+        "economic_claim": {
+          "default": true,
+          "title": "Economic Claim",
+          "type": "boolean"
+        },
+        "failure_modes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Failure Modes",
+          "type": "array"
+        },
+        "frozen_at_utc": {
+          "format": "date-time",
+          "title": "Frozen At Utc",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "intended_stages": {
+          "items": {
+            "$ref": "#/$defs/ResearchStage"
+          },
+          "minItems": 1,
+          "title": "Intended Stages",
+          "type": "array"
+        },
+        "locked_oos_intended": {
+          "title": "Locked Oos Intended",
+          "type": "boolean"
+        },
+        "maximum_trial_budget": {
+          "minimum": 1,
+          "title": "Maximum Trial Budget",
+          "type": "integer"
+        },
+        "metrics": {
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Metrics",
+          "type": "array"
+        },
+        "multiple_testing_family_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Multiple Testing Family Id",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "plan_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_version": {
+          "minimum": 1,
+          "title": "Plan Version",
+          "type": "integer"
+        },
+        "randomness_policy": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Randomness Policy",
+          "type": "string"
+        },
+        "require_clean_tree_for_promotion": {
+          "default": true,
+          "title": "Require Clean Tree For Promotion",
+          "type": "boolean"
+        },
+        "search_space": {
+          "items": {
+            "$ref": "#/$defs/SearchParameter"
+          },
+          "minItems": 1,
+          "title": "Search Space",
+          "type": "array"
+        },
+        "split_plan_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Split Plan Id",
+          "type": "string"
+        },
+        "trial_family_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Family Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plan_id",
+        "hypothesis_id",
+        "plan_version",
+        "created_at_utc",
+        "frozen_at_utc",
+        "dataset_spec_id",
+        "split_plan_id",
+        "trial_family_id",
+        "search_space",
+        "maximum_trial_budget",
+        "baseline_requirements",
+        "cost_model_policy",
+        "metrics",
+        "acceptance_criteria",
+        "failure_modes",
+        "randomness_policy",
+        "intended_stages",
+        "locked_oos_intended",
+        "multiple_testing_family_id",
+        "code_commit_expectation",
+        "config_hash_expectation"
+      ],
+      "title": "ExperimentPlan",
+      "type": "object"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at_utc": {
+          "format": "date-time",
+          "title": "Created At Utc",
+          "type": "string"
+        },
+        "created_by_actor_type": {
+          "$ref": "#/$defs/ActorType"
+        },
+        "expected_observable_effect": {
+          "title": "Expected Observable Effect",
+          "type": "string"
+        },
+        "falsification_conditions": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Falsification Conditions",
+          "type": "array"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "known_failure_modes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Known Failure Modes",
+          "type": "array"
+        },
+        "mechanism_rationale": {
+          "title": "Mechanism Rationale",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "parent_hypothesis_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Hypothesis Id"
+        },
+        "source_references": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "title": "Source References",
+          "type": "array"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/HypothesisStatus",
+          "default": "OPEN"
+        },
+        "strategy_model_family": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strategy Model Family"
+        },
+        "title": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "title",
+        "statement",
+        "mechanism_rationale",
+        "expected_observable_effect",
+        "falsification_conditions",
+        "known_failure_modes",
+        "created_at_utc",
+        "created_by_actor_type"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "HypothesisClosed": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_type": {
+          "$ref": "#/$defs/ActorType"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "REJECTED",
+            "CLOSED"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "status",
+        "reason",
+        "actor_type",
+        "occurred_at_utc"
+      ],
+      "title": "HypothesisClosed",
+      "type": "object"
+    },
+    "HypothesisClosedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "HYPOTHESIS_CLOSED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/HypothesisClosed"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "HypothesisClosedEvent",
+      "type": "object"
+    },
+    "HypothesisRegisteredEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "HYPOTHESIS_REGISTERED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/Hypothesis"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "HypothesisRegisteredEvent",
+      "type": "object"
+    },
+    "HypothesisStatus": {
+      "enum": [
+        "OPEN",
+        "REJECTED",
+        "CLOSED"
+      ],
+      "title": "HypothesisStatus",
+      "type": "string"
+    },
+    "MaterializedDataset": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_hashes": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Artifact Hashes",
+          "type": "array"
+        },
+        "created_at_utc": {
+          "format": "date-time",
+          "title": "Created At Utc",
+          "type": "string"
+        },
+        "dataset_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "dataset_spec_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Dataset Spec Id",
+          "type": "string"
+        },
+        "normalization_version": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Normalization Version",
+          "type": "string"
+        },
+        "partition_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Partition Ids",
+          "type": "array"
+        },
+        "schema_version": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source_artifact_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Artifact Ids",
+          "type": "array"
+        },
+        "time_range": {
+          "$ref": "#/$defs/TimeRange"
+        },
+        "transformation_version": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Transformation Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset_id",
+        "dataset_spec_id",
+        "schema_version",
+        "source_artifact_ids",
+        "artifact_hashes",
+        "time_range",
+        "partition_ids",
+        "normalization_version",
+        "transformation_version",
+        "created_at_utc"
+      ],
+      "title": "MaterializedDataset",
+      "type": "object"
+    },
+    "MultiplicityControlState": {
+      "enum": [
+        "NOT_EVALUATED_YET",
+        "NOT_APPLICABLE",
+        "REQUIRED_LATER",
+        "COMPLETED"
+      ],
+      "title": "MultiplicityControlState",
+      "type": "string"
+    },
+    "OOSAccess": {
+      "additionalProperties": false,
+      "properties": {
+        "access_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Access Id",
+          "type": "string"
+        },
+        "accessed_at_utc": {
+          "format": "date-time",
+          "title": "Accessed At Utc",
+          "type": "string"
+        },
+        "actor_type": {
+          "$ref": "#/$defs/ActorType"
+        },
+        "code_commit": {
+          "pattern": "^[0-9a-f]{40,64}$",
+          "title": "Code Commit",
+          "type": "string"
+        },
+        "config_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Hash",
+          "type": "string"
+        },
+        "design_influenced": {
+          "default": false,
+          "title": "Design Influenced",
+          "type": "boolean"
+        },
+        "lock_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Id",
+          "type": "string"
+        },
+        "metrics_revealed": {
+          "title": "Metrics Revealed",
+          "type": "boolean"
+        },
+        "purpose": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Purpose",
+          "type": "string"
+        },
+        "result_evidence_ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result Evidence Ref"
+        }
+      },
+      "required": [
+        "access_id",
+        "lock_id",
+        "accessed_at_utc",
+        "actor_type",
+        "purpose",
+        "code_commit",
+        "config_hash",
+        "metrics_revealed"
+      ],
+      "title": "OOSAccess",
+      "type": "object"
+    },
+    "OOSAccessedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "OOS_ACCESSED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/OOSAccess"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "OOSAccessedEvent",
+      "type": "object"
+    },
+    "OOSContaminatedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "OOS_CONTAMINATED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/OOSContamination"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "OOSContaminatedEvent",
+      "type": "object"
+    },
+    "OOSContamination": {
+      "additionalProperties": false,
+      "properties": {
+        "contaminated_at_utc": {
+          "format": "date-time",
+          "title": "Contaminated At Utc",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "lock_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Id",
+          "type": "string"
+        },
+        "oos_segment_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Oos Segment Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Reason",
+          "type": "string"
+        },
+        "replacement_plan_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Replacement Plan Id",
+          "type": "string"
+        },
+        "replacement_plan_version": {
+          "minimum": 1,
+          "title": "Replacement Plan Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lock_id",
+        "hypothesis_id",
+        "oos_segment_id",
+        "contaminated_at_utc",
+        "reason",
+        "replacement_plan_id",
+        "replacement_plan_version"
+      ],
+      "title": "OOSContamination",
+      "type": "object"
+    },
+    "OOSLock": {
+      "additionalProperties": false,
+      "properties": {
+        "code_commit": {
+          "pattern": "^[0-9a-f]{40,64}$",
+          "title": "Code Commit",
+          "type": "string"
+        },
+        "config_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Hash",
+          "type": "string"
+        },
+        "dataset_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "lock_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Hash",
+          "type": "string"
+        },
+        "lock_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Lock Id",
+          "type": "string"
+        },
+        "locked_at_utc": {
+          "format": "date-time",
+          "title": "Locked At Utc",
+          "type": "string"
+        },
+        "oos_segment_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Oos Segment Id",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "plan_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_version": {
+          "minimum": 1,
+          "title": "Plan Version",
+          "type": "integer"
+        },
+        "split_plan_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Split Plan Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lock_id",
+        "lock_hash",
+        "hypothesis_id",
+        "plan_id",
+        "plan_version",
+        "plan_hash",
+        "dataset_id",
+        "split_plan_id",
+        "oos_segment_id",
+        "code_commit",
+        "config_hash",
+        "locked_at_utc"
+      ],
+      "title": "OOSLock",
+      "type": "object"
+    },
+    "OOSLockedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "OOS_LOCKED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/OOSLock"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "OOSLockedEvent",
+      "type": "object"
+    },
+    "ParameterValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "PlanFrozenEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "PLAN_FROZEN",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/ExperimentPlan"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "PlanFrozenEvent",
+      "type": "object"
+    },
+    "PlanSuperseded": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_type": {
+          "$ref": "#/$defs/ActorType"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "prior_plan_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Prior Plan Id",
+          "type": "string"
+        },
+        "prior_plan_version": {
+          "minimum": 1,
+          "title": "Prior Plan Version",
+          "type": "integer"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Reason",
+          "type": "string"
+        },
+        "replacement_plan_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Replacement Plan Id",
+          "type": "string"
+        },
+        "replacement_plan_version": {
+          "minimum": 1,
+          "title": "Replacement Plan Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hypothesis_id",
+        "prior_plan_id",
+        "prior_plan_version",
+        "replacement_plan_id",
+        "replacement_plan_version",
+        "reason",
+        "actor_type",
+        "occurred_at_utc"
+      ],
+      "title": "PlanSuperseded",
+      "type": "object"
+    },
+    "PlanSupersededEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "PLAN_SUPERSEDED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/PlanSuperseded"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "PlanSupersededEvent",
+      "type": "object"
+    },
+    "PromotionDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "ai_recommendation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ai Recommendation"
+        },
+        "blockers": {
+          "items": {
+            "$ref": "#/$defs/PromotionReason"
+          },
+          "title": "Blockers",
+          "type": "array"
+        },
+        "canonical_evidence_tiers": {
+          "default": [
+            "E0",
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7"
+          ],
+          "items": {
+            "$ref": "#/$defs/EvidenceTier"
+          },
+          "title": "Canonical Evidence Tiers",
+          "type": "array"
+        },
+        "decision_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "eligible_for_next_research_gate": {
+          "title": "Eligible For Next Research Gate",
+          "type": "boolean"
+        },
+        "evaluated_at_utc": {
+          "format": "date-time",
+          "title": "Evaluated At Utc",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "evidence_tier_claimed": {
+          "default": "E1",
+          "enum": [
+            "E0",
+            "E1"
+          ],
+          "title": "Evidence Tier Claimed",
+          "type": "string"
+        },
+        "owner_recommendation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Owner Recommendation"
+        },
+        "requested_stage": {
+          "$ref": "#/$defs/ResearchStage"
+        },
+        "trial_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision_id",
+        "trial_id",
+        "evaluated_at_utc",
+        "requested_stage",
+        "eligible_for_next_research_gate",
+        "blockers"
+      ],
+      "title": "PromotionDecision",
+      "type": "object"
+    },
+    "PromotionEvaluatedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "PROMOTION_EVALUATED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/PromotionDecision"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "PromotionEvaluatedEvent",
+      "type": "object"
+    },
+    "PromotionReason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/PromotionReasonCode"
+        },
+        "detail": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ],
+      "title": "PromotionReason",
+      "type": "object"
+    },
+    "PromotionReasonCode": {
+      "enum": [
+        "INVALID_LEDGER",
+        "MISSING_HYPOTHESIS",
+        "MISSING_PREREGISTRATION",
+        "PLAN_NOT_FROZEN",
+        "TRIAL_OUTSIDE_SEARCH_SPACE",
+        "TRIAL_BUDGET_EXCEEDED",
+        "DATASET_NOT_MATERIALIZED",
+        "DATASET_IDENTITY_MISMATCH",
+        "SPLIT_MISMATCH",
+        "MISSING_BASELINE",
+        "MISSING_COST_MODEL",
+        "DIRTY_OR_NONREPRODUCIBLE",
+        "ACCEPTANCE_CRITERIA_FAILED",
+        "MISSING_TRIAL_COUNT_LINEAGE",
+        "MISSING_OOS_LOCK",
+        "OOS_CONTAMINATED",
+        "MISSING_VALIDATION_STAGE",
+        "MISSING_MANDATORY_EVIDENCE",
+        "AI_RECOMMENDATION_ONLY",
+        "OWNER_RECOMMENDATION_ONLY",
+        "INVALID_TRIAL_STATE"
+      ],
+      "title": "PromotionReasonCode",
+      "type": "string"
+    },
+    "ResearchStage": {
+      "enum": [
+        "HYPOTHESIS",
+        "SANITY",
+        "DEVELOPMENT",
+        "WALK_FORWARD_VALIDATION",
+        "TRANSACTION_COST_STRESS",
+        "PARAMETER_STABILITY",
+        "LOCKED_OOS",
+        "BENCHMARK_COMPARISON",
+        "PAPER_ELIGIBILITY_REVIEW"
+      ],
+      "title": "ResearchStage",
+      "type": "string"
+    },
+    "SearchMethod": {
+      "enum": [
+        "MANUAL",
+        "GRID",
+        "RANDOM",
+        "OTHER_PREREGISTERED"
+      ],
+      "title": "SearchMethod",
+      "type": "string"
+    },
+    "SearchParameter": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_values": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ParameterValue"
+          },
+          "title": "Allowed Values",
+          "type": "array"
+        },
+        "conditional_on": {
+          "anyOf": [
+            {
+              "patternProperties": {
+                "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+                  "$ref": "#/$defs/ParameterValue"
+                }
+              },
+              "propertyNames": {
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conditional On"
+        },
+        "distribution": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distribution"
+        },
+        "fixed_value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "maximum_evaluations": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum Evaluations"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "name": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Name",
+          "type": "string"
+        },
+        "search_method": {
+          "$ref": "#/$defs/SearchMethod",
+          "default": "MANUAL"
+        },
+        "value_type": {
+          "$ref": "#/$defs/SearchValueType"
+        }
+      },
+      "required": [
+        "name",
+        "value_type"
+      ],
+      "title": "SearchParameter",
+      "type": "object"
+    },
+    "SearchValueType": {
+      "enum": [
+        "integer",
+        "number",
+        "string",
+        "boolean"
+      ],
+      "title": "SearchValueType",
+      "type": "string"
+    },
+    "SplitFold": {
+      "additionalProperties": false,
+      "properties": {
+        "development": {
+          "$ref": "#/$defs/TimeRange"
+        },
+        "fold_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Fold Id",
+          "type": "string"
+        },
+        "validation": {
+          "$ref": "#/$defs/TimeRange"
+        }
+      },
+      "required": [
+        "fold_id",
+        "development",
+        "validation"
+      ],
+      "title": "SplitFold",
+      "type": "object"
+    },
+    "SplitPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "causal_ordering": {
+          "default": true,
+          "title": "Causal Ordering",
+          "type": "boolean"
+        },
+        "development": {
+          "$ref": "#/$defs/TimeRange"
+        },
+        "embargo_window_seconds": {
+          "minimum": 0,
+          "title": "Embargo Window Seconds",
+          "type": "integer"
+        },
+        "frozen_at_utc": {
+          "format": "date-time",
+          "title": "Frozen At Utc",
+          "type": "string"
+        },
+        "locked_oos": {
+          "$ref": "#/$defs/TimeRange"
+        },
+        "oos_segment_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Oos Segment Id",
+          "type": "string"
+        },
+        "purge_window_seconds": {
+          "minimum": 0,
+          "title": "Purge Window Seconds",
+          "type": "integer"
+        },
+        "split_plan_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Split Plan Id",
+          "type": "string"
+        },
+        "timezone": {
+          "const": "UTC",
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "validation": {
+          "$ref": "#/$defs/TimeRange"
+        },
+        "walk_forward_folds": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SplitFold"
+          },
+          "title": "Walk Forward Folds",
+          "type": "array"
+        }
+      },
+      "required": [
+        "split_plan_id",
+        "frozen_at_utc",
+        "development",
+        "validation",
+        "locked_oos",
+        "purge_window_seconds",
+        "embargo_window_seconds",
+        "oos_segment_id"
+      ],
+      "title": "SplitPlan",
+      "type": "object"
+    },
+    "SplitPlanFrozenEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "SPLIT_PLAN_FROZEN",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/SplitPlan"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "SplitPlanFrozenEvent",
+      "type": "object"
+    },
+    "TimeRange": {
+      "additionalProperties": false,
+      "properties": {
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        },
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "TimeRange",
+      "type": "object"
+    },
+    "TrialCancelled": {
+      "additionalProperties": false,
+      "properties": {
+        "cancelled_at_utc": {
+          "format": "date-time",
+          "title": "Cancelled At Utc",
+          "type": "string"
+        },
+        "material_outcome_observed_or_used": {
+          "const": false,
+          "default": false,
+          "title": "Material Outcome Observed Or Used",
+          "type": "boolean"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Reason",
+          "type": "string"
+        },
+        "trial_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trial_id",
+        "cancelled_at_utc",
+        "reason"
+      ],
+      "title": "TrialCancelled",
+      "type": "object"
+    },
+    "TrialCancelledEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "TRIAL_CANCELLED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/TrialCancelled"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "TrialCancelledEvent",
+      "type": "object"
+    },
+    "TrialCompletedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "TRIAL_COMPLETED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/TrialResult"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "TrialCompletedEvent",
+      "type": "object"
+    },
+    "TrialDecision": {
+      "enum": [
+        "RETAIN",
+        "REJECT",
+        "INVESTIGATE",
+        "ELIGIBLE_FOR_NEXT_RESEARCH_GATE"
+      ],
+      "title": "TrialDecision",
+      "type": "string"
+    },
+    "TrialGovernanceRejected": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_type": {
+          "$ref": "#/$defs/ActorType"
+        },
+        "attempted_at_utc": {
+          "format": "date-time",
+          "title": "Attempted At Utc",
+          "type": "string"
+        },
+        "branch_ref": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Branch Ref",
+          "type": "string"
+        },
+        "code_commit": {
+          "pattern": "^[0-9a-f]{40,64}$",
+          "title": "Code Commit",
+          "type": "string"
+        },
+        "config_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Hash",
+          "type": "string"
+        },
+        "cost_model_ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Model Ref"
+        },
+        "dataset_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "material_result_inspected": {
+          "default": false,
+          "title": "Material Result Inspected",
+          "type": "boolean"
+        },
+        "metrics": {
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "multiple_testing_family_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Multiple Testing Family Id",
+          "type": "string"
+        },
+        "parameters": {
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "$ref": "#/$defs/ParameterValue"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Parameters",
+          "type": "object"
+        },
+        "plan_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "plan_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_version": {
+          "minimum": 1,
+          "title": "Plan Version",
+          "type": "integer"
+        },
+        "random_seed": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Random Seed",
+          "type": "string"
+        },
+        "rejection_reason": {
+          "$ref": "#/$defs/TrialRejectionReason"
+        },
+        "repository_dirty": {
+          "title": "Repository Dirty",
+          "type": "boolean"
+        },
+        "split_plan_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Split Plan Id",
+          "type": "string"
+        },
+        "trial_family_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Family Id",
+          "type": "string"
+        },
+        "trial_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Id",
+          "type": "string"
+        },
+        "trial_sequence_number": {
+          "minimum": 1,
+          "title": "Trial Sequence Number",
+          "type": "integer"
+        },
+        "validation_stage": {
+          "$ref": "#/$defs/ResearchStage"
+        }
+      },
+      "required": [
+        "trial_id",
+        "trial_family_id",
+        "multiple_testing_family_id",
+        "trial_sequence_number",
+        "hypothesis_id",
+        "plan_id",
+        "plan_version",
+        "plan_hash",
+        "dataset_id",
+        "split_plan_id",
+        "code_commit",
+        "branch_ref",
+        "repository_dirty",
+        "config_hash",
+        "random_seed",
+        "validation_stage",
+        "parameters",
+        "actor_type",
+        "attempted_at_utc",
+        "rejection_reason"
+      ],
+      "title": "TrialGovernanceRejected",
+      "type": "object"
+    },
+    "TrialGovernanceRejectedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "TRIAL_GOVERNANCE_REJECTED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/TrialGovernanceRejected"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "TrialGovernanceRejectedEvent",
+      "type": "object"
+    },
+    "TrialRejectionReason": {
+      "enum": [
+        "TRIAL_OUTSIDE_SEARCH_SPACE",
+        "TRIAL_BUDGET_EXCEEDED",
+        "PLAN_SUPERSEDED"
+      ],
+      "type": "string"
+    },
+    "TrialResult": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_comparisons": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BaselineComparison"
+          },
+          "title": "Baseline Comparisons",
+          "type": "array"
+        },
+        "completed_at_utc": {
+          "format": "date-time",
+          "title": "Completed At Utc",
+          "type": "string"
+        },
+        "criteria_results": {
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "type": "boolean"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Criteria Results",
+          "type": "object"
+        },
+        "decision": {
+          "$ref": "#/$defs/TrialDecision"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "failure_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failure Reason"
+        },
+        "material_result_inspected": {
+          "default": true,
+          "title": "Material Result Inspected",
+          "type": "boolean"
+        },
+        "metrics": {
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "multiple_testing_controls": {
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "$ref": "#/$defs/MultiplicityControlState"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Multiple Testing Controls",
+          "type": "object"
+        },
+        "run_status": {
+          "$ref": "#/$defs/TrialRunStatus"
+        },
+        "selected_from_trial_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "title": "Selected From Trial Ids",
+          "type": "array"
+        },
+        "trial_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trial_id",
+        "completed_at_utc",
+        "run_status",
+        "metrics",
+        "decision"
+      ],
+      "title": "TrialResult",
+      "type": "object"
+    },
+    "TrialRunStatus": {
+      "enum": [
+        "COMPLETED",
+        "FAILED"
+      ],
+      "title": "TrialRunStatus",
+      "type": "string"
+    },
+    "TrialStarted": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_type": {
+          "$ref": "#/$defs/ActorType"
+        },
+        "branch_ref": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Branch Ref",
+          "type": "string"
+        },
+        "code_commit": {
+          "pattern": "^[0-9a-f]{40,64}$",
+          "title": "Code Commit",
+          "type": "string"
+        },
+        "config_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Config Hash",
+          "type": "string"
+        },
+        "cost_model_policy": {
+          "$ref": "#/$defs/CostModelPolicy"
+        },
+        "cost_model_ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Model Ref"
+        },
+        "dataset_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "hypothesis_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Hypothesis Id",
+          "type": "string"
+        },
+        "model_versions": {
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Model Versions",
+          "type": "object"
+        },
+        "multiple_testing_family_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Multiple Testing Family Id",
+          "type": "string"
+        },
+        "parameters": {
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "$ref": "#/$defs/ParameterValue"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Parameters",
+          "type": "object"
+        },
+        "plan_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "plan_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_version": {
+          "minimum": 1,
+          "title": "Plan Version",
+          "type": "integer"
+        },
+        "random_seed": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Random Seed",
+          "type": "string"
+        },
+        "repository_dirty": {
+          "title": "Repository Dirty",
+          "type": "boolean"
+        },
+        "runtime_versions": {
+          "minProperties": 1,
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Runtime Versions",
+          "type": "object"
+        },
+        "split_plan_id": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Split Plan Id",
+          "type": "string"
+        },
+        "started_at_utc": {
+          "format": "date-time",
+          "title": "Started At Utc",
+          "type": "string"
+        },
+        "strategy_versions": {
+          "patternProperties": {
+            "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]": {
+              "minLength": 1,
+              "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Strategy Versions",
+          "type": "object"
+        },
+        "trial_family_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Family Id",
+          "type": "string"
+        },
+        "trial_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Id",
+          "type": "string"
+        },
+        "trial_sequence_number": {
+          "minimum": 1,
+          "title": "Trial Sequence Number",
+          "type": "integer"
+        },
+        "validation_stage": {
+          "$ref": "#/$defs/ResearchStage"
+        }
+      },
+      "required": [
+        "trial_id",
+        "trial_family_id",
+        "multiple_testing_family_id",
+        "trial_sequence_number",
+        "hypothesis_id",
+        "plan_id",
+        "plan_version",
+        "plan_hash",
+        "dataset_id",
+        "split_plan_id",
+        "code_commit",
+        "branch_ref",
+        "repository_dirty",
+        "config_hash",
+        "cost_model_policy",
+        "parameters",
+        "random_seed",
+        "started_at_utc",
+        "actor_type",
+        "validation_stage",
+        "runtime_versions"
+      ],
+      "title": "TrialStarted",
+      "type": "object"
+    },
+    "TrialStartedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "TRIAL_STARTED",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/TrialStarted"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "TrialStartedEvent",
+      "type": "object"
+    },
+    "TrialTechnicalFailure": {
+      "additionalProperties": false,
+      "properties": {
+        "failed_at_utc": {
+          "format": "date-time",
+          "title": "Failed At Utc",
+          "type": "string"
+        },
+        "failure_reason": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Failure Reason",
+          "type": "string"
+        },
+        "material_outcome_observed_or_used": {
+          "default": false,
+          "title": "Material Outcome Observed Or Used",
+          "type": "boolean"
+        },
+        "technical_evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Technical Evidence Refs",
+          "type": "array"
+        },
+        "trial_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Trial Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trial_id",
+        "failed_at_utc",
+        "failure_reason",
+        "technical_evidence_refs"
+      ],
+      "title": "TrialTechnicalFailure",
+      "type": "object"
+    },
+    "TrialTechnicalFailureEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "event_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Event Hash",
+          "type": "string"
+        },
+        "event_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "const": "TRIAL_TECHNICAL_FAILURE",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/TrialTechnicalFailure"
+        },
+        "previous_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Previous Hash",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 1,
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "event_id",
+        "sequence",
+        "occurred_at_utc",
+        "previous_hash",
+        "event_hash",
+        "event_type",
+        "payload"
+      ],
+      "title": "TrialTechnicalFailureEvent",
+      "type": "object"
+    }
+  },
+  "$id": "https://ov1.local/schemas/research_governance.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Typed append-only research-governance events. Generated from the Python contracts.",
+  "discriminator": {
+    "mapping": {
+      "CORRECTION_RECORDED": "#/$defs/CorrectionRecordedEvent",
+      "DATASET_MATERIALIZED": "#/$defs/DatasetMaterializedEvent",
+      "DATASET_SPEC_REGISTERED": "#/$defs/DatasetSpecRegisteredEvent",
+      "HYPOTHESIS_CLOSED": "#/$defs/HypothesisClosedEvent",
+      "HYPOTHESIS_REGISTERED": "#/$defs/HypothesisRegisteredEvent",
+      "OOS_ACCESSED": "#/$defs/OOSAccessedEvent",
+      "OOS_CONTAMINATED": "#/$defs/OOSContaminatedEvent",
+      "OOS_LOCKED": "#/$defs/OOSLockedEvent",
+      "PLAN_FROZEN": "#/$defs/PlanFrozenEvent",
+      "PLAN_SUPERSEDED": "#/$defs/PlanSupersededEvent",
+      "PROMOTION_EVALUATED": "#/$defs/PromotionEvaluatedEvent",
+      "SPLIT_PLAN_FROZEN": "#/$defs/SplitPlanFrozenEvent",
+      "TRIAL_CANCELLED": "#/$defs/TrialCancelledEvent",
+      "TRIAL_COMPLETED": "#/$defs/TrialCompletedEvent",
+      "TRIAL_GOVERNANCE_REJECTED": "#/$defs/TrialGovernanceRejectedEvent",
+      "TRIAL_STARTED": "#/$defs/TrialStartedEvent",
+      "TRIAL_TECHNICAL_FAILURE": "#/$defs/TrialTechnicalFailureEvent"
+    },
+    "propertyName": "event_type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/HypothesisRegisteredEvent"
+    },
+    {
+      "$ref": "#/$defs/HypothesisClosedEvent"
+    },
+    {
+      "$ref": "#/$defs/CorrectionRecordedEvent"
+    },
+    {
+      "$ref": "#/$defs/PlanFrozenEvent"
+    },
+    {
+      "$ref": "#/$defs/PlanSupersededEvent"
+    },
+    {
+      "$ref": "#/$defs/DatasetSpecRegisteredEvent"
+    },
+    {
+      "$ref": "#/$defs/DatasetMaterializedEvent"
+    },
+    {
+      "$ref": "#/$defs/SplitPlanFrozenEvent"
+    },
+    {
+      "$ref": "#/$defs/TrialStartedEvent"
+    },
+    {
+      "$ref": "#/$defs/TrialGovernanceRejectedEvent"
+    },
+    {
+      "$ref": "#/$defs/TrialCompletedEvent"
+    },
+    {
+      "$ref": "#/$defs/TrialTechnicalFailureEvent"
+    },
+    {
+      "$ref": "#/$defs/TrialCancelledEvent"
+    },
+    {
+      "$ref": "#/$defs/OOSLockedEvent"
+    },
+    {
+      "$ref": "#/$defs/OOSAccessedEvent"
+    },
+    {
+      "$ref": "#/$defs/OOSContaminatedEvent"
+    },
+    {
+      "$ref": "#/$defs/PromotionEvaluatedEvent"
+    }
+  ],
+  "title": "OV1 Research Governance Ledger Event"
+}

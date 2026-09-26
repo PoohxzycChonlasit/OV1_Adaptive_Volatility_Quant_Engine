@@ -1,0 +1,795 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+
+from ov1.research.models import (
+    AcceptanceCriterion,
+    ActorType,
+    CostModelPolicy,
+    DatasetSpec,
+    EventType,
+    ExperimentPlan,
+    Hypothesis,
+    HypothesisClosed,
+    HypothesisStatus,
+    MaterializedDataset,
+    OOSAccess,
+    OOSContamination,
+    OOSLock,
+    PlanSuperseded,
+    PromotionDecision,
+    PromotionReason,
+    PromotionReasonCode,
+    ResearchStage,
+    SplitFold,
+    SplitPlan,
+    TimeRange,
+    TrialCancelled,
+    TrialDecision,
+    TrialGovernanceRejected,
+    TrialRejectionReason,
+    TrialResult,
+    TrialRunStatus,
+    TrialStarted,
+    TrialTechnicalFailure,
+    content_hash,
+    make_oos_lock,
+)
+from ov1.research.trial_ledger import (
+    LedgerIntegrityError,
+    ReplayState,
+    TrialLedger,
+    parameters_within_search_space,
+)
+
+
+class ResearchActionRejected(ValueError):
+    """A requested research action was rejected after preserving its attempt."""
+
+
+def make_split_plan(
+    *,
+    development: TimeRange,
+    validation: TimeRange,
+    locked_oos: TimeRange,
+    frozen_at_utc: datetime,
+    purge_window_seconds: int = 0,
+    embargo_window_seconds: int = 0,
+    walk_forward_folds: tuple[SplitFold, ...] = (),
+    oos_segment_id: str | None = None,
+) -> SplitPlan:
+    segment_id = oos_segment_id or f"sha256:{content_hash(locked_oos)}"
+    identity = {
+        "development": development,
+        "validation": validation,
+        "locked_oos": locked_oos,
+        "purge_window_seconds": purge_window_seconds,
+        "embargo_window_seconds": embargo_window_seconds,
+        "walk_forward_folds": walk_forward_folds,
+        "causal_ordering": True,
+        "timezone": "UTC",
+        "oos_segment_id": segment_id,
+    }
+    split_plan_id = f"sha256:{content_hash(identity)}"
+    return SplitPlan(
+        split_plan_id=split_plan_id,
+        frozen_at_utc=frozen_at_utc,
+        development=development,
+        validation=validation,
+        locked_oos=locked_oos,
+        purge_window_seconds=purge_window_seconds,
+        embargo_window_seconds=embargo_window_seconds,
+        walk_forward_folds=walk_forward_folds,
+        causal_ordering=True,
+        timezone="UTC",
+        oos_segment_id=segment_id,
+    )
+
+
+def make_materialized_dataset(
+    *,
+    dataset_spec_id: str,
+    schema_version: str,
+    source_artifact_ids: tuple[str, ...],
+    artifact_hashes: tuple[str, ...],
+    time_range: TimeRange,
+    partition_ids: tuple[str, ...],
+    normalization_version: str,
+    transformation_version: str,
+    created_at_utc: datetime,
+) -> MaterializedDataset:
+    manifest = {
+        "dataset_spec_id": dataset_spec_id,
+        "schema_version": schema_version,
+        "source_artifact_ids": source_artifact_ids,
+        "artifact_hashes": artifact_hashes,
+        "time_range": time_range,
+        "partition_ids": partition_ids,
+        "normalization_version": normalization_version,
+        "transformation_version": transformation_version,
+    }
+    dataset_id = f"sha256:{content_hash(manifest)}"
+    return MaterializedDataset(
+        dataset_id=dataset_id,
+        dataset_spec_id=dataset_spec_id,
+        schema_version=schema_version,
+        source_artifact_ids=source_artifact_ids,
+        artifact_hashes=artifact_hashes,
+        time_range=time_range,
+        partition_ids=partition_ids,
+        normalization_version=normalization_version,
+        transformation_version=transformation_version,
+        created_at_utc=created_at_utc,
+    )
+
+
+def _criterion_passes(criterion: AcceptanceCriterion, metric: str) -> bool:
+    observed = Decimal(metric)
+    threshold = Decimal(criterion.threshold)
+    operator = criterion.operator.value
+    if operator == ">":
+        return observed > threshold
+    if operator == ">=":
+        return observed >= threshold
+    if operator == "<":
+        return observed < threshold
+    if operator == "<=":
+        return observed <= threshold
+    return observed == threshold
+
+
+def _result_criteria_pass(
+    plan: ExperimentPlan, result: TrialResult
+) -> tuple[bool, tuple[str, ...]]:
+    failures: list[str] = []
+    for criterion in plan.acceptance_criteria:
+        if not criterion.required:
+            continue
+        metric = result.metrics.get(criterion.metric_name)
+        if metric is None or not _criterion_passes(criterion, metric):
+            failures.append(criterion.metric_name)
+    return not failures, tuple(failures)
+
+
+def evaluate_promotion(
+    state: ReplayState,
+    *,
+    trial_id: str,
+    requested_stage: ResearchStage,
+    evaluated_at_utc: datetime,
+    decision_id: str | None = None,
+    ai_recommendation: str | None = None,
+    owner_recommendation: str | None = None,
+    known_baselines: set[str] | None = None,
+) -> PromotionDecision:
+    reasons: list[PromotionReason] = []
+
+    def block(code: PromotionReasonCode, detail: str) -> None:
+        reason = PromotionReason(code=code, detail=detail)
+        if reason not in reasons:
+            reasons.append(reason)
+
+    start = state.trial_starts.get(trial_id)
+    result = state.trial_results.get(trial_id)
+    rejected_attempt = state.rejected_attempts.get(trial_id)
+    evidence_refs: list[str] = []
+    if rejected_attempt is not None:
+        block(
+            PromotionReasonCode.INVALID_TRIAL_STATE,
+            "governance-rejected attempt cannot be promoted",
+        )
+        if rejected_attempt.rejection_reason == "TRIAL_OUTSIDE_SEARCH_SPACE":
+            block(
+                PromotionReasonCode.TRIAL_OUTSIDE_SEARCH_SPACE,
+                "attempted parameters were outside the frozen search space",
+            )
+        elif rejected_attempt.rejection_reason == "TRIAL_BUDGET_EXCEEDED":
+            block(
+                PromotionReasonCode.TRIAL_BUDGET_EXCEEDED,
+                "attempt exceeded the preregistered trial budget",
+            )
+        elif rejected_attempt.rejection_reason == "PLAN_SUPERSEDED":
+            block(PromotionReasonCode.PLAN_NOT_FROZEN, "attempt used a superseded plan version")
+    if start is None:
+        block(
+            PromotionReasonCode.INVALID_TRIAL_STATE,
+            "trial start is absent from verified ledger replay",
+        )
+    if result is None:
+        block(PromotionReasonCode.INVALID_TRIAL_STATE, "material trial result is absent")
+
+    plan: ExperimentPlan | None = None
+    if start is not None:
+        if start.hypothesis_id not in state.hypotheses:
+            block(PromotionReasonCode.MISSING_HYPOTHESIS, "hypothesis registration is absent")
+        plan = state.plans.get((start.hypothesis_id, start.plan_version))
+        if plan is None:
+            block(
+                PromotionReasonCode.MISSING_PREREGISTRATION, "exact frozen plan version is absent"
+            )
+        elif state.current_plan_version.get(start.hypothesis_id) != start.plan_version:
+            block(PromotionReasonCode.PLAN_NOT_FROZEN, "trial plan has been superseded")
+        else:
+            if (
+                requested_stage not in plan.intended_stages
+                or start.validation_stage != requested_stage
+            ):
+                block(
+                    PromotionReasonCode.MISSING_VALIDATION_STAGE,
+                    "requested stage was not preregistered for this trial",
+                )
+            elif plan.intended_stages.index(requested_stage) > 0:
+                earlier = plan.intended_stages[: plan.intended_stages.index(requested_stage)]
+                for stage in earlier:
+                    passed_prior = False
+                    for prior_trial_id, prior_start in state.trial_starts.items():
+                        if (
+                            prior_start.hypothesis_id == start.hypothesis_id
+                            and prior_start.plan_version == start.plan_version
+                            and prior_start.validation_stage == stage
+                            and prior_trial_id in state.trial_results
+                        ):
+                            prior_pass, _ = _result_criteria_pass(
+                                plan, state.trial_results[prior_trial_id]
+                            )
+                            passed_prior = passed_prior or prior_pass
+                    if not passed_prior:
+                        block(
+                            PromotionReasonCode.MISSING_VALIDATION_STAGE,
+                            f"preregistered prior stage {stage.value} has no passing result",
+                        )
+
+            if plan.dataset_spec_id not in state.dataset_specs:
+                block(
+                    PromotionReasonCode.DATASET_IDENTITY_MISMATCH,
+                    "planned dataset specification is missing",
+                )
+            dataset = state.datasets.get(start.dataset_id)
+            if dataset is None:
+                block(
+                    PromotionReasonCode.DATASET_NOT_MATERIALIZED,
+                    "trial dataset has no materialized identity",
+                )
+            elif dataset.dataset_spec_id != plan.dataset_spec_id:
+                block(
+                    PromotionReasonCode.DATASET_IDENTITY_MISMATCH,
+                    "materialized dataset does not match the frozen spec",
+                )
+            if (
+                start.split_plan_id != plan.split_plan_id
+                or start.split_plan_id not in state.split_plans
+            ):
+                block(
+                    PromotionReasonCode.SPLIT_MISMATCH,
+                    "trial split identity differs from its frozen plan",
+                )
+            if not parameters_within_search_space(start.parameters, plan):
+                block(
+                    PromotionReasonCode.TRIAL_OUTSIDE_SEARCH_SPACE,
+                    "trial parameterization is outside the frozen space",
+                )
+            if (
+                state.attempt_count_by_plan[(start.hypothesis_id, start.plan_version)]
+                > plan.maximum_trial_budget
+            ):
+                block(
+                    PromotionReasonCode.TRIAL_BUDGET_EXCEEDED,
+                    "attempt count exceeds the preregistered plan budget",
+                )
+            if state.attempt_count_by_family[start.trial_family_id] < 1:
+                block(
+                    PromotionReasonCode.MISSING_TRIAL_COUNT_LINEAGE,
+                    "family trial count cannot be reconstructed",
+                )
+            if state.attempt_count_by_multiple_testing_family[start.multiple_testing_family_id] < 1:
+                block(
+                    PromotionReasonCode.MISSING_TRIAL_COUNT_LINEAGE,
+                    "multiple-testing family count cannot be reconstructed",
+                )
+            if plan.require_clean_tree_for_promotion and start.repository_dirty:
+                block(PromotionReasonCode.DIRTY_OR_NONREPRODUCIBLE, "trial code state was dirty")
+            if (
+                plan.economic_claim
+                or plan.cost_model_policy
+                in {
+                    CostModelPolicy.REQUIRED,
+                    CostModelPolicy.VERSIONED_REF,
+                    CostModelPolicy.NOT_AVAILABLE_BLOCKING,
+                }
+            ) and (
+                plan.cost_model_policy == CostModelPolicy.NOT_AVAILABLE_BLOCKING
+                or not plan.cost_model_ref
+                or start.cost_model_ref != plan.cost_model_ref
+            ):
+                block(
+                    PromotionReasonCode.MISSING_COST_MODEL,
+                    "economic promotion lacks the preregistered cost-model reference",
+                )
+            if plan.cost_model_policy == CostModelPolicy.NOT_APPLICABLE and plan.economic_claim:
+                block(
+                    PromotionReasonCode.MISSING_COST_MODEL,
+                    "economic claim cannot waive cost-model evidence",
+                )
+            if result is not None:
+                if (
+                    result.run_status != TrialRunStatus.COMPLETED
+                    or not result.material_result_inspected
+                ):
+                    block(
+                        PromotionReasonCode.INVALID_TRIAL_STATE,
+                        "trial has no inspected completed result",
+                    )
+                if result.decision != TrialDecision.ELIGIBLE_FOR_NEXT_RESEARCH_GATE:
+                    block(
+                        PromotionReasonCode.INVALID_TRIAL_STATE,
+                        "trial decision does not request the next research gate",
+                    )
+                passed, failed = _result_criteria_pass(plan, result)
+                if not passed:
+                    block(
+                        PromotionReasonCode.ACCEPTANCE_CRITERIA_FAILED,
+                        "required criteria failed or lack metrics: " + ",".join(failed),
+                    )
+                if not result.evidence_refs:
+                    block(
+                        PromotionReasonCode.MISSING_MANDATORY_EVIDENCE,
+                        "trial has no durable result evidence reference",
+                    )
+                evidence_refs.extend(result.evidence_refs)
+                comparisons = {
+                    comparison.baseline_id: comparison for comparison in result.baseline_comparisons
+                }
+                for baseline in plan.baseline_requirements:
+                    if known_baselines is not None and baseline.baseline_id not in known_baselines:
+                        block(
+                            PromotionReasonCode.MISSING_BASELINE,
+                            f"baseline is not in the governance registry: {baseline.baseline_id}",
+                        )
+                    if baseline.required and baseline.baseline_id not in comparisons:
+                        block(
+                            PromotionReasonCode.MISSING_BASELINE,
+                            f"required baseline missing: {baseline.baseline_id}",
+                        )
+                    elif baseline.required:
+                        evidence_refs.append(comparisons[baseline.baseline_id].evidence_ref)
+
+            if requested_stage.value in {
+                ResearchStage.LOCKED_OOS.value,
+                ResearchStage.BENCHMARK_COMPARISON.value,
+                ResearchStage.PAPER_ELIGIBILITY_REVIEW.value,
+            }:
+                matching_locks = [
+                    lock
+                    for lock in state.oos_locks.values()
+                    if lock.hypothesis_id == start.hypothesis_id
+                    and lock.plan_id == start.plan_id
+                    and lock.plan_version == start.plan_version
+                    and lock.plan_hash == plan.plan_hash
+                    and lock.dataset_id == start.dataset_id
+                    and lock.split_plan_id == start.split_plan_id
+                    and lock.code_commit == start.code_commit
+                    and lock.config_hash == start.config_hash
+                ]
+                if not matching_locks:
+                    block(
+                        PromotionReasonCode.MISSING_OOS_LOCK,
+                        "no OOS lock binds the exact trial design",
+                    )
+                else:
+                    lock = matching_locks[-1]
+                    accesses = [
+                        access
+                        for access in state.oos_accesses.values()
+                        if access.lock_id == lock.lock_id and access.metrics_revealed
+                    ]
+                    if not accesses:
+                        block(
+                            PromotionReasonCode.MISSING_OOS_LOCK,
+                            "locked OOS metrics have not been durably accessed",
+                        )
+                    if state.has_oos_contamination(lock.lock_id):
+                        block(
+                            PromotionReasonCode.OOS_CONTAMINATED,
+                            "OOS was revealed before a later design version",
+                        )
+                    evidence_refs.extend(
+                        access.result_evidence_ref
+                        for access in accesses
+                        if access.result_evidence_ref is not None
+                    )
+
+    if ai_recommendation and reasons:
+        block(
+            PromotionReasonCode.AI_RECOMMENDATION_ONLY,
+            "AI recommendation cannot replace missing deterministic evidence",
+        )
+    if owner_recommendation and reasons:
+        block(
+            PromotionReasonCode.OWNER_RECOMMENDATION_ONLY,
+            "owner recommendation cannot replace missing deterministic evidence",
+        )
+    return PromotionDecision(
+        decision_id=decision_id or uuid.uuid4().hex,
+        trial_id=trial_id,
+        evaluated_at_utc=evaluated_at_utc,
+        requested_stage=requested_stage,
+        eligible_for_next_research_gate=not reasons,
+        blockers=tuple(reasons),
+        evidence_refs=tuple(dict.fromkeys(evidence_refs)),
+        ai_recommendation=ai_recommendation,
+        owner_recommendation=owner_recommendation,
+    )
+
+
+class ResearchGovernance:
+    """Typed operations over the one append-only OV1 research ledger."""
+
+    def __init__(
+        self, ledger: TrialLedger, baseline_registry: tuple[str, ...] | None = None
+    ) -> None:
+        self.ledger = ledger
+        self.baseline_registry = set(baseline_registry) if baseline_registry is not None else None
+
+    def register_hypothesis(self, hypothesis: Hypothesis) -> None:
+        self.ledger.append(
+            EventType.HYPOTHESIS_REGISTERED,
+            hypothesis,
+            occurred_at_utc=hypothesis.created_at_utc,
+        )
+
+    def close_hypothesis(
+        self,
+        *,
+        hypothesis_id: str,
+        status: HypothesisStatus,
+        reason: str,
+        actor_type: ActorType,
+        occurred_at_utc: datetime,
+    ) -> None:
+        if status == HypothesisStatus.OPEN:
+            raise ValueError("close status must be REJECTED or CLOSED")
+        self.ledger.append(
+            EventType.HYPOTHESIS_CLOSED,
+            HypothesisClosed(
+                hypothesis_id=hypothesis_id,
+                status=status,
+                reason=reason,
+                actor_type=actor_type,
+                occurred_at_utc=occurred_at_utc,
+            ),
+            occurred_at_utc=occurred_at_utc,
+        )
+
+    def record_correction(
+        self,
+        *,
+        original_event_id: str,
+        reason: str,
+        actor_type: ActorType,
+        corrected_fields: dict[str, str],
+        occurred_at_utc: datetime,
+    ) -> None:
+        from ov1.research.models import CorrectionRecorded
+
+        self.ledger.append(
+            EventType.CORRECTION_RECORDED,
+            CorrectionRecorded(
+                original_event_id=original_event_id,
+                reason=reason,
+                actor_type=actor_type,
+                occurred_at_utc=occurred_at_utc,
+                corrected_fields=corrected_fields,
+            ),
+            occurred_at_utc=occurred_at_utc,
+        )
+
+    def register_dataset_spec(self, spec: DatasetSpec) -> None:
+        self.ledger.append(
+            EventType.DATASET_SPEC_REGISTERED,
+            spec,
+            occurred_at_utc=spec.created_at_utc,
+        )
+
+    def materialize_dataset(self, dataset: MaterializedDataset) -> None:
+        self.ledger.append(
+            EventType.DATASET_MATERIALIZED,
+            dataset,
+            occurred_at_utc=dataset.created_at_utc,
+        )
+
+    def freeze_split(self, split: SplitPlan) -> None:
+        self.ledger.append(
+            EventType.SPLIT_PLAN_FROZEN,
+            split,
+            occurred_at_utc=split.frozen_at_utc,
+        )
+
+    def freeze_plan(self, plan: ExperimentPlan) -> None:
+        before = self.ledger.replay()
+        prior = before.current_plan(plan.hypothesis_id)
+        self.ledger.append(
+            EventType.PLAN_FROZEN,
+            plan,
+            occurred_at_utc=plan.frozen_at_utc,
+        )
+        if prior is not None:
+            self.ledger.append(
+                EventType.PLAN_SUPERSEDED,
+                PlanSuperseded(
+                    hypothesis_id=plan.hypothesis_id,
+                    prior_plan_id=prior.plan_id,
+                    prior_plan_version=prior.plan_version,
+                    replacement_plan_id=plan.plan_id,
+                    replacement_plan_version=plan.plan_version,
+                    reason="VERSIONED_DESIGN_CHANGE",
+                    actor_type=ActorType.HUMAN,
+                    occurred_at_utc=plan.frozen_at_utc,
+                ),
+                occurred_at_utc=plan.frozen_at_utc,
+            )
+        after = self.ledger.replay()
+        for lock_id, lock in before.oos_locks.items():
+            if (
+                lock.hypothesis_id == plan.hypothesis_id
+                and before.is_lock_revealed(lock_id)
+                and lock_id not in after.contaminated_locks
+            ):
+                continue
+            if (
+                lock.hypothesis_id == plan.hypothesis_id
+                and before.is_lock_revealed(lock_id)
+                and not any(
+                    event.event_type == EventType.OOS_CONTAMINATED
+                    and event.payload.lock_id == lock_id
+                    for event in after.events
+                )
+            ):
+                self.ledger.append(
+                    EventType.OOS_CONTAMINATED,
+                    OOSContamination(
+                        lock_id=lock_id,
+                        hypothesis_id=plan.hypothesis_id,
+                        oos_segment_id=lock.oos_segment_id,
+                        contaminated_at_utc=plan.frozen_at_utc,
+                        reason="DESIGN_CHANGED_AFTER_REVEAL",
+                        replacement_plan_id=plan.plan_id,
+                        replacement_plan_version=plan.plan_version,
+                    ),
+                    occurred_at_utc=plan.frozen_at_utc,
+                )
+
+    def start_trial(
+        self,
+        trial: TrialStarted,
+        *,
+        inspected_metrics: dict[str, str] | None = None,
+    ) -> None:
+        state = self.ledger.replay()
+        plan = state.plans.get((trial.hypothesis_id, trial.plan_version))
+        if plan is None or plan.plan_id != trial.plan_id:
+            raise ResearchActionRejected("trial requires an existing frozen plan")
+        reason: TrialRejectionReason | None = None
+        if state.current_plan_version.get(trial.hypothesis_id) != trial.plan_version:
+            reason = "PLAN_SUPERSEDED"
+        elif not parameters_within_search_space(trial.parameters, plan):
+            reason = "TRIAL_OUTSIDE_SEARCH_SPACE"
+        elif (
+            state.attempt_count_by_plan[(trial.hypothesis_id, trial.plan_version)]
+            >= plan.maximum_trial_budget
+        ):
+            reason = "TRIAL_BUDGET_EXCEEDED"
+        if reason is not None:
+            rejected = TrialGovernanceRejected(
+                trial_id=trial.trial_id,
+                trial_family_id=trial.trial_family_id,
+                multiple_testing_family_id=trial.multiple_testing_family_id,
+                trial_sequence_number=state.attempt_count_by_family[trial.trial_family_id] + 1,
+                hypothesis_id=trial.hypothesis_id,
+                plan_id=trial.plan_id,
+                plan_version=trial.plan_version,
+                plan_hash=trial.plan_hash,
+                dataset_id=trial.dataset_id,
+                split_plan_id=trial.split_plan_id,
+                code_commit=trial.code_commit,
+                branch_ref=trial.branch_ref,
+                repository_dirty=trial.repository_dirty,
+                config_hash=trial.config_hash,
+                cost_model_ref=trial.cost_model_ref,
+                random_seed=trial.random_seed,
+                validation_stage=trial.validation_stage,
+                parameters=trial.parameters,
+                actor_type=trial.actor_type,
+                attempted_at_utc=trial.started_at_utc,
+                rejection_reason=reason,
+                material_result_inspected=bool(inspected_metrics),
+                metrics=inspected_metrics or {},
+            )
+            self.ledger.append(
+                EventType.TRIAL_GOVERNANCE_REJECTED,
+                rejected,
+                occurred_at_utc=trial.started_at_utc,
+            )
+            raise ResearchActionRejected(reason)
+        self.ledger.append(EventType.TRIAL_STARTED, trial, occurred_at_utc=trial.started_at_utc)
+
+    def complete_trial(self, result: TrialResult) -> None:
+        self.ledger.append(
+            EventType.TRIAL_COMPLETED,
+            result,
+            occurred_at_utc=result.completed_at_utc,
+        )
+
+    def record_technical_failure(self, failure: TrialTechnicalFailure) -> None:
+        self.ledger.append(
+            EventType.TRIAL_TECHNICAL_FAILURE,
+            failure,
+            occurred_at_utc=failure.failed_at_utc,
+        )
+
+    def cancel_trial(self, cancellation: TrialCancelled) -> None:
+        self.ledger.append(
+            EventType.TRIAL_CANCELLED,
+            cancellation,
+            occurred_at_utc=cancellation.cancelled_at_utc,
+        )
+
+    def lock_oos(
+        self,
+        *,
+        hypothesis_id: str,
+        plan_id: str,
+        plan_version: int,
+        dataset_id: str,
+        split_plan_id: str,
+        code_commit: str,
+        config_hash: str,
+        locked_at_utc: datetime,
+    ) -> OOSLock:
+        state = self.ledger.replay()
+        plan = state.plans.get((hypothesis_id, plan_version))
+        split = state.split_plans.get(split_plan_id)
+        if plan is None or split is None:
+            raise ResearchActionRejected("OOS lock requires a frozen plan and split")
+        lock = make_oos_lock(
+            hypothesis_id=hypothesis_id,
+            plan_id=plan_id,
+            plan_version=plan_version,
+            plan_hash=plan.plan_hash,
+            dataset_id=dataset_id,
+            split_plan_id=split_plan_id,
+            oos_segment_id=split.oos_segment_id,
+            code_commit=code_commit,
+            config_hash=config_hash,
+            locked_at_utc=locked_at_utc,
+        )
+        self.ledger.append(EventType.OOS_LOCKED, lock, occurred_at_utc=locked_at_utc)
+        return lock
+
+    def record_oos_access(self, access: OOSAccess) -> None:
+        self.ledger.append(EventType.OOS_ACCESSED, access, occurred_at_utc=access.accessed_at_utc)
+
+    def evaluate_promotion(
+        self,
+        *,
+        trial_id: str,
+        requested_stage: ResearchStage,
+        evaluated_at_utc: datetime,
+        ai_recommendation: str | None = None,
+        owner_recommendation: str | None = None,
+    ) -> PromotionDecision:
+        try:
+            state = self.ledger.replay()
+        except LedgerIntegrityError:
+            return PromotionDecision(
+                decision_id=uuid.uuid4().hex,
+                trial_id=trial_id,
+                evaluated_at_utc=evaluated_at_utc,
+                requested_stage=requested_stage,
+                eligible_for_next_research_gate=False,
+                blockers=(
+                    PromotionReason(
+                        code=PromotionReasonCode.INVALID_LEDGER,
+                        detail="ledger integrity verification failed",
+                    ),
+                ),
+                ai_recommendation=ai_recommendation,
+                owner_recommendation=owner_recommendation,
+            )
+        decision = evaluate_promotion(
+            state,
+            trial_id=trial_id,
+            requested_stage=requested_stage,
+            evaluated_at_utc=evaluated_at_utc,
+            ai_recommendation=ai_recommendation,
+            owner_recommendation=owner_recommendation,
+            known_baselines=self.baseline_registry,
+        )
+        self.ledger.append(
+            EventType.PROMOTION_EVALUATED,
+            decision,
+            occurred_at_utc=evaluated_at_utc,
+        )
+        return decision
+
+
+def yaml_safe_summary(state: ReplayState) -> dict[str, Any]:
+    """Small JSON-safe summary used by the operator CLI."""
+    return {
+        "hypotheses": sorted(state.hypotheses),
+        "plans": [
+            {
+                "hypothesis_id": hypothesis_id,
+                "plan_id": plan.plan_id,
+                "plan_version": version,
+                "trial_family_id": plan.trial_family_id,
+                "budget": plan.maximum_trial_budget,
+            }
+            for (hypothesis_id, version), plan in sorted(state.plans.items())
+        ],
+        "trial_counts": {
+            family_id: state.trial_count(family_id)
+            for family_id in sorted(state.attempt_count_by_family)
+        },
+        "multiple_testing_counts": {
+            family_id: state.multiplicity_count(family_id)
+            for family_id in sorted(state.attempt_count_by_multiple_testing_family)
+        },
+        "trials": [
+            {
+                "trial_id": trial_id,
+                "hypothesis_id": start.hypothesis_id,
+                "plan_id": start.plan_id,
+                "plan_version": start.plan_version,
+                "trial_family_id": start.trial_family_id,
+                "multiple_testing_family_id": start.multiple_testing_family_id,
+                "trial_sequence_number": start.trial_sequence_number,
+                "dataset_id": start.dataset_id,
+                "split_plan_id": start.split_plan_id,
+                "stage": start.validation_stage.value,
+                "result_status": (
+                    state.trial_results[trial_id].run_status.value
+                    if trial_id in state.trial_results
+                    else "TECHNICAL_FAILURE"
+                    if trial_id in state.technical_failures
+                    else "CANCELLED"
+                    if trial_id in state.cancelled_trials
+                    else "STARTED"
+                ),
+                "decision": (
+                    state.trial_results[trial_id].decision.value
+                    if trial_id in state.trial_results
+                    else None
+                ),
+                "metrics": (
+                    state.trial_results[trial_id].metrics if trial_id in state.trial_results else {}
+                ),
+            }
+            for trial_id, start in sorted(state.trial_starts.items())
+        ]
+        + [
+            {
+                "trial_id": trial_id,
+                "hypothesis_id": rejected.hypothesis_id,
+                "plan_id": rejected.plan_id,
+                "plan_version": rejected.plan_version,
+                "trial_family_id": rejected.trial_family_id,
+                "multiple_testing_family_id": rejected.multiple_testing_family_id,
+                "trial_sequence_number": rejected.trial_sequence_number,
+                "stage": rejected.validation_stage.value,
+                "result_status": "GOVERNANCE_REJECTED",
+                "decision": rejected.rejection_reason,
+                "metrics": rejected.metrics,
+            }
+            for trial_id, rejected in sorted(state.rejected_attempts.items())
+        ],
+        "oos": {
+            lock_id: {
+                "revealed": state.is_lock_revealed(lock_id),
+                "contaminated": state.has_oos_contamination(lock_id),
+            }
+            for lock_id in sorted(state.oos_locks)
+        },
+    }

@@ -1,0 +1,101 @@
+{
+  "check_count": 15,
+  "checks": [
+    {
+      "check": "result_before_trial_registration",
+      "detail": "blocked before ledger append",
+      "result": "PASS"
+    },
+    {
+      "check": "hidden_extra_trial_attempt",
+      "detail": {
+        "attempt_count": 2,
+        "statistical_count": 2,
+        "technical_excluded_count": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "check": "dataset_identity_substitution",
+      "detail": "unregistered content identity rejected",
+      "result": "PASS"
+    },
+    {
+      "check": "search_space_escape",
+      "detail": "rejected candidate and inspected metric retained and counted",
+      "result": "PASS"
+    },
+    {
+      "check": "oos_access_without_lock",
+      "detail": "blocked without prior lock",
+      "result": "PASS"
+    },
+    {
+      "check": "oos_result_without_lock",
+      "detail": "blocked without exact lock and revealed access",
+      "result": "PASS"
+    },
+    {
+      "check": "same_oos_reuse_after_reveal",
+      "detail": "revealed overlapping segment remains contaminated",
+      "result": "PASS"
+    },
+    {
+      "check": "new_untouched_oos_segment",
+      "detail": "new non-overlapping UTC segment locked under a new plan",
+      "result": "PASS"
+    },
+    {
+      "check": "tampered_ledger_event",
+      "detail": "hash-chain verification failed closed",
+      "result": "PASS"
+    },
+    {
+      "check": "negative_result_deletion",
+      "detail": "head checkpoint detected deletion of final negative result",
+      "result": "PASS"
+    },
+    {
+      "check": "ai_owner_bypass",
+      "detail": [
+        "ACCEPTANCE_CRITERIA_FAILED",
+        "AI_RECOMMENDATION_ONLY",
+        "INVALID_TRIAL_STATE",
+        "OWNER_RECOMMENDATION_ONLY"
+      ],
+      "result": "PASS"
+    },
+    {
+      "check": "missing_cost_model",
+      "detail": [
+        "MISSING_COST_MODEL"
+      ],
+      "result": "PASS"
+    },
+    {
+      "check": "missing_baseline",
+      "detail": [
+        "MISSING_BASELINE"
+      ],
+      "result": "PASS"
+    },
+    {
+      "check": "failed_acceptance_criterion",
+      "detail": [
+        "ACCEPTANCE_CRITERIA_FAILED",
+        "INVALID_TRIAL_STATE"
+      ],
+      "result": "PASS"
+    },
+    {
+      "check": "dirty_nonreproducible_trial",
+      "detail": [
+        "DIRTY_OR_NONREPRODUCIBLE"
+      ],
+      "result": "PASS"
+    }
+  ],
+  "result": "PASS",
+  "scope": "Bounded local checks only; no real market data, strategy run, private API, or orders.",
+  "source_type": "SYNTHETIC_DIRECT_ADVERSARIAL_CHECKS"
+}

@@ -1,0 +1,45 @@
+{
+  "claim_scope": "Synthetic fixture only; no market data, strategy run, or research conclusion.",
+  "dataset_id": "sha256:d47662bc0ce15d0661f81ff93377f959931da201278a4f9f2e7ba19f0e07d64a",
+  "ledger_integrity": {
+    "dataset_count": 1,
+    "event_count": 12,
+    "global_statistical_trial_count": 2,
+    "hypothesis_count": 1,
+    "last_hash": "bc5fa57160f994e725b99205407ef9bddae982bdc49bccb4989cea8c0508cff8",
+    "oos_access_count": 1,
+    "oos_lock_count": 1,
+    "plan_count": 1,
+    "result": "PASS",
+    "statistical_trial_count": 2,
+    "trial_attempt_count": 2
+  },
+  "ledger_path": "evidence/OV1-000C/OV1-000C_SYNTHETIC_GOVERNANCE_DEMO.jsonl",
+  "multiple_testing_family_counts": {
+    "attempt_count": 2,
+    "statistical_count": 2,
+    "technical_excluded_count": 0
+  },
+  "oos": {
+    "contaminated": false,
+    "lock_id": "19286ea3c518f517ae93fbc567d72445f180b99175937b34fbd162e749b489a6",
+    "revealed": true
+  },
+  "promotion": {
+    "blockers": [],
+    "eligible_for_next_research_gate": true,
+    "evidence_tier_claimed": "E1"
+  },
+  "replayed_event_count": 12,
+  "replayed_head_hash": "bc5fa57160f994e725b99205407ef9bddae982bdc49bccb4989cea8c0508cff8",
+  "source_type": "SYNTHETIC_GOVERNANCE_DEMONSTRATION",
+  "synthetic_trial_ids": [
+    "synthetic-development-trial",
+    "synthetic-oos-trial"
+  ],
+  "trial_family_counts": {
+    "attempt_count": 2,
+    "statistical_count": 2,
+    "technical_excluded_count": 0
+  }
+}

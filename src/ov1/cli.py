@@ -6,6 +6,7 @@ import json
 from ov1.config.settings import Settings
 from ov1.quant.pricing.black76 import greeks, price
 from ov1.quant.pricing.implied_vol import implied_vol_bisection
+from ov1.research.models import ResearchStage
 from ov1.runtime.guards import evaluate_live_gate
 
 
@@ -79,7 +80,34 @@ def main() -> None:
     sub.add_parser("smoke")
     paper = sub.add_parser("paper")
     paper.add_argument("--once", action="store_true")
+
+    research = sub.add_parser("research", help="research governance and trial ledger")
+    research_sub = research.add_subparsers(dest="research_cmd", required=True)
+    research_commands = (
+        "validate-config",
+        "verify-ledger",
+        "summary",
+        "trial-counts",
+        "oos-state",
+    )
+    for command in research_commands:
+        command_parser = research_sub.add_parser(command)
+        command_parser.add_argument("--config", default=None)
+    counts = research_sub.choices["trial-counts"]
+    counts.add_argument("--family", default=None)
+    promotion = research_sub.add_parser("evaluate-promotion")
+    promotion.add_argument("--config", default=None)
+    promotion.add_argument("--trial-id", required=True)
+    promotion.add_argument(
+        "--stage", required=True, choices=[stage.value for stage in ResearchStage]
+    )
+    promotion.add_argument("--ai-recommendation", default=None)
+    promotion.add_argument("--owner-recommendation", default=None)
     args = parser.parse_args()
+    if args.cmd == "research":
+        from ov1.research.cli import run_research_command
+
+        raise SystemExit(run_research_command(args))
     settings = Settings.from_env()
     if args.cmd == "status":
         raise SystemExit(_status(settings))
