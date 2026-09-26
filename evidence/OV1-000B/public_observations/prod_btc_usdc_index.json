@@ -1,0 +1,25 @@
+{
+  "endpoint": "https://www.deribit.com/api/v2",
+  "environment": "production",
+  "method": "public/get_index_price",
+  "normalized_fields": {
+    "estimated_delivery_price": 84065.75,
+    "index_price": 84065.75
+  },
+  "observation_id": "prod_btc_usdc_index",
+  "observed_at_utc": "2026-09-26T17:07:36.907Z",
+  "request_count_in_capture": 8,
+  "request_parameters": {
+    "index_name": "btc_usdc"
+  },
+  "request_sequence_in_capture": 3,
+  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_schema_assumption": "JSON-RPC 2.0 result with index_price and estimated_delivery_price per public/get_index_price documentation.",
+  "response_sha256": "aa9dde1376e58d8ccb7fbf68657c33bb776c4d20108055cb05a91f5bfa18a633",
+  "server_timestamp_ms": null,
+  "source_ids": [
+    "public_get_index_price",
+    "linear_usdc_options"
+  ],
+  "source_relation": "observed BTC-USDC index value; does not represent the expiry delivery TWAP"
+}

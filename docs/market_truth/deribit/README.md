@@ -1,0 +1,22 @@
+# Deribit BTC Linear USDC Truth Pack
+
+The canonical machine-readable venue facts are in [`deribit_btc_usdc.yaml`](../../../configs/market_truth/deribit_btc_usdc.yaml) (repository path: `configs/market_truth/deribit_btc_usdc.yaml`). The schema is [`deribit_market_truth.schema.json`](../../../schemas/deribit_market_truth.schema.json). The typed loader is `src/ov1/market/deribit/truth.py`.
+
+This OV1-000B version records official Deribit sources retrieved on 2026-09-26, a bounded eight-call production-public capture, typed facts, effective-date precision, a coverage matrix, and a contradiction ledger. It is an implementation awaiting independent audit; it is not an authorization to trade.
+
+## Verified for bounded downstream research
+
+- Public production and test endpoints, JSON-RPC 2.0, heartbeat behavior, rate classes, the public/private authentication boundary, instrument discovery, and API field semantics are documented in [`API_RUNTIME.md`](API_RUNTIME.md).
+- BTC linear USDC options are European, quoted/settled in USDC, indexed to `btc_usdc`, trade continuously, and expose quantity, ordinary/block/combo tick, and Standard Margin short-position-limit rules. See [`BTC_USDC_OPTIONS.md`](BTC_USDC_OPTIONS.md).
+- The sampled option and matching expiry future share the observed expiry timestamp. Runtime samples are point observations; they do not define all future listings or liquidity.
+- Mark, index, delivery, last trade, and executable bid/ask remain separate types of evidence. The sampled book is not a fill record.
+- Daily settlement and final expiry delivery are distinct. An in-the-money linear USDC option has a product-specific two-stage mechanism: corresponding expiry future, then USDC cash settlement. The source says “early April 2026”; no exact day is inferred.
+
+## Explicit gates
+
+- Daily linear USDC option delivery-fee applicability is unresolved in the Fees article. Daily expiry cost decisions remain blocked.
+- Exact private transaction-log row types, order, and count for the 2026 expiry path remain unresolved. Settlement ledger reconciliation remains blocked.
+- The rate-limit page's non-matching-engine default/example numbers do not reconcile. No static numeric rate is a safety guarantee.
+- Owner margin mode, effective fee tier, balances/equity, positions, API permissions/limits, and subaccount configuration remain `ACCOUNT_SPECIFIC_UNVERIFIED`.
+
+Read [`CONTRADICTIONS.md`](CONTRADICTIONS.md) and the machine ledger before consuming blocked facts. Runtime calls were unauthenticated public reads only; no private account endpoint, order, or subscription was used.

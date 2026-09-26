@@ -1,0 +1,41 @@
+{
+  "endpoint": "https://www.deribit.com/api/v2",
+  "environment": "production",
+  "method": "public/get_instrument",
+  "normalized_fields": {
+    "base_currency": "BTC",
+    "contract_size": 0.0001,
+    "counter_currency": "USDC",
+    "creation_timestamp": 1790150422000,
+    "expiration_timestamp": 1790496000000,
+    "instrument_id": 700601,
+    "instrument_name": "BTC_USDC-27SEP26",
+    "is_active": true,
+    "kind": "future",
+    "maker_commission": 0.00015,
+    "min_trade_amount": 0.0001,
+    "price_index": "btc_usdc",
+    "quote_currency": "USDC",
+    "settlement_currency": "USDC",
+    "settlement_period": "day",
+    "taker_commission": 0.00035,
+    "tick_size": 2.5,
+    "tick_size_steps": []
+  },
+  "observation_id": "prod_matching_expiry_future_metadata",
+  "observed_at_utc": "2026-09-26T17:07:40.448Z",
+  "request_count_in_capture": 8,
+  "request_parameters": {
+    "instrument_name": "BTC_USDC-27SEP26"
+  },
+  "request_sequence_in_capture": 7,
+  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_schema_assumption": "JSON-RPC 2.0 instrument object per public/get_instrument documentation; matching expiry future metadata only.",
+  "response_sha256": "809ac32c7f4326e96fa550f651e28e484c8a3cfad861441b717a28d5a35723f6",
+  "server_timestamp_ms": null,
+  "source_ids": [
+    "public_get_instrument",
+    "linear_futures"
+  ],
+  "source_relation": "specific future with the same expiration timestamp as the sampled option"
+}

@@ -1,0 +1,676 @@
+{
+  "$defs": {
+    "Contradiction": {
+      "additionalProperties": false,
+      "properties": {
+        "blocker_level": {
+          "enum": [
+            "none",
+            "P0",
+            "P1",
+            "P2"
+          ],
+          "title": "Blocker Level",
+          "type": "string"
+        },
+        "blocking": {
+          "title": "Blocking",
+          "type": "boolean"
+        },
+        "blocking_for": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blocking For",
+          "type": "array"
+        },
+        "contradiction_id": {
+          "minLength": 1,
+          "title": "Contradiction Id",
+          "type": "string"
+        },
+        "observed_difference": {
+          "title": "Observed Difference",
+          "type": "string"
+        },
+        "product_specificity_difference": {
+          "title": "Product Specificity Difference",
+          "type": "string"
+        },
+        "recency_difference": {
+          "title": "Recency Difference",
+          "type": "string"
+        },
+        "remaining_uncertainty": {
+          "title": "Remaining Uncertainty",
+          "type": "string"
+        },
+        "resolution": {
+          "title": "Resolution",
+          "type": "string"
+        },
+        "resolution_basis": {
+          "title": "Resolution Basis",
+          "type": "string"
+        },
+        "resolution_status": {
+          "enum": [
+            "RESOLVED",
+            "RESOLVED_WITH_REMAINDER",
+            "UNRESOLVED"
+          ],
+          "title": "Resolution Status",
+          "type": "string"
+        },
+        "scope_difference": {
+          "title": "Scope Difference",
+          "type": "string"
+        },
+        "source_a_id": {
+          "title": "Source A Id",
+          "type": "string"
+        },
+        "source_b_id": {
+          "title": "Source B Id",
+          "type": "string"
+        },
+        "topic": {
+          "minLength": 1,
+          "title": "Topic",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contradiction_id",
+        "topic",
+        "source_a_id",
+        "source_b_id",
+        "observed_difference",
+        "scope_difference",
+        "recency_difference",
+        "product_specificity_difference",
+        "resolution_status",
+        "resolution",
+        "resolution_basis",
+        "remaining_uncertainty",
+        "blocking",
+        "blocker_level",
+        "blocking_for"
+      ],
+      "title": "Contradiction",
+      "type": "object"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "account_specific": {
+          "title": "Account Specific",
+          "type": "boolean"
+        },
+        "blocker": {
+          "title": "Blocker",
+          "type": "boolean"
+        },
+        "blocker_reason": {
+          "title": "Blocker Reason",
+          "type": "string"
+        },
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "contradiction_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Contradiction Ids",
+          "type": "array"
+        },
+        "current_consumer_ready": {
+          "title": "Current Consumer Ready",
+          "type": "boolean"
+        },
+        "documented": {
+          "title": "Documented",
+          "type": "boolean"
+        },
+        "runtime_observed": {
+          "title": "Runtime Observed",
+          "type": "boolean"
+        },
+        "source_count": {
+          "minimum": 0,
+          "title": "Source Count",
+          "type": "integer"
+        },
+        "versioned": {
+          "title": "Versioned",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "category",
+        "documented",
+        "runtime_observed",
+        "account_specific",
+        "versioned",
+        "source_count",
+        "contradiction_ids",
+        "current_consumer_ready",
+        "blocker",
+        "blocker_reason"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "account_scope": {
+          "enum": [
+            "venue_general",
+            "account_specific",
+            "not_applicable"
+          ],
+          "title": "Account Scope",
+          "type": "string"
+        },
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "contradiction_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Contradiction Ids",
+          "type": "array"
+        },
+        "effective_from_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective From Text"
+        },
+        "effective_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective From Utc"
+        },
+        "effective_precision": {
+          "enum": [
+            "exact",
+            "approximate_period",
+            "not_stated",
+            "rolling_or_dynamic",
+            "not_applicable"
+          ],
+          "title": "Effective Precision",
+          "type": "string"
+        },
+        "effective_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective To Utc"
+        },
+        "environment_scope": {
+          "enum": [
+            "production",
+            "test",
+            "both",
+            "venue",
+            "not_applicable"
+          ],
+          "title": "Environment Scope",
+          "type": "string"
+        },
+        "fact_id": {
+          "minLength": 1,
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "notes": {
+          "title": "Notes",
+          "type": "string"
+        },
+        "product_scope": {
+          "minLength": 1,
+          "title": "Product Scope",
+          "type": "string"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "runtime_observation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Runtime Observation Ids",
+          "type": "array"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "supersedes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supersedes",
+          "type": "array"
+        },
+        "unit": {
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "venue": {
+          "const": "Deribit",
+          "title": "Venue",
+          "type": "string"
+        },
+        "verification_state": {
+          "enum": [
+            "DOCUMENTED_CURRENT",
+            "PUBLIC_RUNTIME_OBSERVED",
+            "DOCUMENTED_AND_RUNTIME_OBSERVED",
+            "ACCOUNT_SPECIFIC_UNVERIFIED",
+            "DYNAMIC_RUNTIME_REQUIRED",
+            "HISTORICAL_SUPERSEDED",
+            "CONFLICT_REQUIRES_REVIEW",
+            "UNKNOWN"
+          ],
+          "title": "Verification State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact_id",
+        "category",
+        "venue",
+        "product_scope",
+        "environment_scope",
+        "account_scope",
+        "value",
+        "unit",
+        "basis",
+        "effective_from_utc",
+        "effective_to_utc",
+        "effective_from_text",
+        "effective_precision",
+        "retrieved_at_utc",
+        "verification_state",
+        "source_ids",
+        "runtime_observation_ids",
+        "contradiction_ids",
+        "supersedes",
+        "notes"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "ObservationRef": {
+      "additionalProperties": false,
+      "properties": {
+        "environment": {
+          "enum": [
+            "production",
+            "test"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "file_path": {
+          "minLength": 1,
+          "title": "File Path",
+          "type": "string"
+        },
+        "file_sha256": {
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "method": {
+          "minLength": 1,
+          "title": "Method",
+          "type": "string"
+        },
+        "observation_id": {
+          "minLength": 1,
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "observed_at_utc": {
+          "format": "date-time",
+          "title": "Observed At Utc",
+          "type": "string"
+        },
+        "response_sha256": {
+          "title": "Response Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation_id",
+        "file_path",
+        "file_sha256",
+        "response_sha256",
+        "environment",
+        "method",
+        "observed_at_utc"
+      ],
+      "title": "ObservationRef",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "account_scope": {
+          "enum": [
+            "venue_general",
+            "account_specific",
+            "not_applicable"
+          ],
+          "title": "Account Scope",
+          "type": "string"
+        },
+        "canonical_url": {
+          "minLength": 1,
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "content_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Content Sha256"
+        },
+        "effective_from_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective From Text"
+        },
+        "effective_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective From Utc"
+        },
+        "effective_precision": {
+          "enum": [
+            "exact",
+            "approximate_period",
+            "not_stated"
+          ],
+          "title": "Effective Precision",
+          "type": "string"
+        },
+        "effective_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effective To Utc"
+        },
+        "environment_scope": {
+          "enum": [
+            "production",
+            "test",
+            "both",
+            "venue",
+            "not_applicable"
+          ],
+          "title": "Environment Scope",
+          "type": "string"
+        },
+        "hash_scope": {
+          "title": "Hash Scope",
+          "type": "string"
+        },
+        "notes": {
+          "title": "Notes",
+          "type": "string"
+        },
+        "product_scope": {
+          "minLength": 1,
+          "title": "Product Scope",
+          "type": "string"
+        },
+        "published_at_or_updated_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published At Or Updated At"
+        },
+        "publisher": {
+          "const": "Deribit",
+          "title": "Publisher",
+          "type": "string"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "source_class": {
+          "enum": [
+            "official_api_documentation",
+            "official_support_article",
+            "official_product_documentation",
+            "official_rulebook",
+            "official_changelog"
+          ],
+          "title": "Source Class",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "publisher",
+        "source_class",
+        "title",
+        "canonical_url",
+        "retrieved_at_utc",
+        "published_at_or_updated_at",
+        "effective_from_utc",
+        "effective_to_utc",
+        "effective_from_text",
+        "effective_precision",
+        "content_sha256",
+        "hash_scope",
+        "environment_scope",
+        "product_scope",
+        "account_scope",
+        "notes"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "contradictions": {
+      "items": {
+        "$ref": "#/$defs/Contradiction"
+      },
+      "title": "Contradictions",
+      "type": "array"
+    },
+    "coverage_matrix": {
+      "items": {
+        "$ref": "#/$defs/Coverage"
+      },
+      "minItems": 1,
+      "title": "Coverage Matrix",
+      "type": "array"
+    },
+    "created_at_utc": {
+      "format": "date-time",
+      "title": "Created At Utc",
+      "type": "string"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "minItems": 1,
+      "title": "Facts",
+      "type": "array"
+    },
+    "observation_files": {
+      "items": {
+        "$ref": "#/$defs/ObservationRef"
+      },
+      "title": "Observation Files",
+      "type": "array"
+    },
+    "primary_market": {
+      "minLength": 1,
+      "title": "Primary Market",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_precedence_policy": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Source Precedence Policy",
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "truth_pack_version": {
+      "minLength": 1,
+      "title": "Truth Pack Version",
+      "type": "string"
+    },
+    "venue": {
+      "const": "Deribit",
+      "title": "Venue",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "truth_pack_version",
+    "created_at_utc",
+    "venue",
+    "primary_market",
+    "source_precedence_policy",
+    "sources",
+    "observation_files",
+    "facts",
+    "contradictions",
+    "coverage_matrix"
+  ],
+  "title": "TruthPack",
+  "type": "object"
+}

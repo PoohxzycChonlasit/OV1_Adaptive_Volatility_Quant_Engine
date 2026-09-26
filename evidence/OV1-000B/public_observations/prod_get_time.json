@@ -1,0 +1,23 @@
+{
+  "endpoint": "https://www.deribit.com/api/v2",
+  "environment": "production",
+  "method": "public/get_time",
+  "normalized_fields": {
+    "server_time_ms": 1790442456639
+  },
+  "observation_id": "prod_get_time",
+  "observed_at_utc": "2026-09-26T17:07:36.282Z",
+  "request_count_in_capture": 8,
+  "request_parameters": {},
+  "request_sequence_in_capture": 1,
+  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_schema_assumption": "JSON-RPC 2.0 result is a Unix-epoch millisecond integer per public/get_time documentation.",
+  "response_sha256": "e7e0442938c87b6c9d5c3b6d9060aea771bf12d5bebac13fb380f0f27dec5164",
+  "server_timestamp_ms": 1790442456639,
+  "source_ids": [
+    "public_get_time",
+    "api_home",
+    "json_rpc"
+  ],
+  "source_relation": "public server clock; the returned integer is itself the server timestamp"
+}

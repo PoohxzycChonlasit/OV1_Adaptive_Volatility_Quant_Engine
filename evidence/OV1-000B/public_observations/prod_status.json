@@ -1,0 +1,22 @@
+{
+  "endpoint": "https://www.deribit.com/api/v2",
+  "environment": "production",
+  "method": "public/status",
+  "normalized_fields": {
+    "locked": "false"
+  },
+  "observation_id": "prod_status",
+  "observed_at_utc": "2026-09-26T17:07:36.683Z",
+  "request_count_in_capture": 8,
+  "request_parameters": {},
+  "request_sequence_in_capture": 2,
+  "response_hash_scope": "SHA-256 of canonical UTF-8 JSON serialization of the complete JSON-RPC result value (sorted object keys, compact separators)",
+  "response_schema_assumption": "JSON-RPC 2.0 result object with venue locked-status fields per public/status documentation.",
+  "response_sha256": "c8f05b713e8592942af7c38d9808bf6f9c99a22408b483544b7f66761b784273",
+  "server_timestamp_ms": null,
+  "source_ids": [
+    "public_status",
+    "api_changelog"
+  ],
+  "source_relation": "public lock-state mechanism; no maintenance state inferred from this response alone"
+}

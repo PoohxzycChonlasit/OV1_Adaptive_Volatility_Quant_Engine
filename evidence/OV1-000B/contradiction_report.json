@@ -1,0 +1,164 @@
+{
+  "account_specific_unverified_fact_ids": [
+    "fee.account_effective",
+    "account.actual_margin_mode",
+    "account.actual_position_limits",
+    "account.balance_equity",
+    "account.positions",
+    "account.api_limits",
+    "account.api_permissions",
+    "account.subaccount_configuration",
+    "account.fee_tier",
+    "account.owner_positions_margin"
+  ],
+  "blocked_coverage": [
+    {
+      "account_specific": true,
+      "blocker": true,
+      "blocker_reason": "Dynamic account rates and contradictory numeric presentation block static rate budgeting.",
+      "category": "rate_limits",
+      "contradiction_ids": [
+        "rate_limit_nonmatching_units"
+      ],
+      "current_consumer_ready": false,
+      "documented": true,
+      "runtime_observed": false,
+      "source_count": 4,
+      "versioned": true
+    },
+    {
+      "account_specific": true,
+      "blocker": true,
+      "blocker_reason": "Daily USDC expiry delivery-fee scope unresolved; account-effective fees unverified.",
+      "category": "fees",
+      "contradiction_ids": [
+        "fee_daily_usdc_option_delivery"
+      ],
+      "current_consumer_ready": false,
+      "documented": true,
+      "runtime_observed": false,
+      "source_count": 4,
+      "versioned": true
+    },
+    {
+      "account_specific": false,
+      "blocker": true,
+      "blocker_reason": "Product-level ITM mechanics resolved; exact private ledger event semantics remain blocked.",
+      "category": "expiry_delivery",
+      "contradiction_ids": [
+        "generic_cash_vs_linear_two_stage",
+        "settlement_transaction_log_sequence"
+      ],
+      "current_consumer_ready": false,
+      "documented": true,
+      "runtime_observed": false,
+      "source_count": 4,
+      "versioned": true
+    },
+    {
+      "account_specific": true,
+      "blocker": true,
+      "blocker_reason": "Read API documentation recorded; no authenticated/private request made.",
+      "category": "private_read_api_contracts",
+      "contradiction_ids": [
+        "settlement_transaction_log_sequence"
+      ],
+      "current_consumer_ready": false,
+      "documented": true,
+      "runtime_observed": false,
+      "source_count": 4,
+      "versioned": false
+    }
+  ],
+  "conflicted_fact_ids": [
+    "rate.nonmatching_default",
+    "rate.nonmatching_example",
+    "fee.daily_option_delivery",
+    "settlement.transaction_records"
+  ],
+  "contradiction_count": 4,
+  "current_verified_fact_count": 64,
+  "report_type": "derived_contradiction_report",
+  "resolved": [
+    {
+      "blocker_level": "none",
+      "blocking": false,
+      "blocking_for": [],
+      "contradiction_id": "generic_cash_vs_linear_two_stage",
+      "observed_difference": "Generic settlement wording describes cash settlement, while the linear USDC product page describes an ITM option settling into its same-expiry future followed by immediate USDC cash settlement.",
+      "product_specificity_difference": "The linear USDC options article is product-specific and defines intermediate mechanics.",
+      "recency_difference": "The product page explicitly describes the current 2026 mechanism; both pages were current when retrieved.",
+      "remaining_uncertainty": "Private transaction-log record types/count remain separately unresolved in settlement_transaction_log_sequence.",
+      "resolution": "Preserve both levels: final economic outcome is cash-equivalent USDC settlement; ITM linear USDC option mechanics pass through the matching-expiry future. OTM options expire worthless.",
+      "resolution_basis": "The product-specific article adds mechanical detail without changing the generic cash economic result.",
+      "resolution_status": "RESOLVED",
+      "scope_difference": "Generic economic settlement outcome versus product-specific mechanical sequence.",
+      "source_a_id": "settlement",
+      "source_b_id": "linear_usdc_options",
+      "topic": "Generic cash expiry description versus linear USDC two-stage expiry mechanics"
+    }
+  ],
+  "truth_pack_version": "OV1-DERIBIT-2026-09-26.1",
+  "unresolved": [
+    {
+      "blocker_level": "P1",
+      "blocking": true,
+      "blocking_for": [
+        "daily_expiry_cost_model",
+        "expiry_trade_authorization"
+      ],
+      "contradiction_id": "fee_daily_usdc_option_delivery",
+      "observed_difference": "The Fees article has a generic sentence exempting daily options, while its fee table lists USDC Linear Options at 0.015% capped at 12.5% of option value without making the daily-expiry exemption clear for that product row.",
+      "product_specificity_difference": "The table is product-specific but its scope across daily expiries is unclear.",
+      "recency_difference": "Same page and retrieval version; no recency ordering resolves the difference.",
+      "remaining_uncertainty": "Whether the generic daily exemption overrides the USDC Linear Options delivery-fee table for daily options.",
+      "resolution": "Keep the non-daily published USDC Linear Options row documented; leave the daily-expiry delivery charge unresolved and block daily expiry cost-model use until clarified by current primary evidence or owner-approved account evidence.",
+      "resolution_basis": "In-page text/table scope ambiguity cannot be safely reconciled by inference.",
+      "resolution_status": "UNRESOLVED",
+      "scope_difference": "Generic daily-option wording versus a USDC Linear Options product row.",
+      "source_a_id": "fees",
+      "source_b_id": "fees",
+      "topic": "Delivery fee exemption for daily BTC linear USDC options"
+    },
+    {
+      "blocker_level": "P1",
+      "blocking": true,
+      "blocking_for": [
+        "expiry_ledger_reconciliation",
+        "settlement_accounting"
+      ],
+      "contradiction_id": "settlement_transaction_log_sequence",
+      "observed_difference": "The product article describes two transaction-log entries for the ITM two-stage process; the private/get_transaction_log reference describes OTM expiry and ITM assignment/exercise events and a possible subsequent future creation, without guaranteeing the exact two-row event naming/count described by the product article.",
+      "product_specificity_difference": "Product page is specific to linear USDC options; API page is general transaction-log schema.",
+      "recency_difference": "Product page updated 2026-09-15; private API page has no visible update date in the inspected page.",
+      "remaining_uncertainty": "Exact event types, ordering, and count in a real account transaction log; private calls were not authorized or made.",
+      "resolution": "Represent economic/mechanical settlement at the product level, but do not hardcode ledger event types, count, or reconciliation sequence until a current primary API contract or authorized account fixture establishes them.",
+      "resolution_basis": "Specific product text establishes settlement stages but does not fully define private API row semantics.",
+      "resolution_status": "UNRESOLVED",
+      "scope_difference": "Product-level mechanics versus private API record-type contract.",
+      "source_a_id": "linear_usdc_options",
+      "source_b_id": "private_transaction_log",
+      "topic": "Exact private transaction-log event names and row count for 2026 USDC option expiry"
+    },
+    {
+      "blocker_level": "P2",
+      "blocking": true,
+      "blocking_for": [
+        "rate_governor_static_budget",
+        "future_authenticated_collection"
+      ],
+      "contradiction_id": "rate_limit_nonmatching_units",
+      "observed_difference": "The page describes defaults around 50,000 credits, 20 requests/second and burst 100 in one section, while a later account-summary example shows limits of rate 1,000 and burst 1,500; field unit/scope mapping does not reconcile the numbers as a single static guarantee.",
+      "product_specificity_difference": "Both concern non-matching-engine/API limits; example may represent a different account tier or credit units.",
+      "recency_difference": "Same page; no independent version/effective timestamp resolves the presentation.",
+      "remaining_uncertainty": "Exact unit and applicability of the example fields and current per-account limits.",
+      "resolution": "Record the rate regime as dynamic and account/subaccount dependent. Do not use either numerical example as a safety guarantee; runtime must use current server/account feedback and conservative local throttling.",
+      "resolution_basis": "Official rate-limit page documents dynamic tiering and separate pool behavior but leaves the two numerical presentations ambiguous.",
+      "resolution_status": "UNRESOLVED",
+      "scope_difference": "General default description versus account-summary example values and field representation.",
+      "source_a_id": "rate_limits",
+      "source_b_id": "rate_limits",
+      "topic": "Published non-matching-engine rate-limit numeric example and units"
+    }
+  ]
+}
