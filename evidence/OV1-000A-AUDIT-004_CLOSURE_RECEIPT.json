@@ -1,0 +1,31 @@
+{
+  "receipt_version": "1.0.0",
+  "task_id": "OV1-000A-INDEPENDENT-AUDIT-004",
+  "recorded_at_utc": "2026-09-26T16:51:23Z",
+  "source_type": "OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT",
+  "source_provenance": {
+    "supplied_via": "OV1-000B task contract in the Codex conversation",
+    "repository_generated_independent_audit": false,
+    "source_artifact_hash": null,
+    "note": "The owner-supplied task context states the independent Audit 004 result. This receipt records that supplied result; it does not claim that this repository generated or independently performed Audit 004. No separate source artifact hash was supplied."
+  },
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "audited_branch": "task/ov1-000a-repository-contract-freeze",
+  "audited_head": "2984abd138cb69ebfb60eead073f467124c9986d",
+  "verdict": "PASS",
+  "findings": {
+    "p0_count": 0,
+    "p1_count": 0,
+    "p2_count": 0
+  },
+  "required_repairs": [],
+  "closed_status": "OV1-000A_VERIFIED_CLOSED",
+  "next_gate": "OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK",
+  "recorded_findings": [
+    "RiskDecision.quantity remains an exact Decimal from Risk Authority through serialization.",
+    "Exact returned quantity and risk checks passed; the Audit-003 0.1 excess was closed.",
+    "R3 exact arithmetic and prior OV1-000A foundation regressions passed.",
+    "The RiskDecision quantity schema uses exact decimal text; no current execution bridge was found.",
+    "Live remained blocked and the parent F:/quant repository snapshot matched its recorded state."
+  ]
+}
