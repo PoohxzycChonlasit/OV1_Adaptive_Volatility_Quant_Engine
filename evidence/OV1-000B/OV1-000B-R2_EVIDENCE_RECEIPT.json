@@ -1,0 +1,269 @@
+{
+  "task_id": "OV1-000B-R2_MINIMUM_ORDER_RULE_AND_RUNTIME_SAMPLE_SEPARATION",
+  "mode": "BOUNDED_FINAL_REPAIR",
+  "role": "PRIMARY_REPAIR_IMPLEMENTER",
+  "gate": "OV1-000B",
+  "previous_audit": {
+    "task_id": "OV1-000B-INDEPENDENT-AUDIT-002",
+    "verdict": "FAIL",
+    "finding": "The documented BTC minimum order size was combined with min_trade_amount in a POINT_IN_TIME fact, so it disappeared from current_facts after the runtime observation expired."
+  },
+  "repository": {
+    "root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-000b-deribit-truth-pack",
+    "starting_head": "098b0e7b61a222ebbbc16198a3b2882e190065d4",
+    "implementation_commit": "494c788ccf8aff390a69396197cb2ed3fa2e7828",
+    "evidence_only_commit": "This receipt is included in the evidence-only follow-up commit; its hash is the final task HEAD reported in the completion message.",
+    "implementation_worktree_clean_before_receipt": true
+  },
+  "root_cause": "option.minimum_quantity combined a product-page minimum order rule and a sampled public/get_instrument min_trade_amount value in one point-in-time fact, with the amount represented in BTC underlying units.",
+  "fresh_primary_source_verification": {
+    "retrieved_at_utc": "2026-09-26T20:04:15Z",
+    "raw_response_bodies_retained": false,
+    "new_response_hashes_asserted": false,
+    "sources": [
+      {
+        "source_id": "linear_usdc_options_r2_recheck",
+        "url": "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options",
+        "page_updated": "2026-09-15 10:24 UTC",
+        "verified": "BTC Linear USDC minimum order size is 0.01 contract; contract multiplier is 1 BTC per contract; fractional contracts are possible."
+      },
+      {
+        "source_id": "api_guidance_r2_recheck",
+        "url": "https://support.deribit.com/hc/en-us/articles/38507223482781-API-guidance",
+        "page_updated": "2026-09-15 10:24 UTC",
+        "verified": "contract_size is the contract multiplier in the native unit; min_trade_amount is the smallest accepted order quantity; options use the underlying coin unit; lot_size is not a trading-size constraint."
+      },
+      {
+        "source_id": "public_get_instrument_r2_recheck",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get_instrument",
+        "verified": "The current method reference defines min_trade_amount as both the minimum trading amount and quantity increment; for options it is in the underlying base currency coin."
+      }
+    ],
+    "other_page_reopened": "public/get_instruments API reference for the bounded same-class review."
+  },
+  "truth_model": {
+    "documented_minimum_order_size": {
+      "fact_id": "option.minimum_order_size",
+      "value": 0.01,
+      "unit": "contract",
+      "verification_state": "DOCUMENTED_CURRENT",
+      "temporal_class": "STATIC_VERSIONED",
+      "source_ids": ["linear_usdc_options_r2_recheck"],
+      "runtime_observation_ids": [],
+      "current_without_fresh_runtime_observation": true
+    },
+    "contract_size": {
+      "fact_id": "option.contract_size",
+      "value": 1,
+      "unit": "BTC per contract",
+      "temporal_class": "STRUCTURAL_RUNTIME_CONFIRMATION",
+      "kept_separate": true
+    },
+    "runtime_min_trade_amount_sample": {
+      "fact_id": "option.minimum_trade_amount_observation",
+      "value": 0.01,
+      "unit": "BTC underlying quantity",
+      "verification_state": "PUBLIC_RUNTIME_OBSERVED",
+      "temporal_class": "POINT_IN_TIME",
+      "runtime_observation_id": "prod_primary_option_metadata",
+      "observed_at_utc": "2026-09-26T17:07:40.220000Z",
+      "sampled_instrument": "BTC_USDC-27SEP26-84000-C",
+      "historically_retrievable": true
+    },
+    "quantity_increment": {
+      "product_minimum_alone_establishes_increment": false,
+      "api_field_semantics": "The official public/get_instrument reference defines min_trade_amount as both minimum amount and quantity increment.",
+      "application": "This semantic is attached to the point-in-time API sample only; no static increment fact is inferred from the product minimum.",
+      "unknown_fact_added": false
+    },
+    "derived_underlying_equivalent": {
+      "retained_as_separate_fact": false,
+      "reason": "No additional derived fact is needed; the unit relationship was checked directly.",
+      "arithmetic_check": "0.01 contract * 1 BTC per contract = 0.01 BTC"
+    }
+  },
+  "resolution_checks": {
+    "documented_minimum_current_after_sample_expiry": true,
+    "runtime_sample_current_only_at_capture_instant": true,
+    "runtime_sample_excluded_after_capture": true,
+    "historical_sample_lookup": true,
+    "current_resolver_includes_documented_minimum": true,
+    "current_resolver_excludes_stale_runtime_sample": true,
+    "report_count_matches_resolver": true,
+    "current_count_before": {
+      "checked_at_utc": "2026-09-26T19:58:10.843666Z",
+      "current_verified_fact_count": 54
+    },
+    "current_count_after": {
+      "checked_at_utc": "2026-09-26T20:21:27.396979Z",
+      "resolver_count": 55,
+      "generated_report_count": 55,
+      "count_hardcoded": false
+    }
+  },
+  "same_class_fact_audit": [
+    {
+      "fact_id": "option.expiration_timestamp",
+      "conclusion": "Specific instrument expiry timestamp sample; general expiry behavior is represented separately.",
+      "temporal_class_changed": false
+    },
+    {
+      "fact_id": "option.tick_sample_other_strike",
+      "conclusion": "Second instrument/listing identity sample; the product tick rule is represented separately.",
+      "temporal_class_changed": false
+    },
+    {
+      "fact_id": "option.sample_other_expiry",
+      "conclusion": "Specific listing and expiry timestamp sample; no general listing rule is encoded as current state.",
+      "temporal_class_changed": false
+    },
+    {
+      "fact_id": "option.expiry_future",
+      "conclusion": "Specific option/future pairing and sampled future sizes; general two-stage product mechanics are separately represented.",
+      "temporal_class_changed": false
+    }
+  ],
+  "preserved_r1_repairs": {
+    "runtime_freshness_regressions": "PASS",
+    "vip7_scope_and_fee_layering": "PASS; published tier fact remains distinct from account-specific fees",
+    "response_hash_semantics": "PASS; raw response bodies remain absent and are not claimed as independently hashed",
+    "historical_observation_access": "PASS",
+    "structural_mark_price_semantics": "PASS",
+    "external_unknowns_fail_closed": "PASS"
+  },
+  "external_unknowns_preserved": [
+    "Daily BTC Linear USDC settlement-fee applicability",
+    "Exact private transaction-log event mapping/order",
+    "Rate-limit numeric/unit ambiguity"
+  ],
+  "truth_pack_counts": {
+    "truth_pack_version": "OV1-DERIBIT-2026-09-26.3",
+    "sources": 41,
+    "facts": 88,
+    "observations": 8,
+    "contradictions": 4,
+    "scope_exceptions": 1,
+    "unresolved_contradictions": 3,
+    "yaml_files_checked": 13
+  },
+  "verification_commands": [
+    {
+      "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_deribit_truth.py",
+      "result": "PASS; 33 passed",
+      "note": "An initial focused run exposed that the direct point-fact test needed the observation timestamp mapping; the test was corrected and the final focused run passed."
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pytest",
+      "result": "PASS; 82 passed"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m unittest discover",
+      "result": "PASS; 82 tests"
+    },
+    {
+      "command": ".venv\\Scripts\\ruff.exe check .",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv\\Scripts\\ruff.exe format --check .",
+      "result": "PASS; 129 files already formatted"
+    },
+    {
+      "command": ".venv\\Scripts\\mypy.exe src tests",
+      "result": "PASS; 57 source files"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pip check",
+      "result": "PASS; no broken requirements"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools\\market_truth\\deribit_truth_report.py --write-reports",
+      "result": "PASS; Draft 2020-12 schema, deterministic YAML loading, source/reference integrity, observation evidence, truth resolution and contradiction/scope checks; reports regenerated"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools\\market_truth\\deribit_truth_report.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+      "result": "GENERATED; 180 entries"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+      "result": "PASS; 180/180 entries; no missing, unexpected, untracked, or hash-mismatched files"
+    },
+    {
+      "command": "git diff --check and git diff --cached --check",
+      "result": "PASS"
+    }
+  ],
+  "direct_independent_checks": {
+    "checked_at_utc": "2026-09-26T20:21:27.396979Z",
+    "documented_minimum_still_current_365_days_after_sample": true,
+    "runtime_sample_point_current_at_capture_then_stale": true,
+    "historical_sample_retrievable": true,
+    "contract_multiplier_relation": true,
+    "minimum_fact_does_not_assert_increment": true,
+    "api_sample_increment_semantics_cited": true,
+    "same_class_point_samples": 4,
+    "report_equals_resolver": true,
+    "vip7_rule_current_and_owner_tier_unverified": true,
+    "daily_fee_conflict_remains_blocked": true
+  },
+  "request_counts": {
+    "production_public_api_requests": 0,
+    "private_or_authenticated_requests": 0,
+    "unique_official_document_pages_reopened": 4
+  },
+  "live_security": {
+    "configs_base_live_trading_enabled": false,
+    "configs_base_owner_live_authorized": false,
+    "env_example_live_trading_enabled": false,
+    "env_example_owner_live_authorized": false,
+    "deribit_env_example": "test",
+    "live_config_orders_enabled": false,
+    "promotion_receipts_found": false,
+    "private_client_implemented": false,
+    "account_call_or_mutation": false,
+    "order_placed": false,
+    "local_env_file_exists": true,
+    "local_env_ignored_and_not_read_or_used": true,
+    "tracked_secret_pattern_scan": "NO_MATCHES",
+    "staged_diff_secret_pattern_scan": "NO_MATCHES",
+    "gitleaks": "not installed; high-confidence tracked-file and staged-diff pattern scans were used"
+  },
+  "preserved_receipts": {
+    "original_ov1_000b_receipt_sha256": "94d27fb4fc296b99e60f6b68b9e291bd41bb1c10d78ba5b6f1b70853e87782b5",
+    "r1_receipt_sha256": "dca4435d4c80cb8b688b30016548a401767eef6f9f28050465e7f4ee45861fe9"
+  },
+  "changed_files": [
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "configs/market_truth/deribit_btc_usdc.yaml",
+    "docs/market_truth/deribit/BTC_USDC_OPTIONS.md",
+    "evidence/OV1-000B/contradiction_report.json",
+    "evidence/OV1-000B/source_inventory.json",
+    "tests/test_deribit_truth.py",
+    "evidence/OV1-000B/OV1-000B-R2_EVIDENCE_RECEIPT.json"
+  ],
+  "remaining_findings": {
+    "P0": [],
+    "P1": [],
+    "P2_external_unknowns": [
+      "Daily BTC Linear USDC settlement-fee applicability remains blocked.",
+      "Exact private transaction-log event mapping/order remains blocked.",
+      "Rate-limit numeric/unit ambiguity remains blocked."
+    ],
+    "independent_audit_required": true
+  },
+  "project_status": "OV1-000B_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003",
+  "next_task": "OV1-000B-INDEPENDENT-AUDIT-003",
+  "independent_closure_claimed": false,
+  "verdict": "PASS_WITH_BLOCKERS"
+}
