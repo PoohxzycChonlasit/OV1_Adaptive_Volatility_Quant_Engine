@@ -1,0 +1,635 @@
+{
+  "branch": "task/ov1-000b-deribit-truth-pack",
+  "contradiction_ledger": {
+    "account_specific_unverified_fact_ids": [
+      "fee.account_effective",
+      "account.actual_margin_mode",
+      "account.actual_position_limits",
+      "account.balance_equity",
+      "account.positions",
+      "account.api_limits",
+      "account.api_permissions",
+      "account.subaccount_configuration",
+      "account.fee_tier",
+      "account.owner_positions_margin"
+    ],
+    "count": 4,
+    "ledger_in_truth_pack": "configs/market_truth/deribit_btc_usdc.yaml",
+    "path": "evidence/OV1-000B/contradiction_report.json",
+    "resolved_ids": [
+      "generic_cash_vs_linear_two_stage"
+    ],
+    "unresolved": [
+      {
+        "blocking_for": [
+          "daily_expiry_cost_model",
+          "expiry_trade_authorization"
+        ],
+        "contradiction_id": "fee_daily_usdc_option_delivery",
+        "level": "P1"
+      },
+      {
+        "blocking_for": [
+          "expiry_ledger_reconciliation",
+          "settlement_accounting"
+        ],
+        "contradiction_id": "settlement_transaction_log_sequence",
+        "level": "P1"
+      },
+      {
+        "blocking_for": [
+          "rate_governor_static_budget",
+          "future_authenticated_collection"
+        ],
+        "contradiction_id": "rate_limit_nonmatching_units",
+        "level": "P2"
+      }
+    ]
+  },
+  "final_status": "OV1-000B_TRUTH_PACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001",
+  "implementation_commit": "dec22366330a9e54dd2a9857dfb3c80bada4cacd",
+  "independent_audit_completed": false,
+  "live_security_regression": {
+    "DERIBIT_ENV": "test",
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "authenticated_account_requests": 0,
+    "credentials_added": false,
+    "deposits_withdrawals_or_account_mutations": 0,
+    "env_ignored": true,
+    "orders_placed": 0,
+    "private_executor_added": false,
+    "promotion_receipt_added": false,
+    "venv_ignored": true
+  },
+  "main_integration": {
+    "branch_base": "f30855f53e0e542288d744aed60702830c3cd9cf",
+    "history_rewritten": false,
+    "main_head": "f30855f53e0e542288d744aed60702830c3cd9cf",
+    "method": "fast-forward only",
+    "result": "PASS"
+  },
+  "mode": "COMPLETE_GATE_IMPLEMENTATION",
+  "next_critical_path_task": "OV1-000B-INDEPENDENT-AUDIT-001",
+  "ov1_000a_closure_transition": {
+    "audit_004_verdict": "PASS",
+    "commit": "f30855f53e0e542288d744aed60702830c3cd9cf",
+    "owner_supplied_audit_receipt": "evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json",
+    "verified_status": "OV1-000A_VERIFIED_CLOSED"
+  },
+  "pre_change_design": {
+    "objective": "Create a source-backed, versioned Deribit BTC linear USDC option truth layer with typed loading and bounded public runtime evidence.",
+    "out_of_scope": [
+      "strategy logic",
+      "private/account requests",
+      "authenticated access",
+      "orders",
+      "subscriptions",
+      "production trading configuration changes"
+    ],
+    "risks": [
+      "rapidly changing venue rules",
+      "account-specific limits and fees",
+      "source conflicts",
+      "point-in-time market data being mistaken for execution evidence"
+    ],
+    "scope": [
+      "official primary-source research",
+      "truth pack and schema",
+      "typed validation",
+      "eight bounded public production reads",
+      "tests",
+      "documentation",
+      "durable evidence"
+    ],
+    "verification_plan": [
+      "pytest",
+      "unittest",
+      "ruff check",
+      "ruff format --check",
+      "mypy",
+      "pip check",
+      "Draft 2020-12 schema",
+      "YAML/truth/provenance",
+      "manifest",
+      "live-safety checks"
+    ],
+    "why_it_matters": "Prevent current venue, instrument, fee, settlement, API and account assumptions from silently entering future research or execution code."
+  },
+  "production_public_observations": {
+    "credentials_used": false,
+    "environment": "production",
+    "files": [
+      "evidence/OV1-000B/public_observations/prod_btc_usdc_futures_discovery.json",
+      "evidence/OV1-000B/public_observations/prod_btc_usdc_index.json",
+      "evidence/OV1-000B/public_observations/prod_btc_usdc_options_discovery.json",
+      "evidence/OV1-000B/public_observations/prod_get_time.json",
+      "evidence/OV1-000B/public_observations/prod_matching_expiry_future_metadata.json",
+      "evidence/OV1-000B/public_observations/prod_primary_option_metadata.json",
+      "evidence/OV1-000B/public_observations/prod_primary_option_order_book.json",
+      "evidence/OV1-000B/public_observations/prod_status.json"
+    ],
+    "method_counts": {
+      "public/get_index_price": 1,
+      "public/get_instrument": 2,
+      "public/get_instruments": 2,
+      "public/get_order_book": 1,
+      "public/get_time": 1,
+      "public/status": 1
+    },
+    "observation_ids": [
+      "prod_btc_usdc_futures_discovery",
+      "prod_btc_usdc_index",
+      "prod_btc_usdc_options_discovery",
+      "prod_get_time",
+      "prod_matching_expiry_future_metadata",
+      "prod_primary_option_metadata",
+      "prod_primary_option_order_book",
+      "prod_status"
+    ],
+    "private_methods_called": 0,
+    "request_count": 8,
+    "subscriptions_opened": 0,
+    "testnet_requests": 0
+  },
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "source_inventory": {
+    "observation_count": 8,
+    "path": "evidence/OV1-000B/source_inventory.json",
+    "source_count": 37,
+    "source_provenance": [
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/38507223482781-API-guidance",
+        "content_sha256": "313c67ce5c032e0a2f2441d74267ba2e797a68b6a646929336937b1966419d1c",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-09-15 10:24 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "api_guidance"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/index.html",
+        "content_sha256": "bdd508ac7b5c0461ae16cb95fb9ab4a1294c37a3b94c1e160f70b74efc562418",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "api_home"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/articles/json-rpc-overview",
+        "content_sha256": "37910d8289f82814a7533dc8d0a0572025c708ca5efa8e93b4457504ce98556a",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "json_rpc"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/articles/authentication",
+        "content_sha256": "43b371b984a40a1b7fd7560749ed519d2efc0160a7fea77f9a1faa58e6597e1f",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "authentication"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/articles/access-scope",
+        "content_sha256": "ef29a5e4d6ee511a6cef4d824e92476c20f29cf97cf632ac6737fcc2609bfb5c",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "access_scope"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/articles/rate-limits",
+        "content_sha256": null,
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "rate_limits"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/articles/errors",
+        "content_sha256": "9125d15e8b8735ed135c6fc90251761488b65d883595cdd03f20fa8831335553",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "api_errors"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/changelogs/jsonrpc",
+        "content_sha256": "d2e1f413bdb6aaf6b3483aee4c0fba1080c89f807e2cfeaf79b70b80d56b71c3",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-09-15 release; entries through 2026-09-15",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "api_changelog"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/supporting/public-get_time",
+        "content_sha256": "35116841b5e6f90039a898c281fe4ab683d099aaf7fb8aa27bab27b3879159a2",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "public_get_time"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/supporting/public-status",
+        "content_sha256": "d4fd0de1cb9a8e51a93f70924d6d5646cc160a135ebacaf98b692dec21892c3e",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "public_status"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/market-data/public-get_instruments",
+        "content_sha256": "c8e22389b444840ce0a15ec0b58746d92d7109a826dd3316526e9d378b7af87f",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "public_get_instruments"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/market-data/public-get_instrument",
+        "content_sha256": "72a1432bd2ddbb65f0ac40105c6c748b04e20614d16bac97f2f929ab8dfe2767",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "public_get_instrument"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/market-data/public-get_index_price",
+        "content_sha256": "ea8157c136a348b0993d23efdf62ea1f05104d67eeec5f916209f7b8afcb003d",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "public_get_index_price"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/market-data/public-get_order_book",
+        "content_sha256": "bc3ac1c2b2f2da7b0fc9c7dca360291067aaaa2b8a605b544f09a0d3adfa53fd",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "public_get_order_book"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/market-data/public-ticker",
+        "content_sha256": "6eecc17deda6a12718153b9501e85b04ce84fc9487d5cbc6ab0e0a7392776287",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "public_ticker"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/session-management/public-set_heartbeat",
+        "content_sha256": null,
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:42:08Z",
+        "source_id": "public_set_heartbeat"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/articles/market-data",
+        "content_sha256": "4b67c1e704666e1f0b870b207cd03f2fff2f525f5bf70b2bca5315b3d8900dc2",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "market_data_guide"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/articles/options-data-collection-best-practices",
+        "content_sha256": "a0dfa36ac8cbae724bb95e8f249ae1e2866f5aaec3f8b3cbf7e61cb0116785be",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "options_data_guide"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/account-management/private-get_transaction_log",
+        "content_sha256": "b14f32fee289ee9b215bb26102741d33592cea48859ad624d66c8dd9ed80a957",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "private_transaction_log"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/account-management/private-get_account_summary",
+        "content_sha256": "c64f3a73d8d0c8fb1651baac0fbd985b4a48c22e6a59f56da89e10cab9d5bf7f",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "private_account_summary"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/account-management/private-get_positions",
+        "content_sha256": "9c6998c6c89e835090fd54f70785d4b5e0d7e212f86356377456f195385eda36",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "private_positions"
+      },
+      {
+        "canonical_url": "https://docs.deribit.com/api-reference/account-management/private-get_subaccounts",
+        "content_sha256": "a7f79075f4006f02bf19f2c7288e1c40f402aa9ea92885f206fd95031a480071",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "private_subaccounts"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944616386973-Subaccounts",
+        "content_sha256": "702f64637e20e8564767d6557125449bb98a350432c0f7ad1b2cdbed04fcc72c",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-08-20 10:26 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "subaccounts_api_guide"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options",
+        "content_sha256": "702478083a3d914c0dabd2d25cef1a25199c5b42ddcc9713dc0cf0da60f855f6",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-09-15 10:24 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "linear_usdc_options"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures",
+        "content_sha256": "94776d64569fc1bc8c6daaa7985efacfd60f39ab804303b835b4b448f169064c",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "Page says updated 2 days ago; exact date not stated",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "linear_futures"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944688876957-Contract-Introduction-Policy",
+        "content_sha256": null,
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "Page says updated 10 days ago; exact date not stated",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "contract_introduction"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944746248989-Fees",
+        "content_sha256": "dda3f42f768d3dce821eefd0007a03d00154ea35ca665ecfe3bc6b1fb7799838",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-09-25 10:24 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "fees"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944766925725-Account-order-and-size-limits-default",
+        "content_sha256": null,
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-07-22 10:25 UTC",
+        "retrieved_at_utc": "2026-09-26T17:36:55Z",
+        "source_id": "account_order_limits"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/29734325712413-Settlement",
+        "content_sha256": "51615482cca2b763528f39395657c9fb877058585212733d75f2cf72fd3c6209",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "Page says updated 10 days ago; exact date not stated",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "settlement"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944811317149-Margin-types-and-usage",
+        "content_sha256": "2c67a198aa1d3011bffc1bd493aa9e1af233765c706d6bbc479962e6aa651224",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-07-15 13:16 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "margin_types"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944811528477-Standard-Margin",
+        "content_sha256": "068ba50fd563f8d37d74d1d4f8ddf61cf42efd4a9e987ed8fc36eaa20e7c1e1e",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-09-22 13:33 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "standard_margin"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944756247837-Portfolio-Margin",
+        "content_sha256": "9b7be1fbe074cd8b3b94dac0d864aa73101f58784eeb3a078c4622fa682c5cb5",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "portfolio_margin"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944777203869-Cross-collateral-specifications",
+        "content_sha256": "e2e33b901e989d162a170310c9c18fa182b2ce69cd048e3deceb9be151bbe01e",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-09-15 08:55 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "cross_collateral"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944769313309-Liquidations",
+        "content_sha256": "2920aaad9a4e74e52a00d949f1adc3c73f5aee3fbc24d1b6e7fc651db8fbd1e5",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": null,
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "liquidations"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944555524125-Deribit-Exchange-Rulebook-Deribit-FZE",
+        "content_sha256": "6c70eab513cdf5783ae8541f83c89a1d031416b3666e210a6779a21d5735a7b9",
+        "effective_from_text": null,
+        "effective_from_utc": "2026-08-13T00:00:00Z",
+        "effective_precision": "exact",
+        "published_at_or_updated_at": "Version 2.0 applicable 2026-08-13; page updated 2026-09-15 10:24 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "rulebook"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944825631645-22-March-2023",
+        "content_sha256": "f7440e7a5a22206bf434d40d1d0a0563f8f36125383b6d177e7960a423ab1013",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2026-02-08 22:41 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "event_nodes_2023"
+      },
+      {
+        "canonical_url": "https://support.deribit.com/hc/en-us/articles/25944778794269-12-December-2023",
+        "content_sha256": "96f5cb222109bbd15d4357cab34ba588ccd4b5963e2b1bf4c7a5bcdac7b1aeb8",
+        "effective_from_text": null,
+        "effective_from_utc": null,
+        "effective_precision": "not_stated",
+        "published_at_or_updated_at": "2025-07-29 12:20 UTC",
+        "retrieved_at_utc": "2026-09-26T17:12:09Z",
+        "source_id": "event_nodes_postponement"
+      }
+    ],
+    "truth_pack_sha256": "add157ae4b440436589242cb73b62f6007750e86e53353cef012f2e1c692ddec"
+  },
+  "starting_head": "f30855f53e0e542288d744aed60702830c3cd9cf",
+  "task_id": "OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK",
+  "truth_model": {
+    "coverage_matrix_categories": [
+      "environment_endpoints",
+      "api_protocol",
+      "authentication_boundary",
+      "rate_limits",
+      "instrument_discovery_metadata",
+      "product_contract",
+      "listing_expiry_policy",
+      "price_type_semantics",
+      "fees",
+      "daily_settlement",
+      "expiry_delivery",
+      "margin_models",
+      "account_specific_truth",
+      "private_read_api_contracts",
+      "source_provenance"
+    ],
+    "fact_count": 84,
+    "schema_path": "schemas/deribit_market_truth.schema.json",
+    "schema_version": "1.0.0",
+    "source_count": 37,
+    "truth_pack_path": "configs/market_truth/deribit_btc_usdc.yaml",
+    "truth_pack_version": "OV1-DERIBIT-2026-09-26.1",
+    "typed_loader_path": "src/ov1/market/deribit/truth.py"
+  },
+  "truth_results": {
+    "api_runtime": "Documented production/test endpoints, JSON-RPC, access boundary, heartbeat, status, rate classes and method-specific limits; eight public production calls validated.",
+    "daily_settlement": "Daily 08:00 UTC session PnL/settlement behavior distinguished from final expiry delivery.",
+    "fees": "Published standard/base fee semantics recorded; daily USDC expiry delivery fee is unresolved; owner-effective fees remain unverified.",
+    "final_delivery": "ITM options use corresponding expiry future then USDC cash settlement; source precision remains 'early April 2026'; transaction-log event mapping remains unresolved.",
+    "margin": "S:SM, X:SM, S:PM, X:PM semantics documented; owner mode remains unverified.",
+    "product": "European BTC Linear USDC Options, documented sizing/ticks/combo/block rules, listing policy, lifecycle, order types and published Standard Margin short limit recorded.",
+    "rate_limits": "Dynamic authenticated per-subaccount tiers; public IP limit exact allowance unpublished; numeric non-matching-engine examples remain unresolved and are not static safety limits."
+  },
+  "verdict": "PASS_WITH_BLOCKERS",
+  "verification": {
+    "git_diff_check": {
+      "command": "git diff --check; git diff --cached --check",
+      "result": "PASS"
+    },
+    "json_schema": {
+      "draft": "2020-12",
+      "result": "PASS",
+      "schema_validation": "Draft202012Validator plus format checker"
+    },
+    "manifest": {
+      "command": "python tools/ai_harness/manifest.py generate --root .; python tools/ai_harness/manifest.py verify --root .",
+      "result": "PASS",
+      "expected_count": 180,
+      "hash_mismatches": 0,
+      "missing_entries": 0,
+      "unexpected_entries": 0,
+      "missing_files": 0,
+      "untracked_files": 0
+    },
+    "mypy": {
+      "command": "mypy src tests",
+      "result": "PASS",
+      "source_files_checked": 57
+    },
+    "observation_hashes_and_references": "PASS",
+    "pip_check": {
+      "broken_requirements": 0,
+      "command": "python -m pip check",
+      "result": "PASS"
+    },
+    "preflight": {
+      "command": "python tools/ai_harness/preflight.py",
+      "result": "PASS"
+    },
+    "pytest": {
+      "command": "python -m pytest",
+      "result": "PASS",
+      "tests_passed": 66
+    },
+    "ruff_check": {
+      "command": "ruff check .",
+      "result": "PASS"
+    },
+    "ruff_format": {
+      "command": "ruff format --check .",
+      "files_checked": 129,
+      "result": "PASS"
+    },
+    "unittest": {
+      "command": "python -m unittest discover",
+      "result": "PASS",
+      "tests_passed": 66
+    },
+    "yaml_and_truth": {
+      "facts": 84,
+      "observations": 8,
+      "result": "PASS",
+      "sources": 37,
+      "unresolved_contradictions": 3,
+      "yaml_files_loaded_deterministically": 13
+    }
+  }
+}

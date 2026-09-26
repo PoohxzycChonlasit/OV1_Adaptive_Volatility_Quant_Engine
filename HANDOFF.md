@@ -2,25 +2,26 @@
 
 ## Task / verdict
 
-`OV1-000A-INDEPENDENT-AUDIT-004` — the owner-supplied independent audit output concluded PASS with zero P0/P1 findings and no required repairs. Durable project status is `OV1-000A_VERIFIED_CLOSED`.
+`OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK` — implementation completed with verdict `PASS_WITH_BLOCKERS`; current status is `OV1-000B_TRUTH_PACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. The OV1-000A Audit 004 owner-supplied PASS remains recorded and unchanged.
 
 The closure receipt explicitly records `source_type: OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT`; the repository did not generate the independent audit. The audited branch HEAD was `2984abd138cb69ebfb60eead073f467124c9986d`.
 
-## Closed findings
+## OV1-000B findings and gates
 
-- Audit 004 verified the exact Decimal quantity path and decimal-string serialization/schema.
-- Exact output quantity and returned-risk checks passed; the Audit-003 `0.1` excess is closed.
-- R3 exact authorization arithmetic and previous OV1-000A foundation regressions remain closed.
-- The execution models remain isolated from RiskDecision; live remains blocked and parent `F:/quant` remains unchanged.
-- R1, R2, and R3 receipts remain unchanged; R4 supersedes R3's inaccurate returned-float claim.
+- A 37-source Deribit registry, 84 typed facts, four ledger entries, a Draft 2020-12 schema, strict typed loader, and eight hashed production-public observations are recorded in the truth pack and evidence reports.
+- P1: daily USDC option expiry delivery-fee scope remains unresolved; block daily expiry cost decisions.
+- P1: product-level two-stage expiry mechanics are established, but private transaction-log event labels/order remain unresolved; block ledger reconciliation.
+- P2: non-matching-engine rate-limit example units remain unresolved; do not use static numeric limits as a safety guarantee.
+- Owner fee tier, margin mode, balances/equity, positions, effective limits, API permissions, and subaccount configuration remain unverified. No private/authenticated methods were called.
+- Independent audit has not occurred. Do not use `OV1-000B_VERIFIED_CLOSED`.
 
 ## Evidence / commands run
 
-See `evidence/OV1-000A-R4_EVIDENCE_RECEIPT.json` for implementation evidence and `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` for the owner-supplied independent closure result and its provenance.
+See `evidence/OV1-000B_EVIDENCE_RECEIPT.json`, `evidence/OV1-000B/source_inventory.json`, `evidence/OV1-000B/contradiction_report.json`, and `evidence/OV1-000B/public_observations/` for this implementation. `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` remains the owner-supplied independent closure record for 000A.
 
 ## OV1-000B handoff
 
-Begin `OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK` from the verified OV1-000A history integrated to `main`. Use current official primary sources, bounded unauthenticated public observations, explicit account-specific unknowns, a single machine-readable truth store, typed validation, and a contradiction ledger. No private/authenticated access, live execution, or strategy implementation is authorized.
+The OV1-000B implementation is on `task/ov1-000b-deribit-truth-pack`, based on the fast-forward-integrated OV1-000A closure at `f30855f53e0e542288d744aed60702830c3cd9cf`. The next critical-path task is exactly `OV1-000B-INDEPENDENT-AUDIT-001`, a read-only independent review. Preserve the unresolved findings and account-unknown labels during audit.
 
 ## Runtime/live state
 
@@ -33,7 +34,7 @@ Live trading remains OFF, owner live authorization is absent, Deribit environmen
 
 ## Exact next bounded task
 
-`OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK`
+`OV1-000B-INDEPENDENT-AUDIT-001`
 
 ## Required independent review after OV1-000B
 

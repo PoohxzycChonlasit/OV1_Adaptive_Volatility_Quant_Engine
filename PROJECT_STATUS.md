@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000A_VERIFIED_CLOSED`
+- **Status ID:** `OV1-000B_TRUTH_PACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`
 - **Last update:** 2026-09-26
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -15,7 +15,7 @@
 | Canonical economic thesis | PASS | Volume I |
 | Quant/math specification | PASS as design | Volume II |
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
-| Versioned Deribit truth pack | IN PROGRESS — OV1-000B | This task |
+| Versioned Deribit truth pack | IMPLEMENTED — awaiting independent audit | `evidence/OV1-000B_EVIDENCE_RECEIPT.json`; 3 unresolved contradictions safely block dependent consumers |
 | Causal historical data pipeline | NOT STARTED | — |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
@@ -31,13 +31,12 @@
 
 ## Current critical path
 
-1. `OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK` — source-backed, versioned initial-market truth.
-2. `OV1-000B-INDEPENDENT-AUDIT-001` — independently review the completed OV1-000B truth pack.
-3. `OV1-000C` research governance + trial ledger implementation.
-4. `OV1-000D` causal raw market capture + normalization.
-5. `OV1-000E` executable surface/Q + physical P baseline contract.
-6. `OV1-000F` cost/fill/hedge simulation.
-7. `OV1-000G` bankroll/treasury/risk-of-ruin calibration.
+1. `OV1-000B-INDEPENDENT-AUDIT-001` — independently review the versioned truth pack and evidence receipt.
+2. `OV1-000C` research governance + trial ledger implementation.
+3. `OV1-000D` causal raw market capture + normalization.
+4. `OV1-000E` executable surface/Q + physical P baseline contract.
+5. `OV1-000F` cost/fill/hedge simulation.
+6. `OV1-000G` bankroll/treasury/risk-of-ruin calibration.
 
 ## OV1-000A closure
 
@@ -59,3 +58,11 @@ Audit 004 concluded PASS with zero P0, zero P1, no required repairs, and status 
 - no risk percentages invented per tier;
 - no claim of strategy profitability;
 - no expanding to multiple venues before Deribit BTC complete-loop evidence.
+
+## OV1-000B implementation findings awaiting independent review
+
+- P1: daily BTC linear USDC option delivery-fee exemption scope is unresolved; daily expiry cost decisions remain blocked.
+- P1: exact transaction-log event labels and ordering for 2026 linear USDC expiry remain unresolved; ledger reconciliation remains blocked.
+- P2: current rate-limit documentation contains conflicting non-matching-engine numeric presentations; no static rate is a safety guarantee.
+- Owner-effective fees, margin mode, limits, balances, positions, API permissions and subaccount configuration remain unverified because no authenticated/private access was used.
+- Production observations are eight point-in-time unauthenticated public calls; no Testnet observations were made.
