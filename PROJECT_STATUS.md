@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000B_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002`
+- **Status ID:** `OV1-000B_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003`
 - **Last update:** 2026-09-27
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -15,7 +15,7 @@
 | Canonical economic thesis | PASS | Volume I |
 | Quant/math specification | PASS as design | Volume II |
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
-| Versioned Deribit truth pack | R1 bounded repairs implemented — awaiting independent audit 002 | `evidence/OV1-000B/OV1-000B-R1_EVIDENCE_RECEIPT.json`; 3 unresolved contradictions remain explicit |
+| Versioned Deribit truth pack | R2 minimum-order rule/sample separation implemented — awaiting independent audit 003 | `evidence/OV1-000B/OV1-000B-R2_EVIDENCE_RECEIPT.json`; 3 unresolved contradictions remain explicit |
 | Causal historical data pipeline | NOT STARTED | — |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
@@ -31,7 +31,7 @@
 
 ## Current critical path
 
-1. `OV1-000B-INDEPENDENT-AUDIT-002` — independently review the R1 runtime freshness, VIP7 fee scope, and evidence-hash repairs.
+1. `OV1-000B-INDEPENDENT-AUDIT-003` — independently review the R2 minimum-order rule and runtime-sample separation.
 2. `OV1-000C` research governance + trial ledger implementation.
 3. `OV1-000D` causal raw market capture + normalization.
 4. `OV1-000E` executable surface/Q + physical P baseline contract.
@@ -59,9 +59,14 @@ Audit 004 concluded PASS with zero P0, zero P1, no required repairs, and status 
 - no claim of strategy profitability;
 - no expanding to multiple venues before Deribit BTC complete-loop evidence.
 
-## OV1-000B R1 repair state awaiting independent review
+## OV1-000B R1/R2 repair state awaiting independent audit 003
 
-- Runtime-backed facts now declare temporal classes. Point observations cease to resolve as current after their exact capture instant; documented structural facts can use old runtime evidence only as corroboration. No implicit TTL is assigned.
+- R1 runtime-backed facts retain explicit temporal classes and freshness-aware current resolution. Point observations cease to resolve as current after their exact capture instant; documented structural facts can use old runtime evidence only as corroboration. No implicit TTL is assigned.
+- R2 separates the current documented BTC Linear USDC option minimum order size (`option.minimum_order_size`: 0.01 contract, `STATIC_VERSIONED`) from the sampled API field (`option.minimum_trade_amount_observation`: 0.01 BTC, `POINT_IN_TIME`). Contract size remains a separate 1 BTC per contract fact.
+- Current Deribit product documentation states the minimum order size and contract multiplier. The public `get_instrument` reference defines `min_trade_amount` as the minimum amount and quantity increment in the underlying coin for options. That field semantics is attached to the runtime sample only; the product minimum fact does not infer a step value.
+- R2 re-opened the official product specification, API guidance, and public method reference at 2026-09-26 20:04 UTC. The web page bodies were not retained and no new content hashes are asserted. No public production API calls or new runtime observations were made.
+- The generated report and current resolver both derive 55 current verified facts at R2 verification time. The count is not hard-coded; the minimum fact remains current after the runtime sample expires.
+- The bounded same-class check found the expiration timestamp, second-strike listing, other-expiry listing, and matching-expiry-future facts remain instrument-specific point samples. Their general product mechanics are represented separately; their classes were not changed.
 - The official Fees page was re-opened for R1. VIP7's published full options settlement-fee waiver is represented as a scoped tier rule linked to the general discount rule; this does not establish the owner's tier.
 - Daily BTC Linear USDC delivery-fee applicability remains unresolved; daily expiry cost decisions remain blocked.
 - Exact transaction-log event labels and ordering for linear USDC expiry remain unresolved; ledger reconciliation remains blocked.
@@ -69,3 +74,5 @@ Audit 004 concluded PASS with zero P0, zero P1, no required repairs, and status 
 - Snapshot-file and normalized-payload hashes are independently verified. Existing response digests are explicitly capture-recorded and not independently recomputable because raw response data was not retained.
 - Owner-effective fees, margin mode, limits, balances, positions, API permissions and subaccount configuration remain unverified because no authenticated/private access was used.
 - Production observations remain the original eight point-in-time unauthenticated public calls; no fresh market observations or Testnet observations were added during R1.
+- Daily USDC fee scope, exact private transaction-log event labels/order, and rate-limit field ambiguity remain blocked external unknowns. No private access or trading authority was added.
+- R2 regression and evidence are implementation verification only. The gate remains open pending independent Audit 003; do not use `OV1-000B_VERIFIED_CLOSED`.

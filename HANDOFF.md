@@ -2,32 +2,36 @@
 
 ## Task / verdict
 
-`OV1-000B-R1_RUNTIME_FRESHNESS_AND_VIP7_FEE_SCOPE_CLOSURE` — bounded repair completed with verdict `PASS_WITH_BLOCKERS`; current status is `OV1-000B_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002`. The OV1-000A Audit 004 owner-supplied PASS remains recorded and unchanged.
+`OV1-000B-R2_MINIMUM_ORDER_RULE_AND_RUNTIME_SAMPLE_SEPARATION` — bounded repair completed with verdict `PASS_WITH_BLOCKERS`; current status is `OV1-000B_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003`. The OV1-000A Audit 004 owner-supplied PASS remains recorded and unchanged. This is implementation verification, not independent closure.
 
-The closure receipt explicitly records `source_type: OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT`; the repository did not generate the independent audit. The audited branch HEAD was `2984abd138cb69ebfb60eead073f467124c9986d`.
+The closure receipt explicitly records `source_type: OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT`; the repository did not generate the independent audit. R2 started at `098b0e7b61a222ebbbc16198a3b2882e190065d4`; the R2 receipt records the implementation commit, and the evidence-only follow-up commit is reported in the task completion record.
 
 ## OV1-000B findings and gates
 
 - R1 adds explicit temporal classifications to all runtime-backed facts, freshness-aware current resolution, TTL test coverage without assigning a live TTL, a typed VIP7 `SCOPE_EXCEPTION`, separate owner-effective fee unknowns, and accurate three-hash provenance.
+- R2 separates the documented product minimum (`option.minimum_order_size`: 0.01 contract, current/versioned) from the captured `min_trade_amount` sample (`option.minimum_trade_amount_observation`: 0.01 BTC, point-in-time). The 1 BTC-per-contract multiplier remains its own fact.
+- Fresh official pages were re-opened on 2026-09-26 around 20:04 UTC. The product specification confirms the BTC minimum and multiplier; API guidance defines the API amount unit; the current `public/get_instrument` reference defines `min_trade_amount` as both minimum order amount and quantity increment for the captured API field. No increment is inferred from the product minimum alone. No response body hash is claimed for the browser rechecks because response bytes were not retained.
+- At verification time the resolver and generated report both derived 55 current verified facts. The documented minimum stays current with the runtime sample stale; the sample remains historically retrievable. Four neighboring instrument/listing facts were checked and remain point-in-time samples.
+- Focused truth tests passed (33); full pytest and unittest each passed (82); Ruff check/format, mypy, pip check, schema/YAML/truth/source/evidence validation passed. Full command results and direct checks are in `evidence/OV1-000B/OV1-000B-R2_EVIDENCE_RECEIPT.json`.
 - The official Fees page was re-opened on 2026-09-26 18:57 UTC; its VIP7 footnote publishes a full waiver of all options settlement fees. The published VIP7 rule does not establish the owner's fee tier.
 - Daily USDC option expiry delivery-fee scope remains unresolved; block daily expiry cost decisions.
 - Product-level two-stage expiry mechanics are established, but private transaction-log event labels/order remain unresolved; block ledger reconciliation.
 - Non-matching-engine rate-limit example units remain unresolved; do not use static numeric limits as a safety guarantee.
 - The eight earlier public response hashes remain capture-recorded only; repository-verifiable snapshot-file and normalized-field hashes are distinct. No raw response bodies were fabricated or added.
 - Owner fee tier, margin mode, balances/equity, positions, effective limits, API permissions, and subaccount configuration remain unverified. No private/authenticated methods were called.
-- Independent Audit 002 has not occurred. Do not use `OV1-000B_VERIFIED_CLOSED`.
+- Independent Audit 003 is pending. Do not use `OV1-000B_VERIFIED_CLOSED`.
 
 ## Evidence / commands run
 
-See `evidence/OV1-000B/OV1-000B-R1_EVIDENCE_RECEIPT.json`, `evidence/OV1-000B/source_inventory.json`, `evidence/OV1-000B/contradiction_report.json`, and `evidence/OV1-000B/public_observations/`. The original `evidence/OV1-000B/OV1-000B_EVIDENCE_RECEIPT.json` and `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` remain unchanged.
+See `evidence/OV1-000B/OV1-000B-R2_EVIDENCE_RECEIPT.json`, `evidence/OV1-000B/OV1-000B-R1_EVIDENCE_RECEIPT.json`, `evidence/OV1-000B/source_inventory.json`, `evidence/OV1-000B/contradiction_report.json`, and `evidence/OV1-000B/public_observations/`. The original `evidence/OV1-000B/OV1-000B_EVIDENCE_RECEIPT.json` and `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` remain unchanged.
 
 ## OV1-000B handoff
 
-The OV1-000B implementation is on `task/ov1-000b-deribit-truth-pack`, based on the fast-forward-integrated OV1-000A closure at `f30855f53e0e542288d744aed60702830c3cd9cf`. R1 preserves the three external uncertainties and owner-unknown labels. The next bounded task is exactly `OV1-000B-INDEPENDENT-AUDIT-002`, a read-only independent review; do not advance to OV1-000C before that review.
+The OV1-000B implementation is on `task/ov1-000b-deribit-truth-pack`. R1 safety, VIP7 scope, and evidence-hash repairs remain intact. R2 preserves the three external uncertainties and owner-unknown labels, and does not add private APIs, runtime collectors, or order paths. The next bounded task is exactly `OV1-000B-INDEPENDENT-AUDIT-003`, a read-only independent review; do not advance to OV1-000C before that review.
 
 ## Runtime/live state
 
-Live trading remains OFF, owner live authorization is absent, Deribit environment is `test`, and no promotion receipt or credentials are present. The live gate remains blocked, the private execution adapter remains unimplemented, and the public Deribit client rejected a private method without network access. No live test or order was run.
+Live trading remains OFF, owner live authorization is absent, and Deribit environment is `test`. No promotion receipt or credentials were added to tracked artifacts or used; local `.env` exists and remains ignored, and its values were not read. The private execution adapter remains unimplemented. No authenticated/private API call, account mutation, or order was made.
 
 ## Known limitations / blockers
 
@@ -36,8 +40,8 @@ Live trading remains OFF, owner live authorization is absent, Deribit environmen
 
 ## Exact next bounded task
 
-`OV1-000B-INDEPENDENT-AUDIT-002`
+`OV1-000B-INDEPENDENT-AUDIT-003`
 
 ## Required independent review after OV1-000B
 
-After completing and evidencing R1, set project status to `OV1-000B_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002` and recommend exactly `OV1-000B-INDEPENDENT-AUDIT-002`. Do not claim OV1-000B closure before that audit.
+After completing and evidencing R2, keep project status at `OV1-000B_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003` and recommend exactly `OV1-000B-INDEPENDENT-AUDIT-003`. Do not claim OV1-000B closure before that audit.

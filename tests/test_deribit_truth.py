@@ -5,6 +5,7 @@ import json
 import re
 import unittest
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import ClassVar
 
@@ -86,6 +87,9 @@ class DeribitTruthPackTests(unittest.TestCase):
                 "account_order_limits",
                 "public_set_heartbeat",
                 "fees_r1_recheck",
+                "linear_usdc_options_r2_recheck",
+                "api_guidance_r2_recheck",
+                "public_get_instrument_r2_recheck",
             },
         )
 
@@ -230,6 +234,88 @@ class DeribitTruthPackTests(unittest.TestCase):
         self.assertIn(
             fact.fact_id, {item.fact_id for item in current_facts(self.pack, as_of_utc=later)}
         )
+
+    def test_documented_minimum_order_size_stays_current_after_sample_expires(self) -> None:
+        minimum = fact_by_id(self.pack, "option.minimum_order_size")
+        sample = fact_by_id(self.pack, "option.minimum_trade_amount_observation")
+        observation = next(
+            item
+            for item in self.pack.observation_files
+            if item.observation_id == "prod_primary_option_metadata"
+        )
+        later = observation.observed_at_utc + timedelta(days=365)
+        current_ids = {item.fact_id for item in current_facts(self.pack, as_of_utc=later)}
+
+        self.assertEqual(minimum.temporal_class, "STATIC_VERSIONED")
+        self.assertEqual(minimum.verification_state, "DOCUMENTED_CURRENT")
+        self.assertTrue(fact_is_current_verified(minimum, as_of_utc=later))
+        self.assertFalse(fact_is_current_verified(sample, as_of_utc=later))
+        self.assertIn(minimum.fact_id, current_ids)
+        self.assertNotIn(sample.fact_id, current_ids)
+
+    def test_minimum_trade_amount_sample_expires_but_remains_historical(self) -> None:
+        sample = fact_by_id(self.pack, "option.minimum_trade_amount_observation")
+        observation = next(
+            item
+            for item in self.pack.observation_files
+            if item.observation_id == sample.runtime_observation_ids[0]
+        )
+        observation_times = {observation.observation_id: observation.observed_at_utc}
+
+        self.assertTrue(
+            fact_is_current_verified(
+                sample,
+                as_of_utc=observation.observed_at_utc,
+                observation_times=observation_times,
+            )
+        )
+        self.assertFalse(
+            fact_is_current_verified(
+                sample,
+                as_of_utc=observation.observed_at_utc + timedelta(microseconds=1),
+                observation_times=observation_times,
+            )
+        )
+        historical = fact_by_id(self.pack, "option.minimum_trade_amount_observation")
+        self.assertEqual(historical.value, 0.01)
+        self.assertEqual(historical.unit, "BTC underlying quantity")
+        self.assertEqual(historical.runtime_observation_ids, [observation.observation_id])
+
+    def test_minimum_order_native_unit_and_contract_size_are_separate(self) -> None:
+        minimum = fact_by_id(self.pack, "option.minimum_order_size")
+        contract_size = fact_by_id(self.pack, "option.contract_size")
+
+        self.assertEqual(minimum.value, 0.01)
+        self.assertEqual(minimum.unit, "contract")
+        self.assertEqual(contract_size.value, 1)
+        self.assertEqual(contract_size.unit, "BTC per contract")
+        self.assertEqual(contract_size.temporal_class, "STRUCTURAL_RUNTIME_CONFIRMATION")
+        self.assertNotIn("prod_primary_option_metadata", minimum.runtime_observation_ids)
+        self.assertEqual(
+            Decimal(str(minimum.value)) * Decimal(str(contract_size.value)),
+            Decimal("0.01"),
+        )
+
+    def test_minimum_size_rule_does_not_supply_increment_semantics(self) -> None:
+        minimum = fact_by_id(self.pack, "option.minimum_order_size")
+        sample = fact_by_id(self.pack, "option.minimum_trade_amount_observation")
+
+        self.assertEqual(minimum.source_ids, ["linear_usdc_options_r2_recheck"])
+        self.assertNotIn("increment", minimum.basis.casefold())
+        self.assertNotIn("step size", minimum.basis.casefold())
+        self.assertIn("public_get_instrument_r2_recheck", sample.source_ids)
+        self.assertIn("quantity increment", sample.basis)
+        self.assertEqual(sample.temporal_class, "POINT_IN_TIME")
+
+    def test_bounded_same_class_samples_remain_point_in_time(self) -> None:
+        for fact_id in (
+            "option.expiration_timestamp",
+            "option.tick_sample_other_strike",
+            "option.sample_other_expiry",
+            "option.expiry_future",
+        ):
+            with self.subTest(fact_id=fact_id):
+                self.assertEqual(fact_by_id(self.pack, fact_id).temporal_class, "POINT_IN_TIME")
 
     def test_runtime_fact_without_freshness_class_or_ttl_is_rejected(self) -> None:
         raw = fact_by_id(self.pack, "option.index_runtime").model_dump(mode="python")

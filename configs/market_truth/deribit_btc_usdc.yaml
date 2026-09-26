@@ -1,6 +1,6 @@
 schema_version: 2.0.0
-truth_pack_version: OV1-DERIBIT-2026-09-26.2
-created_at_utc: &id002 2026-09-26 19:00:00+00:00
+truth_pack_version: OV1-DERIBIT-2026-09-26.3
+created_at_utc: 2026-09-26 20:04:15+00:00
 venue: Deribit
 primary_market: BTC Linear USDC Options
 source_precedence_policy:
@@ -275,7 +275,7 @@ sources:
   source_class: official_api_documentation
   title: public/set_heartbeat
   canonical_url: https://docs.deribit.com/api-reference/session-management/public-set_heartbeat
-  retrieved_at_utc: *id002
+  retrieved_at_utc: 2026-09-26 19:00:00+00:00
   published_at_or_updated_at: null
   effective_from_utc: null
   effective_to_utc: null
@@ -663,6 +663,57 @@ sources:
   product_scope: Fees
   account_scope: venue_general
   notes: Re-opened for R1 via the public official support page. VIP7 footnote at page lines 40-51; generic delivery-discount rule at lines 186-194; daily/product delivery table at lines 146-156. Raw page bytes were not stored.
+- source_id: linear_usdc_options_r2_recheck
+  publisher: Deribit
+  source_class: official_product_documentation
+  title: Linear USDC Options (R2 source recheck)
+  canonical_url: https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options
+  retrieved_at_utc: 2026-09-26 20:04:15+00:00
+  published_at_or_updated_at: 2026-09-15 10:24 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: null
+  hash_scope: Official page re-opened; raw response bytes not retained, so no new content digest is asserted.
+  environment_scope: venue
+  product_scope: BTC Linear USDC options
+  account_scope: venue_general
+  notes: Re-opened 2026-09-26 20:04:15 UTC for R2. BTC minimum order size is 0.01 contract; contract multiplier is 1 BTC per contract. Page content was inspected in the official web view; response bytes were not retained.
+- source_id: api_guidance_r2_recheck
+  publisher: Deribit
+  source_class: official_support_article
+  title: API guidance (R2 source recheck)
+  canonical_url: https://support.deribit.com/hc/en-us/articles/38507223482781-API-guidance
+  retrieved_at_utc: 2026-09-26 20:04:15+00:00
+  published_at_or_updated_at: 2026-09-15 10:24 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: null
+  hash_scope: Official page re-opened; raw response bytes not retained, so no new content digest is asserted.
+  environment_scope: venue
+  product_scope: Public API / instrument quantity fields
+  account_scope: venue_general
+  notes: Re-opened 2026-09-26 20:04:15 UTC for R2. Defines contract_size in native quantity units, min_trade_amount as the smallest accepted order quantity, and lot_size as nonbinding for trading size.
+- source_id: public_get_instrument_r2_recheck
+  publisher: Deribit
+  source_class: official_api_documentation
+  title: public/get_instrument (R2 source recheck)
+  canonical_url: https://docs.deribit.com/api-reference/market-data/public-get_instrument
+  retrieved_at_utc: 2026-09-26 20:04:15+00:00
+  published_at_or_updated_at: null
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: null
+  hash_scope: Official API reference re-opened; raw response bytes not retained, so no new content digest is asserted.
+  environment_scope: venue
+  product_scope: Public API / instrument quantity fields
+  account_scope: venue_general
+  notes: Re-opened 2026-09-26 20:04:15 UTC for R2. Defines min_trade_amount as minimum amount and quantity increment; for options the amount is in the underlying base currency coin.
 observation_files:
 - observation_id: prod_btc_usdc_futures_discovery
   file_path: evidence/OV1-000B/public_observations/prod_btc_usdc_futures_discovery.json
@@ -1500,7 +1551,30 @@ facts:
   contradiction_ids: []
   supersedes: []
   notes: ''
-- fact_id: option.minimum_quantity
+- fact_id: option.minimum_order_size
+  category: quantity
+  venue: Deribit
+  product_scope: BTC Linear USDC Options
+  environment_scope: production
+  account_scope: venue_general
+  value: 0.01
+  unit: contract
+  basis: Current BTC Linear USDC product documentation publishes a 0.01-contract minimum order size. This product rule is independent of the captured API min_trade_amount sample.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-09-26 20:04:15+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - linear_usdc_options_r2_recheck
+  runtime_observation_ids: []
+  temporal_class: STATIC_VERSIONED
+  freshness_ttl_seconds: null
+  contradiction_ids: []
+  supersedes: []
+  notes: The published minimum-size rule is not itself a statement of an API amount increment.
+- fact_id: option.minimum_trade_amount_observation
   category: quantity
   venue: Deribit
   product_scope: BTC Linear USDC Options
@@ -1508,23 +1582,23 @@ facts:
   account_scope: venue_general
   value: 0.01
   unit: BTC underlying quantity
-  basis: min_trade_amount is the minimum accepted quantity and quantity increment; separate from contract_size and
-    lot_size.
+  basis: The captured min_trade_amount is the API-native amount for this instrument. Deribit's public method reference defines this field as both the minimum trading amount and quantity increment; this runtime sample is point-in-time only.
   effective_from_utc: null
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
   retrieved_at_utc: *id001
-  verification_state: DOCUMENTED_AND_RUNTIME_OBSERVED
+  verification_state: PUBLIC_RUNTIME_OBSERVED
   source_ids:
-  - linear_usdc_options
   - public_get_instrument
+  - api_guidance_r2_recheck
+  - public_get_instrument_r2_recheck
   temporal_class: POINT_IN_TIME
   runtime_observation_ids:
   - prod_primary_option_metadata
   contradiction_ids: []
   supersedes: []
-  notes: ''
+  notes: This observation does not determine the currentness of option.minimum_order_size.
 - fact_id: option.minimum_block
   category: quantity
   venue: Deribit

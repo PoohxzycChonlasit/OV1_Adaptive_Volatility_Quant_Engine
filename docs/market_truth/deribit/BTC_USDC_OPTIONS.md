@@ -8,9 +8,13 @@ Discover with `public/get_instruments` for `currency=USDC`, `kind=option`, and `
 
 Product documentation gives names of the form `BTC_USDC-DDMMMYY-STRIKE-SIDE`, with `C`/`P` for call/put. The family is European, underlying BTC, quoted and settled in USDC, linked to `btc_usdc`, and trades 24/7. Expiration timestamps are epoch milliseconds UTC.
 
-## Quantity and price increments
+## Quantity fields and price increments
 
-Representative current option metadata reports `contract_size=1 BTC` and `min_trade_amount=0.01 BTC`; the minimum amount is also the quantity increment. This differs from `lot_size`. The documented block minimum is 25 contracts (25 BTC notional), with a 5 USDC minimum block tick. The minimum combo tick is also 5 USDC. These are separate block/combo price rules. Instrument fields, rather than a hard-coded adapter constant, should drive venue quantity validation.
+The [Linear USDC Options specification](https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options) publishes a BTC minimum order size of `0.01 contract` and a contract multiplier of `1 BTC per contract`. The product-level minimum order rule is versioned truth and does not depend on a fresh instrument capture.
+
+The captured `min_trade_amount=0.01 BTC` is a separate API-native runtime observation. [API guidance](https://support.deribit.com/hc/en-us/articles/38507223482781-API-guidance) defines `min_trade_amount` as the smallest accepted order quantity and `contract_size` as the contract multiplier in the instrument's native quantity unit. The current [`public/get_instrument` reference](https://docs.deribit.com/api-reference/market-data/public-get_instrument) further defines `min_trade_amount` as both the minimum amount and quantity increment (step size); for options the amount is in the underlying base currency. The sampled value is point-in-time and does not persist as current runtime truth after the observation instant. The product-page minimum-size statement alone does not establish an amount increment. Minimum order size and quantity increment are distinct concepts, even when their values correspond.
+
+`lot_size` is reserved for future use and is not a trading-size constraint. The documented block minimum is 25 contracts (25 BTC notional), with a 5 USDC minimum block tick. The minimum combo tick is also 5 USDC. These are separate block/combo price rules. Instrument fields, rather than a hard-coded adapter constant, should drive venue quantity validation.
 
 The documented option price tick is 5 USDC up to and including 1,000 and 20 USDC above 1,000, represented by `tick_size` plus `tick_size_steps`. The sampled metadata returned base tick 5 and a step above 1,000 to tick 20. Current product documentation lists limit and volatility orders; it does not list market orders as accepted. Trading price bandwidths are risk-matrix driven and can change.
 

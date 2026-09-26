@@ -172,7 +172,7 @@
       ],
       "temporal_class": "STRUCTURAL_RUNTIME_CONFIRMATION"
     },
-    "option.minimum_quantity": {
+    "option.minimum_trade_amount_observation": {
       "freshness_ttl_seconds": null,
       "observation_ids": [
         "prod_primary_option_metadata"
@@ -223,7 +223,7 @@
       "temporal_class": "POINT_IN_TIME"
     }
   },
-  "source_count": 38,
+  "source_count": 41,
   "sources": [
     {
       "account_scope": "venue_general",
@@ -946,10 +946,67 @@
       "source_class": "official_support_article",
       "source_id": "fees_r1_recheck",
       "title": "Fees (R1 official-page recheck)"
+    },
+    {
+      "account_scope": "venue_general",
+      "canonical_url": "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options",
+      "content_sha256": null,
+      "effective_from_text": null,
+      "effective_from_utc": null,
+      "effective_precision": "not_stated",
+      "effective_to_utc": null,
+      "environment_scope": "venue",
+      "hash_scope": "Official page re-opened; raw response bytes not retained, so no new content digest is asserted.",
+      "notes": "Re-opened 2026-09-26 20:04:15 UTC for R2. BTC minimum order size is 0.01 contract; contract multiplier is 1 BTC per contract. Page content was inspected in the official web view; response bytes were not retained.",
+      "product_scope": "BTC Linear USDC options",
+      "published_at_or_updated_at": "2026-09-15 10:24 UTC",
+      "publisher": "Deribit",
+      "retrieved_at_utc": "2026-09-26T20:04:15Z",
+      "source_class": "official_product_documentation",
+      "source_id": "linear_usdc_options_r2_recheck",
+      "title": "Linear USDC Options (R2 source recheck)"
+    },
+    {
+      "account_scope": "venue_general",
+      "canonical_url": "https://support.deribit.com/hc/en-us/articles/38507223482781-API-guidance",
+      "content_sha256": null,
+      "effective_from_text": null,
+      "effective_from_utc": null,
+      "effective_precision": "not_stated",
+      "effective_to_utc": null,
+      "environment_scope": "venue",
+      "hash_scope": "Official page re-opened; raw response bytes not retained, so no new content digest is asserted.",
+      "notes": "Re-opened 2026-09-26 20:04:15 UTC for R2. Defines contract_size in native quantity units, min_trade_amount as the smallest accepted order quantity, and lot_size as nonbinding for trading size.",
+      "product_scope": "Public API / instrument quantity fields",
+      "published_at_or_updated_at": "2026-09-15 10:24 UTC",
+      "publisher": "Deribit",
+      "retrieved_at_utc": "2026-09-26T20:04:15Z",
+      "source_class": "official_support_article",
+      "source_id": "api_guidance_r2_recheck",
+      "title": "API guidance (R2 source recheck)"
+    },
+    {
+      "account_scope": "venue_general",
+      "canonical_url": "https://docs.deribit.com/api-reference/market-data/public-get_instrument",
+      "content_sha256": null,
+      "effective_from_text": null,
+      "effective_from_utc": null,
+      "effective_precision": "not_stated",
+      "effective_to_utc": null,
+      "environment_scope": "venue",
+      "hash_scope": "Official API reference re-opened; raw response bytes not retained, so no new content digest is asserted.",
+      "notes": "Re-opened 2026-09-26 20:04:15 UTC for R2. Defines min_trade_amount as minimum amount and quantity increment; for options the amount is in the underlying base currency coin.",
+      "product_scope": "Public API / instrument quantity fields",
+      "published_at_or_updated_at": null,
+      "publisher": "Deribit",
+      "retrieved_at_utc": "2026-09-26T20:04:15Z",
+      "source_class": "official_api_documentation",
+      "source_id": "public_get_instrument_r2_recheck",
+      "title": "public/get_instrument (R2 source recheck)"
     }
   ],
-  "truth_pack_sha256": "fb0867c7a359a73d69b92a2feee43cbb90ae06d161388e042d3febc332deae91",
-  "truth_pack_version": "OV1-DERIBIT-2026-09-26.2",
+  "truth_pack_sha256": "0859c3c2ff3096bdeb129c8ea406b83f8301a7cb046239161b451ad5c0056ef3",
+  "truth_pack_version": "OV1-DERIBIT-2026-09-26.3",
   "yaml_files_checked": [
     ".ai/harness/harness_manifest.yaml",
     ".ai/harness/routing_policy.yaml",
