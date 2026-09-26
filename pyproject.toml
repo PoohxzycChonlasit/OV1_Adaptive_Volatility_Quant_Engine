@@ -36,6 +36,7 @@ dev = [
   "hypothesis>=6,<7",
   "ruff>=0.7,<1",
   "mypy>=1.11,<2",
+  "jsonschema>=4.23,<5",
 ]
 
 [project.scripts]

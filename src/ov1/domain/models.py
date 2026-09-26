@@ -14,6 +14,22 @@ from ov1.domain.enums import (
     OrderSide,
 )
 
+# Frozen project identifier whitespace set. This matches the whitespace
+# characters recognized by Python 3.12 str.strip(), expressed explicitly so the
+# JSON Schema pattern can enforce the same rule independent of regex dialect.
+IDENTIFIER_WHITESPACE = (
+    "\u0009\u000a\u000b\u000c\u000d"
+    "\u001c\u001d\u001e\u001f"
+    "\u0020\u0085\u00a0\u1680"
+    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+    "\u2028\u2029\u202f\u205f\u3000"
+)
+
+
+def has_identifier_content(value: object) -> bool:
+    """Return whether an identifier contains a character outside project whitespace."""
+    return isinstance(value, str) and bool(value.strip(IDENTIFIER_WHITESPACE))
+
 
 @dataclass(frozen=True)
 class OptionQuote:
@@ -41,7 +57,7 @@ class RiskDecision:
     reason: NoTradeReason | None = None
 
     def __post_init__(self) -> None:
-        if not self.candidate_id.strip():
+        if not has_identifier_content(self.candidate_id):
             raise ValueError("candidate_id must not be empty")
         for name, value in (
             ("risk_capital", self.risk_capital),
@@ -95,7 +111,7 @@ class OrderIntent:
 
     def __post_init__(self) -> None:
         for name in ("intent_id", "strategy_id", "instrument"):
-            if not getattr(self, name).strip():
+            if not has_identifier_content(getattr(self, name)):
                 raise ValueError(f"{name} must not be empty")
         if not isinstance(self.side, OrderSide):
             try:
@@ -147,7 +163,7 @@ class Fill:
     price_source: FillPriceSource
 
     def __post_init__(self) -> None:
-        if not self.fill_id.strip() or not self.intent_id.strip():
+        if not has_identifier_content(self.fill_id) or not has_identifier_content(self.intent_id):
             raise ValueError("fill_id and intent_id must not be empty")
         if (
             isinstance(self.quantity, bool)
@@ -219,7 +235,7 @@ class FillPriceSource:
         offset = self.observed_at.utcoffset()
         if self.observed_at.tzinfo is None or offset is None or offset.total_seconds() != 0:
             raise ValueError("price-source observed_at must be timezone-aware UTC")
-        if not isinstance(self.reference, str) or not self.reference.strip():
+        if not has_identifier_content(self.reference):
             raise ValueError("price-source reference must not be empty")
 
     def to_dict(self) -> dict[str, str]:

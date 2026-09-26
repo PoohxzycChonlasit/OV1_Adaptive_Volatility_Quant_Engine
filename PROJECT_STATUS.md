@@ -1,8 +1,8 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000A_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT`
+- **Status ID:** `OV1-000A_R3_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003`
 - **Last update:** 2026-09-26
-- **OV1-000A implementation commit:** recorded in `evidence/OV1-000A-R2_EVIDENCE_RECEIPT.json`
+- **R3 implementation and evidence:** `evidence/OV1-000A-R3_EVIDENCE_RECEIPT.json`
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
 - **Validated profitable strategy:** NONE
@@ -14,7 +14,7 @@
 |---|---|---|
 | Canonical economic thesis | PASS | Volume I |
 | Quant/math specification | PASS as design | Volume II |
-| Repository/harness and domain contract repair | PASS; awaiting independent audit | `evidence/OV1-000A-R2_EVIDENCE_RECEIPT.json` |
+| Repository/harness and domain contract repair | R3 REPAIR COMPLETE; awaiting independent audit 003 | R1, R2, and R3 evidence receipts |
 | Versioned Deribit truth pack | NOT STARTED | — |
 | Causal historical data pipeline | NOT STARTED | — |
 | Executable surface/Q | NOT IMPLEMENTED | — |
@@ -31,8 +31,8 @@
 
 ## Current critical path
 
-1. `OV1-000A-INDEPENDENT-AUDIT-002` — independently verify the bounded repair and R2 receipt before declaring OV1-000A closed.
-2. `OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK` — freeze Deribit BTC option facts from versioned primary sources; keep collection read-only.
+1. `OV1-000A-INDEPENDENT-AUDIT-003` — independently verify the R3 exact-risk arithmetic, range contract, schema parity, evidence receipt, and safety boundary. Do not declare OV1-000A closed before that audit.
+2. `OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK` — freeze Deribit BTC option facts from versioned primary sources; keep collection read-only after the independent audit closes OV1-000A.
 3. `OV1-000C` research governance + trial ledger implementation.
 4. `OV1-000D` causal raw market capture + normalization.
 5. `OV1-000E` executable surface/Q + physical P baseline contract.
@@ -42,9 +42,10 @@
 ## Repair boundaries
 
 - The manifest covers explicitly scoped Git-index artifacts; local secrets, environments, generated context, build/cache outputs, itself, and evidence receipt JSON are excluded as documented in `AI_HARNESS.md`.
-- Positive quantity requires positive authorized budget and realistic loss per unit, with required risk no greater than budget. No empirical risk calibration was introduced.
-- Fill records require matched execution provenance and an observed source timestamp no later than the fill. No simulator or private execution route was added.
-- `evidence/OV1-000A-R1_EVIDENCE_RECEIPT.json` remains unchanged. R2 records the corrected manifest and commit semantics; independent audit remains pending.
+- Risk authorization parses finite `Decimal`, integer, and float inputs into a bounded supported domain, compares exact rational products, and does not use ambient Decimal context or float intermediates for authorization. The documented bounds are computational representation/resource limits, not economic calibration.
+- Positive quantity requires positive authorized budget and realistic loss per unit, with exact required risk no greater than budget. Unsupported, malformed, nonfinite, or unsafe numeric inputs fail closed with `NO_TRADE` and zero quantity.
+- Fill records require matched execution provenance with an observed source timestamp no later than the fill. JSON Schema validates structural shape; Python domain validation enforces cross-field time ordering. No simulator or private execution route was added.
+- R1 and R2 historical receipts remain unchanged. R3 corrects the exact-arithmetic conclusions and records named checks to avoid ambiguous aggregate counts.
 
 ## What must not happen yet
 

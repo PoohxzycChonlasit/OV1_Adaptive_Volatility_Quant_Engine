@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from enum import StrEnum
-from math import isfinite
+from fractions import Fraction
+from math import isfinite, nextafter
 
 from ov1.domain.enums import (
     CapabilityState,
@@ -19,26 +20,106 @@ from ov1.domain.enums import (
     RiskBehavior,
     RuntimeState,
 )
-from ov1.domain.models import RiskDecision
+from ov1.domain.models import RiskDecision, has_identifier_content
+
+# These are computational representation limits, not financial limits. They keep
+# conversion and exact rational products bounded, and keep RiskDecision's public
+# JSON-number fields finite and nonzero for positive inputs.
+MAX_COEFFICIENT_DIGITS = 256
+MAX_ABS_DECIMAL_EXPONENT = 1_000
+MAX_ADJUSTED_DECIMAL_EXPONENT = 307
+MAX_INTEGER_BITS = 852
 
 
-def _valid_number(value: object, *, allow_zero: bool = True) -> bool:
-    return (
-        not isinstance(value, bool)
-        and isinstance(value, (int, float))
-        and isfinite(value)
-        and (value >= 0 if allow_zero else value > 0)
-    )
+class _NumericInputError(ValueError):
+    def __init__(self, reason: NoTradeReason) -> None:
+        self.reason = reason
+        super().__init__(reason.value)
+
+
+def _as_decimal(value: object) -> Decimal:
+    """Parse one supported finite number without consulting Decimal context."""
+    if type(value) is bool:
+        raise _NumericInputError(NoTradeReason.INVALID_NUMERIC_INPUT)
+    if type(value) is Decimal:
+        number = value
+    elif type(value) is int:
+        if value.bit_length() > MAX_INTEGER_BITS:
+            raise _NumericInputError(NoTradeReason.NUMERIC_RANGE_EXCEEDED)
+        number = Decimal(value)
+    elif type(value) is float:
+        if not isfinite(value):
+            raise _NumericInputError(NoTradeReason.NONFINITE_NUMERIC_INPUT)
+        number = Decimal(str(value))
+    else:
+        raise _NumericInputError(NoTradeReason.INVALID_NUMERIC_INPUT)
+
+    if not number.is_finite():
+        raise _NumericInputError(NoTradeReason.NONFINITE_NUMERIC_INPUT)
+    sign, digits, exponent = number.as_tuple()
+    del sign
+    if not isinstance(exponent, int):
+        raise _NumericInputError(NoTradeReason.NONFINITE_NUMERIC_INPUT)
+    if len(digits) > MAX_COEFFICIENT_DIGITS or abs(exponent) > MAX_ABS_DECIMAL_EXPONENT:
+        raise _NumericInputError(NoTradeReason.NUMERIC_RANGE_EXCEEDED)
+    if not number.is_zero():
+        adjusted_exponent = len(digits) + exponent - 1
+        if abs(adjusted_exponent) > MAX_ADJUSTED_DECIMAL_EXPONENT:
+            raise _NumericInputError(NoTradeReason.NUMERIC_RANGE_EXCEEDED)
+    return number
+
+
+def _is_negative(number: Decimal) -> bool:
+    return number.is_signed() and not number.is_zero()
+
+
+def _decimal_product(left: Decimal, right: Decimal) -> Decimal:
+    """Return the exact product by constructing its coefficient/exponent tuple."""
+    left_sign, left_digits, left_exponent = left.as_tuple()
+    right_sign, right_digits, right_exponent = right.as_tuple()
+    if not isinstance(left_exponent, int) or not isinstance(right_exponent, int):
+        raise _NumericInputError(NoTradeReason.NONFINITE_NUMERIC_INPUT)
+    left_coefficient = int("".join(map(str, left_digits))) if left_digits else 0
+    right_coefficient = int("".join(map(str, right_digits))) if right_digits else 0
+    coefficient = left_coefficient * right_coefficient
+    sign = left_sign ^ right_sign
+    if coefficient == 0:
+        return Decimal((sign, (0,), left_exponent + right_exponent))
+    product_digits = tuple(int(digit) for digit in str(coefficient))
+    return Decimal((sign, product_digits, left_exponent + right_exponent))
+
+
+def _reporting_float(value: object) -> float:
+    """Convert validated-range input for RiskDecision's existing JSON contract."""
+    try:
+        number = _as_decimal(value)
+        result = float(number)
+    except (_NumericInputError, OverflowError, ValueError):
+        return 0.0
+    return result if isfinite(result) and not _is_negative(number) else 0.0
+
+
+def _approved_quantity_float(quantity: Decimal) -> float:
+    """Encode a permitted quantity without rounding the serialized size upward."""
+    result = float(quantity)
+    if Decimal(str(result)) > quantity:
+        result = nextafter(result, 0.0)
+    return result
 
 
 @dataclass(frozen=True)
 class RiskAssessment:
-    """All independent inputs required to evaluate one proposed risk increase."""
+    """All independent inputs required to evaluate one proposed risk increase.
+
+    Numeric values are intentionally validated by Risk Authority rather than in
+    this constructor so malformed and unsupported external values receive a
+    deterministic NO_TRADE decision.
+    """
 
     candidate_id: str
-    risk_capital: float
-    final_fraction: float
-    quantity: float
+    risk_capital: Decimal | float | int
+    final_fraction: Decimal | float | int
+    quantity: Decimal | float | int
     runtime_state: RuntimeState | str
     data_validity: DataValidity | str
     model_validity: ModelValidity | str
@@ -54,31 +135,19 @@ class RiskAssessment:
     live_trading_enabled: bool = False
     owner_live_authorized: bool = False
 
-    def __post_init__(self) -> None:
-        loss = self.realistic_loss_per_unit
-        if loss is None:
-            return
-        if isinstance(loss, bool) or not isinstance(loss, (Decimal, int, float)):
-            raise ValueError("realistic_loss_per_unit must be a finite nonnegative number")
-        try:
-            decimal_loss = loss if isinstance(loss, Decimal) else Decimal(str(loss))
-        except (InvalidOperation, ValueError) as exc:
-            raise ValueError("realistic_loss_per_unit must be a finite nonnegative number") from exc
-        if not decimal_loss.is_finite() or decimal_loss < 0:
-            raise ValueError("realistic_loss_per_unit must be a finite nonnegative number")
-        object.__setattr__(self, "realistic_loss_per_unit", decimal_loss)
-
     @property
     def authorized_risk_budget(self) -> Decimal:
-        """Exact decimal product risk_capital × final_fraction."""
-        return Decimal(str(self.risk_capital)) * Decimal(str(self.final_fraction))
+        """Exact context-independent product risk_capital × final_fraction."""
+        return _decimal_product(_as_decimal(self.risk_capital), _as_decimal(self.final_fraction))
 
     @property
     def required_risk(self) -> Decimal | None:
-        """Exact decimal product quantity × realistic loss per unit."""
+        """Exact context-independent product quantity × realistic loss per unit."""
         if self.realistic_loss_per_unit is None:
             return None
-        return Decimal(str(self.quantity)) * Decimal(str(self.realistic_loss_per_unit))
+        return _decimal_product(
+            _as_decimal(self.quantity), _as_decimal(self.realistic_loss_per_unit)
+        )
 
     def to_dict(self) -> dict[str, object]:
         def value(item: object) -> object:
@@ -86,11 +155,11 @@ class RiskAssessment:
 
         return {
             "candidate_id": self.candidate_id,
-            "risk_capital": self.risk_capital,
-            "final_fraction": self.final_fraction,
-            "quantity": self.quantity,
+            "risk_capital": _reporting_float(self.risk_capital),
+            "final_fraction": _reporting_float(self.final_fraction),
+            "quantity": _reporting_float(self.quantity),
             "realistic_loss_per_unit": (
-                float(self.realistic_loss_per_unit)
+                _reporting_float(self.realistic_loss_per_unit)
                 if self.realistic_loss_per_unit is not None
                 else None
             ),
@@ -112,20 +181,14 @@ class RiskAssessment:
 
 def _reject(assessment: RiskAssessment, reason: NoTradeReason) -> RiskDecision:
     candidate_id = (
-        assessment.candidate_id.strip()
-        if isinstance(assessment.candidate_id, str)
+        assessment.candidate_id
+        if has_identifier_content(assessment.candidate_id)
         else "UNKNOWN_CANDIDATE"
-    ) or "UNKNOWN_CANDIDATE"
-    risk_capital = assessment.risk_capital
-    if not _valid_number(risk_capital):
-        risk_capital = 0.0
-    final_fraction = assessment.final_fraction
-    if not _valid_number(final_fraction):
-        final_fraction = 0.0
+    )
     return RiskDecision(
         candidate_id=candidate_id,
-        risk_capital=risk_capital,
-        final_fraction=final_fraction,
+        risk_capital=_reporting_float(assessment.risk_capital),
+        final_fraction=_reporting_float(assessment.final_fraction),
         quantity=0.0,
         permitted=False,
         reason=reason,
@@ -142,15 +205,13 @@ def _enum[EnumType: StrEnum](value: object, enum_type: type[EnumType]) -> EnumTy
 
 
 def evaluate_new_risk(assessment: RiskAssessment) -> RiskDecision:
-    """Evaluate a proposed increase; unknown inputs always reject with zero size."""
+    """Evaluate a proposed increase; numeric failures always reject with zero size."""
 
-    if not isinstance(assessment.candidate_id, str) or not assessment.candidate_id.strip():
+    if not has_identifier_content(assessment.candidate_id):
         return _reject(assessment, NoTradeReason.INCONSISTENT_STATE)
     if not isinstance(assessment.live_trading_enabled, bool) or not isinstance(
         assessment.owner_live_authorized, bool
     ):
-        return _reject(assessment, NoTradeReason.INCONSISTENT_STATE)
-    if not _valid_number(assessment.risk_capital) or not _valid_number(assessment.final_fraction):
         return _reject(assessment, NoTradeReason.INCONSISTENT_STATE)
 
     runtime = _enum(assessment.runtime_state, RuntimeState)
@@ -182,8 +243,6 @@ def evaluate_new_risk(assessment: RiskAssessment) -> RiskDecision:
     ):
         return _reject(assessment, NoTradeReason.UNKNOWN_STATE)
 
-    # Capital tier is validated and retained in the assessment, but cannot grant
-    # capability, evidence maturity, or permission.
     assert isinstance(runtime, RuntimeState)
     assert isinstance(data, DataValidity)
     assert isinstance(model, ModelValidity)
@@ -205,27 +264,42 @@ def evaluate_new_risk(assessment: RiskAssessment) -> RiskDecision:
         return _reject(assessment, NoTradeReason.MODEL_INVALID)
     if model is ModelValidity.UNCERTAIN:
         return _reject(assessment, NoTradeReason.MODEL_UNCERTAIN)
-    if not _valid_number(assessment.quantity, allow_zero=False):
-        if (
-            isinstance(assessment.quantity, bool)
-            or not isinstance(assessment.quantity, (int, float))
-            or not isfinite(assessment.quantity)
-        ):
-            return _reject(assessment, NoTradeReason.INCONSISTENT_STATE)
-        return _reject(assessment, NoTradeReason.FINAL_QUANTITY_NONPOSITIVE)
-    if assessment.risk_capital == 0 or assessment.final_fraction == 0:
-        return _reject(assessment, NoTradeReason.NO_RISK_BUDGET)
-    loss_per_unit = assessment.realistic_loss_per_unit
-    if not isinstance(loss_per_unit, Decimal) or loss_per_unit <= 0:
-        return _reject(assessment, NoTradeReason.INVALID_LOSS_PER_UNIT)
-    authorized_budget = assessment.authorized_risk_budget
-    required_risk = assessment.required_risk
+
+    try:
+        risk_capital = _as_decimal(assessment.risk_capital)
+        final_fraction = _as_decimal(assessment.final_fraction)
+        quantity = _as_decimal(assessment.quantity)
+        if _is_negative(risk_capital) or _is_negative(final_fraction):
+            return _reject(assessment, NoTradeReason.INVALID_NUMERIC_INPUT)
+        if _is_negative(quantity) or quantity.is_zero():
+            return _reject(assessment, NoTradeReason.FINAL_QUANTITY_NONPOSITIVE)
+        if risk_capital.is_zero() or final_fraction.is_zero():
+            return _reject(assessment, NoTradeReason.NO_RISK_BUDGET)
+
+        if assessment.realistic_loss_per_unit is None:
+            return _reject(assessment, NoTradeReason.INVALID_LOSS_PER_UNIT)
+        loss_per_unit = _as_decimal(assessment.realistic_loss_per_unit)
+        if _is_negative(loss_per_unit) or loss_per_unit.is_zero():
+            return _reject(assessment, NoTradeReason.INVALID_LOSS_PER_UNIT)
+
+        authorized_budget = Fraction(risk_capital) * Fraction(final_fraction)
+        required_risk = Fraction(quantity) * Fraction(loss_per_unit)
+    except _NumericInputError as exc:
+        return _reject(assessment, exc.reason)
+    except Exception:
+        # Inputs are bounded before rational construction; any unexpected
+        # arithmetic/conversion failure is still a deterministic fail-closed result.
+        return _reject(assessment, NoTradeReason.INVALID_NUMERIC_INPUT)
+
     if authorized_budget <= 0:
         return _reject(assessment, NoTradeReason.NO_RISK_BUDGET)
-    if required_risk is None:
-        return _reject(assessment, NoTradeReason.INVALID_LOSS_PER_UNIT)
+    if required_risk <= 0:
+        return _reject(assessment, NoTradeReason.INVALID_NUMERIC_INPUT)
     if required_risk > authorized_budget:
         return _reject(assessment, NoTradeReason.RISK_BUDGET_EXCEEDED)
+
+    # Capital tier is validated and retained in the assessment, but cannot grant
+    # capability, evidence maturity, or permission.
     if structure in {
         PositionStructure.NAKED_SHORT_CALL,
         PositionStructure.NAKED_SHORT_PUT,
@@ -250,14 +324,13 @@ def evaluate_new_risk(assessment: RiskAssessment) -> RiskDecision:
             return _reject(assessment, NoTradeReason.EVIDENCE_TIER_INSUFFICIENT)
         if promotion is LivePromotionState.SCALED_LIVE_ELIGIBLE and evidence.rank < 7:
             return _reject(assessment, NoTradeReason.EVIDENCE_TIER_INSUFFICIENT)
-        # Even a fully eligible assessment cannot execute without a reviewed adapter.
         return _reject(assessment, NoTradeReason.LIVE_EXECUTION_NOT_IMPLEMENTED)
 
     return RiskDecision(
         candidate_id=assessment.candidate_id,
-        risk_capital=assessment.risk_capital,
-        final_fraction=assessment.final_fraction,
-        quantity=assessment.quantity,
+        risk_capital=float(risk_capital),
+        final_fraction=float(final_fraction),
+        quantity=_approved_quantity_float(quantity),
         permitted=True,
         reason=None,
     )

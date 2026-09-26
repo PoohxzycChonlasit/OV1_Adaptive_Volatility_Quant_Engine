@@ -82,3 +82,11 @@ The scope excludes the manifest itself, local `.env` files except `.env.example`
 python tools/ai_harness/manifest.py generate
 python tools/ai_harness/manifest.py verify
 ```
+
+## Domain validation boundary
+
+Identifier strings must contain at least one character outside the project whitespace set: U+0009–U+000D, U+001C–U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028–U+2029, U+202F, U+205F, or U+3000. The Python domain models and Draft 2020-12 schemas encode this same fixed set.
+
+JSON Schema provides structural validation. Cross-field semantic checks remain in the Python domain model; in particular, `FillPriceSource.observed_at` must be no later than `Fill.timestamp`. A schema-valid document must pass the domain model before it is treated as a valid Fill.
+
+Risk Authority accepts finite `int`, `float`, and `Decimal` inputs, interpreting floats through their shortest decimal string. It compares exact rational products and does not use the ambient Decimal context or float arithmetic for authorization. To bound representation and conversion costs, a nonzero value may contain at most 256 significant decimal digits, have a base-10 exponent with absolute value at most 1,000, and have an adjusted exponent from -307 through 307; integer inputs are limited to the same coefficient bound. Values outside that computational domain return `NUMERIC_RANGE_EXCEEDED` and zero quantity. These limits are not bankroll or strategy calibration. The permitted quantity's JSON-number representation is rounded down when necessary so it cannot exceed the exact authorized request.
