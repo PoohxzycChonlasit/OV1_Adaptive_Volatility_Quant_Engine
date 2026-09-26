@@ -2,7 +2,7 @@
 
 The canonical machine-readable venue facts are in [`deribit_btc_usdc.yaml`](../../../configs/market_truth/deribit_btc_usdc.yaml) (repository path: `configs/market_truth/deribit_btc_usdc.yaml`). The schema is [`deribit_market_truth.schema.json`](../../../schemas/deribit_market_truth.schema.json). The typed loader is `src/ov1/market/deribit/truth.py`.
 
-Truth-pack version `OV1-DERIBIT-2026-09-26.2` records official Deribit sources, a bounded eight-call production-public capture, typed facts, runtime temporal classes, scoped fee rules, hash provenance, effective-date precision, coverage, and unresolved contradictions. It is an implementation awaiting independent audit; it is not an authorization to trade.
+Truth-pack version `OV1-DERIBIT-2026-09-26.3` records official Deribit sources, a bounded eight-call production-public capture, typed facts, runtime temporal classes, scoped fee rules, hash provenance, effective-date precision, coverage, and unresolved contradictions. Its owner-supplied independent audit is recorded as closed; it is not an authorization to trade.
 
 ## Verified for bounded downstream research
 

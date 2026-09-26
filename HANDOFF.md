@@ -2,9 +2,9 @@
 
 ## Task / verdict
 
-`OV1-000B-R2_MINIMUM_ORDER_RULE_AND_RUNTIME_SAMPLE_SEPARATION` — bounded repair completed with verdict `PASS_WITH_BLOCKERS`; current status is `OV1-000B_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003`. The OV1-000A Audit 004 owner-supplied PASS remains recorded and unchanged. This is implementation verification, not independent closure.
+`OV1-000B-INDEPENDENT-AUDIT-003` — owner-supplied final audit result is PASS with zero P0, zero P1, and no required repairs. Status is `OV1-000B_VERIFIED_CLOSED`. The repository records the supplied audit output; it does not claim to have generated the independent audit. The OV1-000A Audit 004 owner-supplied PASS remains recorded and unchanged.
 
-The closure receipt explicitly records `source_type: OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT`; the repository did not generate the independent audit. R2 started at `098b0e7b61a222ebbbc16198a3b2882e190065d4`; the R2 receipt records the implementation commit, and the evidence-only follow-up commit is reported in the task completion record.
+The closure receipt at `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json` explicitly records `source_type: OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT`. Audit 003 reviewed head `dae552fdf38b6babbbfb6d0ed26e1ec9d26e2260`. The harmless `.2` truth-pack README reference was synchronized to `.3` as part of this closure-only update.
 
 ## OV1-000B findings and gates
 
@@ -19,7 +19,7 @@ The closure receipt explicitly records `source_type: OWNER_SUPPLIED_INDEPENDENT_
 - Non-matching-engine rate-limit example units remain unresolved; do not use static numeric limits as a safety guarantee.
 - The eight earlier public response hashes remain capture-recorded only; repository-verifiable snapshot-file and normalized-field hashes are distinct. No raw response bodies were fabricated or added.
 - Owner fee tier, margin mode, balances/equity, positions, effective limits, API permissions, and subaccount configuration remain unverified. No private/authenticated methods were called.
-- Independent Audit 003 is pending. Do not use `OV1-000B_VERIFIED_CLOSED`.
+- The three external uncertainties remain safely blocked: daily USDC expiry fee applicability, exact private transaction-log event sequence, and rate-limit numeric/unit interpretation. They do not reopen the closed gate.
 
 ## Evidence / commands run
 
@@ -27,7 +27,7 @@ See `evidence/OV1-000B/OV1-000B-R2_EVIDENCE_RECEIPT.json`, `evidence/OV1-000B/OV
 
 ## OV1-000B handoff
 
-The OV1-000B implementation is on `task/ov1-000b-deribit-truth-pack`. R1 safety, VIP7 scope, and evidence-hash repairs remain intact. R2 preserves the three external uncertainties and owner-unknown labels, and does not add private APIs, runtime collectors, or order paths. The next bounded task is exactly `OV1-000B-INDEPENDENT-AUDIT-003`, a read-only independent review; do not advance to OV1-000C before that review.
+The OV1-000B implementation and closure are on `task/ov1-000b-deribit-truth-pack`. R1 safety, VIP7 scope, and evidence-hash repairs remain intact. R2 preserves the three external uncertainties and owner-unknown labels, and does not add private APIs, runtime collectors, or order paths. The next bounded task is `OV1-000C_RESEARCH_GOVERNANCE_AND_TRIAL_LEDGER`.
 
 ## Runtime/live state
 
@@ -40,8 +40,8 @@ Live trading remains OFF, owner live authorization is absent, and Deribit enviro
 
 ## Exact next bounded task
 
-`OV1-000B-INDEPENDENT-AUDIT-003`
+`OV1-000C_RESEARCH_GOVERNANCE_AND_TRIAL_LEDGER`
 
 ## Required independent review after OV1-000B
 
-After completing and evidencing R2, keep project status at `OV1-000B_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003` and recommend exactly `OV1-000B-INDEPENDENT-AUDIT-003`. Do not claim OV1-000B closure before that audit.
+OV1-000B is closed by the owner-supplied Audit 003 result. Continue with exactly `OV1-000C_RESEARCH_GOVERNANCE_AND_TRIAL_LEDGER`; independent Audit 001 will own OV1-000C closure.
