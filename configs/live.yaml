@@ -1,0 +1,6 @@
+# Presence of this file DOES NOT authorize live trading.
+mode: live
+orders_enabled: false
+owner_authorization_required: true
+promotion_receipt_required: true
+private_execution_adapter: not_implemented

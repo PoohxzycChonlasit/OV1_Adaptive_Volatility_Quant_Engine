@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OrderIntent",
+  "type": "object",
+  "required": [
+    "intent_id",
+    "strategy_id",
+    "instrument",
+    "side",
+    "quantity",
+    "mode",
+    "created_at"
+  ],
+  "properties": {
+    "intent_id": {
+      "type": "string"
+    },
+    "strategy_id": {
+      "type": "string"
+    },
+    "instrument": {
+      "type": "string"
+    },
+    "side": {
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "quantity": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "mode": {
+      "enum": [
+        "paper",
+        "shadow",
+        "live"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    }
+  }
+}

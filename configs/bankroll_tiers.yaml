@@ -1,0 +1,22 @@
+tiers:
+  T01: {min_usd: 20, max_usd_exclusive: 35, label: micro_bootstrap}
+  T02: {min_usd: 35, max_usd_exclusive: 60, label: micro_bootstrap}
+  T03: {min_usd: 60, max_usd_exclusive: 100, label: micro_bootstrap}
+  T04: {min_usd: 100, max_usd_exclusive: 175, label: small_long_premium}
+  T05: {min_usd: 175, max_usd_exclusive: 300, label: small_event_convexity}
+  T06: {min_usd: 300, max_usd_exclusive: 500, label: improved_contract_choice}
+  T07: {min_usd: 500, max_usd_exclusive: 850, label: improved_granularity}
+  T08: {min_usd: 850, max_usd_exclusive: 1500, label: bounded_hedge_feasibility}
+  T09: {min_usd: 1500, max_usd_exclusive: 2500, label: long_gamma_feasibility}
+  T10: {min_usd: 2500, max_usd_exclusive: 4000, label: multi_position_research}
+  T11: {min_usd: 4000, max_usd_exclusive: 6500, label: defined_risk_short_vol_research}
+  T12: {min_usd: 6500, max_usd_exclusive: 10000, label: relative_value_research}
+  T13: {min_usd: 10000, max_usd_exclusive: 16000, label: portfolio_allocation}
+  T14: {min_usd: 16000, max_usd_exclusive: 25000, label: skew_term_diversification}
+  T15: {min_usd: 25000, max_usd_exclusive: 40000, label: multi_engine}
+  T16: {min_usd: 40000, max_usd_exclusive: 65000, label: capacity_aware_scaling}
+  T17: {min_usd: 65000, max_usd_exclusive: 100000, label: advanced_governance}
+  T18: {min_usd: 100000, max_usd_exclusive: null, label: large_personal_account}
+notes:
+  - These are organizational capital states, not optimal risk percentages.
+  - Capital tier alone never authorizes a strategy.

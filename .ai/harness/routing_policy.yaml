@@ -1,0 +1,19 @@
+routes:
+  pricing: quant-pricing
+  implied_vol: quant-pricing
+  greeks: quant-pricing
+  surface: volatility-surface
+  risk_neutral: volatility-surface
+  physical_forecast: physical-distribution
+  bankroll: bankroll-risk
+  ruin: bankroll-risk
+  deribit: deribit-market-truth
+  fills: execution-simulation
+  hedging: hedge-optimization
+  oos: research-governance
+  runtime: runtime-safety
+  settlement: settlement-accounting
+  evidence: evidence-replay
+  security: security-secrets
+  tests: testing-verification
+  agent_workflow: agentic-engineering

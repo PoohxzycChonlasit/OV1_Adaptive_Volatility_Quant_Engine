@@ -1,0 +1,38 @@
+from __future__ import annotations
+import json
+from urllib.request import Request, urlopen
+from typing import Any
+
+
+class DeribitPublicHTTP:
+    """Minimal read-only JSON-RPC HTTP client for public methods only."""
+
+    def __init__(self, base_url: str, timeout: float = 10.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self._next_id = 1
+
+    def call(self, method: str, params: dict[str, Any] | None = None) -> Any:
+        if not method.startswith("public/"):
+            raise ValueError("starter client only permits public/* methods")
+        payload = {
+            "jsonrpc": "2.0",
+            "id": self._next_id,
+            "method": method,
+            "params": params or {},
+        }
+        self._next_id += 1
+        req = Request(
+            self.base_url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req, timeout=self.timeout) as resp:  # noqa: S310 - configured exchange endpoint
+            body = json.loads(resp.read().decode("utf-8"))
+        if "error" in body:
+            raise RuntimeError(f"Deribit public API error: {body['error']}")
+        return body.get("result")
+
+    def get_time(self) -> int:
+        return int(self.call("public/get_time"))

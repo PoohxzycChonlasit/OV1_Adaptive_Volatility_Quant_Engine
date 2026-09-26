@@ -1,0 +1,5 @@
+mode: paper
+orders_enabled: false
+simulate_execution: true
+use_live_public_market_data: false
+require_executable_prices: true

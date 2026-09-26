@@ -1,0 +1,5 @@
+mode: research
+orders_enabled: false
+private_execution_enabled: false
+locked_oos_required: true
+trial_ledger_required: true

@@ -1,0 +1,16 @@
+project: OV1
+canonical_docs:
+  - docs/canonical/VOLUME_I_CANONICAL_THESIS.md
+  - docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md
+fast_context:
+  - PROJECT_STATUS.md
+  - AI_HARNESS.md
+  - SKILLS.md
+safety:
+  live_default: false
+  naked_short_vol_initial: false
+  unknown_state: fail_closed
+  secrets_in_repo: forbidden
+workflow:
+  one_task_one_evidence_packet: true
+  max_heavy_concurrency_default: 1

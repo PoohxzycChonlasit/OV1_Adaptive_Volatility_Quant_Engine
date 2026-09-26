@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskDecision",
+  "type": "object",
+  "required": [
+    "candidate_id",
+    "permitted",
+    "quantity",
+    "reason"
+  ],
+  "properties": {
+    "candidate_id": {
+      "type": "string"
+    },
+    "permitted": {
+      "type": "boolean"
+    },
+    "quantity": {
+      "type": "number",
+      "minimum": 0
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

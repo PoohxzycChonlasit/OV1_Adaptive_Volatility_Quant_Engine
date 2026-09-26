@@ -1,0 +1,8 @@
+models:
+  pricing_black76: {status: reference_implemented, live_authority: false}
+  iv_bisection: {status: reference_implemented, live_authority: false}
+  ewma_variance: {status: baseline_implemented_unvalidated, live_authority: false}
+  surface_q: {status: not_implemented}
+  physical_p: {status: not_implemented}
+  fill_model: {status: not_implemented}
+  hedge_optimizer: {status: not_implemented}

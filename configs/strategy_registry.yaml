@@ -1,0 +1,8 @@
+strategies:
+  S1_selective_long_gamma: {enabled_for_research: true, live: false}
+  S2_long_straddle_strangle: {enabled_for_research: true, live: false}
+  S3_pre_event_iv_expansion: {enabled_for_research: true, live: false}
+  S4_defined_risk_short_vol: {enabled_for_research: true, live: false, naked_short_forbidden: true}
+  S5_term_structure_relative_value: {enabled_for_research: true, live: false}
+  S6_skew_smile_relative_value: {enabled_for_research: true, live: false}
+  S7_tail_convexity: {enabled_for_research: true, live: false}

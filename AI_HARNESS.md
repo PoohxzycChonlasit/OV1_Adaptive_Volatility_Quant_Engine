@@ -1,0 +1,73 @@
+# OV1 AI Harness
+
+## Fast context in 90 seconds
+
+**System:** personal options-volatility quant engine.  
+**Initial market:** BTC linear USDC options on Deribit.  
+**Horizon:** intraday → ~7D.  
+**Objective:** positive *executable* expected value and sustainable compounding after all real costs/risk.  
+**Current authority:** research/template; live trading blocked.  
+**Core model:** causal market truth → executable surface/Q → physical P → candidate structures → executable edge → uncertainty → portfolio/bankroll risk → order quantity or abstain.  
+**Core safety:** evidence-first, replay-first, fail-closed, no forced trade, no naked short-vol initially, no LLM live override.
+
+## Read map
+
+| Need | Read |
+|---|---|
+| Why/what are we building? | `docs/canonical/VOLUME_I_CANONICAL_THESIS.md` |
+| Math/model details | `docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md` |
+| Software boundaries | `docs/engineering/VOLUME_III_SOFTWARE_ARCHITECTURE.md` |
+| Research/OOS rules | `docs/research/VOLUME_IV_RESEARCH_VALIDATION_PROTOCOL.md` |
+| Runtime/live ops | `docs/ops/VOLUME_V_OPERATIONS_RUNBOOK.md` |
+| Current blockers | `PROJECT_STATUS.md` |
+| Which specialist role? | `SKILLS.md` |
+| How to hand off | `.ai/prompts/HANDOFF_TEMPLATE.md` |
+
+## Agentic work loop
+
+1. Run `python tools/ai_harness/preflight.py`.
+2. Read the generated `.ai/generated/CONTEXT_PACK.md` or regenerate it.
+3. Pick exactly one task from the critical path.
+4. Select a primary skill and optionally one reviewer skill.
+5. State objective/scope/risks/verification before code.
+6. Make the smallest architecture-safe change.
+7. Verify with tests + evidence.
+8. Write/update evidence receipt.
+9. Update status only when evidence changes state.
+10. Produce a handoff packet.
+
+## Agent routing
+
+```text
+architecture / boundaries         → system-architecture
+pricing / IV / Greeks             → quant-pricing
+surface / risk-neutral Q          → volatility-surface
+physical forecast P               → physical-distribution
+bankroll / CVaR / ruin            → bankroll-risk
+Deribit data/API truth            → deribit-market-truth
+fills / slippage / execution      → execution-simulation
+hedging                           → hedge-optimization
+research trials/OOS               → research-governance
+runtime/orders/restart            → runtime-safety
+settlement/ledger                 → settlement-accounting
+replay/evidence                   → evidence-replay
+security/secrets                  → security-secrets
+CI/tests                          → testing-verification
+multi-agent workflow              → agentic-engineering
+incidents                         → incident-response
+handoff/docs                      → docs-handoff
+```
+
+## Safety routing
+
+Any task involving real-money order placement, live authorization, kill-switch changes, margin-mode changes, or secret permissions must stop at a promotion/owner-authorization boundary unless the exact approved package is present.
+
+## Context pack
+
+Generate:
+
+```bash
+python tools/ai_harness/build_context_pack.py
+```
+
+The pack intentionally summarizes references; canonical source files remain authoritative.

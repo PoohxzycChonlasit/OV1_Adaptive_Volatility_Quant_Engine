@@ -1,0 +1,9 @@
+project: OV1
+mode: research
+live_trading_enabled: false
+owner_live_authorized: false
+max_heavy_concurrency: 1
+initial_venue: deribit
+initial_underlying: BTC
+horizon: intraday_to_7d
+fail_closed: true

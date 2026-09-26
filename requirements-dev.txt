@@ -1,0 +1,6 @@
+-r requirements-research.txt
+pytest>=8,<9
+pytest-cov>=5,<7
+hypothesis>=6,<7
+ruff>=0.7,<1
+mypy>=1.11,<2

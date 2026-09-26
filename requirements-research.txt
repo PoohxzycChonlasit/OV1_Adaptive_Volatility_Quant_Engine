@@ -1,0 +1,6 @@
+-r requirements.txt
+pyarrow>=17,<25
+statsmodels>=0.14,<1
+arch>=7,<9
+scikit-learn>=1.5,<2
+cvxpy>=1.5,<2

@@ -1,0 +1,16 @@
+policy_state: uncalibrated
+live_risk_authority: false
+hard_rules:
+  martingale: forbidden
+  loss_chasing: forbidden
+  naked_short_options: forbidden_initially
+  minimum_size_override: forbidden
+  mark_price_as_fill: forbidden
+  unknown_state: no_new_risk
+empirical_parameters:
+  risk_fraction_by_tier: null
+  kelly_fraction: null
+  drawdown_thresholds: null
+  hedge_bands: null
+  min_executable_edge: null
+reason: Must be calibrated from evidence; do not invent values.
