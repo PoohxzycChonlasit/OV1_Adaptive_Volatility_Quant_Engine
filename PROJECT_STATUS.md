@@ -2,6 +2,7 @@
 
 **Status ID:** `OV1_000A_R1_CONTRACT_FREEZE_COMPLETE_LIVE_BLOCKED`
 **Last update:** 2026-09-26
+**OV1-000A implementation commit:** `c603cdbe6216ad83b2f122829df5b6b62fd05747`
 **Live:** BLOCKED  
 **Private/order execution:** NOT IMPLEMENTED  
 **Validated profitable strategy:** NONE  

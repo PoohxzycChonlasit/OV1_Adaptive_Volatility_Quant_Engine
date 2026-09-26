@@ -1,0 +1,258 @@
+{
+  "task_id": "OV1-000A-R1_STANDALONE_BOUNDARY_CANONICAL_IDENTITY_AND_CONTRACT_FREEZE",
+  "timestamp_utc": "2026-09-26T12:18:07.048832+00:00",
+  "target_repository_root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "parent_repository_safety": {
+    "root": "F:/quant",
+    "head": "ec6a9a665ebc1993ea3ecd75b6f84cb5006ba071",
+    "porcelain_v1_line_count": 179,
+    "porcelain_v1_sha256": "13be9d5d1b06309e1b1d3ff8ab6df2a7252b03b20c5e127f1c635062fbca2814",
+    "snapshot_artifact": "evidence/PARENT_F_QUANT_STATUS_2026-09-26.txt",
+    "disposition": "Read-only snapshot; parent work was not staged, committed, reset, checked out, cleaned, or modified.",
+    "matches_pre-task_snapshot": true
+  },
+  "canonical_document_identity": [
+    {
+      "volume": "Volume I",
+      "owner_confirmed_source": "docs/OV1_Adaptive_Volatility_Quant_Engine_Canonical_Thesis_v1.md",
+      "source_size_bytes": 67372,
+      "source_sha256": "a1c5d3d2003c3b4de560e778a6e67413ae2ab481fcbdecd7f5566c16ab89a1e1",
+      "canonical_copy": "docs/canonical/VOLUME_I_CANONICAL_THESIS.md",
+      "copy_size_bytes": 67372,
+      "copy_sha256": "a1c5d3d2003c3b4de560e778a6e67413ae2ab481fcbdecd7f5566c16ab89a1e1",
+      "relationship": "EXACT_DUPLICATE",
+      "material_differences": []
+    },
+    {
+      "volume": "Volume II",
+      "owner_confirmed_source": "docs/OV1_Volume_II_Quantitative_Mathematics_and_Model_Specification (1).md",
+      "source_size_bytes": 69548,
+      "source_sha256": "64c5a745872bd2630befb8bd504126b8fd63384b6d676a2492281b4edb56288a",
+      "canonical_copy": "docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md",
+      "copy_size_bytes": 69548,
+      "copy_sha256": "64c5a745872bd2630befb8bd504126b8fd63384b6d676a2492281b4edb56288a",
+      "relationship": "EXACT_DUPLICATE",
+      "material_differences": []
+    }
+  ],
+  "canonical_authority_conclusion": "Owner-confirmed docs-root Volume I and Volume II sources are byte-identical to their docs/canonical copies; no divergence or material differences were found. Docs-root owner-confirmed files remain the authority.",
+  "canonical_manifest_audit": {
+    "manifest": "MANIFEST_SHA256.json",
+    "entries": 147,
+    "mismatches": 0,
+    "result": "PASS"
+  },
+  "ov1_bootstrap_base": "327d44ac4a86c344f5fe95b091f2adc6f76be419",
+  "task_branch": "task/ov1-000a-repository-contract-freeze",
+  "starting_task_head": "327d44ac4a86c344f5fe95b091f2adc6f76be419",
+  "ending_head": "c603cdbe6216ad83b2f122829df5b6b62fd05747",
+  "implementation_commit": {
+    "hash": "c603cdbe6216ad83b2f122829df5b6b62fd05747",
+    "message": "feat: freeze OV1 repository safety and domain contracts"
+  },
+  "files_changed": [
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "evidence/PARENT_F_QUANT_STATUS_2026-09-26.txt",
+    "schemas/domain_contracts.schema.json",
+    "schemas/fill.schema.json",
+    "schemas/order_intent.schema.json",
+    "schemas/risk_decision.schema.json",
+    "src/ov1/cli.py",
+    "src/ov1/config/settings.py",
+    "src/ov1/domain/__init__.py",
+    "src/ov1/domain/enums.py",
+    "src/ov1/domain/models.py",
+    "src/ov1/evidence/receipt.py",
+    "src/ov1/execution/paper.py",
+    "src/ov1/market/deribit/public_http.py",
+    "src/ov1/quant/forecasting/ewma.py",
+    "src/ov1/quant/pricing/black76.py",
+    "src/ov1/quant/pricing/implied_vol.py",
+    "src/ov1/quant/realized/returns.py",
+    "src/ov1/quant/risk/cvar.py",
+    "src/ov1/quant/risk/drawdown.py",
+    "src/ov1/quant/valuation/payoff.py",
+    "src/ov1/research/trial_ledger.py",
+    "src/ov1/risk/__init__.py",
+    "src/ov1/risk/authority.py",
+    "src/ov1/runtime/guards.py",
+    "src/ov1/runtime/state_machine.py",
+    "src/ov1/strategies/base.py",
+    "tests/test_black76.py",
+    "tests/test_domain_contracts.py",
+    "tests/test_drawdown.py",
+    "tests/test_implied_vol.py",
+    "tests/test_live_guard.py",
+    "tests/test_payoff.py",
+    "tests/test_public_client_safety.py",
+    "tools/ai_harness/build_context_pack.py",
+    "tools/ai_harness/preflight.py"
+  ],
+  "commands_executed": [
+    "git -C F:\\quant rev-parse --show-toplevel",
+    "git -C F:\\quant status --porcelain=v1",
+    "git init --initial-branch=main (standalone OV1 boundary; established before task implementation)",
+    "git rev-parse --show-toplevel",
+    "git check-ignore -v .env .venv",
+    "git add -A (from standalone OV1 root only)",
+    "git diff --cached --name-only; staged literal-credential scan; git diff --cached --check",
+    "create .venv using the Python 3.12.10 interpreter",
+    ".venv\\Scripts\\python.exe -m pip install -e \".[dev,research]\" (initial attempt interrupted after build-dependency wait)",
+    ".venv\\Scripts\\python.exe -m pip install --verbose --timeout 15 --retries 0 -e \".[dev,research]\" (PASS)",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py (PASS)",
+    "remove process PYTHONPATH; .venv\\Scripts\\python.exe -m pytest (19 passed)",
+    ".venv\\Scripts\\python.exe -m unittest discover -s tests -v (19 passed)",
+    ".venv\\Scripts\\ruff.exe check --fix src tests tools; ruff format src tests tools; .venv\\Scripts\\ruff.exe check . (PASS)",
+    ".venv\\Scripts\\mypy.exe src tests (PASS; 51 source files)",
+    ".venv\\Scripts\\python.exe -m pip check (PASS)",
+    "deterministic YAML load/dump comparison across configs/*.yaml (8 configs; PASS)",
+    "canonical document size/SHA-256/byte comparison (PASS)",
+    "live settings and executor source audit; assert no private routes or live executor changes (PASS)",
+    "git commit -m \"feat: freeze OV1 repository safety and domain contracts\""
+  ],
+  "environment": {
+    "os": "Windows",
+    "shell": "PowerShell",
+    "python_version": "3.12.10",
+    "virtual_environment": ".venv",
+    "project_install": "editable install from declared metadata with [dev,research] extras",
+    "package_version": "0.1.0",
+    "pytest_version": "8.4.2",
+    "ruff_version": "0.16.9",
+    "mypy_version": "1.20.2",
+    "global_python_modified": false,
+    "dependency_constraints_changed": false,
+    "standard_pytest_without_pythonpath": "PASS"
+  },
+  "dependency_install_result": {
+    "first_attempt": "Stopped after build-dependency installation stalled.",
+    "bounded_retry": "Succeeded with verbose output, 15 second timeout, and zero retries.",
+    "pip_check": "PASS: no broken requirements found."
+  },
+  "preflight_result": "PASS",
+  "pytest_result": {
+    "result": "PASS",
+    "passed": 19,
+    "command_used_pythonpath_workaround": false
+  },
+  "unittest_result": {
+    "result": "PASS",
+    "passed": 19
+  },
+  "ruff_result": {
+    "result": "PASS",
+    "command": "ruff check ."
+  },
+  "mypy_result": {
+    "result": "PASS",
+    "command": "mypy src tests",
+    "source_files_checked": 51
+  },
+  "pip_check_result": "PASS: no broken requirements found.",
+  "configuration_loading_result": {
+    "result": "PASS",
+    "yaml_files": 8,
+    "deterministic": true
+  },
+  "live_safety_result": {
+    "result": "PASS",
+    "live_trading_enabled": false,
+    "owner_live_authorized": false,
+    "deribit_env": "test",
+    "promotion_receipt_present": false,
+    "client_id_present": false,
+    "client_secret_present": false,
+    "private_live_execution_added": false,
+    "existing_live_executor_unchanged_and_unconditionally_blocked": true
+  },
+  "secret_scan_disposition": {
+    "result": "PASS",
+    "staged_path_count": 37,
+    "env_staged": false,
+    "literal_credential_findings": 0,
+    "private_key_headers_found": false,
+    "values_printed": false
+  },
+  "contract_audit": {
+    "result": "PASS",
+    "central_schema": "schemas/domain_contracts.schema.json",
+    "wrapper_schemas": [
+      "schemas/order_intent.schema.json",
+      "schemas/risk_decision.schema.json",
+      "schemas/fill.schema.json"
+    ],
+    "python_enum_schema_sync_test": "PASS",
+    "all_requested_contracts_present": true,
+    "numeric_calibration_invented": false
+  },
+  "invariant_test_result": {
+    "result": "PASS",
+    "focused_domain_contract_tests": 10,
+    "checks": [
+      "unknown or inconsistent state => NO_TRADE and zero quantity",
+      "invalid data/model and unsafe runtime => NO_TRADE",
+      "nonpositive final quantity => NO_TRADE",
+      "capital tier does not grant capability; capability does not grant evidence/live authority",
+      "insufficient evidence cannot authorize live",
+      "owner authorization is explicit and defaults absent",
+      "naked short call, put, and strangle are prohibited",
+      "martingale, loss chasing, and minimum-size risk override are prohibited",
+      "mark/mid are not fill evidence kinds",
+      "LLM output cannot bypass deterministic risk authority"
+    ]
+  },
+  "known_blockers": [
+    "Live trading remains intentionally blocked; no private execution adapter exists and no owner authorization is present.",
+    "OV1-000B Deribit market/account/fee/settlement truth pack remains the next bounded project task.",
+    "Causal market capture, executable surface/Q, validated physical P, cost/fill modeling, strategy evidence, and empirical risk calibration remain future gates."
+  ],
+  "implementation_worktree_clean_before_receipt": true,
+  "final_verdict": "PASS",
+  "task_id_alias": "OV1-000A-R1",
+  "verdict": "PASS",
+  "commands": [
+    "preflight",
+    "pytest 19 passed",
+    "unittest 19 passed",
+    "ruff check .",
+    "mypy src tests",
+    "pip check",
+    "8-config deterministic load",
+    "canonical byte/hash audit",
+    "live-safety audit",
+    "staged secret scan"
+  ],
+  "artifacts": [
+    "schemas/domain_contracts.schema.json",
+    "tests/test_domain_contracts.py",
+    "evidence/PARENT_F_QUANT_STATUS_2026-09-26.txt"
+  ],
+  "claims": [
+    {
+      "claim": "Standalone OV1 repository boundary resolves to the target directory.",
+      "evidence": "git rev-parse --show-toplevel"
+    },
+    {
+      "claim": "Canonical Volume I/II source copies are exact duplicates.",
+      "evidence": "SHA-256 and byte comparison recorded in this receipt."
+    },
+    {
+      "claim": "Unknown or unsafe risk inputs fail closed.",
+      "evidence": "tests/test_domain_contracts.py; pytest and unittest each passed 19 tests."
+    },
+    {
+      "claim": "No live order path was added; existing live executor remains blocked.",
+      "evidence": "src/ov1/execution/live.py source audit and live-guard tests."
+    },
+    {
+      "claim": "Parent F:/quant status matches its pre-task snapshot.",
+      "evidence": "PARENT_F_QUANT_STATUS_2026-09-26.txt; matching status SHA-256 and line count."
+    }
+  ],
+  "receipt_followup_files": [
+    "HANDOFF.md (record implementation commit and next bounded task)",
+    "PROJECT_STATUS.md (record implementation commit and evidence status)",
+    "evidence/OV1-000A-R1_EVIDENCE_RECEIPT.json"
+  ]
+}
