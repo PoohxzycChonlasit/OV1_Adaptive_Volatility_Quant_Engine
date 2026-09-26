@@ -1,0 +1,282 @@
+from __future__ import annotations
+
+import json
+import unittest
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import cast
+
+from ov1.config.settings import Settings
+from ov1.domain.enums import (
+    CapabilityState,
+    CapitalTier,
+    DataValidity,
+    Decision,
+    DecisionAuthority,
+    EvidenceTier,
+    FillEvidenceKind,
+    LivePromotionState,
+    ModelValidity,
+    NoTradeReason,
+    OrderMode,
+    OrderSide,
+    PositionStructure,
+    RiskBehavior,
+    RuntimeState,
+    StrategyFamily,
+)
+from ov1.domain.models import Fill, OrderIntent, RiskDecision
+from ov1.risk.authority import RiskAssessment, evaluate_new_risk
+from ov1.runtime.guards import evaluate_live_gate
+
+
+class DomainContractTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.valid = RiskAssessment(
+            candidate_id="candidate-1",
+            risk_capital=100.0,
+            final_fraction=0.0,
+            quantity=1.0,
+            runtime_state=RuntimeState.NORMAL,
+            data_validity=DataValidity.VALID,
+            model_validity=ModelValidity.VALID,
+            capital_tier=CapitalTier.T01,
+            capability_state=CapabilityState.CAPABLE,
+            evidence_tier=EvidenceTier.E0,
+            live_promotion_state=LivePromotionState.BLOCKED,
+            mode=OrderMode.PAPER,
+        )
+
+    def test_enum_contracts_match_central_json_schema(self) -> None:
+        schema_path = (
+            Path(__file__).resolve().parents[1] / "schemas" / "domain_contracts.schema.json"
+        )
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        expected = {
+            "RuntimeState": RuntimeState,
+            "EvidenceTier": EvidenceTier,
+            "CapitalTier": CapitalTier,
+            "CapabilityState": CapabilityState,
+            "StrategyFamily": StrategyFamily,
+            "NoTradeReason": NoTradeReason,
+            "ModelValidity": ModelValidity,
+            "DataValidity": DataValidity,
+            "LivePromotionState": LivePromotionState,
+            "Decision": Decision,
+            "OrderSide": OrderSide,
+            "OrderMode": OrderMode,
+            "PositionStructure": PositionStructure,
+            "RiskBehavior": RiskBehavior,
+            "DecisionAuthority": DecisionAuthority,
+            "FillEvidenceKind": FillEvidenceKind,
+        }
+        for name, enum_type in expected.items():
+            with self.subTest(name=name):
+                self.assertEqual(
+                    schema["$defs"][name]["enum"],
+                    [member.value for member in enum_type],
+                )
+        for filename, definition in (
+            ("order_intent.schema.json", "OrderIntent"),
+            ("risk_decision.schema.json", "RiskDecision"),
+            ("fill.schema.json", "Fill"),
+        ):
+            wrapper = json.loads((schema_path.parent / filename).read_text(encoding="utf-8"))
+            self.assertEqual(wrapper["$ref"], f"domain_contracts.schema.json#/$defs/{definition}")
+        self.assertEqual(
+            schema["$defs"]["Fill"]["properties"]["evidence_kind"]["$ref"],
+            "#/$defs/FillEvidenceKind",
+        )
+        self.assertNotIn("MARK_PRICE", schema["$defs"]["FillEvidenceKind"]["enum"])
+        self.assertNotIn("MID_PRICE", schema["$defs"]["FillEvidenceKind"]["enum"])
+
+    def test_order_intent_is_immutable_typed_and_requires_positive_quantity(self) -> None:
+        intent = OrderIntent(
+            intent_id="intent-1",
+            strategy_id=StrategyFamily.S1_SELECTIVE_LONG_GAMMA.value,
+            instrument="BTC-27DEC30-100000-C",
+            side=OrderSide.BUY,
+            quantity=0.1,
+            mode=OrderMode.SHADOW,
+            created_at=datetime(2026, 9, 26, tzinfo=UTC),
+        )
+        self.assertEqual(intent.to_dict()["created_at"], "2026-09-26T00:00:00+00:00")
+        with self.assertRaises(ValueError):
+            replace(intent, quantity=0)
+        with self.assertRaises(ValueError):
+            replace(intent, created_at=datetime(2026, 9, 26))
+
+    def test_risk_decision_requires_zero_quantity_and_reason_when_rejected(self) -> None:
+        allowed = evaluate_new_risk(self.valid)
+        self.assertTrue(allowed.permitted)
+        self.assertEqual(allowed.decision.value, "TRADE")
+        self.assertIsNone(allowed.reason)
+        denied = evaluate_new_risk(replace(self.valid, quantity=0))
+        self.assertFalse(denied.permitted)
+        self.assertEqual(denied.decision.value, "NO_TRADE")
+        self.assertEqual(denied.reason, NoTradeReason.FINAL_QUANTITY_NONPOSITIVE)
+        with self.assertRaises(ValueError):
+            RiskDecision("candidate", 100, 0, 0, True)
+        with self.assertRaises(ValueError):
+            RiskDecision("candidate", 100, 0, 1, False, NoTradeReason.NO_EDGE)
+
+    def test_unknown_or_inconsistent_state_fails_closed(self) -> None:
+        for altered in (
+            replace(self.valid, runtime_state="UNKNOWN_RUNTIME"),
+            replace(self.valid, capability_state="UNKNOWN_CAPABILITY"),
+            replace(self.valid, quantity=float("nan")),
+            replace(self.valid, quantity=True),
+            replace(self.valid, risk_capital=-1),
+        ):
+            with self.subTest(altered=altered):
+                result = evaluate_new_risk(altered)
+                self.assertFalse(result.permitted)
+                self.assertEqual(result.decision.value, "NO_TRADE")
+                self.assertEqual(result.quantity, 0)
+                self.assertIn(
+                    result.reason,
+                    {NoTradeReason.UNKNOWN_STATE, NoTradeReason.INCONSISTENT_STATE},
+                )
+
+    def test_invalid_data_model_nonpositive_size_and_unsafe_runtime_reject(self) -> None:
+        cases = (
+            (replace(self.valid, data_validity=DataValidity.INVALID), NoTradeReason.DATA_INVALID),
+            (
+                replace(self.valid, model_validity=ModelValidity.INVALID),
+                NoTradeReason.MODEL_INVALID,
+            ),
+            (
+                replace(self.valid, runtime_state=RuntimeState.DEGRADED),
+                NoTradeReason.RUNTIME_DEGRADED,
+            ),
+            (
+                replace(self.valid, quantity=0),
+                NoTradeReason.FINAL_QUANTITY_NONPOSITIVE,
+            ),
+        )
+        for assessment, reason in cases:
+            with self.subTest(reason=reason):
+                result = evaluate_new_risk(assessment)
+                self.assertFalse(result.permitted)
+                self.assertEqual(result.decision.value, "NO_TRADE")
+                self.assertEqual(result.quantity, 0)
+                self.assertEqual(result.reason, reason)
+
+    def test_capital_capability_and_evidence_are_separate_gates(self) -> None:
+        not_capable = evaluate_new_risk(
+            replace(
+                self.valid, capital_tier=CapitalTier.T18, capability_state=CapabilityState.MAYBE
+            )
+        )
+        self.assertEqual(not_capable.reason, NoTradeReason.CAPABILITY_INSUFFICIENT)
+        low_capital_tier = evaluate_new_risk(
+            replace(
+                self.valid, capital_tier=CapitalTier.T01, capability_state=CapabilityState.CAPABLE
+            )
+        )
+        self.assertTrue(low_capital_tier.permitted)
+        low_evidence_live = evaluate_new_risk(
+            replace(
+                self.valid,
+                mode=OrderMode.LIVE,
+                evidence_tier=EvidenceTier.E5,
+                live_promotion_state=LivePromotionState.TINY_LIVE_ELIGIBLE,
+                live_trading_enabled=True,
+                owner_live_authorized=True,
+            )
+        )
+        self.assertEqual(low_evidence_live.reason, NoTradeReason.EVIDENCE_TIER_INSUFFICIENT)
+
+    def test_owner_authorization_is_explicit_and_live_remains_unimplemented(self) -> None:
+        owner_absent = evaluate_new_risk(
+            replace(
+                self.valid,
+                mode=OrderMode.LIVE,
+                live_trading_enabled=True,
+                owner_live_authorized=False,
+            )
+        )
+        self.assertEqual(owner_absent.reason, NoTradeReason.OWNER_AUTHORIZATION_ABSENT)
+        eligible_but_no_adapter = evaluate_new_risk(
+            replace(
+                self.valid,
+                mode=OrderMode.LIVE,
+                evidence_tier=EvidenceTier.E6,
+                live_promotion_state=LivePromotionState.TINY_LIVE_ELIGIBLE,
+                live_trading_enabled=True,
+                owner_live_authorized=True,
+            )
+        )
+        self.assertEqual(
+            eligible_but_no_adapter.reason,
+            NoTradeReason.LIVE_EXECUTION_NOT_IMPLEMENTED,
+        )
+        settings = Settings(
+            env="test",
+            deribit_env="test",
+            live_trading_enabled=True,
+            owner_live_authorized=True,
+            live_promotion_receipt="receipt-present-for-gate-test",
+            deribit_client_id="",
+            deribit_client_secret="",
+            test_http_url="https://test.deribit.com/api/v2",
+            prod_http_url="https://www.deribit.com/api/v2",
+        )
+        gate = evaluate_live_gate(settings)
+        self.assertFalse(gate.permitted)
+        self.assertTrue(any("adapter is not implemented" in reason for reason in gate.reasons))
+
+    def test_naked_short_structures_and_prohibited_behaviors_reject(self) -> None:
+        for structure in (
+            PositionStructure.NAKED_SHORT_CALL,
+            PositionStructure.NAKED_SHORT_PUT,
+            PositionStructure.NAKED_SHORT_STRANGLE,
+        ):
+            with self.subTest(structure=structure):
+                self.assertEqual(
+                    evaluate_new_risk(replace(self.valid, position_structure=structure)).reason,
+                    NoTradeReason.NAKED_SHORT_PROHIBITED,
+                )
+        for behavior in (
+            RiskBehavior.MARTINGALE,
+            RiskBehavior.LOSS_CHASING,
+            RiskBehavior.MINIMUM_SIZE_RISK_OVERRIDE,
+        ):
+            with self.subTest(behavior=behavior):
+                self.assertEqual(
+                    evaluate_new_risk(replace(self.valid, behavior=behavior)).reason,
+                    NoTradeReason.PROHIBITED_BEHAVIOR,
+                )
+
+    def test_llm_cannot_bypass_deterministic_risk_authority(self) -> None:
+        result = evaluate_new_risk(
+            replace(self.valid, decision_authority=DecisionAuthority.LLM_OUTPUT)
+        )
+        self.assertEqual(result.reason, NoTradeReason.LLM_AUTHORITY_FORBIDDEN)
+        self.assertFalse(result.permitted)
+
+    def test_fill_evidence_cannot_assert_mark_or_mid_as_execution(self) -> None:
+        fill = Fill(
+            fill_id="fill-1",
+            intent_id="intent-1",
+            quantity=0.1,
+            price=100.0,
+            timestamp=datetime(2026, 9, 26, tzinfo=UTC),
+            evidence_kind=FillEvidenceKind.SIMULATED_EXECUTION,
+        )
+        self.assertEqual(fill.to_dict()["evidence_kind"], "SIMULATED_EXECUTION")
+        for forbidden in ("MARK_PRICE", "MID_PRICE"):
+            with self.subTest(forbidden=forbidden), self.assertRaises(ValueError):
+                Fill(
+                    "fill",
+                    "intent",
+                    1,
+                    100,
+                    datetime.now(UTC),
+                    cast(FillEvidenceKind, forbidden),
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()

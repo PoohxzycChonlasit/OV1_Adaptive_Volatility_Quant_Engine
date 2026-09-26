@@ -1,7 +1,17 @@
 from __future__ import annotations
+
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
+from math import isfinite
 from typing import Literal
+
+from ov1.domain.enums import (
+    Decision,
+    FillEvidenceKind,
+    NoTradeReason,
+    OrderMode,
+    OrderSide,
+)
 
 
 @dataclass(frozen=True)
@@ -27,4 +37,149 @@ class RiskDecision:
     final_fraction: float
     quantity: float
     permitted: bool
-    reason: str
+    reason: NoTradeReason | None = None
+
+    def __post_init__(self) -> None:
+        if not self.candidate_id.strip():
+            raise ValueError("candidate_id must not be empty")
+        for name, value in (
+            ("risk_capital", self.risk_capital),
+            ("final_fraction", self.final_fraction),
+            ("quantity", self.quantity),
+        ):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{name} must be a numeric value")
+            if not isfinite(value) or value < 0:
+                raise ValueError(f"{name} must be finite and nonnegative")
+        if not isinstance(self.permitted, bool):
+            raise ValueError("permitted must be a bool")
+        if self.reason is not None and not isinstance(self.reason, NoTradeReason):
+            try:
+                object.__setattr__(self, "reason", NoTradeReason(self.reason))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("reason must be a known NoTradeReason or None") from exc
+        if self.permitted:
+            if self.quantity <= 0:
+                raise ValueError("a permitted risk decision requires positive quantity")
+            if self.reason is not None:
+                raise ValueError("a permitted risk decision cannot have a no-trade reason")
+        elif self.quantity != 0 or self.reason is None:
+            raise ValueError("a rejected risk decision requires zero quantity and a reason")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "candidate_id": self.candidate_id,
+            "decision": self.decision.value,
+            "risk_capital": self.risk_capital,
+            "final_fraction": self.final_fraction,
+            "quantity": self.quantity,
+            "permitted": self.permitted,
+            "reason": self.reason.value if self.reason is not None else None,
+        }
+
+    @property
+    def decision(self) -> Decision:
+        return Decision.TRADE if self.permitted else Decision.NO_TRADE
+
+
+@dataclass(frozen=True)
+class OrderIntent:
+    intent_id: str
+    strategy_id: str
+    instrument: str
+    side: OrderSide
+    quantity: float
+    mode: OrderMode
+    created_at: datetime
+
+    def __post_init__(self) -> None:
+        for name in ("intent_id", "strategy_id", "instrument"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} must not be empty")
+        if not isinstance(self.side, OrderSide):
+            try:
+                object.__setattr__(self, "side", OrderSide(self.side))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("side must be a known OrderSide") from exc
+        if not isinstance(self.mode, OrderMode):
+            try:
+                object.__setattr__(self, "mode", OrderMode(self.mode))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("mode must be a known OrderMode") from exc
+        if (
+            isinstance(self.quantity, bool)
+            or not isinstance(self.quantity, (int, float))
+            or not isfinite(self.quantity)
+            or self.quantity <= 0
+        ):
+            raise ValueError("quantity must be finite and positive")
+        if not isinstance(self.created_at, datetime):
+            raise ValueError("created_at must be a datetime")
+        offset = self.created_at.utcoffset()
+        if self.created_at.tzinfo is None or offset is None:
+            raise ValueError("created_at must be timezone-aware UTC")
+        if offset.total_seconds() != 0:
+            raise ValueError("created_at must be UTC")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "intent_id": self.intent_id,
+            "strategy_id": self.strategy_id,
+            "instrument": self.instrument,
+            "side": self.side.value,
+            "quantity": self.quantity,
+            "mode": self.mode.value,
+            "created_at": self.created_at.astimezone(UTC).isoformat(),
+        }
+
+
+@dataclass(frozen=True)
+class Fill:
+    """A recorded execution, distinguished from marks and analytical mids."""
+
+    fill_id: str
+    intent_id: str
+    quantity: float
+    price: float
+    timestamp: datetime
+    evidence_kind: FillEvidenceKind
+
+    def __post_init__(self) -> None:
+        if not self.fill_id.strip() or not self.intent_id.strip():
+            raise ValueError("fill_id and intent_id must not be empty")
+        if (
+            isinstance(self.quantity, bool)
+            or not isinstance(self.quantity, (int, float))
+            or not isfinite(self.quantity)
+            or self.quantity <= 0
+        ):
+            raise ValueError("fill quantity must be finite and positive")
+        if (
+            isinstance(self.price, bool)
+            or not isinstance(self.price, (int, float))
+            or not isfinite(self.price)
+            or self.price <= 0
+        ):
+            raise ValueError("fill price must be finite and positive")
+        if not isinstance(self.timestamp, datetime):
+            raise ValueError("fill timestamp must be a datetime")
+        offset = self.timestamp.utcoffset()
+        if self.timestamp.tzinfo is None or offset is None:
+            raise ValueError("fill timestamp must be timezone-aware UTC")
+        if offset.total_seconds() != 0:
+            raise ValueError("fill timestamp must be UTC")
+        if not isinstance(self.evidence_kind, FillEvidenceKind):
+            try:
+                object.__setattr__(self, "evidence_kind", FillEvidenceKind(self.evidence_kind))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("fills require exchange or simulated execution evidence") from exc
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "fill_id": self.fill_id,
+            "intent_id": self.intent_id,
+            "quantity": self.quantity,
+            "price": self.price,
+            "timestamp": self.timestamp.astimezone(UTC).isoformat(),
+            "evidence_kind": self.evidence_kind.value,
+        }

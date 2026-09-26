@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 from dataclasses import dataclass
+
 from ov1.domain.enums import RuntimeState
 
 SAFE_FOR_NEW_LIVE_RISK = {RuntimeState.NORMAL}

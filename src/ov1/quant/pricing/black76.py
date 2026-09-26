@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import exp, log, pi, sqrt, erf
+from math import erf, exp, log, pi, sqrt
 from typing import Literal
 
 OptionType = Literal["call", "put"]
@@ -33,7 +33,14 @@ def d1_d2(forward: float, strike: float, tau: float, vol: float) -> tuple[float,
     return d1, d1 - vol * root_t
 
 
-def price(option_type: OptionType, forward: float, strike: float, tau: float, vol: float, rate: float = 0.0) -> float:
+def price(
+    option_type: OptionType,
+    forward: float,
+    strike: float,
+    tau: float,
+    vol: float,
+    rate: float = 0.0,
+) -> float:
     d1, d2 = d1_d2(forward, strike, tau, vol)
     disc = exp(-rate * tau)
     if option_type == "call":
@@ -43,7 +50,14 @@ def price(option_type: OptionType, forward: float, strike: float, tau: float, vo
     raise ValueError("option_type must be 'call' or 'put'")
 
 
-def forward_delta(option_type: OptionType, forward: float, strike: float, tau: float, vol: float, rate: float = 0.0) -> float:
+def forward_delta(
+    option_type: OptionType,
+    forward: float,
+    strike: float,
+    tau: float,
+    vol: float,
+    rate: float = 0.0,
+) -> float:
     d1, _ = d1_d2(forward, strike, tau, vol)
     disc = exp(-rate * tau)
     if option_type == "call":
@@ -53,7 +67,9 @@ def forward_delta(option_type: OptionType, forward: float, strike: float, tau: f
     raise ValueError("option_type must be 'call' or 'put'")
 
 
-def forward_gamma(forward: float, strike: float, tau: float, vol: float, rate: float = 0.0) -> float:
+def forward_gamma(
+    forward: float, strike: float, tau: float, vol: float, rate: float = 0.0
+) -> float:
     d1, _ = d1_d2(forward, strike, tau, vol)
     return exp(-rate * tau) * _pdf(d1) / (forward * vol * sqrt(tau))
 
@@ -63,7 +79,9 @@ def vega(forward: float, strike: float, tau: float, vol: float, rate: float = 0.
     return exp(-rate * tau) * forward * _pdf(d1) * sqrt(tau)
 
 
-def parity_error(call: float, put: float, forward: float, strike: float, tau: float, rate: float = 0.0) -> float:
+def parity_error(
+    call: float, put: float, forward: float, strike: float, tau: float, rate: float = 0.0
+) -> float:
     return call - put - exp(-rate * tau) * (forward - strike)
 
 
@@ -74,7 +92,14 @@ class Greeks:
     vega: float
 
 
-def greeks(option_type: OptionType, forward: float, strike: float, tau: float, vol: float, rate: float = 0.0) -> Greeks:
+def greeks(
+    option_type: OptionType,
+    forward: float,
+    strike: float,
+    tau: float,
+    vol: float,
+    rate: float = 0.0,
+) -> Greeks:
     return Greeks(
         delta=forward_delta(option_type, forward, strike, tau, vol, rate),
         gamma=forward_gamma(forward, strike, tau, vol, rate),

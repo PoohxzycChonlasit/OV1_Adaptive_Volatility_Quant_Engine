@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 
@@ -41,7 +41,7 @@ class Settings:
         return self.prod_http_url if self.deribit_env == "production" else self.test_http_url
 
     @classmethod
-    def from_env(cls, dotenv_path: str | Path = ".env") -> "Settings":
+    def from_env(cls, dotenv_path: str | Path = ".env") -> Settings:
         load_dotenv(dotenv_path)
         return cls(
             env=os.getenv("OV1_ENV", "research"),

@@ -1,7 +1,8 @@
 from __future__ import annotations
+
 import json
-from urllib.request import Request, urlopen
 from typing import Any
+from urllib.request import Request, urlopen
 
 
 class DeribitPublicHTTP:

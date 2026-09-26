@@ -1,14 +1,19 @@
 from __future__ import annotations
+
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED = [
-    "AGENTS.md", "AI_HARNESS.md", "PROJECT_STATUS.md", "SKILLS.md",
+    "AGENTS.md",
+    "AI_HARNESS.md",
+    "PROJECT_STATUS.md",
+    "SKILLS.md",
     "docs/canonical/VOLUME_I_CANONICAL_THESIS.md",
     "docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md",
-    ".env", ".gitignore",
+    ".env",
+    ".gitignore",
 ]
+
 
 def parse_env(path: Path) -> dict[str, str]:
     out = {}
@@ -40,6 +45,7 @@ def main() -> int:
     print("PRE-FLIGHT PASS")
     print("Live trading remains blocked; canonical context present; starter secrets blank.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

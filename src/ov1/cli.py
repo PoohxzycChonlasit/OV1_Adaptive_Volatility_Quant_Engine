@@ -1,8 +1,10 @@
 from __future__ import annotations
+
 import argparse
 import json
+
 from ov1.config.settings import Settings
-from ov1.quant.pricing.black76 import price, greeks
+from ov1.quant.pricing.black76 import greeks, price
 from ov1.quant.pricing.implied_vol import implied_vol_bisection
 from ov1.runtime.guards import evaluate_live_gate
 
@@ -46,7 +48,19 @@ def _smoke() -> int:
     put = price("put", f, k, tau, vol)
     iv = implied_vol_bisection("call", call, f, k, tau).vol
     g = greeks("call", f, k, tau, vol)
-    print(json.dumps({"call": call, "put": put, "recovered_iv": iv, "delta": g.delta, "gamma": g.gamma, "vega": g.vega}, indent=2))
+    print(
+        json.dumps(
+            {
+                "call": call,
+                "put": put,
+                "recovered_iv": iv,
+                "delta": g.delta,
+                "gamma": g.gamma,
+                "vega": g.vega,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 

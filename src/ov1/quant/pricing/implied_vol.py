@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Literal
+
 from ov1.quant.pricing.black76 import price
 
 

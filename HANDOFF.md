@@ -2,20 +2,19 @@
 
 ## Current state
 
-Repository template and AI harness are created. Volume I and Volume II are canonical source documents. The codebase contains only mathematical/safety primitives and a read-only public Deribit HTTP client. Live execution is absent by design.
+OV1 now has an independent Git repository and a frozen central domain contract set for runtime, evidence, capital, capability, strategy, no-trade reasons, model/data validity, order intents, fills, risk decisions, and promotion state. Volume I and Volume II root documents were byte-verified against their `docs/canonical/` copies. The codebase contains mathematical/safety primitives and a read-only public Deribit HTTP client. Live execution is absent by design. See `evidence/OV1-000A-R1_EVIDENCE_RECEIPT.json` for hashes, commands, checks, and parent-repository proof.
 
 ## Next recommended bounded task
 
-`OV1-000A_REPOSITORY_CONTRACT_FREEZE`
+`OV1-000B_VERSIONED_DERIBIT_MARKET_ACCOUNT_FEE_SETTLEMENT_TRUTH_PACK`
 
-Convert the canonical invariants into machine-readable schemas/configs without inventing empirical risk parameters.
+Freeze Deribit BTC option market, account, fee, instrument, and settlement facts from versioned primary sources. Keep the collector read-only and do not add private API calls or live execution.
 
 ## Required verification
 
-- harness preflight PASS;
-- unit tests PASS;
-- live gate remains false;
-- `.env` has no secret values;
-- all new contracts trace to Volume I/II or current primary-source evidence.
+- capture source URLs, retrieval timestamps, hashes, and effective dates;
+- distinguish documented exchange facts from empirical OV1 assumptions;
+- preserve live gate false and owner authorization absent;
+- no private API or order placement.
 
 Use `.ai/prompts/HANDOFF_TEMPLATE.md` after completing work.

@@ -1,5 +1,6 @@
 import unittest
-from ov1.quant.pricing.black76 import price, parity_error, forward_gamma
+
+from ov1.quant.pricing.black76 import forward_gamma, parity_error, price
 
 
 class Black76Tests(unittest.TestCase):

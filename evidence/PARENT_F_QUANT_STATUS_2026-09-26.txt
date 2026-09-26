@@ -1,0 +1,184 @@
+parent_root=F:/quant
+parent_head=ec6a9a665ebc1993ea3ecd75b6f84cb5006ba071
+status_line_count=179
+status_sha256=13be9d5d1b06309e1b1d3ff8ab6df2a7252b03b20c5e127f1c635062fbca2814
+
+ D .gitignore
+ D GIT_BOOTSTRAP_REPORT.md
+ D PROJECT_DISCOVERY_REPORT.md
+ M Polymarket-Adaptive-Quant-Engine-v.1
+ D QUANT_RESEARCH_OS/AI_RUNTIME/AGENT_EXECUTION_RULES.md
+ D QUANT_RESEARCH_OS/AI_RUNTIME/RETRIEVAL_LIMITS.md
+ D QUANT_RESEARCH_OS/AI_RUNTIME/TASK_ROUTING.md
+ D QUANT_RESEARCH_OS/COGNITION/CONTRADICTION_RULES.md
+ D QUANT_RESEARCH_OS/COGNITION/EVIDENCE_PROMOTION_RULES.md
+ D QUANT_RESEARCH_OS/COGNITION/KNOWLEDGE_BASE_RULES.md
+ D QUANT_RESEARCH_OS/COGNITION/MARKET_MEMORY_RULES.md
+ D QUANT_RESEARCH_OS/COGNITION/RESEARCH_STATE_RULES.md
+ D QUANT_RESEARCH_OS/COGNITION/SEMANTIC_LINKING_RULES.md
+ D QUANT_RESEARCH_OS/GOVERNANCE/MODEL_POLICY.md
+ D QUANT_RESEARCH_OS/GOVERNANCE/OPERATOR_WORKFLOW.md
+ D QUANT_RESEARCH_OS/GOVERNANCE/RESEARCH_DOCTRINE.md
+ D QUANT_RESEARCH_OS/GOVERNANCE/RUNTIME_BOUNDARIES.md
+ D QUANT_RESEARCH_OS/GOVERNANCE/SAFETY_GOVERNANCE.md
+ D QUANT_RESEARCH_OS/MASTER_QUANT_OS_INDEX.md
+ D QUANT_RESEARCH_OS/PHASE_3_REPORT.md
+ D QUANT_RESEARCH_OS/README.md
+ D README.md
+ D hermes_research_worker/ENVIRONMENT_SETUP_REPORT.md
+ D hermes_research_worker/PHASE_10_REPORT.md
+ D hermes_research_worker/PHASE_11_REPORT.md
+ D hermes_research_worker/PHASE_12_REPORT.md
+ D hermes_research_worker/PHASE_13_REPORT.md
+ D hermes_research_worker/PHASE_14_REPORT.md
+ D hermes_research_worker/PHASE_15_REPORT.md
+ D hermes_research_worker/PHASE_16_REPORT.md
+ D hermes_research_worker/PHASE_17_REPORT.md
+ D hermes_research_worker/PHASE_18_REPORT.md
+ D hermes_research_worker/PHASE_4_REPORT.md
+ D hermes_research_worker/PHASE_6_REPORT.md
+ D hermes_research_worker/PHASE_7_REPORT.md
+ D hermes_research_worker/PHASE_8_REPORT.md
+ D hermes_research_worker/PHASE_9_REPORT.md
+ D hermes_research_worker/README.md
+ D hermes_research_worker/docs/EVIDENCE_PROMOTION_ENGINE.md
+ D hermes_research_worker/docs/HERMES_SCAFFOLD.md
+ D hermes_research_worker/docs/KNOWLEDGE_MEMORY_LAYER.md
+ D hermes_research_worker/docs/OPERATOR_APPROVAL_MARKERS.md
+ D hermes_research_worker/docs/REPLAY_COLLECTION_PLANNER.md
+ D hermes_research_worker/docs/REPLAY_EVIDENCE_INTAKE.md
+ D hermes_research_worker/docs/REPLAY_EVIDENCE_MAPPING.md
+ D hermes_research_worker/docs/REPLAY_PLAN_REVIEW_GATE.md
+ D hermes_research_worker/docs/RESEARCH_STATE_ENGINE.md
+ D hermes_research_worker/docs/RESEARCH_TASK_QUEUE_ENGINE.md
+ D hermes_research_worker/docs/SEMANTIC_LINKING_ENGINE.md
+ D hermes_research_worker/docs/SKILL_ROUTER.md
+ D hermes_research_worker/docs/SKILL_STARTUP_LAYER.md
+ D hermes_research_worker/docs/SKILL_USAGE_AUDIT.md
+ D hermes_research_worker/hermes_compact_state.py
+ D hermes_research_worker/hermes_config.py
+ D hermes_research_worker/hermes_entity_registry.py
+ D hermes_research_worker/hermes_evidence_promotion.py
+ D hermes_research_worker/hermes_knowledge.py
+ D hermes_research_worker/hermes_linker.py
+ D hermes_research_worker/hermes_memory.py
+ D hermes_research_worker/hermes_operator_approval.py
+ D hermes_research_worker/hermes_paths.py
+ D hermes_research_worker/hermes_replay_evidence.py
+ D hermes_research_worker/hermes_replay_intake.py
+ D hermes_research_worker/hermes_replay_planner.py
+ D hermes_research_worker/hermes_replay_review.py
+ D hermes_research_worker/hermes_research_state.py
+ D hermes_research_worker/hermes_skill_audit.py
+ D hermes_research_worker/hermes_skill_router.py
+ D hermes_research_worker/hermes_task_queue.py
+ D hermes_research_worker/hermes_utf8_guard.py
+ D hermes_research_worker/hermes_worker.py
+ D hermes_research_worker/requirements.txt
+ D obsidian_quant_research_os/.obsidian/app.json
+ D obsidian_quant_research_os/.obsidian/appearance.json
+ D obsidian_quant_research_os/.obsidian/core-plugins.json
+ D obsidian_quant_research_os/.obsidian/graph.json
+ D obsidian_quant_research_os/.obsidian/workspace.json
+ D obsidian_quant_research_os/00_DASHBOARD/ACTIVE_BLOCKERS.md
+ D obsidian_quant_research_os/00_DASHBOARD/MEMORY_HEALTH.md
+ D obsidian_quant_research_os/00_DASHBOARD/NEXT_BEST_RESEARCH_ACTIONS.md
+ D obsidian_quant_research_os/00_DASHBOARD/OPERATOR_DASHBOARD.md
+ D obsidian_quant_research_os/00_DASHBOARD/RESEARCH_MATURITY.md
+ D obsidian_quant_research_os/00_DASHBOARD/RESEARCH_STATE.md
+ D obsidian_quant_research_os/00_DASHBOARD/SEMANTIC_LINK_HEALTH.md
+ D obsidian_quant_research_os/01_FACTS/FACTS.md
+ D obsidian_quant_research_os/02_HYPOTHESES/HYPOTHESES.md
+ D obsidian_quant_research_os/03_NON_EDGE/NON_EDGE.md
+ D obsidian_quant_research_os/04_REPLAY/REPLAY_COLLECTION_CHECKLIST.md
+ D obsidian_quant_research_os/04_REPLAY/REPLAY_COMMAND_PLAN.md
+ D obsidian_quant_research_os/04_REPLAY/REPLAY_EVIDENCE_CLASSIFICATION.md
+ D obsidian_quant_research_os/04_REPLAY/REPLAY_EVIDENCE_MAP.md
+ D obsidian_quant_research_os/04_REPLAY/REPLAY_RESULT_INDEX.md
+ D obsidian_quant_research_os/04_REPLAY/REPLAY_RESULT_INTAKE.md
+ D obsidian_quant_research_os/04_REPLAY/REPLAY_SOURCE_INDEX.md
+ D obsidian_quant_research_os/04_REPLAY/WEAK_SIGNAL_REPLAY_REQUIREMENTS.md
+ D obsidian_quant_research_os/04_REPLAY/manual_results/.gitkeep
+ D obsidian_quant_research_os/08_AI_WORKFLOW/AI_WORKFLOW_INDEX.md
+ D obsidian_quant_research_os/09_OPERATOR/AI_WORKFLOW_COMPLIANCE.md
+ D obsidian_quant_research_os/09_OPERATOR/APPROVAL_MARKER_GUIDE.md
+ D obsidian_quant_research_os/09_OPERATOR/APPROVED_REPLAY_PLANS.md
+ D obsidian_quant_research_os/09_OPERATOR/BLOCKED_TASKS.md
+ D obsidian_quant_research_os/09_OPERATOR/COMPLETED_TASKS.md
+ D obsidian_quant_research_os/09_OPERATOR/NEXT_OPERATOR_ACTION.md
+ D obsidian_quant_research_os/09_OPERATOR/NEXT_REPLAY_ACTION.md
+ D obsidian_quant_research_os/09_OPERATOR/OPERATOR_APPROVAL_STATUS.md
+ D obsidian_quant_research_os/09_OPERATOR/REJECTED_REPLAY_PLANS.md
+ D obsidian_quant_research_os/09_OPERATOR/REPLAY_APPROVAL_DASHBOARD.md
+ D obsidian_quant_research_os/09_OPERATOR/REPLAY_COLLECTION_QUEUE.md
+ D obsidian_quant_research_os/09_OPERATOR/REPLAY_PLAN_REVIEW_QUEUE.md
+ D obsidian_quant_research_os/09_OPERATOR/REPLAY_PLAN_RISK_REVIEW.md
+ D obsidian_quant_research_os/09_OPERATOR/REPLAY_RESULT_REVIEW_QUEUE.md
+ D obsidian_quant_research_os/09_OPERATOR/RESEARCH_TASK_QUEUE.md
+ D obsidian_quant_research_os/09_OPERATOR/TASK_UTILITY_SCORECARD.md
+ D obsidian_quant_research_os/11_EVIDENCE_PROMOTION/evidence_maturity_summary.md
+ D obsidian_quant_research_os/11_EVIDENCE_PROMOTION/evidence_promotion_dashboard.md
+ D obsidian_quant_research_os/11_EVIDENCE_PROMOTION/fact_candidates.md
+ D obsidian_quant_research_os/11_EVIDENCE_PROMOTION/oos_needed.md
+ D obsidian_quant_research_os/11_EVIDENCE_PROMOTION/promotion_candidates.md
+ D obsidian_quant_research_os/11_EVIDENCE_PROMOTION/weak_signals.md
+ D obsidian_quant_research_os/13_SKILLS/CONTRADICTION_REVIEW_SKILL.md
+ D obsidian_quant_research_os/13_SKILLS/EVIDENCE_PROMOTION_SKILL.md
+ D obsidian_quant_research_os/13_SKILLS/MARKET_MEMORY_SKILL.md
+ D obsidian_quant_research_os/13_SKILLS/REPLAY_EVIDENCE_SKILL.md
+ D obsidian_quant_research_os/13_SKILLS/RESEARCH_SKILLS_INDEX.md
+ D obsidian_quant_research_os/13_SKILLS/RESEARCH_STATE_SKILL.md
+ D obsidian_quant_research_os/13_SKILLS/SEMANTIC_LINKING_SKILL.md
+ D obsidian_quant_research_os/13_SKILLS/SKILL.md
+ D obsidian_quant_research_os/13_SKILLS/SKILLS_INDEX.md
+ D obsidian_quant_research_os/13_SKILLS/SKILL_ROUTER.md
+ D obsidian_quant_research_os/13_SKILLS/SKILL_ROUTER_STATUS.md
+ D obsidian_quant_research_os/13_SKILLS/SKILL_ROUTING_TABLE.md
+ D obsidian_quant_research_os/13_SKILLS/SKILL_STATUS.md
+ D obsidian_quant_research_os/13_SKILLS/SKILL_USAGE_AUDIT.md
+ D obsidian_quant_research_os/13_SKILLS/STARTUP_COMPLIANCE_REPORT.md
+ D obsidian_quant_research_os/13_SKILLS/TASK_QUEUE_SKILL.md
+ D obsidian_quant_research_os/90_MASTER_INDEX/MASTER_QUANT_OS_INDEX.md
+ D obsidian_quant_research_os/90_MASTER_INDEX/MODELS.md
+ D obsidian_quant_research_os/90_MASTER_INDEX/PLAYBOOK.md
+ D obsidian_quant_research_os/90_MASTER_INDEX/QUANT_OS_COMPACT_STATE.md
+ D obsidian_quant_research_os/90_MASTER_INDEX/SEMANTIC_ENTITY_REGISTRY.md
+ D obsidian_quant_research_os/PHASE_2_REPORT.md
+ D shared_ai_bootstrap/AGENT_SCOPE_RULES.md
+ D shared_ai_bootstrap/AGENT_STARTUP_PROTOCOL.md
+ D shared_ai_bootstrap/AI_WORKFLOW_COMPLIANCE_CHECKLIST.md
+ D shared_ai_bootstrap/CLAUDE_STARTUP.md
+ D shared_ai_bootstrap/CODEX_STARTUP.md
+ D shared_ai_bootstrap/CONTEXT_BUDGET_RULES.md
+ D shared_ai_bootstrap/HERMES_STARTUP.md
+ D shared_ai_bootstrap/NOTE_CREATION_RULES.md
+ D shared_ai_bootstrap/OBSIDIAN_RETRIEVAL_PROTOCOL.md
+ D shared_ai_bootstrap/PHASE_1_REPORT.md
+ D shared_ai_bootstrap/SESSION_START_CHECKLIST.md
+ D shared_ai_bootstrap/SKILL.md
+ D shared_ai_bootstrap/SKILL_ROUTING_PROTOCOL.md
+ D shared_ai_bootstrap/START_HERE_FOR_ALL_AGENTS.md
+?? CANONICAL_ROOT_REBINDING_REPORT.md
+?? OV1_Adaptive_Volatility_Quant_Engine/
+?? OV1_Adaptive_Volatility_Quant_Engine_Template.zip
+?? Polymarket-Adaptive-Quant-Engine-v.1.rar
+?? Polymarket-Adaptive-Quant-Engine-v.2.rar
+?? Polymarket-EV-Inventory-Engine.rar
+?? Polymarket-EV-Inventory-Engine/
+?? Quant-Lifecycle-Intelligence-Engine/
+?? WORKSPACE_REBUILD_ASSESSMENT.md
+?? WORKSPACE_ROOT_NORMALIZATION_PLAN.md
+?? adaptive-multi-regime-crypto-futures-data/
+?? adaptive-multi-regime-crypto-futures.rar
+?? adaptive-multi-regime-crypto-futures/
+?? bin/
+?? polymarket-ev-operator-console.rar
+?? polymarket-quant-collections/
+?? polymarket-quant-data.rar
+?? polymarket-quant-logs/
+?? polymarket-quant-ops/
+?? quant.rar
+?? quant29-08-2026.rar
+?? raw-can.zip
+?? runtime.rar
+?? scratch.rar

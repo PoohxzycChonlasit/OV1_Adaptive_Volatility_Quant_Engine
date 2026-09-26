@@ -1,8 +1,11 @@
 from __future__ import annotations
+
 from collections.abc import Sequence
 
 
-def ewma_variance(returns: Sequence[float], decay: float = 0.94, initial: float | None = None) -> float:
+def ewma_variance(
+    returns: Sequence[float], decay: float = 0.94, initial: float | None = None
+) -> float:
     if not 0.0 < decay < 1.0:
         raise ValueError("decay must be between 0 and 1")
     if not returns and initial is None:

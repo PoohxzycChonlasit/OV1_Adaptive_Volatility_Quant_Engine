@@ -1,13 +1,14 @@
 from __future__ import annotations
-from math import log, sqrt
+
 from collections.abc import Sequence
+from math import log, sqrt
 
 
 def log_returns(prices: Sequence[float]) -> list[float]:
     if len(prices) < 2:
         return []
     out: list[float] = []
-    for a, b in zip(prices, prices[1:]):
+    for a, b in zip(prices, prices[1:], strict=False):
         if a <= 0 or b <= 0:
             raise ValueError("prices must be positive")
         out.append(log(b / a))

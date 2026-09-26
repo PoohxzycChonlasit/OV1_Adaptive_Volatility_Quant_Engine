@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ov1.local/schemas/fill.schema.json",
+  "title": "Fill",
+  "$ref": "domain_contracts.schema.json#/$defs/Fill"
+}

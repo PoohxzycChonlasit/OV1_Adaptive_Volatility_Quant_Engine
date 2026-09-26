@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ov1.local/schemas/domain_contracts.schema.json",
+  "title": "OV1 Central Domain Contracts",
+  "$defs": {
+    "RuntimeState": {
+      "type": "string",
+      "enum": ["STARTING", "SYNCING", "NORMAL", "DEGRADED", "SETTLEMENT", "MAINTENANCE", "DISCONNECTED", "RECOVERING", "RECONCILING", "HALTED", "SHUTTING_DOWN"]
+    },
+    "EvidenceTier": {
+      "type": "string",
+      "enum": ["E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7"]
+    },
+    "CapitalTier": {
+      "type": "string",
+      "enum": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11", "T12", "T13", "T14", "T15", "T16", "T17", "T18"]
+    },
+    "CapabilityState": {
+      "type": "string",
+      "enum": ["NOT_CAPABLE", "MAYBE", "CAPABLE"]
+    },
+    "StrategyFamily": {
+      "type": "string",
+      "enum": ["S1_selective_long_gamma", "S2_long_straddle_strangle", "S3_pre_event_iv_expansion", "S4_defined_risk_short_vol", "S5_term_structure_relative_value", "S6_skew_smile_relative_value", "S7_tail_convexity"]
+    },
+    "NoTradeReason": {
+      "type": "string",
+      "enum": ["NO_EDGE", "EDGE_TOO_SMALL", "CAPITAL_INFEASIBLE", "MIN_SIZE_INFEASIBLE", "LIQUIDITY_INFEASIBLE", "EXECUTION_TOO_EXPENSIVE", "MODEL_UNCERTAIN", "MODEL_INVALID", "SURFACE_INVALID", "DATA_STALE", "DATA_INCOMPLETE", "DATA_INVALID", "EVENT_AMBIGUOUS", "PORTFOLIO_LIMIT", "CORRELATION_LIMIT", "DRAWDOWN_LOCK", "TREASURY_LIMIT", "HEDGE_RESERVE_INSUFFICIENT", "SETTLEMENT_WINDOW", "RUNTIME_DEGRADED", "VENUE_UNAVAILABLE", "EVIDENCE_TIER_INSUFFICIENT", "STRATEGY_DISABLED", "OWNER_HALT", "UNKNOWN_STATE", "INCONSISTENT_STATE", "FINAL_QUANTITY_NONPOSITIVE", "CAPABILITY_INSUFFICIENT", "OWNER_AUTHORIZATION_ABSENT", "LIVE_FORBIDDEN", "NAKED_SHORT_PROHIBITED", "PROHIBITED_BEHAVIOR", "LLM_AUTHORITY_FORBIDDEN", "LIVE_EXECUTION_NOT_IMPLEMENTED"]
+    },
+    "ModelValidity": {
+      "type": "string",
+      "enum": ["VALID", "INVALID", "UNCERTAIN"]
+    },
+    "DataValidity": {
+      "type": "string",
+      "enum": ["VALID", "INVALID", "UNCERTAIN"]
+    },
+    "LivePromotionState": {
+      "type": "string",
+      "enum": ["BLOCKED", "TINY_LIVE_ELIGIBLE", "SCALED_LIVE_ELIGIBLE"]
+    },
+    "Decision": {
+      "type": "string",
+      "enum": ["TRADE", "HEDGE", "WAIT", "NO_TRADE", "REJECT"]
+    },
+    "OrderSide": {
+      "type": "string",
+      "enum": ["buy", "sell"]
+    },
+    "OrderMode": {
+      "type": "string",
+      "enum": ["paper", "shadow", "live"]
+    },
+    "PositionStructure": {
+      "type": "string",
+      "enum": ["LONG_PREMIUM", "DEFINED_RISK", "NAKED_SHORT_CALL", "NAKED_SHORT_PUT", "NAKED_SHORT_STRANGLE"]
+    },
+    "RiskBehavior": {
+      "type": "string",
+      "enum": ["STANDARD", "MARTINGALE", "LOSS_CHASING", "MINIMUM_SIZE_RISK_OVERRIDE"]
+    },
+    "DecisionAuthority": {
+      "type": "string",
+      "enum": ["DETERMINISTIC", "LLM_OUTPUT"]
+    },
+    "FillEvidenceKind": {
+      "type": "string",
+      "enum": ["EXCHANGE_EXECUTION_REPORT", "SIMULATED_EXECUTION"]
+    },
+    "OrderIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent_id", "strategy_id", "instrument", "side", "quantity", "mode", "created_at"],
+      "properties": {
+        "intent_id": {"type": "string", "minLength": 1},
+        "strategy_id": {"type": "string", "minLength": 1},
+        "instrument": {"type": "string", "minLength": 1},
+        "side": {"$ref": "#/$defs/OrderSide"},
+        "quantity": {"type": "number", "exclusiveMinimum": 0},
+        "mode": {"$ref": "#/$defs/OrderMode"},
+        "created_at": {"type": "string", "format": "date-time", "pattern": "(?:Z|\\+00:00)$"}
+      }
+    },
+    "RiskDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_id", "decision", "risk_capital", "final_fraction", "quantity", "permitted", "reason"],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "decision": {"$ref": "#/$defs/Decision"},
+        "risk_capital": {"type": "number", "minimum": 0},
+        "final_fraction": {"type": "number", "minimum": 0},
+        "quantity": {"type": "number", "minimum": 0},
+        "permitted": {"type": "boolean"},
+        "reason": {"anyOf": [{"$ref": "#/$defs/NoTradeReason"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {"if": {"properties": {"permitted": {"const": true}}, "required": ["permitted"]}, "then": {"properties": {"decision": {"const": "TRADE"}, "quantity": {"exclusiveMinimum": 0}, "reason": {"type": "null"}}}, "else": {"properties": {"decision": {"const": "NO_TRADE"}, "quantity": {"const": 0}, "reason": {"$ref": "#/$defs/NoTradeReason"}}}}
+      ]
+    },
+    "Fill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fill_id", "intent_id", "quantity", "price", "timestamp", "evidence_kind"],
+      "properties": {
+        "fill_id": {"type": "string", "minLength": 1},
+        "intent_id": {"type": "string", "minLength": 1},
+        "quantity": {"type": "number", "exclusiveMinimum": 0},
+        "price": {"type": "number", "exclusiveMinimum": 0},
+        "timestamp": {"type": "string", "format": "date-time", "pattern": "(?:Z|\\+00:00)$"},
+        "evidence_kind": {"$ref": "#/$defs/FillEvidenceKind"}
+      }
+    },
+    "RiskAssessment": {
+      "type": "object",
+      "required": ["candidate_id", "risk_capital", "final_fraction", "quantity", "runtime_state", "data_validity", "model_validity", "capital_tier", "capability_state", "evidence_tier", "live_promotion_state", "mode"],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "risk_capital": {"type": "number", "minimum": 0},
+        "final_fraction": {"type": "number", "minimum": 0},
+        "quantity": {"type": "number"},
+        "runtime_state": {"$ref": "#/$defs/RuntimeState"},
+        "data_validity": {"$ref": "#/$defs/DataValidity"},
+        "model_validity": {"$ref": "#/$defs/ModelValidity"},
+        "capital_tier": {"$ref": "#/$defs/CapitalTier"},
+        "capability_state": {"$ref": "#/$defs/CapabilityState"},
+        "evidence_tier": {"$ref": "#/$defs/EvidenceTier"},
+        "live_promotion_state": {"$ref": "#/$defs/LivePromotionState"},
+        "mode": {"$ref": "#/$defs/OrderMode"},
+        "position_structure": {"$ref": "#/$defs/PositionStructure"},
+        "behavior": {"$ref": "#/$defs/RiskBehavior"},
+        "decision_authority": {"$ref": "#/$defs/DecisionAuthority"},
+        "live_trading_enabled": {"type": "boolean"},
+        "owner_live_authorized": {"type": "boolean"}
+      }
+    }
+  }
+}
