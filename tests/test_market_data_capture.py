@@ -16,6 +16,8 @@ from pydantic import ValidationError
 from ov1.market.data import (
     CaptureManifest,
     CausalOrderViolation,
+    ContinuityLifecycleViolation,
+    DecisionCausalCutoff,
     NormalizedInstrument,
     RawCaptureRecord,
     canonical_json,
@@ -29,7 +31,6 @@ from ov1.market.normalize import (
     NormalizationError,
     materialize_dataset_identity,
     normalize_session,
-    normalize_verified_session,
     normalized_bytes,
     replay_session,
     verify_normalized_session,
@@ -37,7 +38,6 @@ from ov1.market.normalize import (
 from ov1.market.storage import (
     CaptureIntegrityError,
     CaptureSessionWriter,
-    VerifiedSession,
     load_session_manifest,
     verify_raw_session,
 )
@@ -81,14 +81,46 @@ def _append_market(
 ) -> RawCaptureRecord:
     if received_time is None:
         time.sleep(0.001)
+    is_https = channel in CAPTURE_METHODS
+    if is_https:
+        transport = "https"
+        connection_id = "https-public"
+        continuity_id = "continuity-000"
+    else:
+        transport = "websocket"
+        if (
+            continuity_id == "continuity-001"
+            and connection_id == "ws-test-001"
+            and writer._lifecycle_validator.active_connection is None
+        ):
+            writer.append_lifecycle(
+                "CONNECTING", continuity_id=continuity_id, connection_id=connection_id
+            )
+            writer.append_lifecycle(
+                "CONNECTED", continuity_id=continuity_id, connection_id=connection_id
+            )
     return writer.append_market_message(
         raw_payload_text=json.dumps(payload, separators=(",", ":")),
         channel_or_method=channel,
-        transport="websocket" if channel not in CAPTURE_METHODS else "https",
+        transport=transport,
         received_time=received_time or datetime.now(UTC),
         continuity_id=continuity_id,
         connection_id=connection_id,
         instrument_id=instrument_id,
+    )
+
+
+def _decision_cutoff(
+    records: tuple[Any, ...] | list[Any], maximum_arrival_sequence: int
+) -> DecisionCausalCutoff:
+    if not records:
+        raise ValueError("a decision cutoff helper requires a normalized record")
+    position = records[0].causal_position
+    decision_time = position.observed_available_utc or datetime(2026, 1, 1, tzinfo=UTC)
+    return DecisionCausalCutoff(
+        capture_session_id=position.capture_session_id,
+        decision_time_utc=decision_time,
+        maximum_arrival_sequence=maximum_arrival_sequence,
     )
 
 
@@ -154,6 +186,9 @@ def _full_session(root: Path, session_id: str = "fixture-full-0001") -> Path:
             ],
         },
         "public/get_instruments",
+    )
+    writer.append_lifecycle(
+        "CONNECTING", continuity_id="continuity-001", connection_id="ws-test-001"
     )
     writer.append_lifecycle(
         "CONNECTED", continuity_id="continuity-001", connection_id="ws-test-001"
@@ -350,38 +385,6 @@ def _rewrite_chunk(directory: Path, mutate_rows: Any) -> None:
     _rewrite_capture_manifest(directory, update)
 
 
-def _rewrite_causal_times_and_rehash(
-    directory: Path,
-    record_sequence: int,
-    *,
-    received: datetime,
-    ingested: datetime,
-    available: datetime,
-) -> None:
-    def mutate_rows(rows: list[dict[str, Any]]) -> None:
-        row = next(item for item in rows if item["record_sequence"] == record_sequence)
-        row["received_time"] = received.isoformat().replace("+00:00", "Z")
-        row["ingested_time"] = ingested.isoformat().replace("+00:00", "Z")
-        row["available_to_strategy_time"] = available.isoformat().replace("+00:00", "Z")
-
-    _rewrite_chunk(directory, mutate_rows)
-    chunk = next(directory.glob("chunk-*.jsonl"))
-    rows = [json.loads(line) for line in chunk.read_text(encoding="utf-8").splitlines()]
-    market_times = sorted(
-        datetime.fromisoformat(row["available_to_strategy_time"].replace("Z", "+00:00"))
-        for row in rows
-        if row["record_type"] == "market_data"
-    )
-
-    def update_time_bounds(manifest: dict[str, Any]) -> None:
-        manifest["time_bounds"] = [
-            value.isoformat().replace("+00:00", "Z")
-            for value in (market_times[0], market_times[-1])
-        ]
-
-    _rewrite_capture_manifest(directory, update_time_bounds)
-
-
 def test_raw_payload_hash_is_bound_to_preserved_text() -> None:
     raw = {
         "record_type": "market_data",
@@ -555,6 +558,7 @@ def test_trade_seq_gaps_use_venue_sequences_without_inventing_predecessors(
 
 def test_disconnect_and_reconnect_create_a_replay_boundary(tmp_path: Path) -> None:
     writer = _new_writer(tmp_path, "fixture-reconnect-01")
+    writer.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-first")
     writer.append_lifecycle("CONNECTED", continuity_id="continuity-001", connection_id="ws-first")
     writer.append_lifecycle(
         "DISCONNECTED", continuity_id="continuity-001", connection_id="ws-first"
@@ -569,6 +573,7 @@ def test_disconnect_and_reconnect_create_a_replay_boundary(tmp_path: Path) -> No
     writer.append_lifecycle(
         "RECONNECTING", continuity_id="continuity-002", connection_id="ws-second"
     )
+    writer.append_lifecycle("CONNECTING", continuity_id="continuity-002", connection_id="ws-second")
     writer.append_lifecycle("CONNECTED", continuity_id="continuity-002", connection_id="ws-second")
     writer.append_lifecycle(
         "RECONNECTED", continuity_id="continuity-002", connection_id="ws-second"
@@ -601,7 +606,9 @@ def test_disconnect_and_reconnect_create_a_replay_boundary(tmp_path: Path) -> No
         if item.payload.record_type == "capture_event"
         and item.payload.lifecycle_kind == "GAP_DETECTED"
     )
-    assert boundary in records_available_at((boundary,), boundary.available_to_strategy_time)
+    assert boundary in records_available_at(
+        (boundary,), _decision_cutoff((boundary,), boundary.raw_record_sequence)
+    )
     assert load_session_manifest(writer.directory).reconnect_count == 1
 
 
@@ -629,45 +636,34 @@ def test_causal_boundary_and_later_ingestion_do_not_leak(tmp_path: Path) -> None
         if record.payload.record_type != "capture_event"
     )
     first = market[0]
-    assert records_available_at((first,), first.available_to_strategy_time) == (first,)
-    assert (
-        records_available_at((first,), first.available_to_strategy_time - timedelta(microseconds=1))
-        == ()
-    )
-
     later = market[1]
-    earlier_view = records_available_at((first, later), first.available_to_strategy_time)
-    assert first in earlier_view
-    assert later not in earlier_view
+    assert records_available_at(
+        (first,), _decision_cutoff((first,), first.raw_record_sequence)
+    ) == (first,)
+    assert records_available_at(
+        (first, later), _decision_cutoff((first, later), first.raw_record_sequence)
+    ) == (first,)
+    assert records_available_at(
+        (first, later), _decision_cutoff((first, later), later.raw_record_sequence)
+    ) == (first, later)
 
 
 @pytest.mark.parametrize(
-    ("anomaly", "clock_values"),
+    ("label", "clock_values"),
     [
-        (
-            "received regression",
-            [(1, 1, 1), (0, 2, 2)],
-        ),
-        (
-            "ingestion regression",
-            [(0, 2, 2), (1, 1, 3)],
-        ),
-        (
-            "availability regression",
-            [(0, 2, 4), (1, 3, 3)],
-        ),
-        (
-            "duplicate availability",
-            [(0, 2, 4), (1, 3, 4)],
-        ),
+        ("equal", [(0, 0, 0), (0, 0, 0)]),
+        ("backward", [(10, 10, 10), (5, 5, 5)]),
+        ("within-record-regression", [(5, 5, 5), (5, 2, 1)]),
     ],
 )
-def test_writer_fails_closed_on_cross_record_clock_anomaly(
+def test_duplicate_and_backward_wall_clocks_preserve_sequence_authority(
     tmp_path: Path,
-    anomaly: str,
+    label: str,
     clock_values: list[tuple[int, int, int]],
 ) -> None:
-    writer = _new_writer(tmp_path, f"clock-{anomaly.replace(' ', '-')}")
+    writer = _new_writer(
+        tmp_path, f"clock-{label}-0001", channels=("deribit_price_index.btc_usdc",)
+    )
     base = datetime(2026, 9, 27, 13, 0, 0, tzinfo=UTC)
     clocks: list[tuple[datetime, datetime, datetime]] = [
         (
@@ -678,77 +674,57 @@ def test_writer_fails_closed_on_cross_record_clock_anomaly(
         for values in clock_values
     ]
     _install_market_clock_override(writer, clocks)
-    safe_received_time = base - timedelta(days=1)
     for message_id in (1, 2):
-        if message_id == 2:
-            with pytest.raises(CausalOrderViolation, match="CAUSAL_ORDER_VIOLATION") as error:
-                _append_market(
-                    writer,
-                    {
-                        "jsonrpc": "2.0",
-                        "id": message_id,
-                        "result": {"index_name": "btc_usdc", "index_price": 60000},
-                    },
-                    "public/get_index_price",
-                    received_time=safe_received_time,
-                )
-            assert error.value.code == "CAUSAL_ORDER_VIOLATION"
-        else:
-            _append_market(
-                writer,
-                {
-                    "jsonrpc": "2.0",
-                    "id": message_id,
-                    "result": {"index_name": "btc_usdc", "index_price": 60000},
-                },
-                "public/get_index_price",
-                received_time=safe_received_time,
-            )
-    with pytest.raises(CausalOrderViolation, match="CAUSAL_ORDER_VIOLATION"):
-        writer.seal()
-
-
-def test_strict_clock_order_and_large_forward_jump_remain_valid(tmp_path: Path) -> None:
-    writer = _new_writer(tmp_path, "clock-forward-0001")
-    base = datetime(2026, 9, 27, 13, 0, 0, tzinfo=UTC)
-    _install_market_clock_override(
-        writer,
-        [
-            (base, base, base),
-            (base + timedelta(seconds=1),) * 3,
-            (
-                base + timedelta(seconds=2),
-                base + timedelta(seconds=2),
-                base + timedelta(days=30),
-            ),
-        ],
-    )
-    for message_id in (1, 2, 3):
         _append_market(
             writer,
             {
-                "jsonrpc": "2.0",
-                "id": message_id,
-                "result": {"index_name": "btc_usdc", "index_price": 60000 + message_id},
+                "method": "subscription",
+                "params": {
+                    "channel": "deribit_price_index.btc_usdc",
+                    "data": {
+                        "timestamp": 1780000000000 + message_id,
+                        "index_name": "btc_usdc",
+                        "price": 60000 + message_id,
+                    },
+                },
             },
-            "public/get_index_price",
-            received_time=base - timedelta(days=1),
+            "deribit_price_index.btc_usdc",
+            received_time=base,
         )
     writer.seal()
     verified = verify_raw_session(writer.directory)
-    assert sum(record.record_type == "market_data" for record in verified.records) == 3
+    raw_market = tuple(record for record in verified.records if record.record_type == "market_data")
+    assert tuple(record.available_to_strategy_time for record in raw_market) == tuple(
+        values[2] for values in clocks
+    )
     normalized = normalize_session(writer.directory)
-    view = records_available_at(normalized, base + timedelta(seconds=1))
-    visible_market_sequences = [
-        record.raw_record_sequence
-        for record in view
-        if record.payload.record_type != "capture_event"
-    ]
-    assert visible_market_sequences == [2, 3]
+    normalized_market = tuple(
+        record for record in normalized if record.payload.record_type != "capture_event"
+    )
+    first, second = normalized_market
+    before_second = records_available_at(
+        normalized, _decision_cutoff((first, second), first.raw_record_sequence)
+    )
+    after_second = records_available_at(
+        normalized, _decision_cutoff((first, second), second.raw_record_sequence)
+    )
+    assert tuple(
+        item.raw_record_sequence
+        for item in before_second
+        if item.payload.record_type != "capture_event"
+    ) == (first.raw_record_sequence,)
+    assert tuple(
+        item.raw_record_sequence
+        for item in after_second
+        if item.payload.record_type != "capture_event"
+    ) == (
+        first.raw_record_sequence,
+        second.raw_record_sequence,
+    )
 
 
-def test_clock_order_resets_only_at_new_reconnect_continuity(tmp_path: Path) -> None:
-    writer = _new_writer(tmp_path, "clock-reconnect-01")
+def test_reconnect_establishes_new_continuity_with_backward_wall_clock(tmp_path: Path) -> None:
+    writer = _new_writer(tmp_path, "clock-reconnect-01", channels=("deribit_price_index.btc_usdc",))
     base = datetime(2026, 9, 27, 13, 0, 0, tzinfo=UTC)
     _install_market_clock_override(
         writer,
@@ -758,12 +734,24 @@ def test_clock_order_resets_only_at_new_reconnect_continuity(tmp_path: Path) -> 
             (base + timedelta(seconds=6),) * 3,
         ],
     )
+    writer.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-first")
     writer.append_lifecycle("CONNECTED", continuity_id="continuity-001", connection_id="ws-first")
     _append_market(
         writer,
-        {"jsonrpc": "2.0", "id": 1, "result": {"index_name": "btc_usdc", "index_price": 1}},
-        "public/get_index_price",
+        {
+            "method": "subscription",
+            "params": {
+                "channel": "deribit_price_index.btc_usdc",
+                "data": {
+                    "timestamp": 1780000000000,
+                    "index_name": "btc_usdc",
+                    "price": 1,
+                },
+            },
+        },
+        "deribit_price_index.btc_usdc",
         continuity_id="continuity-001",
+        connection_id="ws-first",
         received_time=base - timedelta(days=1),
     )
     writer.append_lifecycle(
@@ -779,6 +767,7 @@ def test_clock_order_resets_only_at_new_reconnect_continuity(tmp_path: Path) -> 
     writer.append_lifecycle(
         "RECONNECTING", continuity_id="continuity-002", connection_id="ws-second"
     )
+    writer.append_lifecycle("CONNECTING", continuity_id="continuity-002", connection_id="ws-second")
     writer.append_lifecycle("CONNECTED", continuity_id="continuity-002", connection_id="ws-second")
     writer.append_lifecycle(
         "RECONNECTED", continuity_id="continuity-002", connection_id="ws-second"
@@ -797,11 +786,17 @@ def test_clock_order_resets_only_at_new_reconnect_continuity(tmp_path: Path) -> 
         _append_market(
             writer,
             {
-                "jsonrpc": "2.0",
-                "id": message_id,
-                "result": {"index_name": "btc_usdc", "index_price": 60000 + message_id},
+                "method": "subscription",
+                "params": {
+                    "channel": "deribit_price_index.btc_usdc",
+                    "data": {
+                        "timestamp": 1780000000000 + message_id,
+                        "index_name": "btc_usdc",
+                        "price": 60000 + message_id,
+                    },
+                },
             },
-            "public/get_index_price",
+            "deribit_price_index.btc_usdc",
             continuity_id="continuity-002",
             connection_id="ws-second",
             received_time=base - timedelta(days=1),
@@ -809,131 +804,178 @@ def test_clock_order_resets_only_at_new_reconnect_continuity(tmp_path: Path) -> 
     writer.seal()
     assert verify_raw_session(writer.directory).capture_manifest.reconnect_count == 1
     normalized = normalize_session(writer.directory)
-    view = records_available_at(normalized, base + timedelta(seconds=6))
-    visible_market_sequences = [
+    market = tuple(record for record in normalized if record.payload.record_type != "capture_event")
+    before_last = records_available_at(
+        normalized,
+        _decision_cutoff(market, market[-2].raw_record_sequence),
+    )
+    after_last = records_available_at(
+        normalized,
+        _decision_cutoff(market, market[-1].raw_record_sequence),
+    )
+    before_sequences = [
         record.raw_record_sequence
-        for record in view
+        for record in before_last
         if record.payload.record_type != "capture_event"
     ]
-    assert len(visible_market_sequences) == 2
-    assert all(sequence > gap_sequence for sequence in visible_market_sequences)
+    after_sequences = [
+        record.raw_record_sequence
+        for record in after_last
+        if record.payload.record_type != "capture_event"
+    ]
+    assert before_sequences == [
+        market[0].raw_record_sequence,
+        market[-2].raw_record_sequence,
+    ]
+    assert after_sequences == [record.raw_record_sequence for record in market]
+    assert all(sequence > gap_sequence for sequence in after_sequences[1:])
 
 
-def test_causal_order_is_rechecked_after_manual_rehash_and_before_dataset_use(
-    tmp_path: Path,
-) -> None:
-    writer = _new_writer(tmp_path, "clock-rehash-01")
-    base = datetime(2026, 9, 27, 13, 0, 0, tzinfo=UTC)
-    _install_market_clock_override(
-        writer,
-        [(base, base, base), (base + timedelta(seconds=1),) * 3],
-    )
+def test_rehashed_arrival_sequence_manipulation_is_rejected(tmp_path: Path) -> None:
+    directory = _minimal_session(tmp_path, "fixture-seq-rehash-01")
+
+    def mutate(rows: list[dict[str, Any]]) -> None:
+        rows[2]["record_sequence"] = rows[1]["record_sequence"]
+
+    _rewrite_chunk(directory, mutate)
+    with pytest.raises(CaptureIntegrityError, match="sequence"):
+        verify_raw_session(directory)
+
+
+def _valid_websocket_session(root: Path, session_id: str) -> Path:
+    channel = "deribit_price_index.btc_usdc"
+    writer = _new_writer(root, session_id, channels=(channel,))
+    writer.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-001")
+    writer.append_lifecycle("CONNECTED", continuity_id="continuity-001", connection_id="ws-001")
     for message_id in (1, 2):
         _append_market(
             writer,
             {
                 "jsonrpc": "2.0",
                 "id": message_id,
-                "result": {"index_name": "btc_usdc", "index_price": 60000},
+                "result": {"index_name": "btc_usdc", "index_price": 60000 + message_id},
             },
-            "public/get_index_price",
-            received_time=base - timedelta(days=1),
+            channel,
+            continuity_id="continuity-001",
+            connection_id="ws-001",
         )
+    writer.stop()
     writer.seal()
-    valid_normalized = normalize_session(writer.directory)
-    _rewrite_causal_times_and_rehash(
-        writer.directory,
-        3,
-        received=base - timedelta(seconds=1),
-        ingested=base - timedelta(seconds=1),
-        available=base - timedelta(seconds=1),
-    )
-    with pytest.raises(CausalOrderViolation, match="CAUSAL_ORDER_VIOLATION"):
-        verify_raw_session(writer.directory)
-    with pytest.raises(CausalOrderViolation, match="CAUSAL_ORDER_VIOLATION"):
-        normalize_session(writer.directory)
+    return writer.directory
 
-    manifest = CaptureManifest.model_validate_json(
-        (writer.directory / "capture-manifest.json").read_bytes()
-    )
-    chunk = next(writer.directory.glob("chunk-*.jsonl"))
-    raw_records = tuple(
-        RawCaptureRecord.model_validate_json(line) for line in chunk.read_bytes().splitlines()
-    )
-    manual_session = VerifiedSession(
-        directory=writer.directory,
-        capture_manifest=manifest,
-        records=raw_records,
-        artifact_hash_by_sequence={
-            record.record_sequence: (
-                manifest.raw_artifacts[0].artifact_id,
-                manifest.raw_artifacts[0].sha256,
-            )
-            for record in raw_records
-        },
-    )
-    with pytest.raises(CausalOrderViolation, match="CAUSAL_ORDER_VIOLATION"):
-        normalize_verified_session(manual_session)
-    for record in valid_normalized:
-        object.__setattr__(record, "_causal_raw_records", raw_records)
-    with pytest.raises(CausalOrderViolation, match="CAUSAL_ORDER_VIOLATION"):
-        records_available_at(valid_normalized, base + timedelta(seconds=1))
 
+def test_manual_rehash_cannot_forge_market_continuity(tmp_path: Path) -> None:
+    directory = _valid_websocket_session(tmp_path, "continuity-forge-01")
+
+    def mutate(rows: list[dict[str, Any]]) -> None:
+        market_rows = [row for row in rows if row["record_type"] == "market_data"]
+        market_rows[-1]["continuity_id"] = "continuity-invented"
+        market_rows[-1]["connection_id"] = "ws-invented"
+
+    _rewrite_chunk(directory, mutate)
+    with pytest.raises(ContinuityLifecycleViolation, match="CONTINUITY_LIFECYCLE_VIOLATION"):
+        verify_raw_session(directory)
+    with pytest.raises(ContinuityLifecycleViolation, match="CONTINUITY_LIFECYCLE_VIOLATION"):
+        normalize_session(directory)
+    now = datetime.now(UTC)
     spec = DatasetSpec(
-        dataset_spec_id="causal-rehash-block-spec",
+        dataset_spec_id="forged-continuity-spec",
         venue="DERIBIT",
         product_scope="BTC_LINEAR_USDC_OPTIONS",
         venue_product_scope="DERIBIT_BTC_LINEAR_USDC_OPTIONS",
         instrument_selection_rule="NEAREST_EXPIRY_NEAR_ATM_CALL_PUT_MAX_TWO",
-        time_range=TimeRange(start_utc=base - timedelta(days=1), end_utc=base + timedelta(days=1)),
+        time_range=TimeRange(start_utc=now - timedelta(days=1), end_utc=now + timedelta(days=1)),
         causal_timestamp_requirements=("available_to_strategy_time",),
         raw_source_classes=("PUBLIC_READ_ONLY_MARKET_DATA",),
         normalization_version_intent="ov1.deribit_btc_usdc_normalizer.v1",
         split_intent="UNASSIGNED_PILOT_ONLY",
-        created_at_utc=base,
+        created_at_utc=now,
     )
-    with pytest.raises(CausalOrderViolation, match="CAUSAL_ORDER_VIOLATION"):
-        materialize_dataset_identity(writer.directory, spec, created_at_utc=base)
+    with pytest.raises(ContinuityLifecycleViolation, match="CONTINUITY_LIFECYCLE_VIOLATION"):
+        materialize_dataset_identity(directory, spec, created_at_utc=now)
 
 
-def test_seal_rechecks_clock_order_if_open_chunk_is_manually_altered(tmp_path: Path) -> None:
-    writer = _new_writer(tmp_path, "clock-seal-check-01")
-    base = datetime(2026, 9, 27, 13, 0, 0, tzinfo=UTC)
-    _install_market_clock_override(
-        writer,
-        [(base, base, base), (base + timedelta(seconds=1),) * 3],
-    )
-    for message_id in (1, 2):
-        _append_market(
-            writer,
-            {
-                "jsonrpc": "2.0",
-                "id": message_id,
-                "result": {"index_name": "btc_usdc", "index_price": 60000},
-            },
-            "public/get_index_price",
-            received_time=base - timedelta(days=1),
+def test_writer_rejects_market_before_connection_establishment(tmp_path: Path) -> None:
+    writer = _new_writer(tmp_path, "continuity-before-01")
+    with pytest.raises(ContinuityLifecycleViolation, match="active connection"):
+        writer.append_market_message(
+            raw_payload_text='{"method":"subscription","params":{"data":{}}}',
+            channel_or_method="deribit_price_index.btc_usdc",
+            transport="websocket",
+            received_time=datetime.now(UTC),
+            continuity_id="continuity-invented",
+            connection_id="ws-invented",
         )
-    assert writer._current_partial is not None
-    changed_records = [
-        record.model_copy(
-            update={
-                "received_time": base - timedelta(seconds=1),
-                "ingested_time": base - timedelta(seconds=1),
-                "available_to_strategy_time": base - timedelta(seconds=1),
-            }
+
+
+def test_writer_rejects_connection_continuity_mismatch_and_reuse(tmp_path: Path) -> None:
+    mismatch = _new_writer(tmp_path, "continuity-mismatch-01")
+    mismatch.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-001")
+    mismatch.append_lifecycle("CONNECTED", continuity_id="continuity-001", connection_id="ws-001")
+    with pytest.raises(ContinuityLifecycleViolation, match="active connection"):
+        mismatch.append_market_message(
+            raw_payload_text='{"method":"subscription","params":{"data":{}}}',
+            channel_or_method="deribit_price_index.btc_usdc",
+            transport="websocket",
+            received_time=datetime.now(UTC),
+            continuity_id="continuity-other",
+            connection_id="ws-001",
         )
-        if record.record_sequence == 3
-        else record
-        for record in writer._current_records
-    ]
-    object.__setattr__(writer, "_current_records", changed_records)
-    writer._current_partial.write_bytes(
-        b"".join((canonical_json(record) + "\n").encode("utf-8") for record in changed_records)
+
+    reuse = _new_writer(tmp_path, "continuity-reuse-0001")
+    reuse.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-001")
+    reuse.append_lifecycle("CONNECTED", continuity_id="continuity-001", connection_id="ws-001")
+    reuse.append_lifecycle("DISCONNECTED", continuity_id="continuity-001", connection_id="ws-001")
+    reuse.append_lifecycle(
+        "GAP_DETECTED",
+        continuity_id="continuity-001",
+        connection_id="ws-001",
+        gap_class="GAP_UNKNOWN",
     )
-    with pytest.raises(CausalOrderViolation, match="CAUSAL_ORDER_VIOLATION"):
-        writer.seal()
-    assert not (writer.directory / "capture-manifest.json").exists()
+    reuse.append_lifecycle("RECONNECTING", continuity_id="continuity-002", connection_id="ws-002")
+    reuse.append_lifecycle("CONNECTING", continuity_id="continuity-002", connection_id="ws-002")
+    reuse.append_lifecycle("CONNECTED", continuity_id="continuity-002", connection_id="ws-002")
+    reuse.append_lifecycle("RECONNECTED", continuity_id="continuity-002", connection_id="ws-002")
+    reuse.append_lifecycle("DISCONNECTED", continuity_id="continuity-002", connection_id="ws-002")
+    reuse.append_lifecycle(
+        "GAP_DETECTED",
+        continuity_id="continuity-002",
+        connection_id="ws-002",
+        gap_class="GAP_UNKNOWN",
+    )
+    reuse.append_lifecycle("RECONNECTING", continuity_id="continuity-001", connection_id="ws-001")
+    with pytest.raises(ContinuityLifecycleViolation, match="reuse"):
+        reuse.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-001")
+
+
+def test_time_only_causal_query_fails_closed(tmp_path: Path) -> None:
+    normalized = verify_normalized_session(_full_session(tmp_path))
+    with pytest.raises(TypeError, match="DecisionCausalCutoff"):
+        records_available_at(normalized, datetime.now(UTC))  # type: ignore[arg-type]
+
+
+def test_causal_cutoff_must_match_session_and_observed_sequence(tmp_path: Path) -> None:
+    normalized = verify_normalized_session(_full_session(tmp_path))
+    first = normalized[0]
+    position = first.causal_position
+    with pytest.raises(CausalOrderViolation, match="different session"):
+        records_available_at(
+            (first,),
+            DecisionCausalCutoff(
+                capture_session_id="another-session",
+                decision_time_utc=datetime.now(UTC),
+                maximum_arrival_sequence=position.arrival_sequence,
+            ),
+        )
+    with pytest.raises(CausalOrderViolation, match="exceeds observed raw arrival sequence"):
+        records_available_at(
+            (first,),
+            DecisionCausalCutoff(
+                capture_session_id=position.capture_session_id,
+                decision_time_utc=datetime.now(UTC),
+                maximum_arrival_sequence=len(first._causal_raw_records or ()) + 1,
+            ),
+        )
 
 
 @pytest.mark.parametrize(
@@ -1143,6 +1185,12 @@ def test_private_method_and_channel_fail_before_network_execution(
 
 def test_public_subscription_request_is_preserved_with_transport(tmp_path: Path) -> None:
     writer = _new_writer(tmp_path, "fixture-request-0001", channels=CHANNELS)
+    writer.append_lifecycle(
+        "CONNECTING", continuity_id="continuity-001", connection_id="ws-test-001"
+    )
+    writer.append_lifecycle(
+        "CONNECTED", continuity_id="continuity-001", connection_id="ws-test-001"
+    )
     request_text = public_capture.build_public_ws_request(
         "public/subscribe",
         {"channels": list(CHANNELS)},

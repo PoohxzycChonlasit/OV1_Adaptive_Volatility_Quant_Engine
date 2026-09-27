@@ -16,6 +16,8 @@ from ov1.market.data import (
     ArtifactRef,
     CaptureManifest,
     CausalOrderViolation,
+    ContinuityLifecycleValidator,
+    ContinuityLifecycleViolation,
     RawCaptureRecord,
     canonical_json,
     is_allowlisted_public_channel,
@@ -23,7 +25,6 @@ from ov1.market.data import (
     utc_from_epoch_ms,
     validate_capture_request_params,
     validate_causal_order,
-    validate_causal_transition,
 )
 from ov1.market.data import (
     CaptureIntegrityError as CaptureIntegrityError,
@@ -179,8 +180,8 @@ class CaptureSessionWriter:
         self._artifacts: list[dict[str, Any]] = []
         self._last_native_by_source: dict[tuple[str, str, str], int] = {}
         self._last_trade_sequence_by_source: dict[tuple[str, str, str], int] = {}
-        self._last_causal_record_by_continuity: dict[str, RawCaptureRecord] = {}
-        self._causal_invalid = False
+        self._lifecycle_validator = ContinuityLifecycleValidator()
+        self._session_invalid = False
         self._started_at = datetime.now(UTC)
         self._ended_at: datetime | None = None
         self._sealed = False
@@ -207,7 +208,7 @@ class CaptureSessionWriter:
         self._instrument_ids.update(instrument_ids)
 
     def _ensure_open(self) -> None:
-        if self._causal_invalid:
+        if self._session_invalid:
             raise CausalOrderViolation(
                 "CAUSAL_ORDER_VIOLATION: refusing to continue or seal an invalid writer session"
             )
@@ -456,13 +457,11 @@ class CaptureSessionWriter:
             or record.record_sequence != self.next_sequence - 1
         ):
             raise CaptureIntegrityError("writer received a foreign or nonsequential record")
-        if record.record_type == "market_data":
-            previous = self._last_causal_record_by_continuity.get(record.continuity_id)
-            try:
-                validate_causal_transition(previous, record)
-            except CausalOrderViolation:
-                self._causal_invalid = True
-                raise
+        try:
+            self._lifecycle_validator.accept(record)
+        except (CausalOrderViolation, ContinuityLifecycleViolation):
+            self._session_invalid = True
+            raise
         data = (canonical_json(record) + "\n").encode("utf-8")
         if len(data) > _MAX_RECORD_BYTES:
             raise CaptureIntegrityError("raw capture record exceeds the 24 MiB safety bound")
@@ -485,8 +484,6 @@ class CaptureSessionWriter:
         self._current_size += len(data)
         self._total_bytes += len(data)
         self._current_records.append(record)
-        if record.record_type == "market_data":
-            self._last_causal_record_by_continuity[record.continuity_id] = record
 
     def _finish_chunk(self) -> None:
         if (

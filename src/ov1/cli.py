@@ -116,6 +116,7 @@ def main() -> None:
         command_parser.add_argument("session_dir")
         if command == "replay":
             command_parser.add_argument("--decision-time", default=None)
+            command_parser.add_argument("--max-arrival-sequence", type=int, default=None)
 
     args = parser.parse_args()
     if args.cmd == "research":

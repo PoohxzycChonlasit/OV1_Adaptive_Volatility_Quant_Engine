@@ -10,6 +10,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from ov1.market.data import (
+    CAUSAL_ORDERING_CONTRACT_VERSION,
     MAX_BOOK_LEVELS_PER_SIDE,
     NORMALIZED_SCHEMA_VERSION,
     NORMALIZER_VERSION,
@@ -642,6 +643,6 @@ def materialize_dataset_identity(
         time_range=dataset_range,
         partition_ids=tuple(artifact.artifact_id for artifact in manifest.raw_artifacts),
         normalization_version=NORMALIZER_VERSION,
-        transformation_version=manifest.manifest_schema_version,
+        transformation_version=CAUSAL_ORDERING_CONTRACT_VERSION,
         created_at_utc=require_utc(created_at_utc, "created_at_utc"),
     )

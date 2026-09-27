@@ -7,7 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from ov1.market.data import records_available_at, require_utc
+from ov1.market.data import DecisionCausalCutoff, records_available_at
 from ov1.market.deribit.public_capture import MAX_CAPTURE_SECONDS, capture_public_session_sync
 from ov1.market.normalize import normalize_session, replay_session, verify_normalized_session
 from ov1.market.storage import load_session_manifest, verify_raw_session
@@ -121,12 +121,24 @@ def run_data_command(args: Namespace) -> int:
         )
         return 0
     if args.data_cmd == "replay":
+        if (args.decision_time is None) != (args.max_arrival_sequence is None):
+            _print(
+                {
+                    "result": "FAIL",
+                    "error": (
+                        "causal replay requires both --decision-time and --max-arrival-sequence"
+                    ),
+                }
+            )
+            return 2
         records = replay_session(session_path)
         if args.decision_time is not None:
-            decision_time = require_utc(
-                datetime.fromisoformat(args.decision_time.replace("Z", "+00:00")), "decision_time"
+            cutoff = DecisionCausalCutoff(
+                capture_session_id=load_session_manifest(session_path).capture_session_id,
+                decision_time_utc=datetime.fromisoformat(args.decision_time.replace("Z", "+00:00")),
+                maximum_arrival_sequence=args.max_arrival_sequence,
             )
-            records = records_available_at(records, decision_time)
+            records = records_available_at(records, cutoff)
         _print(
             {
                 "result": "PASS",

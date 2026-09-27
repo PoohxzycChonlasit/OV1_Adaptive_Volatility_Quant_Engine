@@ -357,6 +357,33 @@ async def _receive_public_stream(
                 continuity_id=continuity_id,
                 connection_id=connection_id,
             )
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            if attempt > 0:
+                # A retry was announced; close its lifecycle cleanly before stopping.
+                writer.append_lifecycle(
+                    "CONNECTING",
+                    details={"endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY", "attempt": attempt},
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                )
+                writer.append_lifecycle(
+                    "CONNECTION_FAILED",
+                    details={
+                        "reason": "capture deadline elapsed before connect",
+                        "attempt": attempt,
+                    },
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                )
+                writer.append_lifecycle(
+                    "GAP_DETECTED",
+                    details={"reason": "capture deadline elapsed before reconnect"},
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                    gap_class="GAP_UNKNOWN",
+                )
+            break
         writer.append_lifecycle(
             "CONNECTING",
             details={"endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY", "attempt": attempt},
@@ -366,6 +393,20 @@ async def _receive_public_stream(
         try:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
+                last_error = "capture deadline elapsed before WebSocket connect"
+                writer.append_lifecycle(
+                    "CONNECTION_FAILED",
+                    details={"reason": last_error, "attempt": attempt},
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                )
+                writer.append_lifecycle(
+                    "GAP_DETECTED",
+                    details={"reason": last_error},
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                    gap_class="GAP_UNKNOWN",
+                )
                 break
             async with websockets.connect(
                 PRODUCTION_WS_URL,

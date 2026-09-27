@@ -15,6 +15,7 @@ NORMALIZER_VERSION: Literal["ov1.deribit_btc_usdc_normalizer.v1"] = (
     "ov1.deribit_btc_usdc_normalizer.v1"
 )
 MANIFEST_SCHEMA_VERSION: Literal["ov1.capture_manifest.v1"] = "ov1.capture_manifest.v1"
+CAUSAL_ORDERING_CONTRACT_VERSION = "ov1.raw_record_sequence_causal_position.v1"
 MAX_BOOK_LEVELS_PER_SIDE = 10
 SHA256_PATTERN = r"^[0-9a-f]{64}$"
 _OPTION_INSTRUMENT = re.compile(r"^BTC_USDC-[0-9]{1,2}[A-Z]{3}[0-9]{2}-[0-9]+(?:\.[0-9]+)?-[CP]$")
@@ -91,9 +92,15 @@ class CaptureIntegrityError(ValueError):
 
 
 class CausalOrderViolation(CaptureIntegrityError):
-    """Observed market-data clocks cannot establish an unambiguous causal order."""
+    """The trusted raw arrival order or its decision cursor is invalid."""
 
     code = "CAUSAL_ORDER_VIOLATION"
+
+
+class ContinuityLifecycleViolation(CaptureIntegrityError):
+    """A market record is not bound to a valid connection lifecycle."""
+
+    code = "CONTINUITY_LIFECYCLE_VIOLATION"
 
 
 def require_utc(value: datetime, field_name: str) -> datetime:
@@ -184,10 +191,6 @@ class RawCaptureRecord(StrictDataModel):
                 raise ValueError(
                     "market data records require ingestion and availability timestamps"
                 )
-            if self.ingested_time < self.received_time:
-                raise ValueError("ingested_time cannot precede received_time")
-            if self.available_to_strategy_time < self.ingested_time:
-                raise ValueError("strategy availability cannot precede local ingestion")
             if self.lifecycle_kind is not None or self.gap_class is not None:
                 raise ValueError("market data records cannot masquerade as lifecycle/gap events")
             if self.native_sequence_values and not self.channel_or_method.startswith("trades."):
@@ -236,51 +239,205 @@ class RawCaptureRecord(StrictDataModel):
         return self
 
 
-def validate_causal_transition(
-    previous: RawCaptureRecord | None, current: RawCaptureRecord
-) -> None:
-    """Check one market record against the prior record in the same continuity."""
-    if current.record_type != "market_data" or previous is None:
-        return
-    if previous.record_type != "market_data":
-        raise CausalOrderViolation("CAUSAL_ORDER_VIOLATION: prior record is not market data")
-    if previous.capture_session_id != current.capture_session_id:
-        raise CausalOrderViolation("CAUSAL_ORDER_VIOLATION: capture session changed")
-    if previous.continuity_id != current.continuity_id:
-        return
-    if current.record_sequence <= previous.record_sequence:
-        raise CausalOrderViolation(
-            "CAUSAL_ORDER_VIOLATION: market record sequence did not increase"
-        )
-    assert previous.received_time is not None and current.received_time is not None
-    assert previous.ingested_time is not None and current.ingested_time is not None
-    assert (
-        previous.available_to_strategy_time is not None
-        and current.available_to_strategy_time is not None
-    )
-    if current.received_time < previous.received_time:
-        raise CausalOrderViolation(
-            "CAUSAL_ORDER_VIOLATION: received_time regressed within a continuity"
-        )
-    if current.ingested_time < previous.ingested_time:
-        raise CausalOrderViolation(
-            "CAUSAL_ORDER_VIOLATION: ingested_time regressed within a continuity"
-        )
-    if current.available_to_strategy_time <= previous.available_to_strategy_time:
-        raise CausalOrderViolation(
-            "CAUSAL_ORDER_VIOLATION: available_to_strategy_time is not strictly increasing"
-        )
+class ContinuityLifecycleValidator:
+    """Bind WebSocket market records to an established connection lifecycle."""
+
+    def __init__(self) -> None:
+        self._session_id: str | None = None
+        self._started = False
+        self._stopped = False
+        self._pending_connection: tuple[str, str] | None = None
+        self._announced_connection: tuple[str, str] | None = None
+        self._active_connection: tuple[str, str] | None = None
+        self._closed_connections: set[tuple[str, str]] = set()
+        self._seen_connection_ids: set[str] = set()
+        self._seen_ws_continuities: set[str] = set()
+        self._ever_connected = False
+        self._awaiting_reconnected = False
+
+    @property
+    def active_connection(self) -> tuple[str, str] | None:
+        return self._active_connection
+
+    def accept(self, record: RawCaptureRecord) -> None:
+        if self._session_id is None:
+            self._session_id = record.capture_session_id
+        elif record.capture_session_id != self._session_id:
+            raise ContinuityLifecycleViolation(
+                "CONTINUITY_LIFECYCLE_VIOLATION: lifecycle validator crossed sessions"
+            )
+
+        if record.record_type == "market_data":
+            self._accept_market(record)
+            return
+
+        kind = record.lifecycle_kind
+        pair = self._connection_pair(record)
+        if kind == "SESSION_STARTED":
+            if (
+                self._started
+                or record.record_sequence != 1
+                or record.continuity_id != "continuity-000"
+                or record.connection_id is not None
+            ):
+                self._reject("SESSION_STARTED is not the unique first session event")
+            self._started = True
+            return
+        if not self._started:
+            self._reject("lifecycle event precedes SESSION_STARTED")
+        if (
+            record.connection_id is None
+            and record.continuity_id != "continuity-000"
+            and record.continuity_id not in self._seen_ws_continuities
+        ):
+            self._reject("lifecycle event references an unestablished continuity")
+        if self._stopped:
+            if kind == "SESSION_SEAL_REQUESTED":
+                return
+            self._reject("record follows CAPTURE_STOPPED")
+
+        if kind in {"CONNECT_RETRYING", "RECONNECTING"}:
+            if pair is None or self._pending_connection is not None:
+                self._reject("connection retry has missing identity or overlaps an attempt")
+            if self._active_connection is not None:
+                self._reject("connection retry starts while another connection is active")
+            if kind == "RECONNECTING" and not self._awaiting_reconnected:
+                self._reject("RECONNECTING lacks a preceding disconnected connection")
+            self._announced_connection = pair
+            return
+
+        if kind == "CONNECTING":
+            if pair is None or self._pending_connection is not None:
+                self._reject("CONNECTING has missing identity or overlaps an attempt")
+            if self._active_connection is not None:
+                self._reject("CONNECTING starts while another connection is active")
+            if self._announced_connection is not None and pair != self._announced_connection:
+                self._reject("CONNECTING identity differs from the announced retry")
+            assert pair is not None
+            if pair[1] in self._seen_connection_ids or pair[0] in self._seen_ws_continuities:
+                self._reject("connection or continuity identity was reused")
+            self._seen_connection_ids.add(pair[1])
+            self._seen_ws_continuities.add(pair[0])
+            self._pending_connection = pair
+            self._announced_connection = None
+            return
+
+        if kind == "CONNECTED":
+            if pair is None or pair != self._pending_connection:
+                self._reject("CONNECTED lacks a matching preceding CONNECTING event")
+            if self._active_connection is not None:
+                self._reject("CONNECTED overlaps an active connection")
+            self._active_connection = pair
+            self._pending_connection = None
+            self._ever_connected = True
+            return
+
+        if kind == "RECONNECTED":
+            if pair is None or pair != self._active_connection or not self._awaiting_reconnected:
+                self._reject("RECONNECTED lacks a new established continuity after disconnect")
+            self._awaiting_reconnected = False
+            return
+
+        if kind == "DISCONNECTED":
+            if pair is None or pair != self._active_connection:
+                self._reject("DISCONNECTED does not match the active connection")
+            assert pair is not None
+            self._active_connection = None
+            self._closed_connections.add(pair)
+            self._awaiting_reconnected = self._ever_connected
+            return
+
+        if kind == "CONNECTION_FAILED":
+            if pair is None or pair != self._pending_connection:
+                self._reject("CONNECTION_FAILED does not match a pending connection attempt")
+            assert pair is not None
+            self._pending_connection = None
+            self._closed_connections.add(pair)
+            return
+
+        if kind == "CAPTURE_STOPPED":
+            if self._pending_connection is not None or self._announced_connection is not None:
+                self._reject("capture stopped during an unclosed connection attempt")
+            self._stopped = True
+            return
+
+        if kind == "SESSION_SEAL_REQUESTED":
+            if not self._stopped:
+                self._reject("session seal requested before capture stop")
+            return
+
+        if kind in {
+            "HTTP_ERROR_BODY_NOT_UTF8",
+            "HTTP_RESPONSE_LIMIT_EXCEEDED",
+            "HTTP_RESPONSE_NOT_UTF8",
+        }:
+            if pair != ("continuity-000", "https-public"):
+                self._reject("HTTP response event is outside the fixed discovery continuity")
+            return
+
+        if record.transport == "https":
+            if pair != ("continuity-000", "https-public"):
+                self._reject("HTTPS request is outside the fixed discovery continuity")
+            if kind != "PUBLIC_REQUEST_SENT":
+                self._reject("HTTPS lifecycle event is outside the public request/error contract")
+            return
+
+        if kind == "GAP_DETECTED":
+            if record.connection_id is not None and pair not in {
+                self._active_connection,
+                *self._closed_connections,
+            }:
+                self._reject("gap references an unknown connection continuity")
+            return
+
+        if kind == "GAP_CLOSED":
+            if pair is None or pair != self._active_connection or self._awaiting_reconnected:
+                self._reject("gap closure is not on the active reconnected continuity")
+            return
+
+        if record.connection_id is not None and (
+            pair != self._active_connection or self._awaiting_reconnected
+        ):
+            self._reject("connection lifecycle event is outside the active continuity")
+
+    def finish(self) -> None:
+        if not self._started:
+            self._reject("session lacks SESSION_STARTED")
+        if self._pending_connection is not None or self._announced_connection is not None:
+            self._reject("session ended with an unclosed connection attempt")
+
+    def _accept_market(self, record: RawCaptureRecord) -> None:
+        if not self._started or self._stopped:
+            self._reject("market record is outside the active capture session")
+        pair = self._connection_pair(record)
+        if record.transport == "https":
+            if pair != ("continuity-000", "https-public"):
+                self._reject("HTTPS market record is outside the fixed discovery continuity")
+            return
+        if record.transport != "websocket" or pair != self._active_connection:
+            self._reject("market record does not match an established active connection")
+        if self._awaiting_reconnected:
+            self._reject("market record precedes RECONNECTED on a new continuity")
+
+    @staticmethod
+    def _connection_pair(record: RawCaptureRecord) -> tuple[str, str] | None:
+        if record.connection_id is None:
+            return None
+        return record.continuity_id, record.connection_id
+
+    @staticmethod
+    def _reject(message: str) -> None:
+        raise ContinuityLifecycleViolation(f"CONTINUITY_LIFECYCLE_VIOLATION: {message}")
 
 
 def validate_causal_order(records: tuple[RawCaptureRecord, ...] | list[RawCaptureRecord]) -> None:
-    """Validate the full raw sequence, resetting clock comparisons by continuity."""
-    last_sequence = 0
+    """Validate session-bound arrival order and its connection lifecycle authority."""
+    lifecycle = ContinuityLifecycleValidator()
     session_id: str | None = None
-    previous_by_continuity: dict[str, RawCaptureRecord] = {}
     for expected_sequence, record in enumerate(records, start=1):
-        if record.record_sequence != expected_sequence or record.record_sequence <= last_sequence:
+        if record.record_sequence != expected_sequence:
             raise CausalOrderViolation(
-                "CAUSAL_ORDER_VIOLATION: raw records are not in complete sequence order"
+                "CAUSAL_ORDER_VIOLATION: raw records are not in complete arrival order"
             )
         if session_id is None:
             session_id = record.capture_session_id
@@ -288,12 +445,8 @@ def validate_causal_order(records: tuple[RawCaptureRecord, ...] | list[RawCaptur
             raise CausalOrderViolation(
                 "CAUSAL_ORDER_VIOLATION: raw stream contains multiple capture sessions"
             )
-        last_sequence = record.record_sequence
-        if record.record_type != "market_data":
-            continue
-        previous = previous_by_continuity.get(record.continuity_id)
-        validate_causal_transition(previous, record)
-        previous_by_continuity[record.continuity_id] = record
+        lifecycle.accept(record)
+    lifecycle.finish()
 
 
 class ArtifactRef(StrictDataModel):
@@ -600,6 +753,30 @@ type PayloadUnion = Annotated[
 ]
 
 
+class CausalPosition(StrictDataModel):
+    capture_session_id: str = Field(min_length=1)
+    continuity_id: str = Field(min_length=1)
+    connection_id: str | None = None
+    arrival_sequence: int = Field(ge=1)
+    observed_available_utc: datetime | None = None
+
+    @field_validator("observed_available_utc")
+    @classmethod
+    def observed_time_is_utc(cls, value: datetime | None) -> datetime | None:
+        return None if value is None else require_utc(value, "observed_available_utc")
+
+
+class DecisionCausalCutoff(StrictDataModel):
+    capture_session_id: str = Field(min_length=1)
+    decision_time_utc: datetime
+    maximum_arrival_sequence: int = Field(ge=0)
+
+    @field_validator("decision_time_utc")
+    @classmethod
+    def decision_time_is_utc(cls, value: datetime) -> datetime:
+        return require_utc(value, "decision_time_utc")
+
+
 class NormalizedMarketRecord(StrictDataModel):
     _causal_raw_records: tuple[RawCaptureRecord, ...] | None = PrivateAttr(default=None)
 
@@ -641,10 +818,6 @@ class NormalizedMarketRecord(StrictDataModel):
 
     @model_validator(mode="after")
     def identity_matches_lineage(self) -> NormalizedMarketRecord:
-        if self.ingested_time < self.received_time:
-            raise ValueError("normalized ingestion cannot precede receipt")
-        if self.available_to_strategy_time < self.ingested_time:
-            raise ValueError("normalized record cannot be available before ingestion")
         expected = normalized_record_id(
             capture_session_id=self.capture_session_id,
             raw_artifact_id=self.raw_artifact_id,
@@ -661,6 +834,33 @@ class NormalizedMarketRecord(StrictDataModel):
             if self.instrument_id != payload_instrument:
                 raise ValueError("normalized instrument identity does not match payload")
         return self
+
+    @property
+    def causal_position(self) -> CausalPosition:
+        raw_records = self._causal_raw_records
+        if raw_records is None:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: normalized record lacks verified raw position context"
+            )
+        if self.raw_record_sequence > len(raw_records):
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: normalized sequence exceeds its raw session"
+            )
+        raw = raw_records[self.raw_record_sequence - 1]
+        if (
+            raw.record_sequence != self.raw_record_sequence
+            or raw.capture_session_id != self.capture_session_id
+        ):
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: normalized position does not match raw session order"
+            )
+        return CausalPosition(
+            capture_session_id=raw.capture_session_id,
+            continuity_id=raw.continuity_id,
+            connection_id=raw.connection_id,
+            arrival_sequence=raw.record_sequence,
+            observed_available_utc=raw.available_to_strategy_time,
+        )
 
 
 def normalized_record_id(
@@ -688,9 +888,10 @@ def normalized_record_id(
 
 def records_available_at(
     records: tuple[NormalizedMarketRecord, ...] | list[NormalizedMarketRecord],
-    decision_time: datetime,
+    cutoff: DecisionCausalCutoff,
 ) -> tuple[NormalizedMarketRecord, ...]:
-    decision_time = require_utc(decision_time, "decision_time")
+    if not isinstance(cutoff, DecisionCausalCutoff):
+        raise TypeError("authoritative causal replay requires a DecisionCausalCutoff")
     if not records:
         return ()
 
@@ -711,6 +912,14 @@ def records_available_at(
     raw_by_session_and_sequence: dict[tuple[str, int], RawCaptureRecord] = {}
     for session_id, raw_records in causal_streams.items():
         validate_causal_order(raw_records)
+        if session_id != cutoff.capture_session_id:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: decision cutoff references a different session"
+            )
+        if cutoff.maximum_arrival_sequence > len(raw_records):
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: decision cutoff exceeds observed raw arrival sequence"
+            )
         raw_by_session_and_sequence.update(
             {(session_id, raw.record_sequence): raw for raw in raw_records}
         )
@@ -758,4 +967,8 @@ def records_available_at(
                 "CAUSAL_ORDER_VIOLATION: normalized market record references a lifecycle event"
             )
 
-    return tuple(record for record in records if record.available_to_strategy_time <= decision_time)
+    return tuple(
+        record
+        for record in records
+        if record.causal_position.arrival_sequence <= cutoff.maximum_arrival_sequence
+    )
