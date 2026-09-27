@@ -163,6 +163,86 @@ def _relock_attack(
     )
 
 
+def _disjoint_later_oos_remains_usable(base: Path) -> None:
+    governance, ledger, hypothesis, spec, dataset, split, plan = seed_governance(
+        base / "disjoint-later-oos.jsonl"
+    )
+    source = make_trial("r2-disjoint-oos-source", 1, plan=plan, dataset=dataset, split=split)
+    prior_lock = governance.lock_oos(
+        hypothesis_id=hypothesis.hypothesis_id,
+        plan_id=plan.plan_id,
+        plan_version=1,
+        dataset_id=dataset.dataset_id,
+        split_plan_id=split.split_plan_id,
+        code_commit=source.code_commit,
+        config_hash=plan.config_hash_expectation,
+        locked_at_utc=when(5),
+    )
+    governance.record_oos_access(
+        OOSAccess(
+            access_id="r2-disjoint-oos-prior-reveal",
+            lock_id=prior_lock.lock_id,
+            accessed_at_utc=when(6),
+            actor_type=ActorType.HUMAN,
+            purpose="SYNTHETIC_R2_DISJOINT_OOS_CHECK",
+            code_commit=source.code_commit,
+            config_hash=plan.config_hash_expectation,
+            result_evidence_ref="SYNTHETIC_DISJOINT_OOS_REVEAL",
+            metrics_revealed=True,
+        )
+    )
+    later_dataset = make_materialized_dataset(
+        dataset_spec_id=spec.dataset_spec_id,
+        schema_version="synthetic-disjoint-oos-schema",
+        source_artifact_ids=("r2-disjoint-source-a", "r2-disjoint-source-b"),
+        artifact_hashes=("c" * 64, "d" * 64),
+        time_range=TimeRange(
+            start_utc=datetime(2020, 1, 1, tzinfo=UTC),
+            end_utc=datetime(2020, 1, 20, tzinfo=UTC),
+        ),
+        partition_ids=("r2-disjoint-oos-partition",),
+        normalization_version=spec.normalization_version_intent,
+        transformation_version="synthetic-disjoint-oos-transform",
+        created_at_utc=when(7),
+    )
+    later_split = make_split_plan(
+        development=split.development,
+        validation=split.validation,
+        locked_oos=TimeRange(
+            start_utc=datetime(2020, 1, 15, tzinfo=UTC),
+            end_utc=datetime(2020, 1, 16, tzinfo=UTC),
+        ),
+        frozen_at_utc=when(8),
+    )
+    governance.materialize_dataset(later_dataset)
+    governance.freeze_split(later_split)
+    later_plan = make_plan(
+        later_split,
+        plan_id="r2-disjoint-oos-plan-v2",
+        version=2,
+        created_at=when(8),
+        frozen_at=when(9),
+    )
+    governance.freeze_plan(later_plan)
+    later_lock = governance.lock_oos(
+        hypothesis_id=hypothesis.hypothesis_id,
+        plan_id=later_plan.plan_id,
+        plan_version=2,
+        dataset_id=later_dataset.dataset_id,
+        split_plan_id=later_split.split_plan_id,
+        code_commit=source.code_commit,
+        config_hash=later_plan.config_hash_expectation,
+        locked_at_utc=when(10),
+    )
+    state = ledger.replay()
+    if not state.is_lock_revealed(prior_lock.lock_id):
+        raise AssertionError("synthetic prior OOS interval was not revealed")
+    if state.is_segment_revealed(
+        later_dataset.dataset_id, later_split.split_plan_id, later_split.oos_segment_id
+    ) or state.has_oos_contamination(later_lock.lock_id):
+        raise AssertionError("genuinely disjoint later OOS interval was contaminated")
+
+
 def run_checks() -> dict[str, Any]:
     results: dict[str, Any] = {}
     with tempfile.TemporaryDirectory(prefix="ov1-r2-trust-") as directory:
@@ -189,6 +269,8 @@ def run_checks() -> dict[str, Any]:
             repack_content=True,
         )
         results["same_content_repackaged_dataset"] = "BLOCKED"
+        _disjoint_later_oos_remains_usable(base)
+        results["disjoint_later_oos_remains_usable"] = "PASS"
 
         provider = SyntheticTestWitness()
         test_ledger = TrialLedger.for_synthetic_test(

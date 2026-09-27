@@ -963,6 +963,83 @@ class ResearchGovernanceTests(unittest.TestCase):
                         locked_at_utc=when(9),
                     )
 
+    def test_disjoint_later_oos_period_remains_usable_after_prior_reveal(self) -> None:
+        governance, ledger, hypothesis, spec, dataset, split, plan = self._seed()
+        source = make_trial("disjoint-oos-source", 1, plan=plan, split=split)
+        revealed_lock = governance.lock_oos(
+            hypothesis_id=hypothesis.hypothesis_id,
+            plan_id=plan.plan_id,
+            plan_version=1,
+            dataset_id=dataset.dataset_id,
+            split_plan_id=split.split_plan_id,
+            code_commit=source.code_commit,
+            config_hash=plan.config_hash_expectation,
+            locked_at_utc=when(5),
+        )
+        governance.record_oos_access(
+            OOSAccess(
+                access_id="disjoint-oos-prior-reveal",
+                lock_id=revealed_lock.lock_id,
+                accessed_at_utc=when(6),
+                actor_type=ActorType.HUMAN,
+                purpose="SYNTHETIC_DISJOINT_OOS_TEST",
+                code_commit=source.code_commit,
+                config_hash=plan.config_hash_expectation,
+                result_evidence_ref="SYNTHETIC_DISJOINT_OOS_REVEAL",
+                metrics_revealed=True,
+            )
+        )
+
+        extended_dataset = make_materialized_dataset(
+            dataset_spec_id=spec.dataset_spec_id,
+            schema_version="synthetic-disjoint-oos-schema",
+            source_artifact_ids=("disjoint-source-a", "disjoint-source-b"),
+            artifact_hashes=("c" * 64, "d" * 64),
+            time_range=TimeRange(
+                start_utc=datetime(2020, 1, 1, tzinfo=UTC),
+                end_utc=datetime(2020, 1, 20, tzinfo=UTC),
+            ),
+            partition_ids=("synthetic-disjoint-oos-partition",),
+            normalization_version=spec.normalization_version_intent,
+            transformation_version="synthetic-disjoint-oos-transform",
+            created_at_utc=when(7),
+        )
+        later_oos = TimeRange(
+            start_utc=datetime(2020, 1, 15, tzinfo=UTC),
+            end_utc=datetime(2020, 1, 16, tzinfo=UTC),
+        )
+        later_split = make_split_plan(
+            development=split.development,
+            validation=split.validation,
+            locked_oos=later_oos,
+            frozen_at_utc=when(8),
+        )
+        governance.materialize_dataset(extended_dataset)
+        governance.freeze_split(later_split)
+        later_plan = make_plan(
+            later_split,
+            plan_id="synthetic-disjoint-oos-plan-v2",
+            version=2,
+            created_at=when(8),
+            frozen_at=when(9),
+        )
+        governance.freeze_plan(later_plan)
+        later_lock = governance.lock_oos(
+            hypothesis_id=hypothesis.hypothesis_id,
+            plan_id=later_plan.plan_id,
+            plan_version=2,
+            dataset_id=extended_dataset.dataset_id,
+            split_plan_id=later_split.split_plan_id,
+            code_commit=source.code_commit,
+            config_hash=later_plan.config_hash_expectation,
+            locked_at_utc=when(10),
+        )
+
+        state = ledger.replay()
+        self.assertTrue(state.is_lock_revealed(revealed_lock.lock_id))
+        self.assertFalse(state.is_lock_revealed(later_lock.lock_id))
+        self.assertFalse(state.has_oos_contamination(later_lock.lock_id))
+
     def test_source_lineage_fingerprint_uses_verified_content_hashes_not_ids(self) -> None:
         source_bytes = b"synthetic source bytes with stable content"
         source_hash = hashlib.sha256(source_bytes).hexdigest()

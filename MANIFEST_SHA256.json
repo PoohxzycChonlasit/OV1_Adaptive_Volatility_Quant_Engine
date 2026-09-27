@@ -104,7 +104,7 @@
   "evidence/OV1-000B/public_observations/prod_status.json": "09a689b8ccbb7a6ecb1ab8d30dc2873e3eae00ff2491e9f1cf3784fc4cd8208d",
   "evidence/OV1-000B/source_inventory.json": "bc9d9f8866c314bf42c7a1e03338cf0e66f00219638256fe394841f08f9d7367",
   "evidence/OV1-000C/OV1-000C-R1_DIRECT_ADVERSARIAL_RESULTS.json": "fc9b01dc81235d71e684c27fa48ce0ee630cc6156ac9122cf6148d7b05bc419b",
-  "evidence/OV1-000C/OV1-000C-R2_DIRECT_ADVERSARIAL_RESULTS.json": "eb62fcc879c11c929823b2903882af64fef2c930385d038452757296c3b1e5ea",
+  "evidence/OV1-000C/OV1-000C-R2_DIRECT_ADVERSARIAL_RESULTS.json": "a9783c486189a0189a65e5dd1282f1d6e78676095750e65e39b4f5870ce499d3",
   "evidence/OV1-000C/OV1-000C_DIRECT_ADVERSARIAL_RESULTS.json": "1f37385e1dec4cb5f66a4d5bd3de3cb37444fbfcfb2f604475fdf4bf74895cd9",
   "evidence/OV1-000C/OV1-000C_SYNTHETIC_GOVERNANCE_DEMO.jsonl": "85cdc87a6dedce82fcd2a3cc12ad89555227ee55ee030e165ca30ffc4ed14e67",
   "evidence/OV1-000C/OV1-000C_SYNTHETIC_GOVERNANCE_DEMO.jsonl.head.json": "f949f4854086067bce28dee7c552382be6ba2d1da9eefeaba988046bb1506023",
@@ -224,7 +224,7 @@
   "tests/test_manifest.py": "952d8a095cb95591270c9299cd54a3357e32de3dcf8346bfe2191c350cac21b2",
   "tests/test_payoff.py": "bb05eb88bfffa55b3bc1f5ebf7cab136fd9ccc3613690783c582295504718734",
   "tests/test_public_client_safety.py": "7681e50346eb9a94e2654d177dcec553763e24b77296a28733491121f351d8b1",
-  "tests/test_research_governance.py": "9d293b313aa149a1ec319b627c58b44af69410639cdbc73aac2a322a2efebc6e",
+  "tests/test_research_governance.py": "dbfdcf7f486682784e20192ba617802175c0cba97873094e90124a08b6afd9c9",
   "tests/test_risk_numeric_contract.py": "a337d69d328df54de66dc78ff553990cc53115ae877e9afd20c7d8d6846f4ebc",
   "tools/ai_harness/build_context_pack.py": "da780d1b38915afa2b79373d33863c4c5987cbf30fcff682a7d0938503c069d9",
   "tools/ai_harness/manifest.py": "c44256f659bf806db5178a913532731c8c3f0bcb42f3b9ab4c00caddde138b6d",
@@ -234,5 +234,5 @@
   "tools/research/build_r2_synthetic_demo.py": "3cdd83807ce3f15bf990ac6cd567918fe2adb1c30c3b8155df0d26bfebf90d01",
   "tools/research/generate_governance_schema.py": "76a2378595eb1856c1e951852c6f7c0ba14d598e5213eb5b52b962efb6624709",
   "tools/research/run_r1_direct_adversarial_checks.py": "3573d7f5bfb09c9a73f2c6d5093535f2590bb50780aa6957518b1757f20cd0a4",
-  "tools/research/run_r2_trust_boundary_adversarial_checks.py": "1c692506f1481bb146f31e4fc0b4d765d1d9c523574496583d145ec69936f5ea"
+  "tools/research/run_r2_trust_boundary_adversarial_checks.py": "78b3bf6a7740ff1e5dce55a7e238b588a0a487d822b39cdfee7a23e5b7c0730e"
 }

@@ -14,6 +14,7 @@
       "EXTERNAL_LEDGER_ANCHOR_REQUIRED",
       "INVALID_TRIAL_STATE"
     ],
+    "disjoint_later_oos_remains_usable": "PASS",
     "duplicate_anchor_json_keys": "REJECTED",
     "foreign_repository_commits": "OUTER_AND_UNRELATED_REJECTED",
     "preserved_r1_adversarial_checks": {
