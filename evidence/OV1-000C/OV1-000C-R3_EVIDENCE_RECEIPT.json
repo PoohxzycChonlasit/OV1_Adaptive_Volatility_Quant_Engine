@@ -1,0 +1,281 @@
+{
+  "task_id": "OV1-000C-R3_INTERNAL_TRUST_INITIALIZER_CLOSURE",
+  "commands": [
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe -m pytest",
+    ".venv\\Scripts\\python.exe -m unittest discover",
+    ".venv\\Scripts\\ruff.exe check .",
+    ".venv\\Scripts\\ruff.exe format --check .",
+    ".venv\\Scripts\\ruff.exe format src/ov1/research/trial_ledger.py tests/test_research_governance.py",
+    ".venv\\Scripts\\python.exe -m mypy src tests",
+    ".venv\\Scripts\\python.exe -m pip check",
+    "repository-local .venv Python: validate all schemas with Draft202012Validator, load all YAML twice, validate research config and canonical repository identity",
+    "repository-local .venv Python: replay R1, prior R2, and final R2 synthetic ledgers",
+    "repository-local .venv Python: call tools.research.run_r1_direct_adversarial_checks.run_checks()",
+    "repository-local .venv Python: call tools.research.run_r2_trust_boundary_adversarial_checks.run_checks()",
+    "repository-local .venv Python: exact Audit 003 direct initializer adversarial reproducer with inline self-verifying provider",
+    ".venv\\Scripts\\python.exe -m pytest -q tests/test_research_governance.py::ResearchGovernanceTests::test_ordinary_construction_cannot_inject_anchor_or_git_root (run three consecutive times)",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "git diff --cached --check",
+    "git commit -m \"Close OV1-000C R3 initializer trust injection\""
+  ],
+  "artifacts": [
+    "src/ov1/research/trial_ledger.py",
+    "tests/test_research_governance.py",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "evidence/OV1-000C/OV1-000C-R3_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/"
+  ],
+  "claims": [
+    {
+      "claim": "The direct initializer trust-injection path can no longer create production anchor authority.",
+      "evidence": "test_removed_initializer_rejects_audit_003_trust_injection; standalone exact adversarial reproducer; production remains canonical with anchor trust NONE."
+    },
+    {
+      "claim": "Production derives canonical OV1 identity and provider policy internally; current policy NONE remains fail-closed.",
+      "evidence": "ProjectRepositoryIdentity.discover_ov1 validation; validate_research_config result; production no-anchor reproducer; CLI empty-ledger regression."
+    },
+    {
+      "claim": "Synthetic repository and self-verifying witness fixtures remain confined to SYNTHETIC_TEST_ONLY.",
+      "evidence": "test_ordinary_construction_cannot_inject_anchor_or_git_root; R1/R2 direct adversarial checkers; synthetic ledger replay receipts."
+    },
+    {
+      "claim": "All requested implementation verification passed.",
+      "evidence": "Full pytest and unittest results, Ruff, mypy, pip, schema/YAML/config checks, manifest verification, and live-state preflight are recorded in verification."
+    }
+  ],
+  "audit_reference": {
+    "task_id": "OV1-000C-INDEPENDENT-AUDIT-003",
+    "prior_verdict": "PASS_WITH_BLOCKERS",
+    "closure_claimed": false
+  },
+  "starting_state": {
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-000c-research-governance",
+    "head": "8f20806d5007039ac0241986abf53f603eccabf0",
+    "worktree": "CLEAN",
+    "local_venv_present": true
+  },
+  "remaining_p1": {
+    "finding": "TrialLedger._initialize accepted caller-controlled repository_identity, execution_trust_domain, and anchor_provider.",
+    "prechange_signature": "TrialLedger._initialize(path, *, ledger_id, artifact_root, repository_identity, execution_trust_domain, anchor_provider)",
+    "prechange_reproduction": {
+      "execution_trust_domain": "PRODUCTION",
+      "anchor_trust_domain": "PRODUCTION_TRUSTED",
+      "outer_repository_root": "F:\\quant",
+      "outer_repository_commit": "ec6a9a665ebc1993ea3ecd75b6f84cb5006ba071",
+      "outer_commit_verified": true,
+      "self_issued_anchor_created": true,
+      "self_issued_anchor_current_verification": true,
+      "temporary_ledger_file_created": false,
+      "note": "This proved a trust-context bypass; no fully eligible promotion was demonstrated because unrelated blockers remained."
+    }
+  },
+  "prechange_design": {
+    "root_cause": "A generic initializer trusted caller-selected repository identity, execution trust domain, and provider when deriving anchor trust.",
+    "underscore_is_not_boundary": "Python callers can invoke underscore-prefixed methods directly; the method had no runtime invariants for these trust-bearing arguments.",
+    "production_contract": "The public constructor internally discovers canonical OV1 identity, loads canonical research config, and resolves only the trusted provider registry. Current provider policy NONE yields no provider and no production anchor.",
+    "synthetic_contract": "The explicit factory derives a synthetic repository identity and hard-binds execution trust to SYNTHETIC_TEST_ONLY; temporary repository, artifact-root, and witness fixtures remain synthetic."
+  },
+  "repair": {
+    "removed_path": "TrialLedger._initialize",
+    "replacement": "Production and synthetic construction assign trust context in separate paths. The remaining _initialize_storage helper accepts only path, ledger_id, and artifact_root; it cannot set repository identity, execution trust domain, anchor trust domain, or provider.",
+    "production": {
+      "constructor": "TrialLedger(...)",
+      "canonical_repository_discovery": "ProjectRepositoryIdentity.discover_ov1()",
+      "canonical_config_loaded_internally": true,
+      "trusted_provider_registry": [
+        "NONE"
+      ],
+      "repository_identity_caller_selectable": false,
+      "execution_trust_domain_caller_selectable": false,
+      "provider_caller_injectable": false,
+      "production_anchor": "NONE"
+    },
+    "synthetic_test": {
+      "constructor": "TrialLedger.for_synthetic_test(...)",
+      "optional_test_repository_parameter": "synthetic_repository_root",
+      "execution_trust_domain": "SYNTHETIC_TEST_ONLY",
+      "anchor_trust_domain_with_fixture": "SYNTHETIC_TEST_ONLY",
+      "provider_label_can_grant_production_trust": false,
+      "reinitialization_rejected": true
+    }
+  },
+  "postchange_adversarial_results": {
+    "direct_initializer_attack": {
+      "result": "REJECTED",
+      "reason": "TrialLedger._initialize is absent; direct low-level attack raises AttributeError.",
+      "production_identity_remains_canonical": true,
+      "execution_trust_domain": "PRODUCTION",
+      "anchor_trust_domain": "NONE",
+      "provider_attached": false,
+      "outer_commit_verified_by_production_identity": false,
+      "production_anchor_issued": false
+    },
+    "foreign_repository": {
+      "outer_F_quant_commit_in_production_context": "REJECTED",
+      "temporary_repository_commit_in_production_context": "REJECTED",
+      "temporary_repository_commit_in_synthetic_context": "ACCEPTED_ONLY_AS_SYNTHETIC",
+      "synthetic_context_execution_domain": "SYNTHETIC_TEST_ONLY"
+    },
+    "arbitrary_provider": {
+      "normal_constructor_provider_argument": "REJECTED_BY_SIGNATURE",
+      "service_constructor_provider_argument": "REJECTED_BY_SIGNATURE",
+      "cli_bootstrap_with_extra_provider_metadata": "NO_EXTERNAL_ANCHOR_CONFIGURED",
+      "self_verifying_provider_via_removed_initializer": "REJECTED",
+      "spoofed_synthetic_provider_id_PRODUCTION_TRUSTED": "ANCHOR_TRUST_REMAINS_SYNTHETIC_TEST_ONLY"
+    }
+  },
+  "regression_tests": [
+    {
+      "test": "test_removed_initializer_rejects_audit_003_trust_injection",
+      "outcome": "PASS"
+    },
+    {
+      "test": "test_ordinary_construction_cannot_inject_anchor_or_git_root",
+      "outcome": "PASS; synthetic repository commit verifies only with synthetic identity; outer and foreign commits fail in production identity"
+    },
+    {
+      "test": "test_cli_marks_empty_ledger_as_unverified_history_without_trust",
+      "outcome": "PASS; injected Namespace metadata does not configure an anchor"
+    },
+    {
+      "test": "existing synthetic anchor-currentness and governance lifecycle regressions",
+      "outcome": "PASS; synthetic anchors remain test-only and currentness rules remain intact"
+    }
+  ],
+  "preserved_r2_controls": {
+    "r2_direct_adversarial_checker": "PASS",
+    "successful_bypass_count": 0,
+    "preserved_r1_adversarial_checks": 15,
+    "canonical_oos_scope_relabel_and_repackaging": "BLOCKED",
+    "synthetic_evidence_relabel_and_copy": "BLOCKED_BY_DERIVED_PROVENANCE",
+    "stale_anchor_currentness": "HISTORICALLY_AUTHENTIC_CURRENTLY_REJECTED",
+    "duplicate_anchor_json_keys": "REJECTED",
+    "global_clean_tree_and_multiplicity_controls": "PRESERVED",
+    "promotion_events_recomputed": "PRESERVED",
+    "direct_research_gate_only": "SYNTHETIC E1 DEMONSTRATIONS; no paper, shadow, or live authority"
+  },
+  "repository_discovery_stability": {
+    "focused_test": "test_ordinary_construction_cannot_inject_anchor_or_git_root",
+    "consecutive_runs": 3,
+    "result": "PASS",
+    "prior_transient_fail_closed_error_reproduced": false,
+    "classification": "NONBLOCKING P2 HISTORY"
+  },
+  "synthetic_ledger_replay": {
+    "R1": {
+      "verification": "LOCAL_INTEGRITY_VERIFIED",
+      "events": 37,
+      "anchored_synthetic_promotions": 4,
+      "synthetic_evidence_items": 11,
+      "execution_domain": "SYNTHETIC_TEST_ONLY"
+    },
+    "R2_prior": {
+      "verification": "LOCAL_INTEGRITY_VERIFIED",
+      "events": 37,
+      "anchored_synthetic_promotions": 4,
+      "synthetic_evidence_items": 11,
+      "execution_domain": "SYNTHETIC_TEST_ONLY"
+    },
+    "R2_final": {
+      "verification": "LOCAL_INTEGRITY_VERIFIED",
+      "events": 37,
+      "anchored_synthetic_promotions": 4,
+      "synthetic_evidence_items": 11,
+      "execution_domain": "SYNTHETIC_TEST_ONLY"
+    }
+  },
+  "verification": {
+    "preflight": "PASS; live blocked and starter secrets blank",
+    "pytest": {
+      "command": ".venv\\Scripts\\python.exe -m pytest",
+      "result": "PASS",
+      "tests": 143,
+      "duration_seconds": 110.75
+    },
+    "unittest": {
+      "command": ".venv\\Scripts\\python.exe -m unittest discover",
+      "result": "PASS",
+      "tests": 143,
+      "duration_seconds": 100.185
+    },
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS; 144 files already formatted",
+    "mypy": "PASS; 66 source files",
+    "pip_check": "PASS; no broken requirements",
+    "json_schemas": {
+      "result": "PASS",
+      "count": 6,
+      "dialect": "Draft 2020-12"
+    },
+    "yaml": {
+      "result": "PASS",
+      "count": 13,
+      "each_loaded_twice_with_deterministic_serialization": true
+    },
+    "research_config": {
+      "result": "PASS",
+      "external_anchor_provider": "NONE",
+      "orders_enabled": false,
+      "private_execution_enabled": false
+    },
+    "repository_identity": "PASS; canonical OV1 package root and Git top-level match",
+    "direct_initializer_adversarial_reproducer": "PASS; postchange call rejected and production remained unanchored",
+    "r1_direct_adversarial_checks": "PASS; 15 checks",
+    "r2_direct_adversarial_checks": "PASS; zero bypasses",
+    "manifest": {
+      "result": "PASS",
+      "entry_count": 236,
+      "hash_mismatches": 0,
+      "missing_entries": 0,
+      "unexpected_entries": 0,
+      "untracked_files": 0,
+      "sha256": "7829050640e33e17deba75e44e8665bc117a1a196cb93e32360679c69f70567e"
+    },
+    "git_diff_check": "PASS"
+  },
+  "live_security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_deribit_calls": false,
+    "account_mutation": false,
+    "orders_placed": false,
+    "production_anchor_network_calls": false,
+    "remote_telemetry": false,
+    "synthetic_or_test_authority_granted": "SYNTHETIC_TEST_ONLY research demonstrations only"
+  },
+  "changed_files": [
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "src/ov1/research/trial_ledger.py",
+    "tests/test_research_governance.py",
+    "evidence/OV1-000C/OV1-000C-R3_EVIDENCE_RECEIPT.json"
+  ],
+  "commits": {
+    "starting_head": "8f20806d5007039ac0241986abf53f603eccabf0",
+    "implementation_commit": "8ed58e3bcf4926bc8bc7bbc4ce8477253da9505f",
+    "receipt_commit": "receipt-only follow-up to the implementation commit; final hash is reported in task completion",
+    "push": false
+  },
+  "severity": {
+    "P0": 0,
+    "P1": 0,
+    "P1_note": "No known implementation P1 remains; the required repeat independent Audit 003 is outstanding and owns closure.",
+    "nonblocking_P2": [
+      "Research config hashes remain byte-sensitive to exact YAML bytes and fail closed.",
+      "A transient fail-closed repository-discovery error was observed in the earlier R2 verification but not reproduced in three R3 focused runs."
+    ]
+  },
+  "exact_project_status": "OV1-000C_R3_REPAIR_COMPLETE_AWAITING_REPEAT_INDEPENDENT_AUDIT_003",
+  "next_critical_path_task": "OV1-000C-INDEPENDENT-AUDIT-003",
+  "do_not_start": "OV1-000D",
+  "independent_gate_closure_claimed": false,
+  "verdict": "PASS"
+}
