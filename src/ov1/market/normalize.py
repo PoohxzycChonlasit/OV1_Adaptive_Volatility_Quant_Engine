@@ -754,6 +754,10 @@ def _build_verified_replay_session_type() -> Any:
     replay_lock = RLock()
 
     def trusted_state_for(replay: Any) -> TrustedReplayState:
+        if type(replay) is not VerifiedReplaySession:
+            raise ReplayCursorValidationError(
+                "replay instance must have the exact VerifiedReplaySession type"
+            )
         state = replay_states.get(replay)
         if state is None:
             raise ReplayCursorValidationError("replay instance has no verified trusted state")
@@ -846,11 +850,16 @@ def _build_verified_replay_session_type() -> Any:
         def __init__(self, *_args: Any, **_kwargs: Any) -> None:
             raise TypeError("use VerifiedReplaySession.from_directory")
 
+        def __init_subclass__(cls, **_kwargs: Any) -> None:
+            raise TypeError("VerifiedReplaySession cannot be subclassed")
+
         def __setattr__(self, _name: str, _value: Any) -> None:
             raise AttributeError("verified replay state can only advance with step()")
 
         @classmethod
         def from_directory(cls, directory: Path) -> VerifiedReplaySession:
+            if cls is not VerifiedReplaySession:
+                raise TypeError("from_directory requires the exact VerifiedReplaySession type")
             session = verify_raw_session(directory)
             replayed = normalize_verified_session(session)
             if (session.directory / "normalized.jsonl").exists():

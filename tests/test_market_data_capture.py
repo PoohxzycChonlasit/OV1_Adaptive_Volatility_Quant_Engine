@@ -7,6 +7,7 @@ import io
 import json
 import pickle
 import time
+import types
 from contextlib import redirect_stdout
 from copy import copy, deepcopy
 from datetime import UTC, datetime, timedelta, timezone
@@ -1216,6 +1217,101 @@ def test_direct_trusted_state_mutation_is_unavailable_through_ordinary_api(
     assert view.arrival_sequence == 100
     assert max(row.raw_record_sequence for row in view.records) == 100
     assert replay.require_authoritative_view(view) is view
+
+
+def test_verified_replay_rejects_subclasses_and_nonexact_backend_receivers(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(TypeError, match="cannot be subclassed"):
+
+        class EqualHashReplay(VerifiedReplaySession):  # type: ignore[misc, valid-type]
+            def __eq__(self, other: object) -> bool:
+                return isinstance(other, VerifiedReplaySession)
+
+            def __hash__(self) -> int:
+                return 1
+
+    with pytest.raises(TypeError, match="cannot be subclassed"):
+        types.new_class("DynamicReplay", (VerifiedReplaySession,))
+
+    unrelated_type = type("UnrelatedReplay", (), {})
+    missing_session = tmp_path / "must-not-be-read"
+    function_attribute = "__func__"
+    with pytest.raises(TypeError, match="exact VerifiedReplaySession type"):
+        getattr(VerifiedReplaySession.from_directory, function_attribute)(
+            unrelated_type, missing_session
+        )
+
+    unregistered: object = object.__new__(unrelated_type)
+    for property_name in (
+        "capture_session_id",
+        "verified_source_identity",
+        "current_arrival_sequence",
+        "final_arrival_sequence",
+    ):
+        with pytest.raises(ReplayCursorValidationError, match="exact VerifiedReplaySession"):
+            getattr(VerifiedReplaySession, property_name).__get__(unregistered, unrelated_type)
+
+    for method_name in ("step", "authoritative_view", "inspect_through"):
+        with pytest.raises(ReplayCursorValidationError, match="exact VerifiedReplaySession"):
+            getattr(VerifiedReplaySession, method_name)(unregistered)
+
+    legitimate = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    assert legitimate.step() is not None
+    view = legitimate.authoritative_view()
+    require_view_name = "require_authoritative_view"
+    with pytest.raises(ReplayCursorValidationError, match="exact VerifiedReplaySession"):
+        getattr(VerifiedReplaySession, require_view_name)(unregistered, view)
+
+
+def test_exact_replay_type_keeps_identity_hash_and_isolates_base_instances() -> None:
+    assert VerifiedReplaySession.__eq__ is object.__eq__
+    assert VerifiedReplaySession.__hash__ is object.__hash__
+
+    pilot = (
+        Path(__file__).resolve().parents[1]
+        / "evidence"
+        / "OV1-000D"
+        / "public_pilot_r2"
+        / "20260927T183157Z-17c143071b"
+    )
+    replay_a = VerifiedReplaySession.from_directory(pilot)
+    replay_b = VerifiedReplaySession.from_directory(pilot)
+    assert type(replay_a) is VerifiedReplaySession
+    assert type(replay_b) is VerifiedReplaySession
+
+    while replay_a.current_arrival_sequence < 100:
+        assert replay_a.step() is not None
+    while replay_b.current_arrival_sequence < 300:
+        assert replay_b.step() is not None
+
+    view_a = replay_a.authoritative_view()
+    view_b = replay_b.authoritative_view()
+    assert replay_a.current_arrival_sequence == view_a.arrival_sequence == 100
+    assert replay_b.current_arrival_sequence == view_b.arrival_sequence == 300
+    assert max(record.raw_record_sequence for record in view_a.records) == 100
+    assert max(record.raw_record_sequence for record in view_b.records) == 300
+    with pytest.raises(ReplayCursorValidationError, match="another replay state"):
+        replay_a.require_authoritative_view(view_b)
+    with pytest.raises(ReplayCursorValidationError, match="another replay state"):
+        replay_b.require_authoritative_view(view_a)
+
+
+def test_replay_copy_and_deserialization_do_not_inherit_authority(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+
+    for clone in (copy(replay), deepcopy(replay)):
+        with pytest.raises(ReplayCursorValidationError, match="no verified trusted state"):
+            _ = clone.current_arrival_sequence
+
+    try:
+        restored = pickle.loads(pickle.dumps(replay))
+    except (AttributeError, TypeError):
+        return
+    with pytest.raises(ReplayCursorValidationError, match="no verified trusted state"):
+        _ = restored.current_arrival_sequence
 
 
 def test_replay_outputs_are_detached_from_trusted_records(tmp_path: Path) -> None:
