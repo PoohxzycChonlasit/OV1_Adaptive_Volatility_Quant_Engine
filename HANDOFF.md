@@ -2,17 +2,18 @@
 
 ## Task / verdict
 
-OV1-000D R6 implementation verification: PASS, awaiting final independent micro audit. Exact status: `OV1-000D_R6_REPAIR_COMPLETE_AWAITING_FINAL_MICRO_AUDIT`. This is not independent closure. The R6 receipt is `evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
+OV1-000D is `OV1-000D_VERIFIED_CLOSED` based on the owner-supplied final read-only R6 audit: PASS, zero P0, zero P1, and no required repairs at audited HEAD `2ea81649150fabb284a9744b912ca800caa9ff31`. Provenance is recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json`; the repository did not perform or generate that independent audit. The R6 implementation receipt remains at `evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
 
-Next bounded task after implementation verification: `OV1-000D-INDEPENDENT-AUDIT-R6-CLOSURE`, a narrow read-only closure audit. OV1-000E has not started. Do not enable live trading, use private endpoints, or place orders.
+Next bounded task: `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK`. Do not enable live trading, use private endpoints, or place orders.
 
-## OV1-000D R6 exact replay type repair handoff
+## OV1-000D R6 verified closure handoff
 
+- The owner supplied independent read-only audit `OV1-000D-INDEPENDENT-AUDIT-R6-CLOSURE`; its PASS result, audited HEAD, zero P0/P1, and no required repairs are recorded with explicit `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT` provenance. This repository records the result and does not claim to have generated the audit.
 - The final R5 audit reproduced hidden replay-state aliasing through a normal subclass overriding `__eq__` and `__hash__`: replay A at sequence 100 reported 300 and accepted replay B’s sequence-300 view.
 - `VerifiedReplaySession` now rejects normal subclass creation. `from_directory()` rejects non-exact classes before verification or registration, and the shared backend lookup requires an exact replay type before accessing weak-map state. The base class retains `object` equality/hash semantics.
 - Regression coverage includes direct class syntax with custom equality/hash, `types.new_class`, non-exact factory/backend receivers, exact base-instance isolation at 100/300, cross-view rejection, and replay copy/deepcopy/pickle behavior.
-- Verified: 201 pytest, 143 unittest, Ruff check/format, mypy (72 source files), pip check, preflight, 11 Draft 2020-12 schemas, 13 deterministic YAML loads, both preserved pilot validations/replays, and runtime/config safety. Both pilots produced identical steps, emissions, checkpoint views/digests at 1/2/100/300/final. No new public pilot ran.
-- Implementation commit: `56276ca6419b4d9aec87e7074b8882dec10f3957` (`fix(data): seal replay capability type identity`). Evidence/status commit and final HEAD are recorded in the R6 receipt. No collector, clock, continuity, book, dataset, strategy, or execution behavior changed. Live remains blocked, private execution is unimplemented, and OV1-000E has not started. Independent closure remains pending.
+- R6 implementation verification: 201 pytest, 143 unittest, Ruff check/format, mypy (72 source files), pip check, preflight, 11 Draft 2020-12 schemas, 13 deterministic YAML loads, both preserved pilot validations/replays, and runtime/config safety. Both pilots produced identical steps, emissions, checkpoint views/digests at 1/2/100/300/final. No new public pilot ran.
+- Implementation commit: `56276ca6419b4d9aec87e7074b8882dec10f3957` (`fix(data): seal replay capability type identity`). No collector, clock, continuity, book, dataset, strategy, or execution behavior changed. Live remains blocked and private execution is unimplemented.
 
 ## OV1-000D R5 repair handoff (historical)
 
