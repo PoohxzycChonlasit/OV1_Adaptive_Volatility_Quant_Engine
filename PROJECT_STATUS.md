@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000C_RESEARCH_GOVERNANCE_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`
+- **Status ID:** `OV1-000C_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002`
 - **Last update:** 2026-09-27
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -16,7 +16,7 @@
 | Quant/math specification | PASS as design | Volume II |
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
-| Research governance and trial ledger | **IMPLEMENTED; AWAITING INDEPENDENT AUDIT 001** | `evidence/OV1-000C/OV1-000C_EVIDENCE_RECEIPT.json`; synthetic fixtures and adversarial evidence only |
+| Research governance and trial ledger | **R1 REPAIR COMPLETE; AWAITING INDEPENDENT AUDIT 002** | `evidence/OV1-000C/OV1-000C-R1_EVIDENCE_RECEIPT.json`; synthetic-only lifecycle and adversarial evidence |
 | Causal historical data pipeline | NOT STARTED | — |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
@@ -32,7 +32,7 @@
 
 ## Current critical path
 
-1. `OV1-000C-INDEPENDENT-AUDIT-001` — independently audit the completed research-governance gate.
+1. `OV1-000C-INDEPENDENT-AUDIT-002` — independently audit the R1 governance-integrity and promotion repairs.
 2. `OV1-000D` causal raw market capture + normalization.
 3. `OV1-000E` executable surface/Q + physical P baseline contract.
 4. `OV1-000F` cost/fill/hedge simulation.
@@ -81,8 +81,10 @@ Audit 004 concluded PASS with zero P0, zero P1, no required repairs, and status 
 
 ## OV1-000C implementation handoff
 
-- Typed research-governance contracts and an append-only JSONL hash-chain ledger implement preregistration, frozen search spaces and budgets, materialized dataset identity, chronological splits, locked-OOS access and contamination tracking, baseline/cost requirements, deterministic acceptance criteria, trial multiplicity, replay, and fail-closed promotion decisions.
-- Synthetic-only lifecycle and direct adversarial evidence is recorded under `evidence/OV1-000C/`. No market data, strategy result, trading alpha, or independent OV1-000C closure is claimed.
-- Final verification: 116 pytest tests passed; 116 unittest tests passed; Ruff check/format, mypy, pip check, all 6 Draft 2020-12 schemas, all 13 YAML documents loaded twice, governance config validation, synthetic ledger replay, and manifest validation passed. See the OV1-000C evidence receipt for commands and exact results.
-- Exact status: `OV1-000C_RESEARCH_GOVERNANCE_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`.
-- Next critical-path task: `OV1-000C-INDEPENDENT-AUDIT-001`.
+- Typed governance contracts and the append-only JSONL hash-chain ledger retain preregistration, frozen search spaces and budgets, dataset/split identity, locked-OOS lifecycle, baseline/cost requirements, trial multiplicity, replay, and fail-closed promotion decisions.
+- R1 closes the ten Audit-001 P1 findings with canonical contamination scope, split containment, global policy precedence, registered baseline/evidence lineage, verified Git/config lineage, stable multiplicity roots, a canonical stage graph, derived promotion events, semantic replay, and external-anchor-gated promotion. Production external anchoring remains unconfigured, so production promotion remains blocked.
+- Synthetic-only R1 lifecycle and direct adversarial receipts are under `evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/` and `evidence/OV1-000C/OV1-000C-R1_DIRECT_ADVERSARIAL_RESULTS.json`. No market data, real research result, trading alpha, or independent OV1-000C closure is claimed.
+- R1 verification: 135 pytest tests and 135 unittest tests passed; Ruff check/format, mypy (65 source files), pip check, all 6 Draft 2020-12 schemas, all 13 YAML documents loaded twice, governance config validation, direct adversarial checks, synthetic ledger replay, and manifest validation passed. The R1 receipt contains the commands and results.
+- The operational default ledger remains absent; no runtime trial history was fabricated. Live trading remains blocked.
+- Exact status: `OV1-000C_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002`.
+- Next critical-path task: `OV1-000C-INDEPENDENT-AUDIT-002`.

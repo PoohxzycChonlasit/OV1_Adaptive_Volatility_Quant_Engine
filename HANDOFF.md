@@ -2,20 +2,20 @@
 
 ## Task / verdict
 
-`OV1-000C_RESEARCH_GOVERNANCE_AND_TRIAL_LEDGER` implementation is complete and awaiting independent Audit 001. Status is `OV1-000C_RESEARCH_GOVERNANCE_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`; next task is `OV1-000C-INDEPENDENT-AUDIT-001`. The repository does not claim independent closure or a real research result.
+`OV1-000C-R1_GOVERNANCE_INTEGRITY_AND_PROMOTION_CLOSURE` implementation verification is complete and awaiting independent Audit 002. Status is `OV1-000C_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002`; next task is `OV1-000C-INDEPENDENT-AUDIT-002`. The repository does not claim independent closure or a real research result.
 
 The prior OV1-000B independent Audit 003 result remains owner-supplied PASS with zero P0, zero P1, and no required repairs. OV1-000B remains closed; its result was recorded without claiming the repository generated the independent audit. The OV1-000A Audit 004 owner-supplied PASS remains unchanged.
 
 The closure receipt at `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json` explicitly records `source_type: OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT`. Audit 003 reviewed head `dae552fdf38b6babbbfb6d0ed26e1ec9d26e2260`. The harmless `.2` truth-pack README reference was synchronized to `.3` as part of this closure-only update.
 
-## OV1-000C handoff
+## OV1-000C R1 handoff
 
-- Typed contracts cover hypotheses, frozen plan versions, search spaces and budgets, planned and materialized datasets, time-ordered split plans, trial lineage and multiplicity, baselines, cost-model policy, criteria, stages, OOS locks/access/contamination, and typed promotion decisions.
-- The local JSONL ledger is append-only through its API, validates event lifecycles, replays counts, serializes writes with a fail-closed writer lock, and checks event hashes, previous-hash links, and a durable head checkpoint.
-- Synthetic lifecycle evidence is `evidence/OV1-000C/OV1-000C_SYNTHETIC_LIFECYCLE_EVIDENCE.json`; bounded direct adversarial evidence is `evidence/OV1-000C/OV1-000C_DIRECT_ADVERSARIAL_RESULTS.json`. The complete verification record is `evidence/OV1-000C/OV1-000C_EVIDENCE_RECEIPT.json`.
-- All verification examples use synthetic fixtures only. No real market data, strategy optimization, PnL claim, trading alpha, private API call, account mutation, or order was used or claimed.
-- Full pytest/unittest: 116 passed each. Ruff check/format, mypy (63 source files), pip check, all 6 JSON Schemas, all 13 YAML files loaded twice, config validation, empty default-ledger verification, synthetic ledger replay, and manifest verification passed.
-- The default operational ledger remains absent; no runtime trial history was fabricated. Live trading remains blocked.
+- R1 closes the ten Audit-001 P1 findings and hardens the bounded P2s: canonical OOS contamination scope, dataset/split containment, global policy precedence, required baseline registry and typed evidence, verified Git/config lineage, stable multiplicity roots and started-attempt counts, canonical stage transitions, OOS lock chronology, recomputed promotion events, semantic replay, and explicit rollback/anchor trust.
+- The local hash chain is tamper-evident for ordinary edits; it is not rollback-proof by itself. Production configuration has no external anchor provider, and promotion fails closed without a verified external monotonic anchor. The synthetic witness is test-only and cannot attest real evidence.
+- R1 lifecycle artifacts are under `evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/`; direct adversarial evidence is `evidence/OV1-000C/OV1-000C-R1_DIRECT_ADVERSARIAL_RESULTS.json`; the repair receipt is `evidence/OV1-000C/OV1-000C-R1_EVIDENCE_RECEIPT.json`. Original OV1-000C evidence remains preserved.
+- Synthetic lifecycle replay records five attempts, including a rejected negative development result, and four E1 research-gate decisions backed by a file-backed synthetic witness. The separate direct check exercised ten P1 attacks plus bounded P2 cases and recorded zero successful safety bypasses.
+- Final R1 verification: 135 pytest tests and 135 unittest tests passed; Ruff check/format, mypy (65 source files), pip check, all 6 Draft 2020-12 schemas, all 13 YAML documents loaded twice, config validation, synthetic ledger and witness replay, direct adversarial checks, and manifest verification passed.
+- Examples use synthetic fixtures only. No real market data, strategy optimization, PnL claim, trading alpha, private API call, account mutation, or order was used or claimed. The default operational ledger remains absent; live trading remains blocked.
 
 ## OV1-000B findings and gates
 
@@ -42,7 +42,7 @@ The OV1-000B implementation and closure are on `task/ov1-000b-deribit-truth-pack
 
 ## Runtime/live state
 
-Live trading remains OFF, owner live authorization is absent, and Deribit environment is `test`. No promotion receipt or credentials were added to tracked artifacts or used; local `.env` exists and remains ignored, and its values were not read. The private execution adapter remains unimplemented. No authenticated/private API call, account mutation, or order was made.
+Live trading remains OFF, owner live authorization is absent, and Deribit environment is `test`. Synthetic test-witness receipts are present only in the R1 synthetic evidence directory; no production anchor receipt or credentials were added to tracked artifacts or used. Local `.env` remains ignored and its values were not read. The private execution adapter remains unimplemented. No authenticated/private API call, account mutation, or order was made.
 
 ## Known limitations / blockers
 
@@ -51,8 +51,8 @@ Live trading remains OFF, owner live authorization is absent, and Deribit enviro
 
 ## Exact next bounded task
 
-`OV1-000C-INDEPENDENT-AUDIT-001`
+`OV1-000C-INDEPENDENT-AUDIT-002`
 
 ## Required independent review
 
-OV1-000B is closed by the owner-supplied Audit 003 result. OV1-000C implementation is awaiting independent Audit 001, which owns closure. Do not report `OV1-000C_VERIFIED_CLOSED` until that independent review passes.
+OV1-000B is closed by the owner-supplied Audit 003 result. OV1-000C R1 implementation is awaiting independent Audit 002, which owns closure. Do not report `OV1-000C_VERIFIED_CLOSED` until that independent review passes.

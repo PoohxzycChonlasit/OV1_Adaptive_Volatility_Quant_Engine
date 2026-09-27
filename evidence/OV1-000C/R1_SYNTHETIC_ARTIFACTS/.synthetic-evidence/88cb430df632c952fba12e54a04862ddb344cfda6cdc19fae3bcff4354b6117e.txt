@@ -1,0 +1,4 @@
+SYNTHETIC_TEST_ONLY
+SYNTHETIC_BASELINE_COMPARISON_FIXTURE:r1-synthetic-dev-pass:cash_no_trade
+r1-synthetic-dev-pass
+None

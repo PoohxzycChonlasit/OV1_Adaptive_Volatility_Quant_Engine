@@ -1,0 +1,318 @@
+{
+  "task_id": "OV1-000C-R1_GOVERNANCE_INTEGRITY_AND_PROMOTION_CLOSURE",
+  "mode": "COMPLETE_BOUNDED_P1_REMEDIATION",
+  "role": "PRIMARY_REPAIR_IMPLEMENTER",
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000c-research-governance",
+  "starting_state": {
+    "starting_head": "d1b0d13ed5f935b936b864d0d410a542b1849e25",
+    "starting_worktree": "clean before task edits",
+    "implementation_commit": "ee315e07fd590791a16f5f3c048248ecc059a908",
+    "direct_adversarial_tested_head": "ee315e07fd590791a16f5f3c048248ecc059a908"
+  },
+  "audit_reference": {
+    "audit_id": "OV1-000C-INDEPENDENT-AUDIT-001",
+    "audit_verdict": "FAIL",
+    "p0_findings": 0,
+    "p1_findings": 10,
+    "independent_closure_claimed": false
+  },
+  "objective": "Repair research-governance lineage, multiplicity, OOS, stage, replay, and promotion trust before OV1-000C Independent Audit 002; do not begin OV1-000D or real strategy research.",
+  "trust_model": {
+    "local_integrity_verified": "The JSONL hash chain, event semantics, and local checkpoint replay consistently. This is tamper-evident for ordinary edits and does not prove rollback resistance.",
+    "external_monotonic_anchor_verified": "A configured provider has verified a monotonic witness receipt bound to ledger identity, sequence, and head hash. Eligible promotion events require this level.",
+    "rollback_protection_unavailable": "No usable external monotonic anchor is configured or verified; promotion fails closed.",
+    "production_anchor_provider": "NONE",
+    "production_anchor_configured": false,
+    "synthetic_test_witness_identity": "FileBackedSyntheticTestWitness / provider_id SYNTHETIC_TEST_ONLY; test-only and cannot attest real evidence"
+  },
+  "p1_findings": [
+    {
+      "id": 1,
+      "finding": "Previously revealed OOS could be relabeled by changing caller-controlled venue_product_scope.",
+      "root_cause": "Contamination identity trusted a free-form caller label instead of the registered dataset specification.",
+      "repair": "Derive immutable canonical market/product scope from venue, product scope, and instrument-selection semantics. Contamination also compares UTC interval overlap and shared raw/source lineage; display labels have no authority.",
+      "direct_result": "BLOCKED_AS_EXPECTED"
+    },
+    {
+      "id": 2,
+      "finding": "A split outside a materialized dataset range could reach promotion.",
+      "root_cause": "Split chronology and materialized UTC bounds were not bound by a reusable containment check.",
+      "repair": "Require every development, validation, locked-OOS, and walk-forward range to be UTC-aware and contained by the materialized dataset range at authoritative use, including trial start and OOS lock.",
+      "direct_result": "BLOCKED_AS_EXPECTED"
+    },
+    {
+      "id": 3,
+      "finding": "A plan-level false clean-tree setting could weaken the global requirement.",
+      "root_cause": "The plan value overrode the global minimum policy.",
+      "repair": "Compute effective clean-tree policy as global-required OR plan-required. A plan cannot weaken canonical governance policy.",
+      "direct_result": "BLOCKED_AS_EXPECTED"
+    },
+    {
+      "id": 4,
+      "finding": "A governance instance without a baseline registry could accept caller-supplied comparisons.",
+      "root_cause": "The default path treated missing registry state like an acceptable empty registry.",
+      "repair": "Missing baseline registry produces BASELINE_REGISTRY_UNAVAILABLE. Required comparisons must name a registered baseline and match trial, plan, dataset, split, family, cost model, evidence, and code/config lineage.",
+      "direct_result": "BLOCKED_AS_EXPECTED"
+    },
+    {
+      "id": 5,
+      "finding": "Unresolved evidence and fabricated commit/config lineage could satisfy promotion.",
+      "root_cause": "Evidence references were opaque strings; commit and config values were only format-checked.",
+      "repair": "Promotion evidence resolves through typed, content-hashed artifacts whose producer, chronology, type, and lineage are rechecked. Git commits must exist in the local repository; config hashes bind the canonical config/policy snapshot.",
+      "direct_results": {
+        "unregistered_evidence": "BLOCKED_AS_EXPECTED",
+        "fabricated_config": "BLOCKED_AS_EXPECTED",
+        "nonexistent_commit": "BLOCKED_AS_EXPECTED"
+      }
+    },
+    {
+      "id": 6,
+      "finding": "A child hypothesis could select new family IDs and reset multiplicity.",
+      "root_cause": "Multiplicity root was caller-controlled for child hypotheses.",
+      "repair": "A child inherits the immutable multiplicity root derived from its parent; root-family counts accumulate across child hypotheses, plans, versions, branches, and stages.",
+      "direct_result": "BLOCKED_AS_EXPECTED"
+    },
+    {
+      "id": 7,
+      "finding": "Plans could omit mandatory earlier stages, and a rejected earlier result could count as completion.",
+      "root_cause": "Plans defined their own stage graph and advancement checked result existence rather than accepted evidence.",
+      "repair": "Use the canonical stage order. Every intended predecessor needs an accepted completed result with passing criteria and valid lineage; only whitelisted machine-readable N/A policies may omit applicable optional stages.",
+      "direct_result": "BLOCKED_AS_EXPECTED"
+    },
+    {
+      "id": 8,
+      "finding": "Caller-authored eligible promotion events could be appended and replayed.",
+      "root_cause": "Promotion payload eligibility and blocker lists were trusted as authority.",
+      "repair": "Recompute eligibility and blockers deterministically at append and replay, compare the full decision, and reject events whose trial, evidence, stage, lineage, or anchor state does not resolve.",
+      "direct_result": "BLOCKED_AS_EXPECTED"
+    },
+    {
+      "id": 9,
+      "finding": "Restoring an older valid local JSONL prefix with its matching local head was undetectable.",
+      "root_cause": "An unkeyed local hash chain and local checkpoint were treated as rollback protection.",
+      "repair": "Model local integrity separately from rollback protection. Promotion requires a verified external monotonic anchor. The adversarial restore was blocked by the newer test-witness head; no production rollback protection is claimed.",
+      "direct_result": "PROMOTION_BLOCKED_BY_NEWER_WITNESS_HEAD"
+    },
+    {
+      "id": 10,
+      "finding": "A started trial could self-attest technical exclusion using an unverified evidence reference.",
+      "root_cause": "Caller-provided no-outcome assertions could erase an attempt from conservative multiplicity.",
+      "repair": "Every material execution reaching TRIAL_STARTED permanently increments conservative research-attempt count. Technical failure does not decrement it. Pre-start cancellation alone may avoid an attempt; any technical-validity exclusion also requires registered typed evidence and deterministic chronology.",
+      "direct_result": "BLOCKED_AS_EXPECTED"
+    }
+  ],
+  "p2_hardening": {
+    "dataset_split_schema_parity": "Boolean allowed-values are rejected as numeric; timestamps must be UTC; content-addressed dataset IDs are recomputed and checked by domain validation.",
+    "duplicate_json_keys": "Strict JSON parsing rejects duplicate keys at event, payload, and nested object levels.",
+    "locked_oos_chronology": "A matching lock must precede LOCKED_OOS trial start; synthetic OOS sequence was lock 29, trial start 30, access 32.",
+    "pass_empty": "PASS_EMPTY is an empty-history result only. The typed status is NO_LEDGER_HISTORY_TO_VERIFY and trust is ROLLBACK_PROTECTION_UNAVAILABLE; it conveys no research or promotion trust.",
+    "results": "All four bounded P2 topics have deterministic tests; duplicate-key and OOS-before-lock attacks also appear in the standalone adversarial receipt."
+  },
+  "design": {
+    "canonical_oos_scope": "Content-derived from registered venue/product/instrument-selection semantics; caller labels, split IDs, plan IDs, and dataset IDs cannot rename a revealed market/product interval.",
+    "oos_contamination": "Compare canonical market/product scope, overlapping UTC intervals, and shared source/raw lineage. Exact and partial overlap remain contaminated; a future disjoint interval remains eligible under a valid new lock.",
+    "dataset_split_containment": "Every used split/fold interval is UTC-aware and inside materialized dataset bounds; enforce at trial start, OOS lock, and promotion/replay.",
+    "global_policy_precedence": "Global true/required policy OR plan true/required policy; plan cannot weaken the global minimum.",
+    "baseline_registry": "Promotion requires a present canonical registry; comparisons bind baseline, dataset, split, plan/trial family, evidence, and cost model where economic.",
+    "evidence_registry": "Typed immutable artifacts bind evidence ID/type/hash/URI/time/producer/code/config/dataset/split/plan/synthetic classification; replay re-resolves URI and hash beneath the configured artifact root.",
+    "git_and_config_lineage": "Local bounded Git verifier checks commit existence without network. SHA-256 config lineage resolves to canonical repository config and immutable policy snapshot; mismatches block.",
+    "multiplicity": "Root hypothesis identity is inherited. Every started material execution counts conservatively, including negative and technical-failure outcomes; failed outcomes cannot be erased by self-attestation.",
+    "canonical_stage_order": ["HYPOTHESIS", "SANITY", "DEVELOPMENT", "WALK_FORWARD_VALIDATION", "TRANSACTION_COST_STRESS", "PARAMETER_STABILITY", "LOCKED_OOS", "BENCHMARK_COMPARISON", "PAPER_ELIGIBILITY_REVIEW"],
+    "stage_completion": "Advance only from a completed, accepted, criteria-passing result with registered evidence and valid lineage. N/A is limited to explicit stage policies and validated applicability conditions.",
+    "oos_lock_order": "A matching immutable OOS lock is recorded before LOCKED_OOS trial start; access/reveal is chronologically later and irreversible.",
+    "promotion_events": "Append and replay deterministically recompute the decision and compare eligibility, blockers, and references. Eligible decisions require a verified external anchor receipt.",
+    "writer_atomicity": "Writer lock is fail-closed; event/checkpoint failures roll back partial append state and remove failed checkpoint temporary files."
+  },
+  "rollback_and_anchor_results": {
+    "local_chain_limitation": "A locally rehashed ledger plus matching local head can still pass LOCAL_INTEGRITY_VERIFIED; this is not rollback-proof.",
+    "anchor_contract": "External receipt binds ledger ID, sequence, head hash, anchored UTC time, provider/witness identity, receipt reference, and verification result.",
+    "production_provider": "NONE",
+    "production_anchor_configured": false,
+    "promotion_without_anchor": "EXTERNAL_LEDGER_ANCHOR_REQUIRED",
+    "synthetic_witness": "FileBackedSyntheticTestWitness; SYNTHETIC_TEST_ONLY; file-backed monotonic receipt store; no network service or real witness.",
+    "synthetic_replay": "37 events replayed; four promotion receipts verified by a fresh witness instance; each eligible synthetic decision carries EXTERNAL_MONOTONIC_ANCHOR_VERIFIED. The ledger's local file-integrity status remains LOCAL_INTEGRITY_VERIFIED.",
+    "restored_prefix_attack": "PROMOTION_BLOCKED_BY_NEWER_WITNESS_HEAD"
+  },
+  "synthetic_end_to_end": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "hypothesis_id": "synthetic-hypothesis-1",
+    "attempt_count_by_multiplicity_root": {"synthetic-hypothesis-1": 5},
+    "trial_outcomes": {
+      "r1-synthetic-dev-negative": "rejected negative development result; still counted",
+      "r1-synthetic-dev-pass": "accepted synthetic development result",
+      "r1-synthetic-cost-stress-pass": "accepted synthetic transaction-cost-stress result",
+      "r1-synthetic-parameter-stability-pass": "accepted synthetic parameter-stability result",
+      "r1-synthetic-locked-oos-pass": "accepted synthetic locked-OOS result"
+    },
+    "event_count": 37,
+    "oos_lock_sequence": 29,
+    "oos_trial_start_sequence": 30,
+    "oos_access_sequence": 32,
+    "oos_revealed": true,
+    "oos_contaminated": false,
+    "eligible_research_gate_decisions": 4,
+    "decision_tier": "E1 only; no paper, shadow, or live authority",
+    "verification_status": "LOCAL_INTEGRITY_VERIFIED",
+    "verified_external_test_witness_receipts": 4,
+    "real_market_data_used": false,
+    "real_strategy_run": false,
+    "profitability_or_alpha_claimed": false,
+    "live_or_paper_authority_created": false
+  },
+  "direct_adversarial_results": {
+    "artifact": "evidence/OV1-000C/OV1-000C-R1_DIRECT_ADVERSARIAL_RESULTS.json",
+    "execution": "Standalone module invocation outside pytest.",
+    "tested_head": "ee315e07fd590791a16f5f3c048248ecc059a908",
+    "attack_result_rows": 15,
+    "ten_audit_p1_checks": "All ten blocked as expected; lineage case 5 includes unresolved evidence, fabricated config, and nonexistent commit subchecks.",
+    "p2_checks": ["duplicate JSON key", "LOCKED_OOS trial before matching lock"],
+    "successful_safety_bypasses": 0,
+    "live_or_trading_authority_created": false
+  },
+  "verification": {
+    "preflight": "PASS",
+    "pytest": "135 passed",
+    "unittest_discover": "135 passed",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS; 141 files already formatted",
+    "mypy": "PASS; 65 source files",
+    "pip_check": "PASS; no broken requirements",
+    "draft_2020_12_schema_files": 6,
+    "yaml_documents_loaded_twice_deterministically": 13,
+    "research_config": "PASS; ledger v2; provider NONE; external anchor required; clean-tree requirement true; live/private execution false",
+    "default_operational_ledger": "ABSENT_NO_OPERATIONAL_HISTORY; not created",
+    "synthetic_ledger": "PASS; semantic replay and file-backed synthetic witness receipts verified",
+    "oos_chronology": "PASS; lock precedes trial start and access",
+    "direct_adversarial": "PASS; 15 result rows; zero safety bypasses",
+    "manifest": "PASS; zero missing, unexpected, untracked, or hash-mismatched entries at final evidence staging",
+    "git_diff_check": "PASS",
+    "secret_scan": "PASS; staged task files scanned for private-key blocks and common cloud/GitHub/Slack token formats and credential assignments; values were not printed"
+  },
+  "commands": [
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe -m pytest",
+    ".venv\\Scripts\\python.exe -m unittest discover",
+    ".venv\\Scripts\\ruff.exe check .",
+    ".venv\\Scripts\\ruff.exe format --check .",
+    ".venv\\Scripts\\mypy.exe src tests",
+    ".venv\\Scripts\\python.exe -B -m pip check",
+    "Draft 2020-12 check_schema for all schemas/*.json; load every Git-tracked YAML twice; validate research config and absent default ledger",
+    ".venv\\Scripts\\python.exe -B -m tools.research.run_r1_direct_adversarial_checks",
+    ".venv\\Scripts\\python.exe -B -m tools.research.build_r1_synthetic_demo",
+    "Replay R1 synthetic ledger with a fresh FileBackedSyntheticTestWitness; assert anchor count, attempt root count, and OOS event order",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "git diff --check; inspect staged names/diff; scan staged task files for common secret formats"
+  ],
+  "artifacts": [
+    "evidence/OV1-000C/OV1-000C-R1_DIRECT_ADVERSARIAL_RESULTS.json",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/OV1-000C-R1_SYNTHETIC_LIFECYCLE.json",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/R1_SYNTHETIC_GOVERNANCE.jsonl",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/R1_SYNTHETIC_GOVERNANCE.jsonl.head.json",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/SYNTHETIC_TEST_ONLY_ANCHOR_RECEIPTS.json",
+    "evidence/OV1-000C/OV1-000C-R1_EVIDENCE_RECEIPT.json",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "All ten Audit-001 P1 governance bypasses are blocked by deterministic enforcement; the independent Audit-001 findings themselves remain recorded as prior audit input.",
+      "evidence": "p1_findings matrix; direct adversarial receipt with zero successful safety bypasses; 135 pytest and 135 unittest checks"
+    },
+    {
+      "claim": "OOS contamination is based on canonical market/product identity, UTC overlap, and available source lineage; disjoint future data remains usable under a new valid lock.",
+      "evidence": "canonical scope design; tests/test_research_governance.py scope relabel, overlap, and disjoint interval cases; synthetic OOS lock/access chronology"
+    },
+    {
+      "claim": "Every started material execution remains in conservative root-family attempt counts, including the negative synthetic result.",
+      "evidence": "synthetic lifecycle records five attempts under synthetic-hypothesis-1; direct technical-exclusion attack blocked"
+    },
+    {
+      "claim": "Eligible promotion requires deterministic replay and an externally witnessed monotonic anchor; production anchoring is not configured.",
+      "evidence": "four synthetic witness receipts verified; promotions name SYNTHETIC_TEST_ONLY; configs/research.yaml sets provider NONE and requires anchoring"
+    },
+    {
+      "claim": "OV1-000C is ready for Independent Audit 002 but has not been independently closed.",
+      "evidence": "PROJECT_STATUS.md and HANDOFF.md exact status OV1-000C_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002; independent_closure_claimed is false"
+    },
+    {
+      "claim": "No real market data, private account access, trading, paper authority, or live authority was introduced by this task.",
+      "evidence": "live_and_security fields; synthetic-only lifecycle and evidence classification; repository preflight PASS"
+    }
+  ],
+  "changed_files": [
+    "configs/research.yaml",
+    "docs/research/OV1_RESEARCH_GOVERNANCE.md",
+    "schemas/research_governance.schema.json",
+    "src/ov1/research/cli.py",
+    "src/ov1/research/config.py",
+    "src/ov1/research/governance.py",
+    "src/ov1/research/models.py",
+    "src/ov1/research/trial_ledger.py",
+    "src/ov1/research/git_lineage.py",
+    "src/ov1/research/trust.py",
+    "tests/research_fixtures.py",
+    "tests/test_research_governance.py",
+    "tools/research/build_r1_synthetic_demo.py",
+    "tools/research/run_r1_direct_adversarial_checks.py",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000C/OV1-000C-R1_DIRECT_ADVERSARIAL_RESULTS.json",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/OV1-000C-R1_SYNTHETIC_LIFECYCLE.json",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/R1_SYNTHETIC_GOVERNANCE.jsonl",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/R1_SYNTHETIC_GOVERNANCE.jsonl.head.json",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/SYNTHETIC_TEST_ONLY_ANCHOR_RECEIPTS.json",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/3b0eea4ff2016ac72d2bc71b3fd5b335152ad825aee61a193229cc6bd05dc89d.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/41e741eddf7bba7b09126ee5b031a780a1417a9d42d0628800fc56451dde6a9f.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/432f443ca04f01ead2e5f2ad80d5332d13cb64551d7fd4839edb1e13f7a613d1.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/48e8317432b3481eec445ea50a447d5d9496c117da9b910d9028a2c89b1c57d3.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/6731af57e7d32dc2f4379b8e8ea0aab56e5f4ed33417e4dc188f4a218fd50c7f.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/6df866fd9074279458d8a618d5537607a56e3d79a2bb6dc54ca6249c93c0c652.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/78ec6baf005c3552b58915fcf204e1dfc34a826d392cc020747697eb71ea36b5.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/7d1363490fd635a326f9ffc0b94df1428ab20b39c01221590bc3638fb7717695.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/88cb430df632c952fba12e54a04862ddb344cfda6cdc19fae3bcff4354b6117e.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/dd9b4fc045ff688d4e6876e8fe04e50203b654d616b790b3d59a36a48fd77211.txt",
+    "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/.synthetic-evidence/f41780e212a5ca1d2b40d8961ae5433257ff68eb3c8fc394789a126242b9a104.txt",
+    "evidence/OV1-000C/OV1-000C-R1_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "original_ov1_000c_evidence_preserved": true,
+  "live_and_security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "credentials_used_or_added": false,
+    "private_deribit_call": false,
+    "account_mutation": false,
+    "order_placed": false,
+    "remote_telemetry": false,
+    "production_external_anchor_network_call": false,
+    "paper_shadow_or_live_authority_created": false,
+    "preflight": "PASS; live trading blocked and starter secrets blank; local .env was not read"
+  },
+  "out_of_scope_not_performed": [
+    "OV1-000D",
+    "real market capture or BTC backtest",
+    "real strategy research, DSR/PBO mathematics, or baseline strategy calculations",
+    "real transaction-cost model, surface/Q, physical P, hedging, or bankroll calibration",
+    "paper trading, private execution, account mutation, and live orders"
+  ],
+  "remaining_findings": {
+    "p0": [],
+    "p1": [],
+    "non_blocking_p2": [
+      "Production external monotonic anchor is intentionally unconfigured and no production witness exists. This is an explicit promotion blocker (EXTERNAL_LEDGER_ANCHOR_REQUIRED), not a claimed closure of rollback risk. OV1-000C-R1 implements the fail-closed contract; production anchor integration is out of scope."
+    ]
+  },
+  "status": "OV1-000C_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002",
+  "next_task": "OV1-000C-INDEPENDENT-AUDIT-002",
+  "verdict": "PASS",
+  "commit_record": {
+    "implementation_commit": "ee315e07fd590791a16f5f3c048248ecc059a908",
+    "evidence_follow_up": "This receipt is included in the evidence-only follow-up commit. Its SHA is recorded in the final task handoff because a commit cannot embed its own identifier. No push was performed."
+  },
+  "independent_closure_claimed": false,
+  "production_rollback_protection_claimed": false
+}

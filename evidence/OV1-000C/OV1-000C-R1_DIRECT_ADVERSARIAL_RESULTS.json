@@ -21,5 +21,6 @@
   "live_or_trading_authority_created": false,
   "production_external_anchor_configured": false,
   "successful_safety_bypasses": 0,
-  "task_id": "OV1-000C-R1_GOVERNANCE_INTEGRITY_AND_PROMOTION_CLOSURE"
+  "task_id": "OV1-000C-R1_GOVERNANCE_INTEGRITY_AND_PROMOTION_CLOSURE",
+  "tested_head": "ee315e07fd590791a16f5f3c048248ecc059a908"
 }
