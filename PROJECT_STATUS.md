@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000D_R2_REPAIR_COMPLETE_AWAITING_FINAL_INDEPENDENT_AUDIT`
+- **Status ID:** `OV1-000D_R3_REPAIR_COMPLETE_AWAITING_FINAL_REPEAT_AUDIT`
 - **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -17,7 +17,7 @@
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
-| Causal historical data pipeline | R2 REPAIR COMPLETE — AWAITING FINAL INDEPENDENT AUDIT | `evidence/OV1-000D/OV1-000D-R2_EVIDENCE_RECEIPT.json` |
+| Causal historical data pipeline | R3 REPAIR COMPLETE — AWAITING FINAL REPEAT AUDIT | `evidence/OV1-000D/OV1-000D-R3_EVIDENCE_RECEIPT.json` |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
@@ -32,23 +32,26 @@
 
 ## Current critical path
 
-1. `OV1-000D-INDEPENDENT-AUDIT-FINAL` read-only gate verification.
+1. `OV1-000D-INDEPENDENT-AUDIT-FINAL-REPEAT` read-only final gate verification.
 2. `OV1-000E` executable surface/Q + physical P baseline contract, only after 000D is independently closed.
 3. `OV1-000F` cost/fill/hedge simulation, only after its prerequisites are closed.
 4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
-## OV1-000D R2 repair complete — awaiting final independent audit
+## OV1-000D R3 repair complete — awaiting final repeat audit
 
-- Exact status: `OV1-000D_R2_REPAIR_COMPLETE_AWAITING_FINAL_INDEPENDENT_AUDIT`. This is implementation verification, not independent closure. The next bounded task is `OV1-000D-INDEPENDENT-AUDIT-FINAL`; OV1-000E has not started.
-- R2 makes raw one-based `record_sequence` the session-bound causal arrival authority. `CausalPosition` binds session, continuity, connection, sequence, and observed availability UTC. Equal or backward UTC values are preserved and do not reorder or invalidate a valid session.
-- Authoritative `records_available_at` requires `DecisionCausalCutoff(session, decision_time_utc, maximum_arrival_sequence)`. The maximum sequence controls visibility; time-only replay fails closed. Raw verification, normalization, replay, and materialization recheck complete sequence and lineage evidence.
+- Exact status: `OV1-000D_R3_REPAIR_COMPLETE_AWAITING_FINAL_REPEAT_AUDIT`. R3 implementation verification passed; this is not independent closure. The next bounded task is `OV1-000D-INDEPENDENT-AUDIT-FINAL-REPEAT`; OV1-000E has not started.
+- The old caller-constructible `DecisionCausalCutoff` and free-standing `records_available_at` authority path are removed. `VerifiedReplaySession.from_directory()` verifies sealed raw evidence, performs deterministic normalization, checks stored normalized bytes when present, and derives a stable source identity from session/artifact/normalization hashes and the causal contract.
+- `step()` consumes one verified raw record in order. No normal view exists at position zero (`NO_MARKET_DATA_YET`). No-argument `authoritative_view()` returns an immutable snapshot of exactly the consumed prefix and is bound at runtime to the exact issuer replay instance. It accepts no caller sequence or decision time. Equal or backward observed UTC remains descriptive and unchanged.
+- Caller-selected sequence/time queries are inspection only. `inspect_through()` returns `INSPECTION_ONLY`; `ov1 data replay` labels its result likewise, reports decision time as metadata, and sets `decision_time_used_as_filter=false`. Inspection values cannot pass authoritative view validation or create strategy/promotion evidence.
+- The exact R2 attack was reproduced against pilot `20260927T183157Z-17c143071b`: the old API returned 298 normalized rows through sequence 300, all observed after the asserted 2000-01-01 UTC time. Under R3, a replay at sequence 100 can issue only sequence 100; the same CLI request returns 298 rows explicitly as `INSPECTION_ONLY`.
 - WebSocket continuity and connection IDs are authorized through one-use lifecycle transitions. Market data must match the active pair; reconnect creates a fresh pair and must record `RECONNECTED` before data resumes. HTTPS discovery is fixed to `continuity-000` / `https-public`. Rehashed sequence and continuity mutations are rejected.
 - R1 grouped-book semantics remain unchanged: explicit list-valued `bids` and `asks` are required, and explicit empty lists are valid. Dataset materialization binds `ov1.raw_record_sequence_causal_position.v1`; serialized raw/normalized schema versions are unchanged.
-- The historical R1 pilot remains unchanged and passes current raw/normalized validation and deterministic replay. Its 39 equal adjacent availability timestamps no longer invalidate causal use; a new identity was computed under the sequence contract, while the historical materialization file and identity remain preserved.
-- The new 20-second public-only pilot completed in 20.516 seconds: 314 raw records, 303 market messages, 11 lifecycle events, and 312 normalized records across two BTC options and the BTC USDC perpetual. It sealed, validated, replayed twice deterministically, passed a midpoint causal-cutoff proof, and materialized dataset `sha256:27e9a367a1faed3bec0f101f0f713ff6c31c779e2d54adc923a8ff016ef226e6`.
-- Full verification passed: 177 pytest tests, 143 unittest tests, Ruff check/format, mypy (72 source files), pip check, preflight, 11 tracked Draft 2020-12 schemas, 3 generated market schemas, and 13 deterministic YAML loads. The receipt records exact commands and outputs.
-- Implementation commit: `f44f2d7e5fe0a3bc9043385880ea240945b0d313`. Evidence/status commit and final HEAD are recorded in the R2 completion result.
+- Both preserved pilots passed raw, normalized, generated market schema, and deterministic replay validation without modification: R2 pilot 314 raw / 303 market / 11 lifecycle / 312 normalized; R1 pilot 386 raw / 373 market / 13 lifecycle / 384 normalized. No new public pilot was run.
+- Full verification passed: 181 pytest tests, 143 unittest tests, Ruff check/format, mypy (72 source files), pip check, preflight, 11 tracked Draft 2020-12 schemas, 3 generated market schemas, and 13 deterministic YAML loads. Continuity, equal/backward UTC, book, dataset materialization, and offline determinism regressions pass.
+- Implementation commit: `e25a018` (`fix(data): require replay-minted authoritative causal cursor`). Evidence/status commit and final HEAD are recorded in the R3 receipt.
 - Live stays off, owner live authorization remains absent, `DERIBIT_ENV=test`, private execution remains unimplemented, and no credentials, private calls, account mutations, orders, or paper/shadow/live authority were used or added.
+
+## OV1-000D R2 implementation handoff (historical)
 
 ## OV1-000D R1 repair handoff (historical)
 

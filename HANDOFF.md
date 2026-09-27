@@ -2,11 +2,20 @@
 
 ## Task / verdict
 
-OV1-000D R2 implementation verification: PASS, awaiting final independent audit. Exact status: `OV1-000D_R2_REPAIR_COMPLETE_AWAITING_FINAL_INDEPENDENT_AUDIT`. This is not an independent audit or gate closure. The R2 receipt is `evidence/OV1-000D/OV1-000D-R2_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
+OV1-000D R3 implementation verification: PASS, awaiting final repeat independent audit. Exact status: `OV1-000D_R3_REPAIR_COMPLETE_AWAITING_FINAL_REPEAT_AUDIT`. This is not independent closure. The R3 receipt is `evidence/OV1-000D/OV1-000D-R3_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
 
-Next bounded task after implementation verification: `OV1-000D-INDEPENDENT-AUDIT-FINAL`, a narrow read-only closure audit. Do not enable live trading, use private endpoints, place orders, or begin OV1-000E.
+Next bounded task after implementation verification: `OV1-000D-INDEPENDENT-AUDIT-FINAL-REPEAT`, a narrow read-only closure audit. Do not enable live trading, use private endpoints, place orders, or begin OV1-000E.
 
-## OV1-000D R2 repair handoff
+## OV1-000D R3 repair handoff
+
+- `DecisionCausalCutoff` and free-standing `records_available_at` were removed as authority sources. `VerifiedReplaySession.from_directory()` admits only sealed, verified raw sessions with deterministic normalized replay; the verified source identity binds the capture manifest, raw artifacts, normalized bytes, and causal contract.
+- Authority advances only through no-argument `step()`, which consumes one raw arrival record. Position zero raises `NO_MARKET_DATA_YET`. `authoritative_view()` accepts no sequence/time argument and issues an immutable exact-prefix snapshot bound to its replay instance; old snapshots retain their original sequence and content.
+- `inspect_through()` and CLI replay are `INSPECTION_ONLY`. CLI decision time is metadata and is never used as a causal filter. Inspection cannot be validated as an authoritative view or used as strategy/promotion evidence.
+- The exact R2 pilot exploit was reproduced pre-change (298 records through raw sequence 300 despite every row occurring after asserted time 2000-01-01). After R3, replay stopped at 100 cannot issue beyond 100; the corresponding CLI result is explicitly `INSPECTION_ONLY`. Successful authoritative bypasses: zero.
+- Verification: 181 pytest, 143 unittest, Ruff check/format, mypy (72 source files), pip check, preflight, 11 tracked Draft 2020-12 schemas, 3 generated market schemas, 13 deterministic YAML files, both preserved pilot validations/replays, runtime safety, and manifest are recorded in the R3 receipt.
+- Implementation commit: `e25a018`. No new pilot was run. Live remains OFF, private execution remains unimplemented, and no credentials, private API calls, account mutations, orders, or paper/shadow/live authority were used or added. This handoff does not claim independent gate closure.
+
+## OV1-000D R2 repair handoff (historical)
 
 - The causal ordering authority is the writer-assigned one-based raw `record_sequence`, validated as complete, unique, strictly increasing, and session-bound. Observed local UTC clocks may be equal or regress and remain byte-for-byte unchanged.
 - `CausalPosition` binds capture session, continuity, connection, arrival sequence, and observed availability UTC. `DecisionCausalCutoff` binds session, decision UTC metadata, and the maximum observed arrival sequence. `records_available_at` requires the typed cutoff, validates complete raw context and normalized lineage, and filters only by its sequence. Time-only replay fails closed.
