@@ -1059,28 +1059,30 @@ class TrialLedger:
         ledger_id: str | None = None,
         artifact_root: str | Path | None = None,
     ) -> None:
+        if hasattr(self, "execution_trust_domain"):
+            raise RuntimeError("a TrialLedger trust context cannot be reinitialized")
         config = load_research_config()
         provider = trusted_provider_for_config(config.external_anchor_provider)
         identity = ProjectRepositoryIdentity.discover_ov1()
-        self._initialize(
-            path,
-            ledger_id=ledger_id,
-            artifact_root=artifact_root,
-            repository_identity=identity,
-            execution_trust_domain=ExecutionTrustDomain.PRODUCTION,
-            anchor_provider=provider,
+        self._initialize_storage(path, ledger_id=ledger_id, artifact_root=artifact_root)
+        object.__setattr__(self, "repository_identity", identity)
+        object.__setattr__(self, "execution_trust_domain", ExecutionTrustDomain.PRODUCTION)
+        object.__setattr__(
+            self,
+            "anchor_trust_domain",
+            AnchorTrustDomain.NONE if provider is None else AnchorTrustDomain.PRODUCTION_TRUSTED,
         )
+        object.__setattr__(self, "_anchor_provider", provider)
 
-    def _initialize(
+    def _initialize_storage(
         self,
         path: str | Path,
         *,
         ledger_id: str | None,
         artifact_root: str | Path | None,
-        repository_identity: ProjectRepositoryIdentity,
-        execution_trust_domain: ExecutionTrustDomain,
-        anchor_provider: ExternalAnchorProvider | None,
     ) -> None:
+        if hasattr(self, "execution_trust_domain"):
+            raise RuntimeError("a TrialLedger trust context cannot be reinitialized")
         object.__setattr__(self, "path", Path(path))
         absolute_path = Path(path).resolve()
         object.__setattr__(
@@ -1094,19 +1096,6 @@ class TrialLedger:
             "artifact_root",
             Path(artifact_root).resolve() if artifact_root else absolute_path.parent,
         )
-        object.__setattr__(self, "repository_identity", repository_identity)
-        object.__setattr__(self, "execution_trust_domain", execution_trust_domain)
-        object.__setattr__(
-            self,
-            "anchor_trust_domain",
-            AnchorTrustDomain.SYNTHETIC_TEST_ONLY
-            if execution_trust_domain == ExecutionTrustDomain.SYNTHETIC_TEST_ONLY
-            and anchor_provider is not None
-            else AnchorTrustDomain.NONE
-            if anchor_provider is None
-            else AnchorTrustDomain.PRODUCTION_TRUSTED,
-        )
-        object.__setattr__(self, "_anchor_provider", anchor_provider)
 
     @classmethod
     def for_synthetic_test(
@@ -1115,18 +1104,30 @@ class TrialLedger:
         *,
         artifact_root: str | Path | None = None,
         ledger_id: str | None = None,
+        synthetic_repository_root: str | Path | None = None,
         anchor_provider: ExternalAnchorProvider | None = None,
     ) -> TrialLedger:
         """Explicitly synthetic-only injection path; can never confer production trust."""
         ledger = object.__new__(cls)
-        ledger._initialize(
-            path,
-            ledger_id=ledger_id,
-            artifact_root=artifact_root,
-            repository_identity=ProjectRepositoryIdentity.discover_ov1(),
-            execution_trust_domain=ExecutionTrustDomain.SYNTHETIC_TEST_ONLY,
-            anchor_provider=anchor_provider,
+        root = (
+            Path(synthetic_repository_root).resolve()
+            if synthetic_repository_root is not None
+            else ProjectRepositoryIdentity.discover_ov1().root
         )
+        identity = ProjectRepositoryIdentity.for_synthetic_test(root)
+        ledger._initialize_storage(path, ledger_id=ledger_id, artifact_root=artifact_root)
+        object.__setattr__(ledger, "repository_identity", identity)
+        object.__setattr__(
+            ledger, "execution_trust_domain", ExecutionTrustDomain.SYNTHETIC_TEST_ONLY
+        )
+        object.__setattr__(
+            ledger,
+            "anchor_trust_domain",
+            AnchorTrustDomain.SYNTHETIC_TEST_ONLY
+            if anchor_provider is not None
+            else AnchorTrustDomain.NONE,
+        )
+        object.__setattr__(ledger, "_anchor_provider", anchor_provider)
         return ledger
 
     @property

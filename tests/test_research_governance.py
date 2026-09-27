@@ -1664,6 +1664,69 @@ class ResearchGovernanceTests(unittest.TestCase):
         self.assertTrue(git_commit_exists(foreign, test_identity))
         self.assertFalse(git_commit_exists(foreign, identity))
 
+        provider = SyntheticTestWitness()
+        provider._provider_id = "PRODUCTION_TRUSTED"
+        synthetic_ledger = TrialLedger.for_synthetic_test(
+            self.temp_path / "foreign-synthetic-ledger.jsonl",
+            synthetic_repository_root=unrelated,
+            anchor_provider=provider,
+        )
+        synthetic_state = synthetic_ledger.replay()
+        synthetic_anchor = synthetic_ledger.request_external_anchor(synthetic_state, when(2))
+        self.assertEqual(
+            synthetic_ledger.execution_trust_domain, ExecutionTrustDomain.SYNTHETIC_TEST_ONLY
+        )
+        self.assertEqual(
+            synthetic_ledger.anchor_trust_domain, AnchorTrustDomain.SYNTHETIC_TEST_ONLY
+        )
+        self.assertEqual(synthetic_ledger.repository_identity.project_id, "SYNTHETIC_TEST_ONLY")
+        self.assertFalse(synthetic_ledger.repository_identity.is_canonical_ov1)
+        self.assertTrue(git_commit_exists(foreign, synthetic_ledger.repository_identity))
+        self.assertFalse(git_commit_exists(outer, synthetic_ledger.repository_identity))
+        self.assertFalse(git_commit_exists(foreign, identity))
+        self.assertIsNotNone(synthetic_anchor)
+        assert synthetic_anchor is not None
+        self.assertEqual(synthetic_anchor.provider_id, "PRODUCTION_TRUSTED")
+        self.assertTrue(
+            synthetic_ledger.verify_external_anchor(
+                synthetic_anchor, synthetic_state, require_current=True
+            )
+        )
+        with self.assertRaisesRegex(RuntimeError, "cannot be reinitialized"):
+            TrialLedger.__init__(
+                synthetic_ledger, self.temp_path / "replacement-production-ledger.jsonl"
+            )
+
+    def test_removed_initializer_rejects_audit_003_trust_injection(self) -> None:
+        provider = SyntheticTestWitness()
+        outer_identity = ProjectRepositoryIdentity.for_synthetic_test(ROOT.parent)
+        outer_commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        production = TrialLedger(self.temp_path / "production-no-injection.jsonl")
+
+        with self.assertRaises(AttributeError):
+            production._initialize(  # type: ignore[attr-defined]
+                production.path,
+                ledger_id="audit-003-direct-initializer-repro",
+                artifact_root=ROOT.parent,
+                repository_identity=outer_identity,
+                execution_trust_domain=ExecutionTrustDomain.PRODUCTION,
+                anchor_provider=provider,
+            )
+
+        self.assertEqual(production.execution_trust_domain, ExecutionTrustDomain.PRODUCTION)
+        self.assertEqual(production.anchor_trust_domain, AnchorTrustDomain.NONE)
+        self.assertTrue(production.repository_identity.is_canonical_ov1)
+        self.assertFalse(git_commit_exists(outer_commit, production.repository_identity))
+        self.assertIsNone(production.request_external_anchor(production.replay(), when(2)))
+        with self.assertRaisesRegex(RuntimeError, "cannot be reinitialized"):
+            TrialLedger.__init__(production, self.ledger_path)
+
     def test_synthetic_anchor_currentness_and_strict_witness_json(self) -> None:
         witness_path = self.temp_path / "witness.json"
         witness = FileBackedSyntheticTestWitness(witness_path)
@@ -1939,11 +2002,20 @@ class ResearchGovernanceTests(unittest.TestCase):
                     patch("ov1.research.cli.load_research_config", return_value=config),
                     redirect_stdout(output),
                 ):
-                    args = Namespace(research_cmd=command, config=None, family=None)
+                    args = Namespace(
+                        research_cmd=command,
+                        config=None,
+                        family=None,
+                        anchor_provider=SyntheticTestWitness(),
+                    )
                     self.assertEqual(run_research_command(args), 0)
                 payload = json.loads(output.getvalue())
                 if command != "summary":
                     self.assertEqual(payload["result"], "PASS_EMPTY")
+                if command == "verify-ledger":
+                    self.assertEqual(
+                        payload["external_anchor_status"], "NO_EXTERNAL_ANCHOR_CONFIGURED"
+                    )
                 self.assertEqual(
                     payload.get("verification_status", payload.get("ledger_integrity")),
                     "NO_LEDGER_HISTORY_TO_VERIFY",
