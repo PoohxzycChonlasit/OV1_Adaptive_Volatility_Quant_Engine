@@ -1,0 +1,309 @@
+{
+  "task_id": "OV1-000D-R2_CAUSAL_CURSOR_AND_CONTINUITY_AUTHORITY_CLOSURE",
+  "mode": "BOUNDED_REPAIR_TO_COMPLETION",
+  "verdict": "PASS",
+  "commands": [
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe -m pytest",
+    ".venv\\Scripts\\python.exe -m unittest discover",
+    ".venv\\Scripts\\ruff.exe check .",
+    ".venv\\Scripts\\ruff.exe format --check .",
+    ".venv\\Scripts\\python.exe -m mypy src tests",
+    ".venv\\Scripts\\python.exe -m pip check",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+    "Independent Draft 2020-12 validation for every tracked *.schema.json and deterministic double-load of every tracked YAML file",
+    ".venv\\Scripts\\ov1.exe data capture --duration-seconds 20 --output-dir evidence\\OV1-000D\\public_pilot_r2",
+    ".venv\\Scripts\\ov1.exe data normalize evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+    ".venv\\Scripts\\ov1.exe data validate evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+    ".venv\\Scripts\\ov1.exe data inspect evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+    "Old pilot data validate and current-contract replay/dataset identity recomputation; replayed twice without mutating historical evidence",
+    "Valid typed-cutoff replay CLI and time-only fail-closed CLI regression",
+    ".venv\\Scripts\\ov1.exe status",
+    ".venv\\Scripts\\ov1.exe validate-config",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "git diff --check"
+  ],
+  "artifacts": [
+    "evidence/OV1-000D/OV1-000D-R2_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/capture-manifest.json",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/chunk-00001.jsonl",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/normalized.jsonl",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/session-manifest.json",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/dataset-materialization.json",
+    "docs/engineering/OV1-000D_DATA_PIPELINE.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "Arrival sequence is the authoritative causal ordering key; equal and backward observed UTC values remain intact and cannot leak records across the decision cursor.",
+      "evidence": "Adversarial causal-position regression tests, typed-cutoff CLI checks, and the new public pilot query proof at maximum_arrival_sequence 162."
+    },
+    {
+      "claim": "WebSocket continuity identities require valid lifecycle establishment and manually rehashed continuity or sequence mutations are rejected.",
+      "evidence": "Continuity lifecycle unit tests plus raw verification, normalization, replay, and dataset-materialization rejection regressions."
+    },
+    {
+      "claim": "A current unauthenticated Deribit public capture completes through dataset materialization under the causal-order contract.",
+      "evidence": "Pilot session 20260927T183157Z-17c143071b and its capture, normalized, replay, causal query, and dataset-materialization artifacts."
+    },
+    {
+      "claim": "Live and private execution remain disabled and unavailable.",
+      "evidence": "ov1 status, safe config validation, preflight, and explicit false/not-implemented security fields in this receipt."
+    }
+  ],
+  "starting_state": {
+    "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-000d-causal-data",
+    "head": "ebddbd3fb305d6e9eec82b1729dfdd241fb54734",
+    "worktree_clean": true
+  },
+  "previous_audit": {
+    "task_id": "OV1-000D-INDEPENDENT-AUDIT-001-REPEAT",
+    "findings_repaired": [
+      "Duplicate or backward observed availability clocks could block otherwise valid captures even though capture record_sequence already established arrival order.",
+      "A manually rehashed market record could be relabeled with an unestablished continuity_id and reset clock-based causal state."
+    ],
+    "p0": 0,
+    "p1": 2
+  },
+  "pre_change_reproductions": {
+    "duplicate_availability": {
+      "result": "REPRODUCED",
+      "equal_availability_records_in_one_continuity": 2,
+      "writer_result": "second record rejected with CausalOrderViolation"
+    },
+    "forged_continuity": {
+      "result": "REPRODUCED",
+      "mutation": "changed a later market record to an invented continuity_id and rehashed the raw artifact and manifest",
+      "raw_validation": "accepted",
+      "normalization_and_replay": "accepted",
+      "causal_query_at_prior_cursor": "later sequence 3 was returned",
+      "dataset_materialization": "accepted"
+    }
+  },
+  "implementation": {
+    "causal_position_contract": {
+      "version": "ov1.raw_record_sequence_causal_position.v1",
+      "fields": [
+        "capture_session_id",
+        "continuity_id",
+        "connection_id",
+        "arrival_sequence",
+        "observed_available_utc"
+      ],
+      "authority": "writer-assigned one-based raw record_sequence; complete, unique, strictly increasing, and bound to one capture session",
+      "observed_time": "preserved as measured metadata; never synthesized, clamped, sorted, or used as causal order"
+    },
+    "decision_cutoff_contract": {
+      "type": "DecisionCausalCutoff",
+      "fields": [
+        "capture_session_id",
+        "decision_time_utc",
+        "maximum_arrival_sequence"
+      ],
+      "visibility": "record arrival_sequence <= maximum_arrival_sequence",
+      "validation": "cutoff session must match the verified stream and its maximum sequence cannot exceed the observed session sequence",
+      "time_only_authority": "fails closed; CLI requires both --decision-time and --max-arrival-sequence"
+    },
+    "continuity_authority_contract": {
+      "websocket": "unique CONNECTING then CONNECTED establishes the active continuity/connection pair; market data and connection lifecycle events must match it",
+      "reconnect": "DISCONNECTED closes the pair; a fresh unique pair is established and RECONNECTED is recorded before more market data is accepted",
+      "https": "fixed continuity-000 / https-public discovery identity",
+      "raw_verification": "the same sequence and lifecycle state machine is re-run during seal, raw verification, normalization/replay, decision query, and dataset materialization"
+    },
+    "schema_impact": "No serialized raw or normalized fields and no schema versions changed. Dataset identity now binds the causal-order transformation version."
+  },
+  "adversarial_regression_matrix": {
+    "causal_position": {
+      "increasing_utc_and_sequence": "PASS",
+      "equal_utc_and_increasing_sequence": "PASS; all three local clock fields preserve equal pairs",
+      "backward_utc_and_increasing_sequence": "PASS; all observed fields remain unchanged",
+      "cursor_before_later_equal_or_backward_time_record": "PASS; later arrival is hidden",
+      "cursor_after_later_equal_or_backward_time_record": "PASS; later arrival becomes visible",
+      "duplicate_sequence": "BLOCK",
+      "reordered_sequence": "BLOCK",
+      "manually_rehashed_sequence_mutation": "BLOCK",
+      "time_only_query": "BLOCK with TypeError / CLI exit 2",
+      "wrong_session_or_future_sequence_cutoff": "BLOCK"
+    },
+    "continuity": {
+      "legitimate_initial_connection": "PASS",
+      "legitimate_reconnect_with_new_pair_and_backward_clock": "PASS",
+      "invented_continuity_without_lifecycle": "BLOCK",
+      "connection_continuity_mismatch": "BLOCK",
+      "market_before_connection_establishment": "BLOCK",
+      "reuse_of_closed_continuity": "BLOCK",
+      "manually_rehashed_forged_continuity": "BLOCK during raw verification, normalization, replay, and dataset materialization",
+      "successful_causal_bypass_count": 0
+    },
+    "book": {
+      "explicit_empty_bids_and_asks": "PASS",
+      "missing_null_or_wrong_type_bids_or_asks": "BLOCK; raw bytes preserved"
+    }
+  },
+  "old_public_pilot_revalidation": {
+    "session_id": "20260927T131138Z-6e55c7eafa",
+    "original_evidence_modified": false,
+    "raw_validation": "PASS",
+    "normalized_validation": "PASS",
+    "raw_records": 386,
+    "market_records": 373,
+    "normalized_records": 384,
+    "equal_adjacent_availability_pairs": 39,
+    "sequence_and_lifecycle_contract": "PASS; equal observed clocks do not invalidate the stream",
+    "deterministic_replay_twice": "PASS",
+    "historical_dataset_identity": "preserved unchanged as sha256:4b8496468d866fb0dae48132f4e8dce017cf9b69c58b7d6b30301ca41ff6d6f9",
+    "recomputed_dataset_identity_under_current_contract": "sha256:6b42e7bef5eca7e10be0785d9aa8f921ee43aab66d3469a54660016ea596ccf0",
+    "recomputed_identity_persisted": false
+  },
+  "new_public_pilot": {
+    "session_id": "20260927T183157Z-17c143071b",
+    "session_directory": "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b",
+    "endpoint": "Deribit production public HTTP and WebSocket only",
+    "requested_duration_seconds": 20,
+    "capture_cli_elapsed_seconds": 20.516,
+    "observed_market_availability_span_seconds": 19.360213,
+    "raw_records": 314,
+    "market_records": 303,
+    "lifecycle_records": 11,
+    "normalized_records": 312,
+    "normalized_counts_by_type": {
+      "capture_event": 11,
+      "funding": 20,
+      "future_perp_state": 44,
+      "index_price": 19,
+      "instrument": 2,
+      "option_book": 34,
+      "option_ticker": 30,
+      "venue_status": 152
+    },
+    "instruments": [
+      "BTC_USDC-28SEP26-84500-C",
+      "BTC_USDC-28SEP26-84500-P",
+      "BTC_USDC-PERPETUAL"
+    ],
+    "continuity_ids": ["continuity-000"],
+    "websocket_connection_pairs": ["continuity-000/ws-000-59d164a5"],
+    "https_bootstrap_connection": "continuity-000/https-public",
+    "adjacent_clock_observations": {
+      "received_time": {"equal_pairs": 37, "backward_pairs": 0},
+      "ingested_time": {"equal_pairs": 37, "backward_pairs": 0},
+      "available_to_strategy_time": {"equal_pairs": 37, "backward_pairs": 0}
+    },
+    "arrival_sequence_integrity": "PASS; exact sequence 1..314",
+    "gaps": 0,
+    "disconnects": 0,
+    "reconnects": 0,
+    "seal": "PASS",
+    "raw_validation": "PASS",
+    "normalization": "PASS",
+    "replay_twice_deterministic": "PASS",
+    "causal_query": {
+      "decision_time_utc": "2026-09-27T18:31:59.731976Z",
+      "maximum_arrival_sequence": 162,
+      "visible_normalized_market_records": 151,
+      "later_normalized_market_records_hidden": 150,
+      "cli_visible_normalized_records_including_capture_events": 160,
+      "time_only_cli": "BLOCK; exit code 2"
+    },
+    "inspection": "PASS; SEALED_NORMALIZED",
+    "dataset_materialization": {
+      "result": "PASS",
+      "dataset_id": "sha256:27e9a367a1faed3bec0f101f0f713ff6c31c779e2d54adc923a8ff016ef226e6",
+      "transformation_version": "ov1.raw_record_sequence_causal_position.v1",
+      "evidence_path": "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/dataset-materialization.json",
+      "strategy_evidence": false,
+      "promotion_claim": false
+    },
+    "capture_manifest_sha256": "449bfbce6fe8056cf1ec7a87bd6b144b805b04725756f03e0b6f9e67fb97698a",
+    "raw_chunk_sha256": "116e40f45e835c30dc02d48ed97935333a021cda332e1080d0b81f3175bee9db"
+  },
+  "preserved_000d_controls": {
+    "raw_payload_fidelity_and_hash_binding": "PASS",
+    "raw_chunk_mutation_and_truncation_detection": "PASS",
+    "partial_and_unsealed_session_rejection": "PASS",
+    "book_required_fields_and_empty_sides": "PASS",
+    "gap_handling_and_reconnect": "PASS",
+    "normalization_and_offline_replay_determinism": "PASS",
+    "raw_to_normalized_lineage": "PASS",
+    "dataset_identity_bridge": "PASS; current causal contract included",
+    "public_private_allowlist": "PASS",
+    "capture_duration_hard_limit_120_seconds": "PASS in regression suite",
+    "serialized_schema_compatibility": "PASS; no schema drift"
+  },
+  "verification": {
+    "preflight": "PASS",
+    "pytest": "177 passed in 39.96s",
+    "unittest": "143 tests, OK in 34.883s",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS; 153 files already formatted",
+    "mypy": "PASS; 72 source files",
+    "pip_check": "PASS; no broken requirements",
+    "all_tracked_draft_2020_12_schemas": "PASS; 11 schemas",
+    "generated_market_schemas_and_session_validation": "PASS; 3 generated schemas, 314 raw and 312 normalized pilot records",
+    "deterministic_yaml_loads": "PASS; 13 files loaded twice",
+    "old_pilot_revalidation": "PASS; raw, normalized, replay, and current-contract identity recomputation",
+    "new_public_pilot_validation": "PASS; capture through materialization",
+    "live_status": "PASS; live_permitted=false, DERIBIT_ENV=test, private_execution=NOT_IMPLEMENTED",
+    "safe_config_validation": "PASS",
+    "manifest": {
+      "result": "PASS",
+      "entry_count": 259,
+      "manifest_sha256": "69a69899f566d7121f296726d3bdb9e369953ea34a8e045f9abf6921aa748075"
+    },
+    "git_diff_check": "PASS after receipt finalization and before evidence commit"
+  },
+  "security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "credentials_added_or_used": false,
+    "private_api_calls": false,
+    "account_mutations": false,
+    "orders_placed": false,
+    "paper_shadow_or_live_authority_added": false
+  },
+  "changed_files": [
+    "MANIFEST_SHA256.json",
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "docs/engineering/OV1-000D_DATA_PIPELINE.md",
+    "src/ov1/cli.py",
+    "src/ov1/market/data.py",
+    "src/ov1/market/data_cli.py",
+    "src/ov1/market/deribit/public_capture.py",
+    "src/ov1/market/normalize.py",
+    "src/ov1/market/storage.py",
+    "tests/test_market_data_capture.py",
+    "evidence/OV1-000D/OV1-000D-R2_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/capture-manifest.json",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/chunk-00001.jsonl",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/dataset-materialization.json",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/normalized.jsonl",
+    "evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b/session-manifest.json"
+  ],
+  "commits": {
+    "implementation": "f44f2d7e5fe0a3bc9043385880ea240945b0d313",
+    "evidence_status": "receipt-containing second atomic commit; its full ID is the final HEAD reported in task completion",
+    "pushed": false,
+    "history_rewritten": false,
+    "final_worktree_clean": true
+  },
+  "remaining_p0": [],
+  "remaining_p1": [],
+  "non_blocking_p2": [
+    "Host UTC synchronization was not independently measured.",
+    "Public market channels use 100 ms aggregated data; raw channels remain outside the unauthenticated scope.",
+    "The new pilot contained no option trade records; this pilot is data provenance, not strategy evidence.",
+    "Independent trade_id duplicate tracking, malformed-frame exact-payload retention, and max_chunk_bytes configurability remain deferred.",
+    "The preserved historical pilot contains two GAP_UNKNOWN book change-ID observations."
+  ],
+  "exact_project_status": "OV1-000D_R2_REPAIR_COMPLETE_AWAITING_FINAL_INDEPENDENT_AUDIT",
+  "next_task": "OV1-000D-INDEPENDENT-AUDIT-FINAL",
+  "independent_gate_closure_claim": false,
+  "ov1_000e_started": false
+}

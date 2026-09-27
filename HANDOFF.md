@@ -2,11 +2,22 @@
 
 ## Task / verdict
 
-OV1-000D R1 implementation verification: PASS, with zero remaining P0/P1 repairs. This is not an independent audit or gate closure. Exact status: `OV1-000D_R1_REPAIR_COMPLETE_AWAITING_REPEAT_INDEPENDENT_AUDIT_001`. The receipt is `evidence/OV1-000D/OV1-000D-R1_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
+OV1-000D R2 implementation verification: PASS, awaiting final independent audit. Exact status: `OV1-000D_R2_REPAIR_COMPLETE_AWAITING_FINAL_INDEPENDENT_AUDIT`. This is not an independent audit or gate closure. The R2 receipt is `evidence/OV1-000D/OV1-000D-R2_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
 
-Next bounded task: `OV1-000D-INDEPENDENT-AUDIT-001-REPEAT`, a narrow read-only closure audit. Do not enable live trading, use private endpoints, place orders, or begin OV1-000E.
+Next bounded task after implementation verification: `OV1-000D-INDEPENDENT-AUDIT-FINAL`, a narrow read-only closure audit. Do not enable live trading, use private endpoints, place orders, or begin OV1-000E.
 
-## OV1-000D R1 repair handoff
+## OV1-000D R2 repair handoff
+
+- The causal ordering authority is the writer-assigned one-based raw `record_sequence`, validated as complete, unique, strictly increasing, and session-bound. Observed local UTC clocks may be equal or regress and remain byte-for-byte unchanged.
+- `CausalPosition` binds capture session, continuity, connection, arrival sequence, and observed availability UTC. `DecisionCausalCutoff` binds session, decision UTC metadata, and the maximum observed arrival sequence. `records_available_at` requires the typed cutoff, validates complete raw context and normalized lineage, and filters only by its sequence. Time-only replay fails closed.
+- WebSocket market data must follow a unique `CONNECTING` → `CONNECTED` pair and match that active pair. A disconnect closes the pair; a fresh reconnect establishes a new pair and records `RECONNECTED` before further market messages. Raw validation rejects rehashed invented continuity and altered sequence.
+- Public HTTPS requests and responses use the fixed `continuity-000` / `https-public` pair. Dataset materialization binds the causal-order transformation version without changing serialized raw or normalized schemas. R1 grouped-book behavior remains intact.
+- R2 tests, full verification, the bounded public-only Deribit pilot, historical R1 pilot disposition, and remaining limitations are in `evidence/OV1-000D/OV1-000D-R2_EVIDENCE_RECEIPT.json` after completion. Live remains OFF; no private API, credentials, account mutation, orders, or simulated authority were used.
+- The 20-second pilot (`20260927T183157Z-17c143071b`) contains 314 raw, 303 market, 11 lifecycle, and 312 normalized records; it passed validation, replay determinism, sequence-cutoff query, and dataset materialization. There were 37 adjacent equal values in each local clock field and no backward adjacent pairs. The midpoint cursor exposed 151 normalized market records and hid 150 later records.
+- Verification: 177 pytest, 143 unittest, Ruff check and format, mypy (72 source files), pip check, preflight, all 11 tracked Draft 2020-12 schemas, 3 generated schemas, and 13 deterministic YAML loads passed. The old pilot also passed current validation and replay without modifying its evidence.
+- Implementation commit: `f44f2d7e5fe0a3bc9043385880ea240945b0d313`. The evidence/status commit contains the receipt, pilot, and regenerated manifest. The final HEAD, manifest digest, and clean-worktree check are recorded in the completion result.
+
+## OV1-000D R1 repair handoff (historical)
 
 - R1 closed the two Audit-001 P1 implementation findings: strict cross-record causal clock ordering and explicit required grouped-book `bids`/`asks` list validation. The clock contract is scoped to market records in raw sequence order within one `(capture_session_id, continuity_id)`; it resets at a new continuity and never compares separate sessions.
 - Duplicate/backward `available_to_strategy_time` and backward receive/ingestion clocks raise typed `CausalOrderViolation`. The writer refuses to continue/seal; raw validation, normalization/replay, `records_available_at`, and dataset materialization recheck the complete raw stream. No timestamps are clamped or fabricated.
@@ -17,7 +28,7 @@ Next bounded task: `OV1-000D-INDEPENDENT-AUDIT-001-REPEAT`, a narrow read-only c
 - R1 code/tests/pipeline commit: `0234d87`. Evidence/status commit: this handoff and receipt are included in the final evidence commit; its full hash is the final task HEAD reported with the task result.
 - Deferred P2s remain: independent system clock/NTP measurement, 100 ms aggregated channels, no option trades in the pilot, independent `trade_id` duplicate tracking, malformed-frame exact-payload retention, and writer `max_chunk_bytes` configurability.
 
-Required next task: `OV1-000D-INDEPENDENT-AUDIT-001-REPEAT`. The gate remains open pending that audit; do not report `OV1-000D_VERIFIED_CLOSED`.
+At R1 close, the required next task was `OV1-000D-INDEPENDENT-AUDIT-001-REPEAT`. That handoff is superseded by R2; the gate remains open pending `OV1-000D-INDEPENDENT-AUDIT-FINAL`.
 
 ## OV1-000D original implementation handoff (historical)
 
@@ -95,8 +106,8 @@ Live trading remains OFF, owner live authorization is absent, and Deribit enviro
 
 ## Exact next bounded task
 
-`OV1-000D-INDEPENDENT-AUDIT-001-REPEAT`
+`OV1-000D-INDEPENDENT-AUDIT-FINAL`
 
 ## Required independent review
 
-OV1-000B and OV1-000C are closed by their owner-supplied independent audit results. OV1-000D R1 repair is awaiting repeat independent Audit 001; do not report `OV1-000D_VERIFIED_CLOSED` until that review passes.
+OV1-000B and OV1-000C are closed by their owner-supplied independent audit results. OV1-000D R2 implementation verification is awaiting the final independent audit; do not report `OV1-000D_VERIFIED_CLOSED` or start OV1-000E until that review passes.

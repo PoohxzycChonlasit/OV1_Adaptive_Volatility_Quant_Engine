@@ -1,7 +1,7 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000D_R1_REPAIR_COMPLETE_AWAITING_REPEAT_INDEPENDENT_AUDIT_001`
-- **Last update:** 2026-09-27
+- **Status ID:** `OV1-000D_R2_REPAIR_COMPLETE_AWAITING_FINAL_INDEPENDENT_AUDIT`
+- **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
@@ -17,7 +17,7 @@
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
-| Causal historical data pipeline | R1 REPAIR COMPLETE — AWAITING REPEAT INDEPENDENT AUDIT 001 | `evidence/OV1-000D/OV1-000D-R1_EVIDENCE_RECEIPT.json` |
+| Causal historical data pipeline | R2 REPAIR COMPLETE — AWAITING FINAL INDEPENDENT AUDIT | `evidence/OV1-000D/OV1-000D-R2_EVIDENCE_RECEIPT.json` |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
@@ -32,12 +32,25 @@
 
 ## Current critical path
 
-1. `OV1-000D-INDEPENDENT-AUDIT-001-REPEAT` read-only gate verification.
+1. `OV1-000D-INDEPENDENT-AUDIT-FINAL` read-only gate verification.
 2. `OV1-000E` executable surface/Q + physical P baseline contract, only after 000D is independently closed.
 3. `OV1-000F` cost/fill/hedge simulation, only after its prerequisites are closed.
 4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
-## OV1-000D R1 repair complete — awaiting repeat independent audit 001
+## OV1-000D R2 repair complete — awaiting final independent audit
+
+- Exact status: `OV1-000D_R2_REPAIR_COMPLETE_AWAITING_FINAL_INDEPENDENT_AUDIT`. This is implementation verification, not independent closure. The next bounded task is `OV1-000D-INDEPENDENT-AUDIT-FINAL`; OV1-000E has not started.
+- R2 makes raw one-based `record_sequence` the session-bound causal arrival authority. `CausalPosition` binds session, continuity, connection, sequence, and observed availability UTC. Equal or backward UTC values are preserved and do not reorder or invalidate a valid session.
+- Authoritative `records_available_at` requires `DecisionCausalCutoff(session, decision_time_utc, maximum_arrival_sequence)`. The maximum sequence controls visibility; time-only replay fails closed. Raw verification, normalization, replay, and materialization recheck complete sequence and lineage evidence.
+- WebSocket continuity and connection IDs are authorized through one-use lifecycle transitions. Market data must match the active pair; reconnect creates a fresh pair and must record `RECONNECTED` before data resumes. HTTPS discovery is fixed to `continuity-000` / `https-public`. Rehashed sequence and continuity mutations are rejected.
+- R1 grouped-book semantics remain unchanged: explicit list-valued `bids` and `asks` are required, and explicit empty lists are valid. Dataset materialization binds `ov1.raw_record_sequence_causal_position.v1`; serialized raw/normalized schema versions are unchanged.
+- The historical R1 pilot remains unchanged and passes current raw/normalized validation and deterministic replay. Its 39 equal adjacent availability timestamps no longer invalidate causal use; a new identity was computed under the sequence contract, while the historical materialization file and identity remain preserved.
+- The new 20-second public-only pilot completed in 20.516 seconds: 314 raw records, 303 market messages, 11 lifecycle events, and 312 normalized records across two BTC options and the BTC USDC perpetual. It sealed, validated, replayed twice deterministically, passed a midpoint causal-cutoff proof, and materialized dataset `sha256:27e9a367a1faed3bec0f101f0f713ff6c31c779e2d54adc923a8ff016ef226e6`.
+- Full verification passed: 177 pytest tests, 143 unittest tests, Ruff check/format, mypy (72 source files), pip check, preflight, 11 tracked Draft 2020-12 schemas, 3 generated market schemas, and 13 deterministic YAML loads. The receipt records exact commands and outputs.
+- Implementation commit: `f44f2d7e5fe0a3bc9043385880ea240945b0d313`. Evidence/status commit and final HEAD are recorded in the R2 completion result.
+- Live stays off, owner live authorization remains absent, `DERIBIT_ENV=test`, private execution remains unimplemented, and no credentials, private calls, account mutations, orders, or paper/shadow/live authority were used or added.
+
+## OV1-000D R1 repair handoff (historical)
 
 - Exact status: `OV1-000D_R1_REPAIR_COMPLETE_AWAITING_REPEAT_INDEPENDENT_AUDIT_001`. OV1-000C remains closed; its closure-only commit `40f29724d19d6ef9f0d23123ba547a20f5039073` was fast-forwarded into `main`, and `task/ov1-000d-causal-data` was based on that commit.
 - Original 000D implementation commits remain `d4037c39c95f916b036c53723735c3a1cf931ab3` and `522a00d8af9bcd31f8800ef58736c72adf269831`. R1 code, tests, and pipeline contract are in commit `0234d87`; the separate evidence/status commit is the final task HEAD.

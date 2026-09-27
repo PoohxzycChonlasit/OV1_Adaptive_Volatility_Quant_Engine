@@ -1,0 +1,60 @@
+{
+  "artifact_type": "OV1_000C_MATERIALIZED_DATASET_IDENTITY",
+  "causal_order_contract": "ov1.raw_record_sequence_causal_position.v1",
+  "causal_query_proof": {
+    "decision_time_utc": "2026-09-27T18:31:59.731976Z",
+    "maximum_arrival_sequence": 162,
+    "normalized_market_records_after_cursor_hidden": 150,
+    "visible_normalized_market_records": 151
+  },
+  "data_class": "PUBLIC_READ_ONLY_MARKET_DATA",
+  "dataset_spec": {
+    "causal_timestamp_requirements": [
+      "available_to_strategy_time",
+      "exchange_time"
+    ],
+    "created_at_utc": "2026-09-27T18:34:44.204282Z",
+    "dataset_spec_id": "ov1-000d-real-public-pilot-r2-20260927T183157Z",
+    "instrument_selection_rule": "NEAREST_EXPIRY_NEAR_ATM_CALL_PUT_MAX_TWO",
+    "normalization_version_intent": "ov1.deribit_btc_usdc_normalizer.v1",
+    "notes": "",
+    "product_scope": "BTC_LINEAR_USDC_OPTIONS",
+    "raw_source_classes": [
+      "PUBLIC_READ_ONLY_MARKET_DATA"
+    ],
+    "split_intent": "UNASSIGNED_PILOT_ONLY",
+    "time_range": {
+      "end_utc": "2026-09-27T18:32:17.417880Z",
+      "start_utc": "2026-09-27T18:31:58.057667Z"
+    },
+    "venue": "DERIBIT",
+    "venue_product_scope": "DERIBIT_BTC_LINEAR_USDC_OPTIONS"
+  },
+  "materialized_dataset": {
+    "artifact_hashes": [
+      "116e40f45e835c30dc02d48ed97935333a021cda332e1080d0b81f3175bee9db",
+      "407fb42effee5f262f35292825bbcd53f9529744bc96f4571fa85511df3c7495",
+      "449bfbce6fe8056cf1ec7a87bd6b144b805b04725756f03e0b6f9e67fb97698a"
+    ],
+    "created_at_utc": "2026-09-27T18:34:44.204282Z",
+    "dataset_id": "sha256:27e9a367a1faed3bec0f101f0f713ff6c31c779e2d54adc923a8ff016ef226e6",
+    "dataset_spec_id": "ov1-000d-real-public-pilot-r2-20260927T183157Z",
+    "normalization_version": "ov1.deribit_btc_usdc_normalizer.v1",
+    "partition_ids": [
+      "chunk-00001"
+    ],
+    "schema_version": "ov1.normalized_market.v1",
+    "source_artifact_ids": [
+      "chunk-00001",
+      "normalized-records",
+      "session-manifest:20260927T183157Z-17c143071b"
+    ],
+    "time_range": {
+      "end_utc": "2026-09-27T18:32:17.417880Z",
+      "start_utc": "2026-09-27T18:31:58.057667Z"
+    },
+    "transformation_version": "ov1.raw_record_sequence_causal_position.v1"
+  },
+  "promotion_claim": false,
+  "strategy_evidence": false
+}
