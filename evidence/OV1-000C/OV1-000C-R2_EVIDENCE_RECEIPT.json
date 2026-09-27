@@ -1,0 +1,336 @@
+{
+  "adversarial_results": {
+    "arbitrary_provider": "PRODUCTION_BLOCKED_TEST_ONLY_SYNTHETIC",
+    "combined_blockers": [
+      "BASELINE_REGISTRY_UNAVAILABLE",
+      "CONFIG_HASH_UNVERIFIED",
+      "EXTERNAL_LEDGER_ANCHOR_REQUIRED",
+      "INVALID_TRIAL_STATE"
+    ],
+    "copied_synthetic_bytes_real_label": "BLOCKED_BY_DERIVED_PROVENANCE",
+    "duplicate_anchor_json": "REJECTED",
+    "outer_and_unrelated_git_repositories": "REJECTED",
+    "preserved_r1_direct_checks": {
+      "10_technical_failure_self_attestation": "BLOCKED_AS_EXPECTED",
+      "1_oos_scope_relabel_laundering": "BLOCKED_AS_EXPECTED",
+      "2_dataset_split_containment": "BLOCKED_AS_EXPECTED",
+      "3_global_clean_policy_precedence": "BLOCKED_AS_EXPECTED",
+      "4_baseline_registry_fail_closed": "BLOCKED_AS_EXPECTED",
+      "5_lineage_git_and_config": "BLOCKED_AS_EXPECTED",
+      "5a_unregistered_evidence": "BLOCKED_AS_EXPECTED",
+      "5b_fabricated_config": "BLOCKED_AS_EXPECTED",
+      "5c_nonexistent_commit": "BLOCKED_AS_EXPECTED",
+      "6_child_multiplicity_root_reset": "BLOCKED_AS_EXPECTED",
+      "7_stage_skip_and_missing_predecessor": "BLOCKED_AS_EXPECTED",
+      "8_forged_eligible_promotion_event": "BLOCKED_AS_EXPECTED",
+      "9_restored_local_prefix": "PROMOTION_BLOCKED_BY_NEWER_WITNESS_HEAD",
+      "p2_duplicate_json_key": "BLOCKED_AS_EXPECTED",
+      "p2_oos_trial_start_before_lock": "BLOCKED_AS_EXPECTED"
+    },
+    "product_alias_case_relabel": "BLOCKED",
+    "renamed_witness": "REMAINS_SYNTHETIC_TEST_ONLY",
+    "same_content_repackaged_dataset": "BLOCKED",
+    "same_hash_new_evidence_id_or_producer_real_label": "BLOCKED_BY_DERIVED_PROVENANCE",
+    "stale_anchor": "HISTORICALLY_AUTHENTIC_CURRENTLY_REJECTED",
+    "successful_bypass_count": 0,
+    "venue_case_relabel": "BLOCKED"
+  },
+  "anchor_trust": {
+    "arbitrary_provider_injection": "normal constructor rejects; explicit synthetic factory retains synthetic trust only",
+    "domains": [
+      "NONE",
+      "SYNTHETIC_TEST_ONLY",
+      "PRODUCTION_TRUSTED"
+    ],
+    "duplicate_json_keys": "strict parser rejects at all nesting levels",
+    "historical_receipt": "authenticity may remain true for the historical head",
+    "production_promotion": "blocked with EXTERNAL_LEDGER_ANCHOR_REQUIRED",
+    "production_provider_default": "NONE",
+    "renamed_synthetic_provider": "trust domain unchanged",
+    "stale_current_receipt": "cannot satisfy latest-head promotion currentness",
+    "trusted_production_registry": [
+      "NONE"
+    ]
+  },
+  "audit_002_p1_prechange_reproduction": {
+    "outer_repository_commit": "accepted when caller selected F:/quant as repo_root",
+    "provider_injection": "arbitrary provider produced an apparently verified anchor",
+    "renamed_witness_and_provenance": "same bytes relabeled real with renamed witness reached eligible promotion",
+    "reproduction_summary": {
+      "P1_OUTER_ROOT": true,
+      "P1_PROVIDER": true,
+      "P1_RENAMED_WITNESS_AND_PROVENANCE": true,
+      "P1_SCOPE": "RELOCKED"
+    },
+    "venue_product_scope": "equivalent representation relock succeeded"
+  },
+  "audit_reference": {
+    "bounded_adjacent_repairs": [
+      "anchor historical authenticity vs currentness",
+      "duplicate-key anchor JSON rejection"
+    ],
+    "repaired_findings": [
+      "canonical OOS scope relabel",
+      "untrusted anchor-provider injection",
+      "caller-selected Git repository root",
+      "synthetic provenance relabeling"
+    ],
+    "task_id": "OV1-000C-INDEPENDENT-AUDIT-002",
+    "verdict": "FAIL"
+  },
+  "canonical_market_scope": {
+    "accepted_aliases_are_explicit": true,
+    "product_family_id": "BTC_LINEAR_USDC_OPTIONS",
+    "selector_excluded_from_contamination_scope": true,
+    "unknown_ids_rejected": true,
+    "venue_id": "DERIBIT",
+    "whitespace_variant_policy": "unregistered whitespace/case variants reject instead of creating a new scope"
+  },
+  "changed_files": [
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "docs/research/OV1_RESEARCH_GOVERNANCE.md",
+    "evidence/OV1-000C/OV1-000C-R2_DIRECT_ADVERSARIAL_RESULTS.json",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/0cd351d3502d8e8630704da17d1a7232a1309bb0b85a3fb7a51200107596e622.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/1279e96c2d23c9cd3aec1df769947c06471a88e2b26dcdca892cc22dd52c9498.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/41380e16ca788db3803b7f42db6320248cd4097e1714f7cca7c6c13542858b53.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/5aa1862ca0aefda878c056d38c524f504d5c9d0ac90ec6eb8d352c38995fcd13.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/6fd937aece6f8bd2fd665306c2c2e50a6ee4a4c26a67048eca8514b4bea84c2f.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/800b1cfbfa81691e7216fb445a6184bcc7ae9a1caf1da9ac969d8498e18179c2.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/90f5e4fc337a81e750af28cde36d0b8892609be93cdfc6e12110eafde3696376.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/9d9dcf0f4707e7c4c506709956f52bd65f2bc6879c849496f49dd62c7f1211f0.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/a34d8419b47320549110aed9f10fc618d12d6576665dfe7af28b9b2f6a73b07c.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/b5e27f4bb81e6a9bd88d227ab552324def1dea56e791668e919d5fa02da3bcbe.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/ec28e220b03fb1d4fa4e7fc26be242b3d1c2f7c64554228091ebf267ea839a3b.txt",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/OV1-000C-R2_FINAL_SYNTHETIC_LIFECYCLE.json",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/OV1-000C-R2_SYNTHETIC_LIFECYCLE.json",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_FINAL_SYNTHETIC_GOVERNANCE.jsonl",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_FINAL_SYNTHETIC_GOVERNANCE.jsonl.head.json",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_FINAL_SYNTHETIC_TEST_ONLY_ANCHOR_RECEIPTS.json",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_SYNTHETIC_GOVERNANCE.jsonl",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_SYNTHETIC_GOVERNANCE.jsonl.head.json",
+    "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/SYNTHETIC_TEST_ONLY_ANCHOR_RECEIPTS.json",
+    "schemas/research_governance.schema.json",
+    "src/ov1/research/cli.py",
+    "src/ov1/research/config.py",
+    "src/ov1/research/git_lineage.py",
+    "src/ov1/research/governance.py",
+    "src/ov1/research/json_strict.py",
+    "src/ov1/research/models.py",
+    "src/ov1/research/trial_ledger.py",
+    "src/ov1/research/trust.py",
+    "tests/research_fixtures.py",
+    "tests/test_research_governance.py",
+    "tools/research/build_r1_synthetic_demo.py",
+    "tools/research/build_r2_synthetic_demo.py",
+    "tools/research/run_r1_direct_adversarial_checks.py",
+    "tools/research/run_r2_trust_boundary_adversarial_checks.py"
+  ],
+  "commits": {
+    "implementation_and_synthetic_evidence_commit": "a945c9adbb2285f1f2fef5433571d403f85b7234",
+    "push": false,
+    "receipt_follow_up": "this receipt is added in the immediately following evidence-only commit; see final HEAD recorded by task handoff"
+  },
+  "derived_evidence_provenance": {
+    "artifact_bytes": "re-read and hash-verified on registration and replay",
+    "authoritative_source": "ledger context and registered upstream producer lineage, replayed from events",
+    "classes": [
+      "SYNTHETIC_TEST",
+      "REAL_RESEARCH",
+      "UNKNOWN_UNVERIFIED"
+    ],
+    "legacy_synthetic_boolean": "not authoritative; contradiction with derived synthetic provenance rejects",
+    "production_without_registered_real_producer": "UNKNOWN_UNVERIFIED and not promotion-eligible",
+    "same_hash_new_id_path_or_producer": "cannot convert synthetic bytes to real provenance"
+  },
+  "do_not_start": "OV1-000D",
+  "exact_project_status": "OV1-000C_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003",
+  "independent_gate_closure_claimed": false,
+  "live_security": {
+    "DERIBIT_ENV": "test",
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "account_mutation": false,
+    "ambient_unrelated_credential_consumed_or_persisted": false,
+    "orders_placed": false,
+    "private_deribit_calls": false,
+    "production_anchor_network_calls": false,
+    "remote_telemetry": false,
+    "starter_environment_secrets_blank": true
+  },
+  "manifest": {
+    "entry_count": 236,
+    "path": "MANIFEST_SHA256.json",
+    "result": "PASS",
+    "sha256": "0aefc1bb45d7bc398b07ce7d1bf509721874f30acd1c0e83f5493fef691439e7"
+  },
+  "next_critical_path_task": "OV1-000C-INDEPENDENT-AUDIT-003",
+  "oos_contamination": {
+    "authority": "canonical venue + canonical product family + overlapping UTC interval; verified shared SOURCE_RAW_DATA content hashes are an additional signal",
+    "dataset_split_segment_plan_child_hypothesis_and_selector_repackaging": "cannot reset prior reveal",
+    "disjoint_later_period": "remains independently usable",
+    "exact_and_partial_overlap": "contaminated",
+    "unverified_declared_source_hashes": "excluded"
+  },
+  "prechange_design": {
+    "adjacent_p2": "preserved byte-sensitive YAML config hashing and documented it as fail-closed; no semantic canonicalization broadening",
+    "anchor_currentness": "historical receipt authenticity is separate from latest-head currentness; promotion requests require currentness",
+    "anchor_trust": "provider interface does not confer authority; production trusted registry contains NONE; synthetic injection is only through explicit synthetic-test factory",
+    "contamination_scope": "canonical venue ID plus canonical product-family ID; selector/display/IDs do not narrow the contamination boundary",
+    "content_hash_rule": "one verified content hash cannot cross derived provenance trust classes",
+    "evidence_provenance": "recomputed from immutable ledger execution context, dataset, producer trial, upstream evidence, and verified file bytes; default production provenance UNKNOWN_UNVERIFIED",
+    "product_family": "typed CanonicalProductFamily mapping the supported BTC Linear USDC Options aliases to BTC_LINEAR_USDC_OPTIONS",
+    "repository_identity": "discovered from the OV1 package root, project markers, and git rev-parse --show-toplevel; ordinary callers cannot pass a repo root",
+    "source_lineage": "sorted verified raw-source content SHA-256 values; artifact IDs and ordering are non-authoritative",
+    "synthetic_test_boundary": "immutable execution/anchor trust domains stay SYNTHETIC_TEST_ONLY regardless of provider display name",
+    "venue": "typed CanonicalVenue with explicit aliases mapping to DERIBIT; unsupported spelling rejected"
+  },
+  "project_repository_identity": {
+    "abbreviated_or_nonexistent_commit": "REJECTED",
+    "discovery_checks": [
+      "OV1 package root",
+      "pyproject.toml marker",
+      "AGENTS.md marker",
+      "research package marker",
+      "git rev-parse --show-toplevel equality"
+    ],
+    "identity_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "outer_F_quant_commit": "REJECTED",
+    "project_id": "OV1",
+    "repo_root_caller_injection": "removed from normal TrialLedger, service, and CLI paths",
+    "unrelated_temporary_repository_commit": "REJECTED in production OV1 context"
+  },
+  "severity": {
+    "P0": 0,
+    "P1": 0,
+    "non_blocking_P2": [
+      "config hash remains byte-sensitive to exact YAML bytes; documented and fail-closed"
+    ]
+  },
+  "source_artifact_lineage": {
+    "fingerprint": "SHA-256 over sorted unique verified raw-source content hashes",
+    "same_bytes_new_id_or_path": "same verified content lineage",
+    "unverified_hashes": "do not establish shared lineage",
+    "verification": "artifact must exist under artifact root and match its registered SHA-256 bytes"
+  },
+  "starting_state": {
+    "branch": "task/ov1-000c-research-governance",
+    "head": "27b4553de905e7f47249e3222db6fea1ef8bd7a9",
+    "local_venv_present": true,
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "worktree": "CLEAN"
+  },
+  "synthetic_lifecycle_replay": {
+    "final_r2_all_promotions_eligible_for_next_synthetic_research_gate": true,
+    "final_r2_promotions": 4,
+    "final_r2_trust_domains": [
+      "SYNTHETIC_TEST_ONLY",
+      "SYNTHETIC_TEST_ONLY"
+    ],
+    "live_or_paper_authority_created": false,
+    "new_final_r2": {
+      "anchored_promotion_count": 4,
+      "attempt_count": 5,
+      "classification": "SYNTHETIC_TEST_ONLY",
+      "derived_dataset_provenance": {
+        "REAL_RESEARCH": 0,
+        "SYNTHETIC_TEST": 1,
+        "UNKNOWN_UNVERIFIED": 0
+      },
+      "derived_evidence_provenance": {
+        "REAL_RESEARCH": 0,
+        "SYNTHETIC_TEST": 11,
+        "UNKNOWN_UNVERIFIED": 0
+      },
+      "derived_trial_provenance": {
+        "REAL_RESEARCH": 0,
+        "SYNTHETIC_TEST": 5,
+        "UNKNOWN_UNVERIFIED": 0
+      },
+      "event_count": 37,
+      "ledger_id": "ov1-local-2444c1ef255857cdd6e3fd8a",
+      "ledger_path": "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_FINAL_SYNTHETIC_GOVERNANCE.jsonl",
+      "verification_status": "LOCAL_INTEGRITY_VERIFIED"
+    },
+    "production_external_anchor_configured": false,
+    "r1_preserved": {
+      "anchored_promotion_count": 4,
+      "attempt_count": 5,
+      "comparison_basis": "No R1-named evidence path differs in Git between starting HEAD and implementation commit; working-tree CRLF normalization is ignored by Git.",
+      "direct_adversarial_receipt_unchanged_from_start": true,
+      "event_count": 37,
+      "ledger_path": "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/R1_SYNTHETIC_GOVERNANCE.jsonl",
+      "tracked_r1_evidence_path_count_at_start": 17,
+      "tracked_r1_evidence_paths_changed": [],
+      "verification_status": "LOCAL_INTEGRITY_VERIFIED"
+    },
+    "retained_prior_r2_replayed_under_final_code": {
+      "anchored_promotion_count": 4,
+      "attempt_count": 5,
+      "classification": "SYNTHETIC_TEST_ONLY",
+      "derived_dataset_provenance": null,
+      "derived_evidence_provenance": {
+        "REAL_RESEARCH": 0,
+        "SYNTHETIC_TEST": 11,
+        "UNKNOWN_UNVERIFIED": 0
+      },
+      "derived_trial_provenance": null,
+      "event_count": 37,
+      "ledger_id": "ov1-local-8dd219a1e82f4667107296c6",
+      "ledger_path": "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_SYNTHETIC_GOVERNANCE.jsonl",
+      "verification_status": "LOCAL_INTEGRITY_VERIFIED"
+    }
+  },
+  "task_id": "OV1-000C-R2_TRUST_BOUNDARY_CANONICAL_SCOPE_AND_PROVENANCE_CLOSURE",
+  "verdict": "PASS_IMPLEMENTATION_VERIFICATION_ONLY",
+  "verification": {
+    "focused_r2_regressions": {
+      "result": "PASS",
+      "tests": 8
+    },
+    "git_diff_check": "PASS",
+    "json_schemas": {
+      "count": 6,
+      "dialect": "Draft 2020-12",
+      "result": "PASS"
+    },
+    "manifest": {
+      "entry_count": 236,
+      "hash_mismatches": 0,
+      "missing_entries": 0,
+      "result": "PASS",
+      "sha256": "0aefc1bb45d7bc398b07ce7d1bf509721874f30acd1c0e83f5493fef691439e7",
+      "unexpected_entries": 0,
+      "untracked_files": 0
+    },
+    "mypy_src_tests": "PASS; 66 source files",
+    "pip_check": "PASS; no broken requirements",
+    "preflight": "PASS; live trading blocked, canonical context present, starter secrets blank",
+    "production_anchor_policy": "PASS; no production provider, no external network call",
+    "project_repository_identity": "PASS; inner OV1 identity discovered and pinned",
+    "pytest": {
+      "collected": 141,
+      "passed": 141,
+      "result": "PASS"
+    },
+    "r1_r2_local_integrity_and_semantic_replay": "PASS; R1, retained earlier R2, and final R2 each replayed 37 events with four anchored synthetic promotions",
+    "research_config": "PASS; external_anchor_provider=NONE",
+    "ruff_check_dot": "PASS",
+    "ruff_format_check_dot": "PASS; 144 files already formatted",
+    "staged_file_scan": {
+      "credential_pattern_matches": 0,
+      "no_credentials_added": true
+    },
+    "synthetic_provenance": "PASS; final R2 derives one synthetic dataset, five synthetic trials, and eleven synthetic evidence artifacts",
+    "unittest_discover": {
+      "result": "PASS",
+      "tests": 141
+    },
+    "yaml": {
+      "count": 13,
+      "loaded_twice_and_deterministic_serialization_checked": true,
+      "result": "PASS"
+    }
+  }
+}
