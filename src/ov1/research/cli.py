@@ -25,7 +25,6 @@ def run_research_command(args: Namespace) -> int:
             config.ledger_path,
             ledger_id=config.ledger_id,
             artifact_root=repository_root(),
-            repo_root=repository_root(),
         )
         if args.research_cmd == "verify-ledger":
             result = ledger.verify()

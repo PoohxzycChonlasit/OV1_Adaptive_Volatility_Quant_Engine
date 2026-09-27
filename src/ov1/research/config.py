@@ -110,7 +110,7 @@ def load_research_config(path: str | Path | None = None) -> ResearchConfig:
             raise ResearchConfigError(f"{key} must be a nonblank string")
     if raw["external_anchor_provider"] != "NONE":
         raise ResearchConfigError(
-            "no production external-anchor provider is implemented in OV1-000C-R1"
+            "external anchor provider is absent from the trusted production registry"
         )
     if raw["promotion_requires_external_anchor"] is not True:
         raise ResearchConfigError("promotion must require an external monotonic ledger anchor")

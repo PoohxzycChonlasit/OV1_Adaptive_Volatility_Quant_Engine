@@ -1,0 +1,104 @@
+{
+  "anchor_trust_domain": "SYNTHETIC_TEST_ONLY",
+  "canonical_market_product_scope_id": "f5f2bef7b6939465ff0d2b8dd8c73aef19cd4cb4b1eed47fd4d21fe13fb1a5d1",
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "dataset_id": "sha256:d47662bc0ce15d0661f81ff93377f959931da201278a4f9f2e7ba19f0e07d64a",
+  "derived_dataset_provenance": {
+    "REAL_RESEARCH": 0,
+    "SYNTHETIC_TEST": 1,
+    "UNKNOWN_UNVERIFIED": 0
+  },
+  "derived_evidence_provenance": {
+    "REAL_RESEARCH": 0,
+    "SYNTHETIC_TEST": 11,
+    "UNKNOWN_UNVERIFIED": 0
+  },
+  "derived_trial_provenance": {
+    "REAL_RESEARCH": 0,
+    "SYNTHETIC_TEST": 5,
+    "UNKNOWN_UNVERIFIED": 0
+  },
+  "execution_trust_domain": "SYNTHETIC_TEST_ONLY",
+  "head_path": "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_FINAL_SYNTHETIC_GOVERNANCE.jsonl.head.json",
+  "hypothesis_id": "synthetic-hypothesis-1",
+  "ledger_id": "ov1-local-2444c1ef255857cdd6e3fd8a",
+  "ledger_path": "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_FINAL_SYNTHETIC_GOVERNANCE.jsonl",
+  "live_or_paper_authority_created": false,
+  "multiplicity_root_hypothesis_id": "synthetic-hypothesis-1",
+  "oos_contaminated": false,
+  "oos_lock_id": "be6e18a120dbf29b5cb6401a202da4b25e67f8af0c70892bce2dba15ee20094a",
+  "oos_revealed": true,
+  "production_external_anchor_configured": false,
+  "promotion_decisions": [
+    {
+      "decision_id": "aa54fe5461494450921a0cd7d9a24eb3",
+      "eligible": true,
+      "evidence_tier_claimed": "E1",
+      "ledger_trust_level": "EXTERNAL_MONOTONIC_ANCHOR_VERIFIED",
+      "provider_id": "SYNTHETIC_TEST_ONLY",
+      "stage": "DEVELOPMENT",
+      "trial_id": "r2-synthetic-dev-pass"
+    },
+    {
+      "decision_id": "e352851ff729487db6a203c1f78cf617",
+      "eligible": true,
+      "evidence_tier_claimed": "E1",
+      "ledger_trust_level": "EXTERNAL_MONOTONIC_ANCHOR_VERIFIED",
+      "provider_id": "SYNTHETIC_TEST_ONLY",
+      "stage": "TRANSACTION_COST_STRESS",
+      "trial_id": "r2-synthetic-cost-stress-pass"
+    },
+    {
+      "decision_id": "d40aa6a650ac450e889b554346ee1586",
+      "eligible": true,
+      "evidence_tier_claimed": "E1",
+      "ledger_trust_level": "EXTERNAL_MONOTONIC_ANCHOR_VERIFIED",
+      "provider_id": "SYNTHETIC_TEST_ONLY",
+      "stage": "PARAMETER_STABILITY",
+      "trial_id": "r2-synthetic-parameter-stability-pass"
+    },
+    {
+      "decision_id": "e463389ae1464cd88c235aea7c27ead7",
+      "eligible": true,
+      "evidence_tier_claimed": "E1",
+      "ledger_trust_level": "EXTERNAL_MONOTONIC_ANCHOR_VERIFIED",
+      "provider_id": "SYNTHETIC_TEST_ONLY",
+      "stage": "LOCKED_OOS",
+      "trial_id": "r2-synthetic-locked-oos-pass"
+    }
+  ],
+  "purpose": "Replayable governance demonstration; no market data or research claim.",
+  "research_attempt_count_by_root": {
+    "synthetic-hypothesis-1": 5
+  },
+  "split_plan_id": "sha256:3380fbbeda305f4a9e76152af6aec11f8c153c08779caca1652211ecc2b5b075",
+  "synthetic_witness_receipts": "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/R2_FINAL_SYNTHETIC_TEST_ONLY_ANCHOR_RECEIPTS.json",
+  "task_id": "OV1-000C-R2_TRUST_BOUNDARY_CANONICAL_SCOPE_AND_PROVENANCE_CLOSURE",
+  "trial_ids_and_outcomes": {
+    "r2-synthetic-cost-stress-pass": "ACCEPTED",
+    "r2-synthetic-dev-negative": "REJECTED_NEGATIVE_RESULT_COUNTS_AS_ATTEMPT",
+    "r2-synthetic-dev-pass": "ACCEPTED",
+    "r2-synthetic-locked-oos-pass": "ACCEPTED_SYNTHETIC_ONLY",
+    "r2-synthetic-parameter-stability-pass": "ACCEPTED"
+  },
+  "verification": {
+    "anchored_promotion_count": 4,
+    "dataset_count": 1,
+    "event_count": 37,
+    "external_anchor_status": "RECORDED_WITNESS_RECEIPTS_VERIFIED",
+    "global_statistical_trial_count": 5,
+    "hypothesis_count": 1,
+    "last_hash": "aa066fed599040d739c5b572ff7aa15bb5dfa3d48f4a86f695652986fa1df22d",
+    "oos_access_count": 1,
+    "oos_lock_count": 1,
+    "plan_count": 1,
+    "research_attempt_count_by_multiplicity_root": {
+      "synthetic-hypothesis-1": 5
+    },
+    "result": "PASS",
+    "statistical_trial_count": 5,
+    "trial_attempt_count": 5,
+    "trust_level": "LOCAL_INTEGRITY_VERIFIED",
+    "verification_status": "LOCAL_INTEGRITY_VERIFIED"
+  }
+}

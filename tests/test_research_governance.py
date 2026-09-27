@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import re
+import subprocess
 import tempfile
 import unittest
 from argparse import Namespace
@@ -19,6 +20,7 @@ from pydantic import ValidationError
 
 from ov1.domain.models import IDENTIFIER_WHITESPACE, has_identifier_content
 from ov1.research.config import ResearchConfigError, load_research_config
+from ov1.research.git_lineage import git_commit_exists
 from ov1.research.governance import (
     ResearchActionRejected,
     ResearchGovernance,
@@ -32,6 +34,7 @@ from ov1.research.models import (
     EventType,
     EvidenceArtifact,
     EvidenceArtifactType,
+    EvidenceProvenance,
     OOSAccess,
     PromotionDecision,
     ResearchStage,
@@ -52,8 +55,15 @@ from ov1.research.trial_ledger import (
     LedgerWriterBusyError,
     TrialLedger,
 )
+from ov1.research.trust import (
+    AnchorTrustDomain,
+    ExecutionTrustDomain,
+    ProjectRepositoryIdentity,
+    trusted_provider_for_config,
+)
 from tests.research_fixtures import (
     FileBackedSyntheticTestWitness,
+    SyntheticTestWitness,
     make_dataset,
     make_hypothesis,
     make_plan,
@@ -807,6 +817,209 @@ class ResearchGovernanceTests(unittest.TestCase):
                 locked_at_utc=when(12),
             )
 
+    def test_canonical_market_aliases_share_scope_and_unknown_values_reject(self) -> None:
+        spec = make_spec()
+        expected = spec.canonical_market_product_scope_id
+        for venue in ("DERIBIT", "Deribit", "deribit"):
+            for product in (
+                "BTC Linear USDC Options",
+                "BTC_LINEAR_USDC_OPTIONS",
+                "BTC_USDC",
+                "BTC-USDC-OPTIONS",
+                "BTC Options Linear USDC",
+            ):
+                with self.subTest(venue=venue, product=product):
+                    payload = spec.model_dump(mode="python")
+                    payload.update(venue=venue, product_scope=product)
+                    variant = type(spec)(**payload)
+                    self.assertEqual(variant.canonical_market_product_scope_id, expected)
+        for field, invalid in (
+            ("venue", " Deribit "),
+            ("product_scope", " BTC_USDC "),
+            ("venue", "caller-invented-venue"),
+            ("product_scope", "BTC quarterly futures"),
+        ):
+            with self.subTest(field=field, invalid=invalid):
+                payload = spec.model_dump(mode="python")
+                payload[field] = invalid
+                with self.assertRaises(ValidationError):
+                    type(spec)(**payload)
+
+    def test_oos_aliases_and_partial_overlap_cannot_relock_revealed_interval(self) -> None:
+        cases = (
+            ("DERIBIT", "BTC_USDC", None, None, None),
+            (
+                "deribit",
+                "BTC-USDC-OPTIONS",
+                TimeRange(
+                    start_utc=datetime(2020, 1, 5, 12, tzinfo=UTC),
+                    end_utc=datetime(2020, 1, 6, 12, tzinfo=UTC),
+                ),
+                None,
+                None,
+            ),
+            ("Deribit", "BTC Options Linear USDC", None, None, None),
+            (
+                "DERIBIT",
+                "BTC_USDC",
+                None,
+                "expiry=7,strike=ATM",
+                "strike=ATM,expiry=7",
+            ),
+        )
+        for index, (venue, product, overlap, original_selector, changed_selector) in enumerate(
+            cases
+        ):
+            with self.subTest(index=index, venue=venue, product=product):
+                initial_spec = make_spec()
+                if original_selector is not None:
+                    initial_spec = type(initial_spec)(
+                        **{
+                            **initial_spec.model_dump(mode="python"),
+                            "instrument_selection_rule": original_selector,
+                        }
+                    )
+                governance, ledger, hypothesis, spec, dataset, split, plan = self._seed(
+                    ledger_path=self.temp_path / f"canonical-oos-{index}.jsonl",
+                    spec=initial_spec,
+                )
+                source = make_trial(f"canonical-oos-source-{index}", 1, plan=plan)
+                lock = governance.lock_oos(
+                    hypothesis_id=hypothesis.hypothesis_id,
+                    plan_id=plan.plan_id,
+                    plan_version=1,
+                    dataset_id=dataset.dataset_id,
+                    split_plan_id=split.split_plan_id,
+                    code_commit=source.code_commit,
+                    config_hash=plan.config_hash_expectation,
+                    locked_at_utc=when(5),
+                )
+                governance.record_oos_access(
+                    OOSAccess(
+                        access_id=f"canonical-oos-reveal-{index}",
+                        lock_id=lock.lock_id,
+                        accessed_at_utc=when(6),
+                        actor_type=ActorType.HUMAN,
+                        purpose="SYNTHETIC_CANONICAL_SCOPE_TEST",
+                        code_commit=source.code_commit,
+                        config_hash=plan.config_hash_expectation,
+                        result_evidence_ref=f"CANONICAL_SCOPE_REVEAL_{index}",
+                        metrics_revealed=True,
+                    )
+                )
+                renamed_spec_data = spec.model_dump(mode="python")
+                renamed_spec_data.update(
+                    dataset_spec_id=f"canonical-oos-spec-{index}",
+                    venue=venue,
+                    product_scope=product,
+                    instrument_selection_rule=changed_selector
+                    or f"new-selection-expression-{index}",
+                    created_at_utc=when(7),
+                )
+                renamed_spec = type(spec)(**renamed_spec_data)
+                renamed_dataset = make_materialized_dataset(
+                    dataset_spec_id=renamed_spec.dataset_spec_id,
+                    schema_version=f"canonical-oos-schema-{index}",
+                    source_artifact_ids=(f"new-source-{index}-a", f"new-source-{index}-b"),
+                    artifact_hashes=(f"{index + 1:x}" * 64, f"{index + 2:x}" * 64),
+                    time_range=dataset.time_range,
+                    partition_ids=(f"canonical-oos-partition-{index}",),
+                    normalization_version=renamed_spec.normalization_version_intent,
+                    transformation_version=f"canonical-oos-transform-{index}",
+                    created_at_utc=when(7),
+                )
+                locked_range = overlap or split.locked_oos
+                new_split = make_split_plan(
+                    development=split.development,
+                    validation=split.validation,
+                    locked_oos=locked_range,
+                    frozen_at_utc=when(7),
+                    purge_window_seconds=index + 1,
+                )
+                governance.register_dataset_spec(renamed_spec)
+                governance.materialize_dataset(renamed_dataset)
+                governance.freeze_split(new_split)
+                new_plan = make_plan(
+                    new_split,
+                    plan_id=f"canonical-oos-plan-{index}",
+                    version=2,
+                    created_at=when(7),
+                    frozen_at=when(8),
+                ).model_copy(update={"dataset_spec_id": renamed_spec.dataset_spec_id})
+                governance.freeze_plan(new_plan)
+                self.assertEqual(
+                    renamed_spec.canonical_market_product_scope_id,
+                    spec.canonical_market_product_scope_id,
+                )
+                with self.assertRaisesRegex(LedgerIntegrityError, "revealed OOS segment"):
+                    governance.lock_oos(
+                        hypothesis_id=hypothesis.hypothesis_id,
+                        plan_id=new_plan.plan_id,
+                        plan_version=2,
+                        dataset_id=renamed_dataset.dataset_id,
+                        split_plan_id=new_split.split_plan_id,
+                        code_commit=source.code_commit,
+                        config_hash=new_plan.config_hash_expectation,
+                        locked_at_utc=when(9),
+                    )
+
+    def test_source_lineage_fingerprint_uses_verified_content_hashes_not_ids(self) -> None:
+        source_bytes = b"synthetic source bytes with stable content"
+        source_hash = hashlib.sha256(source_bytes).hexdigest()
+        dataset = make_materialized_dataset(
+            dataset_spec_id="synthetic-btc-options-spec",
+            schema_version="source-lineage-schema",
+            source_artifact_ids=("caller-selected-source-id", "unverified-source-id"),
+            artifact_hashes=(source_hash, "c" * 64),
+            time_range=make_dataset().time_range,
+            partition_ids=("source-lineage-partition",),
+            normalization_version="normalizer-synthetic-v1",
+            transformation_version="source-lineage-transform",
+            created_at_utc=when(2),
+        )
+        governance, ledger, _, _, _, split, plan = self._seed(dataset=dataset)
+        code_commit = make_trial("source-lineage-source", 1, plan=plan).code_commit
+        for evidence_id, relative in (
+            ("original-source-id", Path("sources/original.bin")),
+            ("copied-renamed-source-id", Path("copies/renamed.bin")),
+        ):
+            target = ledger.artifact_root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source_bytes)
+            governance.register_evidence_artifact(
+                EvidenceArtifact(
+                    evidence_id=evidence_id,
+                    artifact_type=EvidenceArtifactType.SOURCE_RAW_DATA,
+                    artifact_uri=relative.as_posix(),
+                    content_hash=source_hash,
+                    created_at_utc=when(5 if evidence_id == "original-source-id" else 6),
+                    code_commit=code_commit,
+                    config_hash=plan.config_hash_expectation,
+                    dataset_id=dataset.dataset_id,
+                    split_plan_id=split.split_plan_id,
+                    plan_id=plan.plan_id,
+                    synthetic=True,
+                )
+            )
+        state = ledger.replay()
+        self.assertEqual(state.verified_source_lineage(dataset), frozenset({source_hash}))
+        self.assertNotIn("c" * 64, state.verified_source_artifact_hashes)
+        reordered = make_materialized_dataset(
+            dataset_spec_id=dataset.dataset_spec_id,
+            schema_version="copied-source-lineage-schema",
+            source_artifact_ids=("unrelated-new-id", "new-copy-id"),
+            artifact_hashes=("c" * 64, source_hash),
+            time_range=dataset.time_range,
+            partition_ids=("copied-source-lineage-partition",),
+            normalization_version=dataset.normalization_version,
+            transformation_version="copied-source-lineage-transform",
+            created_at_utc=when(7),
+        )
+        self.assertEqual(
+            state.source_lineage_fingerprint(dataset),
+            state.source_lineage_fingerprint(reordered),
+        )
+
     def test_dataset_containment_blocks_outside_and_partial_ranges_at_trial_and_lock(self) -> None:
         cases = (
             make_split_plan(
@@ -1021,8 +1234,8 @@ class ResearchGovernanceTests(unittest.TestCase):
                 created_at_utc=when(6),
                 producer_trial_id=trial.trial_id,
                 code_commit=trial.code_commit,
-                config_hash=trial.config_hash,
-                dataset_id="sha256:" + "a" * 64,
+                config_hash="b" * 64,
+                dataset_id=trial.dataset_id,
                 split_plan_id=trial.split_plan_id,
                 plan_id=trial.plan_id,
                 synthetic=True,
@@ -1195,7 +1408,7 @@ class ResearchGovernanceTests(unittest.TestCase):
         self.assertFalse(any(reason.code.value == "INVALID_LEDGER" for reason in decision.blockers))
         self.assertEqual(ledger.replay().promotions[decision.decision_id], decision)
 
-    def test_synthetic_witness_cannot_promote_artifacts_marked_as_real(self) -> None:
+    def test_synthetic_artifact_cannot_be_registered_with_real_label(self) -> None:
         witness_path = self.temp_path / "synthetic-witness-receipts.json"
         witness = FileBackedSyntheticTestWitness(witness_path)
         governance, ledger, _, _, dataset, split, plan = self._seed(anchor_provider=witness)
@@ -1207,39 +1420,224 @@ class ResearchGovernanceTests(unittest.TestCase):
         evidence_path = ledger.artifact_root / "misclassified-real.txt"
         evidence_path.write_bytes(evidence_bytes)
         evidence_id = f"real-marked-artifact:{trial.trial_id}"
-        governance.register_evidence_artifact(
+        with self.assertRaisesRegex(LedgerIntegrityError, "derived synthetic-test provenance"):
+            governance.register_evidence_artifact(
+                EvidenceArtifact(
+                    evidence_id=evidence_id,
+                    artifact_type=EvidenceArtifactType.TRIAL_RESULT,
+                    artifact_uri="misclassified-real.txt",
+                    content_hash=hashlib.sha256(evidence_bytes).hexdigest(),
+                    created_at_utc=when(6),
+                    producer_trial_id=trial.trial_id,
+                    code_commit=trial.code_commit,
+                    config_hash=trial.config_hash,
+                    dataset_id=trial.dataset_id,
+                    split_plan_id=trial.split_plan_id,
+                    plan_id=trial.plan_id,
+                    synthetic=False,
+                    notes="intentionally misclassified synthetic fixture",
+                )
+            )
+
+    def test_synthetic_provenance_is_derived_and_real_context_stays_unverified(self) -> None:
+        governance, ledger, _, _, dataset, split, plan = self._seed()
+        trial = make_trial("derived-provenance-trial", 1, plan=plan, dataset=dataset, split=split)
+        governance.start_trial(trial)
+        content = b"same synthetic bytes copied and relabeled"
+        digest = hashlib.sha256(content).hexdigest()
+        for evidence_id, relative in (
+            ("synthetic-evidence-original", "provenance/original.bin"),
+            ("synthetic-evidence-copy", "copied/renamed.bin"),
+        ):
+            target = ledger.artifact_root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+            governance.register_evidence_artifact(
+                EvidenceArtifact(
+                    evidence_id=evidence_id,
+                    artifact_type=EvidenceArtifactType.TRIAL_RESULT,
+                    artifact_uri=relative,
+                    content_hash=digest,
+                    created_at_utc=when(6 if evidence_id.endswith("original") else 7),
+                    producer_trial_id=trial.trial_id,
+                    code_commit=trial.code_commit,
+                    config_hash=trial.config_hash,
+                    dataset_id=trial.dataset_id,
+                    split_plan_id=trial.split_plan_id,
+                    plan_id=trial.plan_id,
+                    synthetic=True,
+                )
+            )
+        state = ledger.replay()
+        self.assertEqual(
+            state.dataset_provenance[dataset.dataset_id], EvidenceProvenance.SYNTHETIC_TEST
+        )
+        self.assertEqual(state.trial_provenance[trial.trial_id], EvidenceProvenance.SYNTHETIC_TEST)
+        self.assertEqual(
+            state.evidence_provenance["synthetic-evidence-original"],
+            EvidenceProvenance.SYNTHETIC_TEST,
+        )
+        self.assertEqual(
+            state.provenance_by_content_hash[digest], EvidenceProvenance.SYNTHETIC_TEST
+        )
+        self.assertEqual(
+            state.evidence_provenance["synthetic-evidence-copy"],
+            EvidenceProvenance.SYNTHETIC_TEST,
+        )
+
+        production_path = self.temp_path / "production-ledger.jsonl"
+        production_root = self.temp_path / "production-artifacts"
+        production = TrialLedger(production_path, artifact_root=production_root)
+        production_governance = ResearchGovernance(production)
+        production_root.mkdir(parents=True, exist_ok=True)
+        (production_root / "real-claim.bin").write_bytes(content)
+        production_governance.register_evidence_artifact(
             EvidenceArtifact(
-                evidence_id=evidence_id,
-                artifact_type=EvidenceArtifactType.TRIAL_RESULT,
-                artifact_uri="misclassified-real.txt",
-                content_hash=hashlib.sha256(evidence_bytes).hexdigest(),
-                created_at_utc=when(6),
-                producer_trial_id=trial.trial_id,
+                evidence_id="unverified-real-claim",
+                artifact_type=EvidenceArtifactType.SOURCE_RAW_DATA,
+                artifact_uri="real-claim.bin",
+                content_hash=digest,
+                created_at_utc=when(5),
                 code_commit=trial.code_commit,
-                config_hash=trial.config_hash,
-                dataset_id=trial.dataset_id,
-                split_plan_id=trial.split_plan_id,
-                plan_id=trial.plan_id,
+                config_hash=plan.config_hash_expectation,
+                dataset_id=dataset.dataset_id,
+                split_plan_id=split.split_plan_id,
+                plan_id=plan.plan_id,
                 synthetic=False,
-                notes="intentionally misclassified synthetic fixture",
             )
         )
-        governance.complete_trial(
-            make_result(trial.trial_id, at=when(7)).model_copy(
-                update={"evidence_refs": ("real-marked-artifact",)}
+        production_state = production.replay()
+        self.assertEqual(production.execution_trust_domain, ExecutionTrustDomain.PRODUCTION)
+        self.assertEqual(production.anchor_trust_domain, AnchorTrustDomain.NONE)
+        self.assertEqual(
+            production_state.evidence_provenance["unverified-real-claim"],
+            EvidenceProvenance.UNKNOWN_UNVERIFIED,
+        )
+
+    def test_ordinary_construction_cannot_inject_anchor_or_git_root(self) -> None:
+        witness = SyntheticTestWitness()
+        with self.assertRaises(TypeError):
+            TrialLedger(self.ledger_path, anchor_provider=witness)  # type: ignore[call-arg]
+        with self.assertRaises(TypeError):
+            TrialLedger(self.ledger_path, repo_root=ROOT.parent)  # type: ignore[call-arg]
+        with self.assertRaises(TypeError):
+            ResearchGovernance(TrialLedger(self.ledger_path), anchor_provider=witness)  # type: ignore[call-arg]
+        self.assertIsNone(
+            trusted_provider_for_config(load_research_config().external_anchor_provider)
+        )
+        with self.assertRaisesRegex(ValueError, "not in the trusted registry"):
+            trusted_provider_for_config("OFFICIAL_LOOKING_PROVIDER")
+        with self.assertRaises(TypeError):
+            evaluate_promotion(
+                TrialLedger(self.ledger_path).replay(),
+                trial_id="injected-authority",
+                requested_stage=ResearchStage.DEVELOPMENT,
+                evaluated_at_utc=when(2),
+                external_anchor_verified=True,  # type: ignore[call-arg]
+            )
+
+        identity = ProjectRepositoryIdentity.discover_ov1()
+        inner = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        outer_result = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        outer = outer_result.stdout.strip()
+        self.assertTrue(identity.is_canonical_ov1)
+        self.assertTrue(git_commit_exists(inner, identity))
+        self.assertFalse(git_commit_exists(outer, identity))
+        self.assertFalse(git_commit_exists(inner[:12], identity))
+        self.assertFalse(git_commit_exists("f" * 40, identity))
+
+        unrelated = self.temp_path / "unrelated-git"
+        unrelated.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=unrelated, check=True)
+        subprocess.run(
+            [
+                "git",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "user.name=OV1 Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "--allow-empty",
+                "-m",
+                "fixture",
+            ],
+            cwd=unrelated,
+            capture_output=True,
+            check=True,
+        )
+        foreign = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=unrelated,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        test_identity = ProjectRepositoryIdentity.for_synthetic_test(unrelated)
+        self.assertFalse(test_identity.is_canonical_ov1)
+        self.assertTrue(git_commit_exists(foreign, test_identity))
+        self.assertFalse(git_commit_exists(foreign, identity))
+
+    def test_synthetic_anchor_currentness_and_strict_witness_json(self) -> None:
+        witness_path = self.temp_path / "witness.json"
+        witness = FileBackedSyntheticTestWitness(witness_path)
+        governance, ledger, hypothesis, *_ = self._seed(anchor_provider=witness)
+        first_state = ledger.replay()
+        first = ledger.request_external_anchor(first_state, when(5))
+        self.assertIsNotNone(first)
+        assert first is not None
+        child = make_hypothesis(when(6)).model_copy(
+            update={
+                "hypothesis_id": "anchor-currentness-child",
+                "parent_hypothesis_id": hypothesis.hypothesis_id,
+                "multiplicity_root_hypothesis_id": hypothesis.multiplicity_root_hypothesis_id,
+            }
+        )
+        governance.register_hypothesis(child)
+        next_state = ledger.replay()
+        second = ledger.request_external_anchor(next_state, when(7))
+        self.assertIsNotNone(second)
+        self.assertTrue(ledger.verify_external_anchor(first, first_state))
+        self.assertFalse(ledger.verify_external_anchor(first, first_state, require_current=True))
+        self.assertIsNotNone(second)
+        self.assertIsNone(
+            witness.anchor(
+                ledger_id=ledger.ledger_id,
+                sequence=first.sequence,
+                head_hash=first.head_hash,
+                anchored_at_utc=when(8),
             )
         )
-        decision = governance.evaluate_promotion(
-            trial_id=trial.trial_id,
-            requested_stage=ResearchStage.DEVELOPMENT,
-            evaluated_at_utc=when(8),
+        self.assertIsNone(
+            witness.anchor(
+                ledger_id=ledger.ledger_id,
+                sequence=second.sequence,
+                head_hash="0" * 64,
+                anchored_at_utc=when(8),
+            )
         )
-        self.assertIn(
-            "SYNTHETIC_WITNESS_CANNOT_ANCHOR_REAL_EVIDENCE",
-            {item.code.value for item in decision.blockers},
+        wrong_provider = first.model_copy(update={"provider_id": "unknown-provider"})
+        self.assertFalse(ledger.verify_external_anchor(wrong_provider, first_state))
+        wrong_witness = first.model_copy(update={"witness_id": "different-witness"})
+        self.assertFalse(ledger.verify_external_anchor(wrong_witness, first_state))
+        wrong_ledger = first.model_copy(update={"ledger_id": "another-ledger"})
+        self.assertFalse(ledger.verify_external_anchor(wrong_ledger, first_state))
+
+        witness_path.write_text(
+            '[{"ledger_id":"outer","payload":{"sequence":1,"sequence":2}}]\n',
+            encoding="utf-8",
         )
-        self.assertFalse(decision.eligible_for_next_research_gate)
-        self.assertTrue(witness_path.exists())
+        with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
+            witness._read()
 
     def test_invalid_ledger_returns_typed_blocking_promotion_reason(self) -> None:
         governance, ledger, _, _, dataset, split, plan = self._seed()

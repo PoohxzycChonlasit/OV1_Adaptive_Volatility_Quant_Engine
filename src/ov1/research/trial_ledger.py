@@ -16,6 +16,8 @@ from typing import Any, cast
 
 from pydantic import BaseModel, ValidationError
 
+from ov1.research.config import load_research_config
+from ov1.research.json_strict import strict_json_loads
 from ov1.research.models import (
     _ZERO_HASH,
     EVENT_ADAPTER,
@@ -24,6 +26,7 @@ from ov1.research.models import (
     EventType,
     EvidenceArtifact,
     EvidenceArtifactType,
+    EvidenceProvenance,
     ExperimentPlan,
     GovernancePolicySnapshot,
     Hypothesis,
@@ -48,8 +51,15 @@ from ov1.research.models import (
     calculate_event_hash,
     canonical_decimal_string,
     canonical_json,
+    content_hash,
 )
-from ov1.research.trust import ExternalAnchorProvider
+from ov1.research.trust import (
+    AnchorTrustDomain,
+    ExecutionTrustDomain,
+    ExternalAnchorProvider,
+    ProjectRepositoryIdentity,
+    trusted_provider_for_config,
+)
 
 
 class LedgerIntegrityError(ValueError):
@@ -80,6 +90,11 @@ class ReplayState:
     dataset_specs: dict[str, DatasetSpec] = field(default_factory=dict)
     datasets: dict[str, MaterializedDataset] = field(default_factory=dict)
     evidence_artifacts: dict[str, EvidenceArtifact] = field(default_factory=dict)
+    dataset_provenance: dict[str, EvidenceProvenance] = field(default_factory=dict)
+    trial_provenance: dict[str, EvidenceProvenance] = field(default_factory=dict)
+    evidence_provenance: dict[str, EvidenceProvenance] = field(default_factory=dict)
+    provenance_by_content_hash: dict[str, EvidenceProvenance] = field(default_factory=dict)
+    verified_source_artifact_hashes: set[str] = field(default_factory=set)
     split_plans: dict[str, SplitPlan] = field(default_factory=dict)
     plans: dict[tuple[str, int], ExperimentPlan] = field(default_factory=dict)
     current_plan_version: dict[str, int] = field(default_factory=dict)
@@ -136,6 +151,13 @@ class ReplayState:
             return None
         return self.plans.get((hypothesis_id, version))
 
+    def verified_source_lineage(self, dataset: MaterializedDataset) -> frozenset[str]:
+        return frozenset(set(dataset.artifact_hashes) & self.verified_source_artifact_hashes)
+
+    def source_lineage_fingerprint(self, dataset: MaterializedDataset) -> str | None:
+        hashes = sorted(self.verified_source_lineage(dataset))
+        return content_hash(hashes) if hashes else None
+
     def is_lock_revealed(self, lock_id: str) -> bool:
         return any(
             access.lock_id == lock_id and access.metrics_revealed
@@ -162,8 +184,9 @@ class ReplayState:
                 == spec.canonical_market_product_scope_id
             )
             shared_source_lineage = bool(
-                set(dataset.source_artifact_ids) & set(old_dataset.source_artifact_ids)
-                or set(dataset.artifact_hashes) & set(old_dataset.artifact_hashes)
+                set(dataset.artifact_hashes)
+                & set(old_dataset.artifact_hashes)
+                & self.verified_source_artifact_hashes
             )
             overlaps_revealed_range = (
                 split.locked_oos.start_utc < old_split.locked_oos.end_utc
@@ -296,6 +319,27 @@ def _check_artifact_lineage(
     return artifact
 
 
+def _derived_provenance(
+    ledger: Any,
+    *,
+    source_classes: tuple[str, ...] = (),
+    upstream: tuple[EvidenceProvenance, ...] = (),
+) -> EvidenceProvenance:
+    if (
+        ledger is not None
+        and getattr(ledger, "execution_trust_domain", None)
+        == ExecutionTrustDomain.SYNTHETIC_TEST_ONLY
+    ):
+        return EvidenceProvenance.SYNTHETIC_TEST
+    if any(item.startswith("SYNTHETIC_TEST") for item in source_classes):
+        return EvidenceProvenance.SYNTHETIC_TEST
+    if EvidenceProvenance.SYNTHETIC_TEST in upstream:
+        return EvidenceProvenance.SYNTHETIC_TEST
+    if upstream and all(item == EvidenceProvenance.REAL_RESEARCH for item in upstream):
+        return EvidenceProvenance.REAL_RESEARCH
+    return EvidenceProvenance.UNKNOWN_UNVERIFIED
+
+
 def _apply_event(state: ReplayState, event: LedgerEvent, ledger: Any = None) -> None:
     kind = event.event_type
     payload = _payload_model(event)
@@ -368,6 +412,9 @@ def _apply_event(state: ReplayState, event: LedgerEvent, ledger: Any = None) -> 
         if value.normalization_version != spec.normalization_version_intent:
             raise LedgerIntegrityError("materialized normalization differs from planned intent")
         state.datasets[value.dataset_id] = value
+        state.dataset_provenance[value.dataset_id] = _derived_provenance(
+            ledger, source_classes=spec.raw_source_classes
+        )
     elif kind == EventType.SPLIT_PLAN_FROZEN:
         value = cast(SplitPlan, payload)
         if value.frozen_at_utc != event.occurred_at_utc:
@@ -523,6 +570,14 @@ def _apply_event(state: ReplayState, event: LedgerEvent, ledger: Any = None) -> 
         if plan.cost_model_ref and value.cost_model_ref != plan.cost_model_ref:
             raise LedgerIntegrityError("trial cost-model reference differs from preregistration")
         state.trial_starts[value.trial_id] = value
+        state.trial_provenance[value.trial_id] = _derived_provenance(
+            ledger,
+            upstream=(
+                state.dataset_provenance.get(
+                    value.dataset_id, EvidenceProvenance.UNKNOWN_UNVERIFIED
+                ),
+            ),
+        )
         state.attempt_count_by_family[value.trial_family_id] += 1
         state.attempt_count_by_multiple_testing_family[value.multiple_testing_family_id] += 1
         state.attempt_count_by_plan[plan_key] += 1
@@ -575,6 +630,14 @@ def _apply_event(state: ReplayState, event: LedgerEvent, ledger: Any = None) -> 
         ):
             raise LedgerIntegrityError("candidate was recorded under a plan that is still current")
         state.rejected_attempts[value.trial_id] = value
+        state.trial_provenance[value.trial_id] = _derived_provenance(
+            ledger,
+            upstream=(
+                state.dataset_provenance.get(
+                    value.dataset_id, EvidenceProvenance.UNKNOWN_UNVERIFIED
+                ),
+            ),
+        )
         state.attempt_count_by_family[value.trial_family_id] += 1
         state.attempt_count_by_multiple_testing_family[value.multiple_testing_family_id] += 1
         state.attempt_count_by_plan[plan_key] += 1
@@ -870,6 +933,41 @@ def _apply_event(state: ReplayState, event: LedgerEvent, ledger: Any = None) -> 
             and value.created_at_utc < state.oos_locks[value.lock_id].locked_at_utc
         ):
             raise LedgerIntegrityError("evidence artifact predates its OOS lock")
+        if value.producer_trial_id is not None and (
+            state.trial_starts[value.producer_trial_id].dataset_id != value.dataset_id
+        ):
+            raise LedgerIntegrityError(
+                "evidence producer trial uses a different materialized dataset"
+            )
+        observed_hash = None
+        if ledger is not None:
+            observed_hash = ledger._verify_artifact_file(value)
+        upstream_provenance = [
+            state.dataset_provenance.get(value.dataset_id, EvidenceProvenance.UNKNOWN_UNVERIFIED)
+        ]
+        if value.producer_trial_id is not None:
+            upstream_provenance.append(
+                state.trial_provenance.get(
+                    value.producer_trial_id, EvidenceProvenance.UNKNOWN_UNVERIFIED
+                )
+            )
+        provenance = _derived_provenance(
+            ledger,
+            upstream=tuple(upstream_provenance),
+        )
+        if provenance == EvidenceProvenance.SYNTHETIC_TEST and not value.synthetic:
+            raise LedgerIntegrityError(
+                "legacy synthetic metadata conflicts with derived synthetic-test provenance"
+            )
+        prior_provenance = state.provenance_by_content_hash.get(value.content_hash)
+        if prior_provenance is not None and prior_provenance != provenance:
+            raise LedgerIntegrityError(
+                "verified evidence content hash cannot cross provenance trust classes"
+            )
+        state.evidence_provenance[value.evidence_id] = provenance
+        state.provenance_by_content_hash[value.content_hash] = provenance
+        if value.artifact_type == EvidenceArtifactType.SOURCE_RAW_DATA and observed_hash:
+            state.verified_source_artifact_hashes.add(observed_hash)
         state.evidence_artifacts[value.evidence_id] = value
     elif kind == EventType.PROMOTION_EVALUATED:
         value = cast(PromotionDecision, payload)
@@ -944,22 +1042,15 @@ def _contains_secret_key(value: Any) -> bool:
     return False
 
 
-def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"duplicate JSON object key: {key}")
-        result[key] = value
-    return result
-
-
 @dataclass(frozen=True)
 class TrialLedger:
     path: Path
     ledger_id: str
     artifact_root: Path
-    repo_root: Path
-    anchor_provider: ExternalAnchorProvider | None
+    repository_identity: ProjectRepositoryIdentity
+    execution_trust_domain: ExecutionTrustDomain
+    anchor_trust_domain: AnchorTrustDomain
+    _anchor_provider: ExternalAnchorProvider | None
 
     def __init__(
         self,
@@ -967,8 +1058,28 @@ class TrialLedger:
         *,
         ledger_id: str | None = None,
         artifact_root: str | Path | None = None,
-        repo_root: str | Path | None = None,
-        anchor_provider: ExternalAnchorProvider | None = None,
+    ) -> None:
+        config = load_research_config()
+        provider = trusted_provider_for_config(config.external_anchor_provider)
+        identity = ProjectRepositoryIdentity.discover_ov1()
+        self._initialize(
+            path,
+            ledger_id=ledger_id,
+            artifact_root=artifact_root,
+            repository_identity=identity,
+            execution_trust_domain=ExecutionTrustDomain.PRODUCTION,
+            anchor_provider=provider,
+        )
+
+    def _initialize(
+        self,
+        path: str | Path,
+        *,
+        ledger_id: str | None,
+        artifact_root: str | Path | None,
+        repository_identity: ProjectRepositoryIdentity,
+        execution_trust_domain: ExecutionTrustDomain,
+        anchor_provider: ExternalAnchorProvider | None,
     ) -> None:
         object.__setattr__(self, "path", Path(path))
         absolute_path = Path(path).resolve()
@@ -983,34 +1094,81 @@ class TrialLedger:
             "artifact_root",
             Path(artifact_root).resolve() if artifact_root else absolute_path.parent,
         )
-        default_root = Path(__file__).resolve().parents[3]
+        object.__setattr__(self, "repository_identity", repository_identity)
+        object.__setattr__(self, "execution_trust_domain", execution_trust_domain)
         object.__setattr__(
-            self, "repo_root", Path(repo_root).resolve() if repo_root else default_root
+            self,
+            "anchor_trust_domain",
+            AnchorTrustDomain.SYNTHETIC_TEST_ONLY
+            if execution_trust_domain == ExecutionTrustDomain.SYNTHETIC_TEST_ONLY
+            and anchor_provider is not None
+            else AnchorTrustDomain.NONE
+            if anchor_provider is None
+            else AnchorTrustDomain.PRODUCTION_TRUSTED,
         )
-        object.__setattr__(self, "anchor_provider", anchor_provider)
+        object.__setattr__(self, "_anchor_provider", anchor_provider)
+
+    @classmethod
+    def for_synthetic_test(
+        cls,
+        path: str | Path,
+        *,
+        artifact_root: str | Path | None = None,
+        ledger_id: str | None = None,
+        anchor_provider: ExternalAnchorProvider | None = None,
+    ) -> TrialLedger:
+        """Explicitly synthetic-only injection path; can never confer production trust."""
+        ledger = object.__new__(cls)
+        ledger._initialize(
+            path,
+            ledger_id=ledger_id,
+            artifact_root=artifact_root,
+            repository_identity=ProjectRepositoryIdentity.discover_ov1(),
+            execution_trust_domain=ExecutionTrustDomain.SYNTHETIC_TEST_ONLY,
+            anchor_provider=anchor_provider,
+        )
+        return ledger
+
+    @property
+    def anchor_provider(self) -> ExternalAnchorProvider | None:
+        return self._anchor_provider
 
     def request_external_anchor(self, state: ReplayState, anchored_at_utc: datetime) -> Any:
-        if self.anchor_provider is None:
+        if self._anchor_provider is None or self.anchor_trust_domain == AnchorTrustDomain.NONE:
             return None
-        anchor = self.anchor_provider.anchor(
+        anchor = self._anchor_provider.anchor(
             ledger_id=self.ledger_id,
             sequence=len(state.events),
             head_hash=state.last_hash,
             anchored_at_utc=anchored_at_utc,
         )
-        if anchor is None or not self.verify_external_anchor(anchor, state):
+        if anchor is None or not self.verify_external_anchor(anchor, state, require_current=True):
             return None
         return anchor
 
-    def verify_external_anchor(self, anchor: Any, state: ReplayState) -> bool:
-        if self.anchor_provider is None:
+    def verify_external_anchor(
+        self, anchor: Any, state: ReplayState, *, require_current: bool = False
+    ) -> bool:
+        if self._anchor_provider is None or self.anchor_trust_domain == AnchorTrustDomain.NONE:
             return False
-        return bool(
+        authentic = bool(
             anchor.ledger_id == self.ledger_id
             and anchor.sequence == len(state.events)
             and anchor.head_hash == state.last_hash
-            and anchor.provider_id == self.anchor_provider.provider_id
-            and self.anchor_provider.verify(
+            and anchor.provider_id == self._anchor_provider.provider_id
+            and self._anchor_provider.verify(
+                anchor,
+                ledger_id=self.ledger_id,
+                sequence=len(state.events),
+                head_hash=state.last_hash,
+            )
+        )
+        if not authentic or not require_current:
+            return authentic
+        verify_current = getattr(self._anchor_provider, "verify_current", None)
+        return bool(
+            callable(verify_current)
+            and verify_current(
                 anchor,
                 ledger_id=self.ledger_id,
                 sequence=len(state.events),
@@ -1018,26 +1176,34 @@ class TrialLedger:
             )
         )
 
-    def _verify_artifact_files(self, state: ReplayState) -> None:
+    def _verify_artifact_file(self, artifact: EvidenceArtifact) -> str:
         root = self.artifact_root.resolve()
+        candidate = (root / artifact.artifact_uri).resolve()
+        try:
+            candidate.relative_to(root)
+        except ValueError as exc:
+            raise LedgerIntegrityError(
+                "evidence artifact path escapes its configured root"
+            ) from exc
+        try:
+            observed = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        except OSError as exc:
+            raise LedgerIntegrityError(
+                f"registered evidence artifact is unavailable: {artifact.evidence_id}"
+            ) from exc
+        if observed != artifact.content_hash:
+            raise LedgerIntegrityError(
+                f"registered evidence artifact content hash mismatch: {artifact.evidence_id}"
+            )
+        return observed
+
+    def _verify_artifact_files(self, state: ReplayState) -> None:
+        source_hashes: set[str] = set()
         for artifact in state.evidence_artifacts.values():
-            candidate = (root / artifact.artifact_uri).resolve()
-            try:
-                candidate.relative_to(root)
-            except ValueError as exc:
-                raise LedgerIntegrityError(
-                    "evidence artifact path escapes its configured root"
-                ) from exc
-            try:
-                observed = hashlib.sha256(candidate.read_bytes()).hexdigest()
-            except OSError as exc:
-                raise LedgerIntegrityError(
-                    f"registered evidence artifact is unavailable: {artifact.evidence_id}"
-                ) from exc
-            if observed != artifact.content_hash:
-                raise LedgerIntegrityError(
-                    f"registered evidence artifact content hash mismatch: {artifact.evidence_id}"
-                )
+            observed = self._verify_artifact_file(artifact)
+            if artifact.artifact_type == EvidenceArtifactType.SOURCE_RAW_DATA:
+                source_hashes.add(observed)
+        state.verified_source_artifact_hashes = source_hashes
 
     @property
     def lock_path(self) -> Path:
@@ -1083,13 +1249,7 @@ class TrialLedger:
         for line_number, line in enumerate(raw_bytes.splitlines(), 1):
             try:
                 decoded = line.decode("utf-8")
-                raw = json.loads(
-                    decoded,
-                    object_pairs_hook=_unique_json_object,
-                    parse_constant=lambda constant: (_ for _ in ()).throw(
-                        ValueError(f"invalid JSON constant {constant}")
-                    ),
-                )
+                raw = strict_json_loads(decoded)
                 if not isinstance(raw, dict):
                     raise ValueError("event must be a JSON object")
                 if _contains_secret_key(raw):
@@ -1115,10 +1275,7 @@ class TrialLedger:
         if not self.head_path.exists():
             raise LedgerIntegrityError("ledger head checkpoint is missing")
         try:
-            checkpoint = json.loads(
-                self.head_path.read_text(encoding="utf-8"),
-                object_pairs_hook=_unique_json_object,
-            )
+            checkpoint = strict_json_loads(self.head_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             raise LedgerIntegrityError("ledger head checkpoint is unreadable") from exc
         expected_head = {
@@ -1230,14 +1387,17 @@ class TrialLedger:
                 ),
                 None,
             )
-        if self.anchor_provider is None or decision.external_anchor is None:
+        provider = self._anchor_provider
+        if provider is None or decision.external_anchor is None:
             raise LedgerIntegrityError("eligible promotion requires an external anchor provider")
         if _contains_secret_key(decision.model_dump(mode="json")):
             raise ValueError("secret-like content is forbidden in the research ledger")
         with self._writer_lock():
             existing = self._read_events_unlocked()
             state = replay_events(existing, ledger=self)
-            if not self.verify_external_anchor(decision.external_anchor, state):
+            if not self.verify_external_anchor(
+                decision.external_anchor, state, require_current=True
+            ):
                 raise LedgerIntegrityError("pre-promotion external anchor no longer matches ledger")
 
             def make_event(
@@ -1264,14 +1424,16 @@ class TrialLedger:
                 decision,
                 decision.evaluated_at_utc,
             )
-            post_anchor = self.anchor_provider.anchor(
+            post_anchor = provider.anchor(
                 ledger_id=self.ledger_id,
                 sequence=promotion_event.sequence,
                 head_hash=promotion_event.event_hash,
                 anchored_at_utc=decision.evaluated_at_utc,
             )
             after_promotion = ReplayState(events=[*state.events, promotion_event])
-            if post_anchor is None or not self.verify_external_anchor(post_anchor, after_promotion):
+            if post_anchor is None or not self.verify_external_anchor(
+                post_anchor, after_promotion, require_current=True
+            ):
                 raise LedgerIntegrityError("external witness refused the promotion event head")
             anchor_receipt = PromotionAnchorReceipt(
                 decision_id=decision.decision_id,

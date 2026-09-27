@@ -391,6 +391,23 @@
           "type": "string"
         },
         "product_scope": {
+          "enum": [
+            "BTC Linear USDC Options",
+            "btc linear usdc options",
+            "BTC_LINEAR_USDC_OPTIONS",
+            "btc_linear_usdc_options",
+            "BTC_USDC",
+            "btc_usdc",
+            "BTC_USDC_OPTIONS",
+            "btc_usdc_options",
+            "BTC-USDC-OPTIONS",
+            "btc-usdc-options",
+            "BTC USDC Linear Options",
+            "btc usdc linear options",
+            "BTC Options Linear USDC",
+            "btc options linear usdc",
+            "synthetic-btc-options"
+          ],
           "minLength": 1,
           "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
           "title": "Product Scope",
@@ -416,6 +433,12 @@
           "$ref": "#/$defs/TimeRange"
         },
         "venue": {
+          "enum": [
+            "DERIBIT",
+            "Deribit",
+            "deribit",
+            "synthetic-deribit"
+          ],
           "minLength": 1,
           "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
           "title": "Venue",
@@ -684,6 +707,7 @@
     },
     "EvidenceArtifactType": {
       "enum": [
+        "SOURCE_RAW_DATA",
         "TRIAL_RESULT",
         "BASELINE_COMPARISON",
         "OOS_ACCESS",

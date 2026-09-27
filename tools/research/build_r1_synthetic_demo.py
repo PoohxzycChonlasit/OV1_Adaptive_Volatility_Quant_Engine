@@ -143,11 +143,10 @@ def main() -> int:
     promotions.append(_promotion_record(decision))
 
     state = ledger.replay()
-    verification = TrialLedger(
+    verification = TrialLedger.for_synthetic_test(
         ledger_path,
         ledger_id=ledger.ledger_id,
         artifact_root=OUTPUT,
-        repo_root=ROOT,
         anchor_provider=FileBackedSyntheticTestWitness(witness_path),
     ).verify()
     if verification["verification_status"] != "LOCAL_INTEGRITY_VERIFIED":

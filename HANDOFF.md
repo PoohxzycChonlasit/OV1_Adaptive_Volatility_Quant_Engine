@@ -2,11 +2,21 @@
 
 ## Task / verdict
 
-`OV1-000C-R1_GOVERNANCE_INTEGRITY_AND_PROMOTION_CLOSURE` implementation verification is complete and awaiting independent Audit 002. Status is `OV1-000C_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002`; next task is `OV1-000C-INDEPENDENT-AUDIT-002`. The repository does not claim independent closure or a real research result.
+`OV1-000C-R2_TRUST_BOUNDARY_CANONICAL_SCOPE_AND_PROVENANCE_CLOSURE` implementation verification is complete and awaiting independent Audit 003. Status is `OV1-000C_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003`; next task is `OV1-000C-INDEPENDENT-AUDIT-003`. The repository does not claim independent closure or a real research result.
 
 The prior OV1-000B independent Audit 003 result remains owner-supplied PASS with zero P0, zero P1, and no required repairs. OV1-000B remains closed; its result was recorded without claiming the repository generated the independent audit. The OV1-000A Audit 004 owner-supplied PASS remains unchanged.
 
 The closure receipt at `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json` explicitly records `source_type: OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT`. Audit 003 reviewed head `dae552fdf38b6babbbfb6d0ed26e1ec9d26e2260`. The harmless `.2` truth-pack README reference was synchronized to `.3` as part of this closure-only update.
+
+## OV1-000C R2 handoff
+
+- R2 closes the four Audit-002 P1s: canonical venue/product identity now drives OOS scope; ordinary callers cannot inject anchor providers or choose Git roots; evidence provenance derives from execution trust context and verified lineage; provider labels and legacy `synthetic` flags cannot grant real authority.
+- OOS contamination conservatively treats overlapping intervals in the same `DERIBIT` / `BTC_LINEAR_USDC_OPTIONS` family as revealed across selector, dataset, split, segment, plan, and hypothesis relabels. Verified source lineage uses sorted registered raw-artifact content hashes; IDs and order do not define lineage, and unverified declared hashes are excluded.
+- The project Git identity is discovered from the OV1 package root and checked against `git rev-parse --show-toplevel` plus project markers. Production config resolves only the trusted provider registry, currently `NONE`; production promotion remains blocked with `EXTERNAL_LEDGER_ANCHOR_REQUIRED`.
+- Synthetic witness injection is restricted to `TrialLedger.for_synthetic_test`, whose execution and anchor trust domains remain `SYNTHETIC_TEST_ONLY` even if its display provider ID changes. Historical receipt authenticity is separate from latest-head currentness; synthetic witness JSON rejects duplicate keys.
+- R2 synthetic lifecycle artifacts are in `evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/`; the direct checker is `evidence/OV1-000C/OV1-000C-R2_DIRECT_ADVERSARIAL_RESULTS.json`; the implementation receipt is `evidence/OV1-000C/OV1-000C-R2_EVIDENCE_RECEIPT.json`. R1 evidence was preserved unchanged.
+- Byte-sensitive YAML config hashing remains a documented, fail-closed P2. No production external anchor, real-data producer, strategy result, paper/shadow/live authority, private API use, account mutation, or order was added.
+- Full verification details and commit IDs are recorded in the R2 receipt and final worktree history. The required next task is independent Audit 003; do not start OV1-000D.
 
 ## OV1-000C R1 handoff
 
@@ -42,7 +52,7 @@ The OV1-000B implementation and closure are on `task/ov1-000b-deribit-truth-pack
 
 ## Runtime/live state
 
-Live trading remains OFF, owner live authorization is absent, and Deribit environment is `test`. Synthetic test-witness receipts are present only in the R1 synthetic evidence directory; no production anchor receipt or credentials were added to tracked artifacts or used. Local `.env` remains ignored and its values were not read. The private execution adapter remains unimplemented. No authenticated/private API call, account mutation, or order was made.
+Live trading remains OFF, owner live authorization is absent, and Deribit environment is `test`. Synthetic test-witness receipts are present only in the R1 and R2 synthetic evidence directories; no production anchor receipt or credentials were added to tracked artifacts or used. The ignored local `.env` was only checked by preflight, which emitted pass/fail status without printing values; no credentials were used. The private execution adapter remains unimplemented. No authenticated/private API call, account mutation, or order was made.
 
 ## Known limitations / blockers
 
@@ -51,8 +61,8 @@ Live trading remains OFF, owner live authorization is absent, and Deribit enviro
 
 ## Exact next bounded task
 
-`OV1-000C-INDEPENDENT-AUDIT-002`
+`OV1-000C-INDEPENDENT-AUDIT-003`
 
 ## Required independent review
 
-OV1-000B is closed by the owner-supplied Audit 003 result. OV1-000C R1 implementation is awaiting independent Audit 002, which owns closure. Do not report `OV1-000C_VERIFIED_CLOSED` until that independent review passes.
+OV1-000B is closed by the owner-supplied Audit 003 result. OV1-000C R1/R2 implementation is awaiting independent Audit 003, which owns closure. Do not report `OV1-000C_VERIFIED_CLOSED` until that independent review passes.

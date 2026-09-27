@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000C_R1_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_002`
+- **Status ID:** `OV1-000C_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003`
 - **Last update:** 2026-09-27
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -16,7 +16,7 @@
 | Quant/math specification | PASS as design | Volume II |
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
-| Research governance and trial ledger | **R1 REPAIR COMPLETE; AWAITING INDEPENDENT AUDIT 002** | `evidence/OV1-000C/OV1-000C-R1_EVIDENCE_RECEIPT.json`; synthetic-only lifecycle and adversarial evidence |
+| Research governance and trial ledger | **R2 REPAIR COMPLETE; AWAITING INDEPENDENT AUDIT 003** | `evidence/OV1-000C/OV1-000C-R2_EVIDENCE_RECEIPT.json`; R1 and R2 synthetic lifecycle and adversarial evidence |
 | Causal historical data pipeline | NOT STARTED | — |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
@@ -32,7 +32,7 @@
 
 ## Current critical path
 
-1. `OV1-000C-INDEPENDENT-AUDIT-002` — independently audit the R1 governance-integrity and promotion repairs.
+1. `OV1-000C-INDEPENDENT-AUDIT-003` — independently audit R1 and R2 research-governance scope, repository, anchor, provenance, and replay repairs.
 2. `OV1-000D` causal raw market capture + normalization.
 3. `OV1-000E` executable surface/Q + physical P baseline contract.
 4. `OV1-000F` cost/fill/hedge simulation.

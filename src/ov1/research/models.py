@@ -17,6 +17,7 @@ from pydantic import (
     StrictInt,
     StrictStr,
     TypeAdapter,
+    field_validator,
     model_validator,
 )
 
@@ -253,11 +254,65 @@ class LedgerTrustLevel(StrEnum):
 
 
 class EvidenceArtifactType(StrEnum):
+    SOURCE_RAW_DATA = "SOURCE_RAW_DATA"
     TRIAL_RESULT = "TRIAL_RESULT"
     BASELINE_COMPARISON = "BASELINE_COMPARISON"
     OOS_ACCESS = "OOS_ACCESS"
     TECHNICAL_FAILURE = "TECHNICAL_FAILURE"
     OTHER = "OTHER"
+
+
+class EvidenceProvenance(StrEnum):
+    SYNTHETIC_TEST = "SYNTHETIC_TEST"
+    REAL_RESEARCH = "REAL_RESEARCH"
+    UNKNOWN_UNVERIFIED = "UNKNOWN_UNVERIFIED"
+
+
+class CanonicalVenue(StrEnum):
+    DERIBIT = "DERIBIT"
+
+
+class CanonicalProductFamily(StrEnum):
+    BTC_LINEAR_USDC_OPTIONS = "BTC_LINEAR_USDC_OPTIONS"
+
+
+_VENUE_ALIASES = {
+    "DERIBIT": CanonicalVenue.DERIBIT,
+    "Deribit": CanonicalVenue.DERIBIT,
+    "deribit": CanonicalVenue.DERIBIT,
+    "synthetic-deribit": CanonicalVenue.DERIBIT,
+}
+_PRODUCT_FAMILY_ALIASES = {
+    "BTC Linear USDC Options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "btc linear usdc options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "BTC_LINEAR_USDC_OPTIONS": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "btc_linear_usdc_options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "BTC_USDC": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "btc_usdc": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "BTC_USDC_OPTIONS": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "btc_usdc_options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "BTC-USDC-OPTIONS": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "btc-usdc-options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "BTC USDC Linear Options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "btc usdc linear options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "BTC Options Linear USDC": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "btc options linear usdc": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "synthetic-btc-options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+}
+
+
+def canonical_venue_id(value: str) -> CanonicalVenue:
+    try:
+        return _VENUE_ALIASES[value]
+    except KeyError as exc:
+        raise ValueError(f"unsupported research venue identifier: {value!r}") from exc
+
+
+def canonical_product_family_id(value: str) -> CanonicalProductFamily:
+    try:
+        return _PRODUCT_FAMILY_ALIASES[value]
+    except KeyError as exc:
+        raise ValueError(f"unsupported research product-family identifier: {value!r}") from exc
 
 
 def canonical_json(value: Any) -> str:
@@ -588,8 +643,8 @@ class ExperimentPlan(ContractModel):
 
 class DatasetSpec(ContractModel):
     dataset_spec_id: Identifier
-    venue: Identifier
-    product_scope: Identifier
+    venue: Identifier = Field(json_schema_extra={"enum": list(_VENUE_ALIASES)})
+    product_scope: Identifier = Field(json_schema_extra={"enum": list(_PRODUCT_FAMILY_ALIASES)})
     venue_product_scope: Identifier
     instrument_selection_rule: StrictStr
     time_range: TimeRange
@@ -600,12 +655,24 @@ class DatasetSpec(ContractModel):
     created_at_utc: UTCDateTime
     notes: StrictStr = ""
 
+    @field_validator("venue")
+    @classmethod
+    def supported_venue(cls, value: str) -> str:
+        canonical_venue_id(value)
+        return value
+
+    @field_validator("product_scope")
+    @classmethod
+    def supported_product_family(cls, value: str) -> str:
+        canonical_product_family_id(value)
+        return value
+
     @property
     def canonical_scope_id(self) -> str:
         return content_hash(
             {
-                "venue": self.venue,
-                "product_scope": self.product_scope,
+                "venue": canonical_venue_id(self.venue),
+                "product_scope": canonical_product_family_id(self.product_scope),
                 "instrument_selection_rule": self.instrument_selection_rule,
             }
         )
@@ -613,7 +680,12 @@ class DatasetSpec(ContractModel):
     @property
     def canonical_market_product_scope_id(self) -> str:
         """Stable contamination scope that cannot be narrowed by relabeling instruments."""
-        return content_hash({"venue": self.venue, "product_scope": self.product_scope})
+        return content_hash(
+            {
+                "venue": canonical_venue_id(self.venue),
+                "product_family": canonical_product_family_id(self.product_scope),
+            }
+        )
 
 
 class MaterializedDataset(ContractModel):

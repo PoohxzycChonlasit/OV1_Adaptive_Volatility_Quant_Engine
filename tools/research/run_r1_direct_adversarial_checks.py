@@ -187,7 +187,7 @@ def run_checks() -> dict[str, str]:
         results["3_global_clean_policy_precedence"] = "BLOCKED_AS_EXPECTED"
 
         # 4. Missing baseline configuration produces a typed blocker.
-        absent_ledger = TrialLedger(base / "absent-baseline" / "ledger.jsonl", repo_root=ROOT)
+        absent_ledger = TrialLedger(base / "absent-baseline" / "ledger.jsonl")
         absent_decision = ResearchGovernance(
             absent_ledger, baseline_registry=None
         ).evaluate_promotion(

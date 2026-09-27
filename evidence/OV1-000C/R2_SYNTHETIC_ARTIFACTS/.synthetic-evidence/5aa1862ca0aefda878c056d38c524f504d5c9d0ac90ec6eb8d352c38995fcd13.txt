@@ -1,0 +1,4 @@
+SYNTHETIC_TEST_ONLY
+SYNTHETIC_TRIAL_RESULT_FIXTURE:r2-synthetic-parameter-stability-pass
+r2-synthetic-parameter-stability-pass
+None

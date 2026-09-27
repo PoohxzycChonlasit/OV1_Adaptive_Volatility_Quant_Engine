@@ -13,6 +13,7 @@ from ov1.research.governance import (
     make_materialized_dataset,
     make_split_plan,
 )
+from ov1.research.json_strict import strict_json_loads
 from ov1.research.models import (
     AcceptanceCriterion,
     ActorType,
@@ -52,7 +53,11 @@ def when(day: int, hour: int = 0) -> datetime:
 class SyntheticTestWitness:
     """Explicit in-memory witness for synthetic governance tests only."""
 
-    provider_id = "SYNTHETIC_TEST_ONLY"
+    _provider_id = "SYNTHETIC_TEST_ONLY"
+
+    @property
+    def provider_id(self) -> str:
+        return self._provider_id
 
     def __init__(self) -> None:
         self.issued: dict[str, ExternalLedgerAnchor] = {}
@@ -97,6 +102,18 @@ class SyntheticTestWitness:
             anchor.head_hash,
         ) == (ledger_id, sequence, head_hash)
 
+    def verify_current(
+        self,
+        anchor: ExternalLedgerAnchor,
+        *,
+        ledger_id: str,
+        sequence: int,
+        head_hash: str,
+    ) -> bool:
+        return self.verify(
+            anchor, ledger_id=ledger_id, sequence=sequence, head_hash=head_hash
+        ) and self.latest.get(ledger_id) == (sequence, head_hash)
+
 
 SYNTHETIC_TEST_WITNESS = SyntheticTestWitness()
 
@@ -104,7 +121,11 @@ SYNTHETIC_TEST_WITNESS = SyntheticTestWitness()
 class FileBackedSyntheticTestWitness:
     """Durable fake witness for replayable synthetic demonstrations only."""
 
-    provider_id = "SYNTHETIC_TEST_ONLY"
+    _provider_id = "SYNTHETIC_TEST_ONLY"
+
+    @property
+    def provider_id(self) -> str:
+        return self._provider_id
 
     def __init__(self, receipt_path: str | Path) -> None:
         self.receipt_path = Path(receipt_path)
@@ -112,7 +133,7 @@ class FileBackedSyntheticTestWitness:
     def _read(self) -> list[ExternalLedgerAnchor]:
         if not self.receipt_path.exists():
             return []
-        raw = json.loads(self.receipt_path.read_text(encoding="utf-8"))
+        raw = strict_json_loads(self.receipt_path.read_text(encoding="utf-8"))
         if not isinstance(raw, list):
             raise ValueError("synthetic witness receipt store must be a JSON array")
         return [ExternalLedgerAnchor.model_validate(item) for item in raw]
@@ -173,6 +194,23 @@ class FileBackedSyntheticTestWitness:
             ledger_id,
             sequence,
             head_hash,
+        )
+
+    def verify_current(
+        self,
+        anchor: ExternalLedgerAnchor,
+        *,
+        ledger_id: str,
+        sequence: int,
+        head_hash: str,
+    ) -> bool:
+        anchors = [item for item in self._read() if item.ledger_id == ledger_id]
+        latest = max(anchors, key=lambda item: item.sequence, default=None)
+        return (
+            latest == anchor
+            and anchor.sequence == sequence
+            and anchor.head_hash == head_hash
+            and self.verify(anchor, ledger_id=ledger_id, sequence=sequence, head_hash=head_hash)
         )
 
 
@@ -590,10 +628,9 @@ def seed_governance(
     active_split = split or make_split()
     active_plan = plan or make_plan(active_split)
     ledger_path = Path(path)
-    ledger = TrialLedger(
+    ledger = TrialLedger.for_synthetic_test(
         ledger_path,
         artifact_root=ledger_path.parent,
-        repo_root=repository_root(),
         anchor_provider=anchor_provider or SYNTHETIC_TEST_WITNESS,
     )
     governance = FixtureResearchGovernance(

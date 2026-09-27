@@ -1,0 +1,46 @@
+{
+  "account_mutated": false,
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "live_trading_enabled": false,
+  "orders_placed": false,
+  "private_deribit_api_called": false,
+  "production_anchor_network_called": false,
+  "purpose": "Direct bounded attack checks; no market data or research claim.",
+  "results": {
+    "arbitrary_provider_injection": "PRODUCTION_BLOCKED_TEST_ONLY_SYNTHETIC",
+    "combined_blockers_accumulate": [
+      "BASELINE_REGISTRY_UNAVAILABLE",
+      "CONFIG_HASH_UNVERIFIED",
+      "EXTERNAL_LEDGER_ANCHOR_REQUIRED",
+      "INVALID_TRIAL_STATE"
+    ],
+    "duplicate_anchor_json_keys": "REJECTED",
+    "foreign_repository_commits": "OUTER_AND_UNRELATED_REJECTED",
+    "preserved_r1_adversarial_checks": {
+      "10_technical_failure_self_attestation": "BLOCKED_AS_EXPECTED",
+      "1_oos_scope_relabel_laundering": "BLOCKED_AS_EXPECTED",
+      "2_dataset_split_containment": "BLOCKED_AS_EXPECTED",
+      "3_global_clean_policy_precedence": "BLOCKED_AS_EXPECTED",
+      "4_baseline_registry_fail_closed": "BLOCKED_AS_EXPECTED",
+      "5_lineage_git_and_config": "BLOCKED_AS_EXPECTED",
+      "5a_unregistered_evidence": "BLOCKED_AS_EXPECTED",
+      "5b_fabricated_config": "BLOCKED_AS_EXPECTED",
+      "5c_nonexistent_commit": "BLOCKED_AS_EXPECTED",
+      "6_child_multiplicity_root_reset": "BLOCKED_AS_EXPECTED",
+      "7_stage_skip_and_missing_predecessor": "BLOCKED_AS_EXPECTED",
+      "8_forged_eligible_promotion_event": "BLOCKED_AS_EXPECTED",
+      "9_restored_local_prefix": "PROMOTION_BLOCKED_BY_NEWER_WITNESS_HEAD",
+      "p2_duplicate_json_key": "BLOCKED_AS_EXPECTED",
+      "p2_oos_trial_start_before_lock": "BLOCKED_AS_EXPECTED"
+    },
+    "product_alias_oos_relabel": "BLOCKED",
+    "renamed_synthetic_provider": "REMAINS_SYNTHETIC_TEST_ONLY",
+    "same_content_repackaged_dataset": "BLOCKED",
+    "stale_anchor_currentness": "HISTORICALLY_AUTHENTIC_CURRENTLY_REJECTED",
+    "successful_bypass_count": 0,
+    "synthetic_content_alias_and_copy": "BLOCKED_BY_DERIVED_PROVENANCE",
+    "venue_case_oos_relabel": "BLOCKED"
+  },
+  "successful_bypass_count": 0,
+  "task_id": "OV1-000C-R2_TRUST_BOUNDARY_CANONICAL_SCOPE_AND_PROVENANCE_CLOSURE"
+}

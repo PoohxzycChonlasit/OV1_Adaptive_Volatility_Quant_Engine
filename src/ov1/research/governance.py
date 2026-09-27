@@ -3,10 +3,8 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from pathlib import Path
 from typing import Any
 
-from ov1.research.config import repository_root
 from ov1.research.git_lineage import git_commit_exists
 from ov1.research.models import (
     CANONICAL_STAGE_ORDER,
@@ -17,6 +15,7 @@ from ov1.research.models import (
     EventType,
     EvidenceArtifact,
     EvidenceArtifactType,
+    EvidenceProvenance,
     ExperimentPlan,
     ExternalLedgerAnchor,
     GovernancePolicySnapshot,
@@ -54,6 +53,7 @@ from ov1.research.trial_ledger import (
     parameters_within_search_space,
     split_contained_in_dataset,
 )
+from ov1.research.trust import ExecutionTrustDomain, ProjectRepositoryIdentity
 
 
 class ResearchActionRejected(ValueError):
@@ -223,7 +223,7 @@ def _stage_result_passes(
     plan: ExperimentPlan,
     stage: ResearchStage,
     hypothesis_id: str,
-    repo_root: Path | None = None,
+    repository_identity: ProjectRepositoryIdentity,
 ) -> bool:
     if stage == ResearchStage.HYPOTHESIS:
         return hypothesis_id in state.hypotheses
@@ -255,7 +255,7 @@ def _stage_result_passes(
                 (policy.require_clean_tree_for_promotion or plan.require_clean_tree_for_promotion)
                 and start.repository_dirty
             )
-            and git_commit_exists(start.code_commit, repo_root or repository_root())
+            and git_commit_exists(start.code_commit, repository_identity)
             and start.cost_model_ref == plan.cost_model_ref
         ):
             comparisons = {item.baseline_id: item for item in result.baseline_comparisons}
@@ -300,10 +300,35 @@ def evaluate_promotion(
     ai_recommendation: str | None = None,
     owner_recommendation: str | None = None,
     known_baselines: set[str] | None = None,
-    repo_root: Path | None = None,
-    external_anchor: ExternalLedgerAnchor | None = None,
-    external_anchor_verified: bool = False,
+    ledger: TrialLedger | None = None,
+    historical_anchor: ExternalLedgerAnchor | None = None,
 ) -> PromotionDecision:
+    # Only an ordinary bootstrap ledger or the explicit synthetic-test factory
+    # can contribute trust context; callers cannot supply trust labels or receipts.
+    if ledger is not None and type(ledger) is not TrialLedger:
+        ledger = None
+    repository_identity = (
+        ledger.repository_identity
+        if ledger is not None
+        else ProjectRepositoryIdentity.discover_ov1()
+    )
+    execution_trust_domain = (
+        ledger.execution_trust_domain if ledger is not None else ExecutionTrustDomain.PRODUCTION
+    )
+    external_anchor: ExternalLedgerAnchor | None = None
+    external_anchor_verified = False
+    if ledger is not None and historical_anchor is not None:
+        if historical_anchor.anchored_at_utc <= evaluated_at_utc and ledger.verify_external_anchor(
+            historical_anchor, state
+        ):
+            external_anchor = historical_anchor
+            external_anchor_verified = True
+    elif ledger is not None:
+        external_anchor = ledger.request_external_anchor(state, evaluated_at_utc)
+        external_anchor_verified = bool(
+            external_anchor is not None
+            and ledger.verify_external_anchor(external_anchor, state, require_current=True)
+        )
     reasons: list[PromotionReason] = []
 
     def block(code: PromotionReasonCode, detail: str) -> None:
@@ -399,7 +424,7 @@ def evaluate_promotion(
                 for stage in CANONICAL_STAGE_ORDER[: CANONICAL_STAGE_ORDER.index(requested_stage)]:
                     if stage in {ResearchStage.HYPOTHESIS, ResearchStage.SANITY}:
                         if not _stage_result_passes(
-                            state, plan, stage, start.hypothesis_id, repo_root
+                            state, plan, stage, start.hypothesis_id, repository_identity
                         ):
                             block(
                                 PromotionReasonCode.MISSING_VALIDATION_STAGE,
@@ -408,7 +433,7 @@ def evaluate_promotion(
                         continue
                     if stage in plan.intended_stages:
                         if not _stage_result_passes(
-                            state, plan, stage, start.hypothesis_id, repo_root
+                            state, plan, stage, start.hypothesis_id, repository_identity
                         ):
                             block(
                                 PromotionReasonCode.MISSING_VALIDATION_STAGE,
@@ -493,7 +518,7 @@ def evaluate_promotion(
                     PromotionReasonCode.CONFIG_HASH_UNVERIFIED,
                     "trial config hash does not resolve to the registered canonical config",
                 )
-            if not git_commit_exists(start.code_commit, repo_root or repository_root()):
+            if not git_commit_exists(start.code_commit, repository_identity):
                 block(
                     PromotionReasonCode.CODE_COMMIT_UNVERIFIED,
                     "trial code commit does not exist in the verified local repository",
@@ -623,18 +648,20 @@ def evaluate_promotion(
                         if access.result_evidence_ref is not None
                     )
 
-    if (
-        external_anchor is not None
-        and external_anchor.provider_id == "SYNTHETIC_TEST_ONLY"
-        and any(
-            evidence_id not in state.evidence_artifacts
-            or not state.evidence_artifacts[evidence_id].synthetic
-            for evidence_id in evidence_refs
-        )
+    provenance = [state.evidence_provenance.get(item) for item in evidence_refs]
+    if execution_trust_domain == ExecutionTrustDomain.SYNTHETIC_TEST_ONLY and any(
+        value != EvidenceProvenance.SYNTHETIC_TEST for value in provenance
     ):
         block(
             PromotionReasonCode.SYNTHETIC_WITNESS_CANNOT_ANCHOR_REAL_EVIDENCE,
-            "synthetic test witnesses may anchor only explicitly synthetic registered evidence",
+            "synthetic test context may advance only synthetic registered evidence",
+        )
+    if execution_trust_domain == ExecutionTrustDomain.PRODUCTION and any(
+        value != EvidenceProvenance.REAL_RESEARCH for value in provenance
+    ):
+        block(
+            PromotionReasonCode.EVIDENCE_LINEAGE_INVALID,
+            "promotion evidence lacks registered real-research producer provenance",
         )
 
     if ai_recommendation and reasons:
@@ -669,11 +696,6 @@ def evaluate_promotion(
 def recompute_promotion_event(
     state: ReplayState, recorded: PromotionDecision, ledger: TrialLedger
 ) -> PromotionDecision:
-    anchor_valid = bool(
-        recorded.external_anchor is not None
-        and recorded.external_anchor.anchored_at_utc <= recorded.evaluated_at_utc
-        and ledger.verify_external_anchor(recorded.external_anchor, state)
-    )
     return evaluate_promotion(
         state,
         trial_id=recorded.trial_id,
@@ -682,9 +704,8 @@ def recompute_promotion_event(
         decision_id=recorded.decision_id,
         ai_recommendation=recorded.ai_recommendation,
         owner_recommendation=recorded.owner_recommendation,
-        repo_root=ledger.repo_root,
-        external_anchor=recorded.external_anchor if anchor_valid else None,
-        external_anchor_verified=anchor_valid,
+        ledger=ledger,
+        historical_anchor=recorded.external_anchor,
     )
 
 
@@ -699,6 +720,8 @@ class ResearchGovernance:
         require_clean_tree_for_promotion: bool = True,
         config_hash: str | None = None,
     ) -> None:
+        if type(ledger) is not TrialLedger:
+            raise TypeError("ResearchGovernance accepts only the trusted TrialLedger type")
         self.ledger = ledger
         if baseline_registry is not None and len(set(baseline_registry)) != len(baseline_registry):
             raise ValueError("baseline registry entries must be unique")
@@ -1018,11 +1041,6 @@ class ResearchGovernance:
         if state.governance_policy is None:
             self._ensure_policy_snapshot(evaluated_at_utc)
             state = self.ledger.replay()
-        external_anchor = self.ledger.request_external_anchor(state, evaluated_at_utc)
-        anchor_verified = bool(
-            external_anchor is not None
-            and self.ledger.verify_external_anchor(external_anchor, state)
-        )
         decision = evaluate_promotion(
             state,
             trial_id=trial_id,
@@ -1030,9 +1048,7 @@ class ResearchGovernance:
             evaluated_at_utc=evaluated_at_utc,
             ai_recommendation=ai_recommendation,
             owner_recommendation=owner_recommendation,
-            repo_root=self.ledger.repo_root,
-            external_anchor=external_anchor,
-            external_anchor_verified=anchor_verified,
+            ledger=self.ledger,
         )
         self.ledger.append_promotion(decision)
         return decision

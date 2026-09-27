@@ -2,18 +2,20 @@ from __future__ import annotations
 
 import re
 import subprocess
-from pathlib import Path
+
+from ov1.research.trust import ProjectRepositoryIdentity
 
 _COMMIT_PATTERN = re.compile(r"^[0-9a-f]{40,64}$")
 
 
-def git_commit_exists(commit: str, repository_root: Path) -> bool:
-    if not _COMMIT_PATTERN.fullmatch(commit):
+def git_commit_exists(commit: str, identity: ProjectRepositoryIdentity) -> bool:
+    """Check a full commit ID only inside a bootstrap-verified repository identity."""
+    if not isinstance(identity, ProjectRepositoryIdentity) or not _COMMIT_PATTERN.fullmatch(commit):
         return False
     try:
         result = subprocess.run(
             ["git", "cat-file", "-e", f"{commit}^{{commit}}"],
-            cwd=repository_root,
+            cwd=identity.root,
             check=False,
             capture_output=True,
             timeout=5,
