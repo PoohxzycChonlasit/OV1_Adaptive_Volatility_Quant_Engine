@@ -2,7 +2,9 @@
 
 ## Task / verdict
 
-`OV1-000C-R3_INTERNAL_TRUST_INITIALIZER_CLOSURE` implementation verification is complete and awaiting a repeat independent Audit 003. Status is `OV1-000C_R3_REPAIR_COMPLETE_AWAITING_REPEAT_INDEPENDENT_AUDIT_003`; next task is `OV1-000C-INDEPENDENT-AUDIT-003`. The repository does not claim independent closure or a real research result.
+OV1-000C is `OV1-000C_VERIFIED_CLOSED`. The owner supplied repeat Independent Audit 003 with PASS, zero P0, zero P1, and no required repairs. The closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; the repository did not generate the audit. The audited head is `615cddbbd0ef52941e5101338fe57ac97d8d6a44`. Next task: `OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION`.
+
+Next bounded task: implement OV1-000D causal raw market capture, normalization, deterministic replay, and a short public-only Deribit pilot. Do not enable live trading, use private endpoints, or place orders.
 
 The prior OV1-000B independent Audit 003 result remains owner-supplied PASS with zero P0, zero P1, and no required repairs. OV1-000B remains closed; its result was recorded without claiming the repository generated the independent audit. The OV1-000A Audit 004 owner-supplied PASS remains unchanged.
 
@@ -16,7 +18,7 @@ The closure receipt at `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.jso
 - The direct Audit 003 call now rejects; an outer `F:\quant` repository commit does not verify under production OV1 identity. A temporary-repository commit verifies only in its synthetic identity and does not verify for production.
 - Verification passed: 143 pytest tests and 143 unittest tests; Ruff check and format; mypy (66 source files); pip check; six Draft 2020-12 schema checks; 13 deterministic YAML loads; research config and canonical repository validation; preflight; R1/R2 adversarial checks; and R1, prior R2, and final R2 synthetic replay (37 events and four anchored synthetic decisions each). Repository identity tests passed three consecutive runs.
 - The P2 byte-sensitive config hash remains fail-closed. A previously reported transient repository-discovery failure did not recur. No production anchor/network call, private Deribit call, account mutation, order, or live/paper/shadow authority was added; live remains blocked.
-- Receipt: `evidence/OV1-000C/OV1-000C-R3_EVIDENCE_RECEIPT.json`. The exact next task is `OV1-000C-INDEPENDENT-AUDIT-003`; do not start OV1-000D or claim `OV1-000C_VERIFIED_CLOSED`.
+- Receipt: `evidence/OV1-000C/OV1-000C-R3_EVIDENCE_RECEIPT.json`. At implementation close, the task awaited `OV1-000C-INDEPENDENT-AUDIT-003`; this is historical. The owner-supplied repeat audit now closes OV1-000C as recorded above, while R3 evidence and its implementation receipt remain preserved.
 
 ## OV1-000C R2 historical handoff
 

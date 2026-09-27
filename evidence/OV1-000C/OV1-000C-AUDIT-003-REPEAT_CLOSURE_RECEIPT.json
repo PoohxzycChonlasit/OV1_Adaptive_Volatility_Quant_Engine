@@ -1,0 +1,26 @@
+{
+  "receipt_version": "1.0.0",
+  "task_id": "OV1-000C-INDEPENDENT-AUDIT-003-REPEAT",
+  "source_type": "OWNER_SUPPLIED_INDEPENDENT_AUDIT_OUTPUT",
+  "source_provenance": {
+    "supplied_via": "owner-supplied task context in the Codex conversation",
+    "repository_generated_independent_audit": false,
+    "source_artifact_hash": null,
+    "note": "This receipt records the owner's supplied final repeat independent-audit result. No separate audit artifact or source hash was provided; this repository did not perform or generate that independent audit."
+  },
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "audited_branch": "task/ov1-000c-research-governance",
+  "audited_head": "615cddbbd0ef52941e5101338fe57ac97d8d6a44",
+  "recorded_at_utc": "2026-09-27T11:39:44Z",
+  "verdict": "PASS",
+  "findings": {
+    "p0_count": 0,
+    "p1_count": 0,
+    "required_repairs": [],
+    "nonblocking_p2": "Not specified in the supplied audit summary."
+  },
+  "closed_status": "OV1-000C_VERIFIED_CLOSED",
+  "next_gate": "OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION",
+  "closure_only_change": true,
+  "notes": "The independent audit was read-only. This closure receipt and status update do not reopen OV1-000C and do not claim that the repository generated the audit."
+}
