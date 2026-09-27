@@ -5,14 +5,17 @@ import hashlib
 import json
 import time
 from datetime import UTC, datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
+from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 from pydantic import ValidationError
 
 from ov1.market.data import (
     CaptureManifest,
+    NormalizedInstrument,
     NormalizedMarketRecord,
     RawCaptureRecord,
     canonical_json,
@@ -339,6 +342,20 @@ def test_raw_payload_hash_is_bound_to_preserved_text() -> None:
     }
     with pytest.raises(ValidationError, match="SHA-256"):
         RawCaptureRecord.model_validate_json(json.dumps(raw))
+
+
+def test_normalized_decimal_exponent_is_accepted_by_generated_schema() -> None:
+    schema_path = Path(__file__).resolve().parents[1] / "schemas" / "normalized_market.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    instrument = NormalizedInstrument(
+        record_type="instrument",
+        instrument_id=OPTION_ID,
+        product_kind="option",
+        strike=Decimal("8.45E+4"),
+    )
+    Draft202012Validator(schema["$defs"]["NormalizedInstrument"]).validate(
+        instrument.model_dump(mode="json")
+    )
 
 
 def test_raw_chunk_tampering_and_truncation_are_rejected(tmp_path: Path) -> None:
