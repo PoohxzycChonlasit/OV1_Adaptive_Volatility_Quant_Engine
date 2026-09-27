@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -21,16 +22,22 @@ from ov1.research.models import (
     CorrectionRecorded,
     DatasetSpec,
     EventType,
+    EvidenceArtifact,
+    EvidenceArtifactType,
     ExperimentPlan,
+    GovernancePolicySnapshot,
     Hypothesis,
     HypothesisClosed,
     LedgerEvent,
+    LedgerTrustLevel,
     MaterializedDataset,
     OOSAccess,
     OOSContamination,
     OOSLock,
     PlanSuperseded,
+    PromotionAnchorReceipt,
     PromotionDecision,
+    ResearchStage,
     SearchValueType,
     SplitPlan,
     TrialCancelled,
@@ -42,6 +49,7 @@ from ov1.research.models import (
     canonical_decimal_string,
     canonical_json,
 )
+from ov1.research.trust import ExternalAnchorProvider
 
 
 class LedgerIntegrityError(ValueError):
@@ -66,10 +74,12 @@ class ReplayState:
     """State reconstructed only from verified ledger events."""
 
     events: list[LedgerEvent] = field(default_factory=list)
+    governance_policy: GovernancePolicySnapshot | None = None
     hypotheses: dict[str, Hypothesis] = field(default_factory=dict)
     hypothesis_status: dict[str, str] = field(default_factory=dict)
     dataset_specs: dict[str, DatasetSpec] = field(default_factory=dict)
     datasets: dict[str, MaterializedDataset] = field(default_factory=dict)
+    evidence_artifacts: dict[str, EvidenceArtifact] = field(default_factory=dict)
     split_plans: dict[str, SplitPlan] = field(default_factory=dict)
     plans: dict[tuple[str, int], ExperimentPlan] = field(default_factory=dict)
     current_plan_version: dict[str, int] = field(default_factory=dict)
@@ -83,6 +93,8 @@ class ReplayState:
     contaminated_locks: set[str] = field(default_factory=set)
     correction_events: dict[str, list[CorrectionRecorded]] = field(default_factory=dict)
     promotions: dict[str, PromotionDecision] = field(default_factory=dict)
+    pending_promotions: dict[str, PromotionDecision] = field(default_factory=dict)
+    promotion_anchor_receipts: dict[str, PromotionAnchorReceipt] = field(default_factory=dict)
     attempt_count_by_family: Counter[str] = field(default_factory=Counter)
     statistical_count_by_family: Counter[str] = field(default_factory=Counter)
     technical_excluded_by_family: Counter[str] = field(default_factory=Counter)
@@ -90,6 +102,7 @@ class ReplayState:
     statistical_count_by_multiple_testing_family: Counter[str] = field(default_factory=Counter)
     technical_excluded_by_multiple_testing_family: Counter[str] = field(default_factory=Counter)
     attempt_count_by_plan: Counter[tuple[str, int]] = field(default_factory=Counter)
+    attempt_count_by_multiplicity_root: Counter[str] = field(default_factory=Counter)
 
     @property
     def last_hash(self) -> str:
@@ -143,12 +156,20 @@ class ReplayState:
             if old_dataset is None or old_split is None:
                 continue
             old_spec = self.dataset_specs[old_dataset.dataset_spec_id]
-            same_research_scope = old_spec.venue_product_scope == spec.venue_product_scope
+            same_research_scope = (
+                old_spec.canonical_scope_id == spec.canonical_scope_id
+                or old_spec.canonical_market_product_scope_id
+                == spec.canonical_market_product_scope_id
+            )
+            shared_source_lineage = bool(
+                set(dataset.source_artifact_ids) & set(old_dataset.source_artifact_ids)
+                or set(dataset.artifact_hashes) & set(old_dataset.artifact_hashes)
+            )
             overlaps_revealed_range = (
                 split.locked_oos.start_utc < old_split.locked_oos.end_utc
                 and old_split.locked_oos.start_utc < split.locked_oos.end_utc
             )
-            if same_research_scope and overlaps_revealed_range:
+            if (same_research_scope or shared_source_lineage) and overlaps_revealed_range:
                 return True
         return False
 
@@ -231,17 +252,84 @@ def _payload_model(event: LedgerEvent) -> BaseModel:
     return cast(BaseModel, event.payload)
 
 
-def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
+def split_contained_in_dataset(split: SplitPlan, dataset: MaterializedDataset) -> bool:
+    ranges = [split.development, split.validation, split.locked_oos]
+    for fold in split.walk_forward_folds:
+        ranges.extend((fold.development, fold.validation))
+    return all(
+        dataset.time_range.start_utc <= interval.start_utc
+        and interval.end_utc <= dataset.time_range.end_utc
+        for interval in ranges
+    )
+
+
+def _check_artifact_lineage(
+    state: ReplayState,
+    evidence_id: str,
+    *,
+    artifact_type: EvidenceArtifactType,
+    code_commit: str,
+    config_hash: str,
+    dataset_id: str,
+    split_plan_id: str,
+    plan_id: str,
+    trial_id: str | None = None,
+    lock_id: str | None = None,
+    baseline_id: str | None = None,
+) -> EvidenceArtifact:
+    artifact = state.evidence_artifacts.get(evidence_id)
+    if artifact is None:
+        raise LedgerIntegrityError(f"unregistered evidence artifact: {evidence_id}")
+    if artifact.artifact_type != artifact_type:
+        raise LedgerIntegrityError(f"evidence artifact has the wrong type: {evidence_id}")
+    if (
+        artifact.code_commit != code_commit
+        or artifact.config_hash != config_hash
+        or artifact.dataset_id != dataset_id
+        or artifact.split_plan_id != split_plan_id
+        or artifact.plan_id != plan_id
+        or (trial_id is not None and artifact.producer_trial_id != trial_id)
+        or (lock_id is not None and artifact.lock_id != lock_id)
+        or (baseline_id is not None and artifact.baseline_id != baseline_id)
+    ):
+        raise LedgerIntegrityError(f"evidence artifact lineage mismatch: {evidence_id}")
+    return artifact
+
+
+def _apply_event(state: ReplayState, event: LedgerEvent, ledger: Any = None) -> None:
     kind = event.event_type
     payload = _payload_model(event)
     value: Any
 
-    if kind == EventType.HYPOTHESIS_REGISTERED:
+    if kind != EventType.GOVERNANCE_POLICY_REGISTERED and state.governance_policy is None:
+        raise LedgerIntegrityError(
+            "ledger must begin with its immutable governance policy snapshot"
+        )
+
+    if kind == EventType.GOVERNANCE_POLICY_REGISTERED:
+        value = cast(GovernancePolicySnapshot, payload)
+        if value.registered_at_utc != event.occurred_at_utc:
+            raise LedgerIntegrityError("governance policy time must match its durable event time")
+        if state.governance_policy is not None:
+            raise LedgerIntegrityError("governance policy snapshot is immutable and unique")
+        state.governance_policy = value
+    elif kind == EventType.HYPOTHESIS_REGISTERED:
         value = cast(Hypothesis, payload)
         if value.status.value != "OPEN":
             raise LedgerIntegrityError("hypothesis registration must begin in OPEN status")
         if value.hypothesis_id in state.hypotheses:
             raise LedgerIntegrityError(f"duplicate hypothesis_id {value.hypothesis_id}")
+        if value.parent_hypothesis_id is None:
+            if value.multiplicity_root_hypothesis_id != value.hypothesis_id:
+                raise LedgerIntegrityError(
+                    "independent hypothesis must root multiplicity in itself"
+                )
+        else:
+            parent = state.hypotheses.get(value.parent_hypothesis_id)
+            if parent is None:
+                raise LedgerIntegrityError("child hypothesis requires a prior registered parent")
+            if value.multiplicity_root_hypothesis_id != parent.multiplicity_root_hypothesis_id:
+                raise LedgerIntegrityError("child hypothesis cannot reset its multiplicity root")
         state.hypotheses[value.hypothesis_id] = value
         state.hypothesis_status[value.hypothesis_id] = value.status.value
     elif kind == EventType.HYPOTHESIS_CLOSED:
@@ -303,6 +391,33 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
             raise LedgerIntegrityError("plan references an unregistered dataset spec")
         if value.split_plan_id not in state.split_plans:
             raise LedgerIntegrityError("plan references an unregistered split plan")
+        split_for_plan = state.split_plans[value.split_plan_id]
+        not_applicable_stages = {item.stage: item for item in value.not_applicable_stage_policies}
+        if (
+            ResearchStage.WALK_FORWARD_VALIDATION in not_applicable_stages
+            and split_for_plan.walk_forward_folds
+        ):
+            raise LedgerIntegrityError(
+                "walk-forward validation cannot be NOT_APPLICABLE when folds are frozen"
+            )
+        if ResearchStage.PARAMETER_STABILITY in not_applicable_stages:
+            for parameter in value.search_space:
+                singleton = (
+                    parameter.fixed_value is not None
+                    or len(parameter.allowed_values) == 1
+                    or (parameter.minimum is not None and parameter.minimum == parameter.maximum)
+                )
+                if not singleton:
+                    raise LedgerIntegrityError(
+                        "parameter stability cannot be NOT_APPLICABLE for a tunable parameter"
+                    )
+        hypothesis = state.hypotheses[value.hypothesis_id]
+        if value.multiplicity_root_hypothesis_id != hypothesis.multiplicity_root_hypothesis_id:
+            raise LedgerIntegrityError("plan multiplicity root differs from its hypothesis lineage")
+        if state.governance_policy is None:
+            raise LedgerIntegrityError("plan cannot freeze before the governance policy snapshot")
+        if value.config_hash_expectation != state.governance_policy.config_hash:
+            raise LedgerIntegrityError("plan config hash differs from canonical policy config")
         if (value.hypothesis_id, value.plan_version) in state.plans:
             raise LedgerIntegrityError("frozen plan versions are immutable")
         expected_version = state.current_plan_version.get(value.hypothesis_id, 0) + 1
@@ -353,6 +468,12 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
             raise LedgerIntegrityError("trial family does not match its preregistered plan")
         if value.multiple_testing_family_id != plan.multiple_testing_family_id:
             raise LedgerIntegrityError("multiple-testing family does not match the frozen plan")
+        hypothesis = state.hypotheses[value.hypothesis_id]
+        if (
+            value.multiplicity_root_hypothesis_id != hypothesis.multiplicity_root_hypothesis_id
+            or value.multiplicity_root_hypothesis_id != plan.multiplicity_root_hypothesis_id
+        ):
+            raise LedgerIntegrityError("trial multiplicity root differs from registered lineage")
         if value.plan_hash != plan.plan_hash:
             raise LedgerIntegrityError("trial plan hash differs from the frozen plan")
         if value.config_hash != plan.config_hash_expectation:
@@ -369,6 +490,24 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
         split = state.split_plans.get(value.split_plan_id)
         if split is None or value.split_plan_id != plan.split_plan_id:
             raise LedgerIntegrityError("trial split differs from the frozen split plan")
+        if not split_contained_in_dataset(split, dataset):
+            raise LedgerIntegrityError("trial split ranges must be contained in its dataset")
+        if value.validation_stage == ResearchStage.LOCKED_OOS:
+            matching_locks = [
+                lock
+                for lock in state.oos_locks.values()
+                if lock.hypothesis_id == value.hypothesis_id
+                and lock.plan_id == value.plan_id
+                and lock.plan_version == value.plan_version
+                and lock.plan_hash == value.plan_hash
+                and lock.dataset_id == value.dataset_id
+                and lock.split_plan_id == value.split_plan_id
+                and lock.code_commit == value.code_commit
+                and lock.config_hash == value.config_hash
+                and lock.locked_at_utc <= value.started_at_utc
+            ]
+            if not matching_locks:
+                raise LedgerIntegrityError("LOCKED_OOS trial requires an exact prior OOS lock")
         if not parameters_within_search_space(value.parameters, plan):
             raise LedgerIntegrityError("trial parameters fall outside the frozen search space")
         family_attempts = state.attempt_count_by_family[value.trial_family_id]
@@ -387,6 +526,7 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
         state.attempt_count_by_family[value.trial_family_id] += 1
         state.attempt_count_by_multiple_testing_family[value.multiple_testing_family_id] += 1
         state.attempt_count_by_plan[plan_key] += 1
+        state.attempt_count_by_multiplicity_root[value.multiplicity_root_hypothesis_id] += 1
     elif kind == EventType.TRIAL_GOVERNANCE_REJECTED:
         value = cast(TrialGovernanceRejected, payload)
         if value.attempted_at_utc != event.occurred_at_utc:
@@ -400,6 +540,12 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
             raise LedgerIntegrityError("rejected attempt has the wrong trial family")
         if value.multiple_testing_family_id != plan.multiple_testing_family_id:
             raise LedgerIntegrityError("rejected attempt has the wrong multiple-testing family")
+        rejected_hypothesis = state.hypotheses.get(value.hypothesis_id)
+        if rejected_hypothesis is None or (
+            value.multiplicity_root_hypothesis_id
+            != rejected_hypothesis.multiplicity_root_hypothesis_id
+        ):
+            raise LedgerIntegrityError("rejected attempt has an invalid multiplicity root")
         if value.config_hash != plan.config_hash_expectation:
             raise LedgerIntegrityError("rejected attempt config differs from preregistration")
         if value.dataset_id not in state.datasets or value.split_plan_id != plan.split_plan_id:
@@ -432,6 +578,7 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
         state.attempt_count_by_family[value.trial_family_id] += 1
         state.attempt_count_by_multiple_testing_family[value.multiple_testing_family_id] += 1
         state.attempt_count_by_plan[plan_key] += 1
+        state.attempt_count_by_multiplicity_root[value.multiplicity_root_hypothesis_id] += 1
         if value.material_result_inspected:
             state.statistical_count_by_family[value.trial_family_id] += 1
             state.statistical_count_by_multiple_testing_family[
@@ -508,6 +655,52 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
             raise LedgerIntegrityError(
                 "recorded acceptance-criteria results do not match deterministic evaluation"
             )
+        for evidence_id in value.evidence_refs:
+            _check_artifact_lineage(
+                state,
+                evidence_id,
+                artifact_type=EvidenceArtifactType.TRIAL_RESULT,
+                code_commit=start.code_commit,
+                config_hash=start.config_hash,
+                dataset_id=start.dataset_id,
+                split_plan_id=start.split_plan_id,
+                plan_id=start.plan_id,
+                trial_id=start.trial_id,
+            )
+        for comparison in value.baseline_comparisons:
+            policy = state.governance_policy
+            if policy is None:
+                raise LedgerIntegrityError("baseline comparison has no governance policy snapshot")
+            registered_baselines = policy.baseline_registry
+            if registered_baselines is None or comparison.baseline_id not in registered_baselines:
+                raise LedgerIntegrityError(
+                    "baseline comparison references an identity outside "
+                    "the registered baseline registry"
+                )
+            if (
+                comparison.dataset_id != start.dataset_id
+                or comparison.split_plan_id != start.split_plan_id
+                or comparison.plan_id != start.plan_id
+                or comparison.trial_family_id != start.trial_family_id
+                or comparison.cost_model_ref != start.cost_model_ref
+            ):
+                raise LedgerIntegrityError("baseline comparison lineage differs from its trial")
+            evidence_artifact = _check_artifact_lineage(
+                state,
+                comparison.evidence_ref,
+                artifact_type=EvidenceArtifactType.BASELINE_COMPARISON,
+                code_commit=start.code_commit,
+                config_hash=start.config_hash,
+                dataset_id=start.dataset_id,
+                split_plan_id=start.split_plan_id,
+                plan_id=start.plan_id,
+                trial_id=start.trial_id,
+                baseline_id=comparison.baseline_id,
+            )
+            if comparison.metrics_hash != evidence_artifact.content_hash:
+                raise LedgerIntegrityError(
+                    "baseline metrics hash differs from its registered artifact"
+                )
         state.trial_results[value.trial_id] = value
         if value.material_result_inspected:
             state.statistical_count_by_family[start.trial_family_id] += 1
@@ -529,6 +722,18 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
             raise LedgerIntegrityError("trial attempt already has a terminal event")
         if value.failed_at_utc < start.started_at_utc:
             raise LedgerIntegrityError("technical failure precedes trial start")
+        for evidence_id in value.technical_evidence_refs:
+            _check_artifact_lineage(
+                state,
+                evidence_id,
+                artifact_type=EvidenceArtifactType.TECHNICAL_FAILURE,
+                code_commit=start.code_commit,
+                config_hash=start.config_hash,
+                dataset_id=start.dataset_id,
+                split_plan_id=start.split_plan_id,
+                plan_id=start.plan_id,
+                trial_id=start.trial_id,
+            )
         state.technical_failures[value.trial_id] = value
         if value.material_outcome_observed_or_used:
             state.statistical_count_by_family[start.trial_family_id] += 1
@@ -574,6 +779,11 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
         split = state.split_plans.get(value.split_plan_id)
         if split is None or plan.split_plan_id != value.split_plan_id:
             raise LedgerIntegrityError("OOS lock split differs from the frozen plan")
+        dataset = state.datasets[value.dataset_id]
+        if dataset.dataset_spec_id != plan.dataset_spec_id or not split_contained_in_dataset(
+            split, dataset
+        ):
+            raise LedgerIntegrityError("OOS lock dataset/split lineage is incompatible")
         if value.oos_segment_id != split.oos_segment_id:
             raise LedgerIntegrityError("OOS lock segment differs from the unique split segment")
         if state.is_segment_revealed(value.dataset_id, value.split_plan_id, value.oos_segment_id):
@@ -602,6 +812,18 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
             or value.config_hash != access_lock.config_hash
         ):
             raise LedgerIntegrityError("OOS access lineage differs from its lock")
+        if value.result_evidence_ref is not None:
+            _check_artifact_lineage(
+                state,
+                value.result_evidence_ref,
+                artifact_type=EvidenceArtifactType.OOS_ACCESS,
+                code_commit=access_lock.code_commit,
+                config_hash=access_lock.config_hash,
+                dataset_id=access_lock.dataset_id,
+                split_plan_id=access_lock.split_plan_id,
+                plan_id=access_lock.plan_id,
+                lock_id=access_lock.lock_id,
+            )
         if state.is_lock_revealed(value.lock_id):
             raise LedgerIntegrityError(
                 "OOS reveal state is irreversible; later access cannot reset or rewrite it"
@@ -621,13 +843,67 @@ def _apply_event(state: ReplayState, event: LedgerEvent) -> None:
                 "OOS contamination requires a previously revealed matching segment"
             )
         state.contaminated_locks.add(value.lock_id)
+    elif kind == EventType.EVIDENCE_ARTIFACT_REGISTERED:
+        value = cast(EvidenceArtifact, payload)
+        if value.created_at_utc != event.occurred_at_utc:
+            raise LedgerIntegrityError("evidence registration time must match its event time")
+        if value.evidence_id in state.evidence_artifacts:
+            raise LedgerIntegrityError("evidence artifact identity is immutable and unique")
+        if (
+            value.producer_trial_id is not None
+            and value.producer_trial_id not in state.trial_starts
+        ):
+            raise LedgerIntegrityError("evidence artifact references an unknown producer trial")
+        if value.producer_event_id is not None and not any(
+            prior.event_id == value.producer_event_id for prior in state.events
+        ):
+            raise LedgerIntegrityError("evidence artifact references an unknown producer event")
+        if value.lock_id is not None and value.lock_id not in state.oos_locks:
+            raise LedgerIntegrityError("evidence artifact references an unknown OOS lock")
+        if (
+            value.producer_trial_id is not None
+            and value.created_at_utc < state.trial_starts[value.producer_trial_id].started_at_utc
+        ):
+            raise LedgerIntegrityError("evidence artifact predates its producer trial")
+        if (
+            value.lock_id is not None
+            and value.created_at_utc < state.oos_locks[value.lock_id].locked_at_utc
+        ):
+            raise LedgerIntegrityError("evidence artifact predates its OOS lock")
+        state.evidence_artifacts[value.evidence_id] = value
     elif kind == EventType.PROMOTION_EVALUATED:
         value = cast(PromotionDecision, payload)
-        state.promotions[value.decision_id] = value
+        if ledger is None:
+            raise LedgerIntegrityError("promotion replay requires deterministic verifier context")
+        from ov1.research.governance import recompute_promotion_event
+
+        expected = recompute_promotion_event(state, value, ledger)
+        if canonical_json(expected.model_dump(mode="json")) != canonical_json(
+            value.model_dump(mode="json")
+        ):
+            raise LedgerIntegrityError("promotion event differs from deterministic recomputation")
+        if value.eligible_for_next_research_gate:
+            if value.decision_id in state.pending_promotions:
+                raise LedgerIntegrityError("promotion decision identity is duplicated")
+            state.pending_promotions[value.decision_id] = value
+        else:
+            state.promotions[value.decision_id] = value
+    elif kind == EventType.PROMOTION_ANCHORED:
+        receipt = cast(PromotionAnchorReceipt, payload)
+        decision = state.pending_promotions.get(receipt.decision_id)
+        if decision is None or not decision.eligible_for_next_research_gate:
+            raise LedgerIntegrityError("promotion anchor must follow an eligible decision")
+        if ledger is None or not ledger.verify_external_anchor(receipt.anchor, state):
+            raise LedgerIntegrityError("promotion anchor receipt is not externally verified")
+        if receipt.anchor.anchored_at_utc > event.occurred_at_utc:
+            raise LedgerIntegrityError("promotion anchor postdates its durable receipt event")
+        state.pending_promotions.pop(receipt.decision_id)
+        state.promotions[receipt.decision_id] = decision
+        state.promotion_anchor_receipts[receipt.decision_id] = receipt
     state.events.append(event)
 
 
-def replay_events(events: list[LedgerEvent]) -> ReplayState:
+def replay_events(events: list[LedgerEvent], *, ledger: Any = None) -> ReplayState:
     state = ReplayState()
     event_ids: set[str] = set()
     previous_hash = _ZERO_HASH
@@ -647,9 +923,11 @@ def replay_events(events: list[LedgerEvent]) -> ReplayState:
             raise LedgerIntegrityError(
                 f"event hash mismatch at ledger sequence {expected_sequence}"
             )
-        _apply_event(state, event)
+        _apply_event(state, event, ledger)
         event_ids.add(event.event_id)
         previous_hash = event.event_hash
+    if state.pending_promotions:
+        raise LedgerIntegrityError("eligible promotion lacks its external monotonic anchor receipt")
     return state
 
 
@@ -666,12 +944,100 @@ def _contains_secret_key(value: Any) -> bool:
     return False
 
 
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
 @dataclass(frozen=True)
 class TrialLedger:
     path: Path
+    ledger_id: str
+    artifact_root: Path
+    repo_root: Path
+    anchor_provider: ExternalAnchorProvider | None
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(
+        self,
+        path: str | Path,
+        *,
+        ledger_id: str | None = None,
+        artifact_root: str | Path | None = None,
+        repo_root: str | Path | None = None,
+        anchor_provider: ExternalAnchorProvider | None = None,
+    ) -> None:
         object.__setattr__(self, "path", Path(path))
+        absolute_path = Path(path).resolve()
+        object.__setattr__(
+            self,
+            "ledger_id",
+            ledger_id
+            or "ov1-local-" + hashlib.sha256(str(absolute_path).encode()).hexdigest()[:24],
+        )
+        object.__setattr__(
+            self,
+            "artifact_root",
+            Path(artifact_root).resolve() if artifact_root else absolute_path.parent,
+        )
+        default_root = Path(__file__).resolve().parents[3]
+        object.__setattr__(
+            self, "repo_root", Path(repo_root).resolve() if repo_root else default_root
+        )
+        object.__setattr__(self, "anchor_provider", anchor_provider)
+
+    def request_external_anchor(self, state: ReplayState, anchored_at_utc: datetime) -> Any:
+        if self.anchor_provider is None:
+            return None
+        anchor = self.anchor_provider.anchor(
+            ledger_id=self.ledger_id,
+            sequence=len(state.events),
+            head_hash=state.last_hash,
+            anchored_at_utc=anchored_at_utc,
+        )
+        if anchor is None or not self.verify_external_anchor(anchor, state):
+            return None
+        return anchor
+
+    def verify_external_anchor(self, anchor: Any, state: ReplayState) -> bool:
+        if self.anchor_provider is None:
+            return False
+        return bool(
+            anchor.ledger_id == self.ledger_id
+            and anchor.sequence == len(state.events)
+            and anchor.head_hash == state.last_hash
+            and anchor.provider_id == self.anchor_provider.provider_id
+            and self.anchor_provider.verify(
+                anchor,
+                ledger_id=self.ledger_id,
+                sequence=len(state.events),
+                head_hash=state.last_hash,
+            )
+        )
+
+    def _verify_artifact_files(self, state: ReplayState) -> None:
+        root = self.artifact_root.resolve()
+        for artifact in state.evidence_artifacts.values():
+            candidate = (root / artifact.artifact_uri).resolve()
+            try:
+                candidate.relative_to(root)
+            except ValueError as exc:
+                raise LedgerIntegrityError(
+                    "evidence artifact path escapes its configured root"
+                ) from exc
+            try:
+                observed = hashlib.sha256(candidate.read_bytes()).hexdigest()
+            except OSError as exc:
+                raise LedgerIntegrityError(
+                    f"registered evidence artifact is unavailable: {artifact.evidence_id}"
+                ) from exc
+            if observed != artifact.content_hash:
+                raise LedgerIntegrityError(
+                    f"registered evidence artifact content hash mismatch: {artifact.evidence_id}"
+                )
 
     @property
     def lock_path(self) -> Path:
@@ -719,6 +1085,7 @@ class TrialLedger:
                 decoded = line.decode("utf-8")
                 raw = json.loads(
                     decoded,
+                    object_pairs_hook=_unique_json_object,
                     parse_constant=lambda constant: (_ for _ in ()).throw(
                         ValueError(f"invalid JSON constant {constant}")
                     ),
@@ -743,12 +1110,16 @@ class TrialLedger:
                 raise LedgerIntegrityError(
                     f"invalid ledger event at line {line_number}: {exc}"
                 ) from exc
-        state = replay_events(events)
+        state = replay_events(events, ledger=self)
+        self._verify_artifact_files(state)
         if not self.head_path.exists():
             raise LedgerIntegrityError("ledger head checkpoint is missing")
         try:
-            checkpoint = json.loads(self.head_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
+            checkpoint = json.loads(
+                self.head_path.read_text(encoding="utf-8"),
+                object_pairs_hook=_unique_json_object,
+            )
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
             raise LedgerIntegrityError("ledger head checkpoint is unreadable") from exc
         expected_head = {
             "format": "ov1-jsonl-hash-chain-head-v1",
@@ -768,13 +1139,15 @@ class TrialLedger:
         temporary = self.head_path.with_name(self.head_path.name + ".tmp." + uuid.uuid4().hex)
         descriptor = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         try:
-            with os.fdopen(descriptor, "wb", closefd=False) as checkpoint_file:
+            with os.fdopen(descriptor, "wb") as checkpoint_file:
                 checkpoint_file.write((canonical_json(checkpoint) + "\n").encode("utf-8"))
                 checkpoint_file.flush()
-                os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
-        os.replace(temporary, self.head_path)
+                os.fsync(checkpoint_file.fileno())
+            os.replace(temporary, self.head_path)
+        except BaseException:
+            with suppress(FileNotFoundError):
+                temporary.unlink()
+            raise
 
     def replay(self) -> ReplayState:
         if self.lock_path.exists():
@@ -782,25 +1155,143 @@ class TrialLedger:
                 f"ledger writer lock exists at {self.lock_path}; "
                 "read refused while state may be changing"
             )
-        return replay_events(self._read_events_unlocked())
+        return replay_events(self._read_events_unlocked(), ledger=self)
 
     def verify(self) -> dict[str, Any]:
         state = self.replay()
         return {
             "result": "PASS",
+            "verification_status": (
+                "NO_LEDGER_HISTORY_TO_VERIFY" if not state.events else "LOCAL_INTEGRITY_VERIFIED"
+            ),
+            "trust_level": (
+                LedgerTrustLevel.LOCAL_INTEGRITY_VERIFIED.value
+                if state.events
+                else LedgerTrustLevel.ROLLBACK_PROTECTION_UNAVAILABLE.value
+            ),
+            "external_anchor_status": (
+                "RECORDED_WITNESS_RECEIPTS_VERIFIED"
+                if self.anchor_provider is not None and state.promotion_anchor_receipts
+                else "PROVIDER_CONFIGURED_NO_ANCHORED_PROMOTION"
+                if self.anchor_provider is not None
+                else "NO_EXTERNAL_ANCHOR_CONFIGURED"
+            ),
             "event_count": len(state.events),
             "last_hash": state.last_hash,
             "hypothesis_count": len(state.hypotheses),
             "plan_count": len(state.plans),
             "dataset_count": len(state.datasets),
             "trial_attempt_count": sum(state.attempt_count_by_family.values()),
+            "research_attempt_count_by_multiplicity_root": dict(
+                sorted(state.attempt_count_by_multiplicity_root.items())
+            ),
             "statistical_trial_count": sum(state.statistical_count_by_family.values()),
             "global_statistical_trial_count": sum(
                 state.statistical_count_by_multiple_testing_family.values()
             ),
             "oos_lock_count": len(state.oos_locks),
             "oos_access_count": len(state.oos_accesses),
+            "anchored_promotion_count": len(state.promotion_anchor_receipts),
         }
+
+    def _append_payload_and_checkpoint(self, payload: bytes, state: ReplayState) -> None:
+        prior_exists = self.path.exists()
+        prior_size = self.path.stat().st_size if prior_exists else 0
+        try:
+            descriptor = os.open(self.path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
+            try:
+                with os.fdopen(descriptor, "ab", closefd=False) as ledger_file:
+                    ledger_file.write(payload)
+                    ledger_file.flush()
+                    os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+            self._write_head_checkpoint(state)
+        except BaseException:
+            if prior_exists:
+                with self.path.open("r+b") as ledger_file:
+                    ledger_file.truncate(prior_size)
+                    ledger_file.flush()
+                    os.fsync(ledger_file.fileno())
+            else:
+                with suppress(FileNotFoundError):
+                    self.path.unlink()
+            raise
+
+    def append_promotion(
+        self, decision: PromotionDecision
+    ) -> tuple[LedgerEvent, LedgerEvent | None]:
+        if not decision.eligible_for_next_research_gate:
+            return (
+                self.append(
+                    EventType.PROMOTION_EVALUATED,
+                    decision,
+                    occurred_at_utc=decision.evaluated_at_utc,
+                ),
+                None,
+            )
+        if self.anchor_provider is None or decision.external_anchor is None:
+            raise LedgerIntegrityError("eligible promotion requires an external anchor provider")
+        if _contains_secret_key(decision.model_dump(mode="json")):
+            raise ValueError("secret-like content is forbidden in the research ledger")
+        with self._writer_lock():
+            existing = self._read_events_unlocked()
+            state = replay_events(existing, ledger=self)
+            if not self.verify_external_anchor(decision.external_anchor, state):
+                raise LedgerIntegrityError("pre-promotion external anchor no longer matches ledger")
+
+            def make_event(
+                current: ReplayState, event_type: EventType, payload: BaseModel, at: datetime
+            ) -> LedgerEvent:
+                offset = at.utcoffset()
+                if at.tzinfo is None or offset is None or offset != timedelta(0):
+                    raise ValueError("event time must be timezone-aware UTC")
+                payload_data = payload.model_dump(mode="json")
+                base: dict[str, Any] = {
+                    "event_id": uuid.uuid4().hex,
+                    "sequence": current.next_sequence,
+                    "occurred_at_utc": at.astimezone(UTC).isoformat().replace("+00:00", "Z"),
+                    "previous_hash": current.last_hash,
+                    "event_type": event_type.value,
+                    "payload": payload_data,
+                }
+                complete = {**base, "event_hash": calculate_event_hash(base)}
+                return EVENT_ADAPTER.validate_python(complete)
+
+            promotion_event = make_event(
+                state,
+                EventType.PROMOTION_EVALUATED,
+                decision,
+                decision.evaluated_at_utc,
+            )
+            post_anchor = self.anchor_provider.anchor(
+                ledger_id=self.ledger_id,
+                sequence=promotion_event.sequence,
+                head_hash=promotion_event.event_hash,
+                anchored_at_utc=decision.evaluated_at_utc,
+            )
+            after_promotion = ReplayState(events=[*state.events, promotion_event])
+            if post_anchor is None or not self.verify_external_anchor(post_anchor, after_promotion):
+                raise LedgerIntegrityError("external witness refused the promotion event head")
+            anchor_receipt = PromotionAnchorReceipt(
+                decision_id=decision.decision_id,
+                anchor=post_anchor,
+            )
+            anchor_event = make_event(
+                after_promotion,
+                EventType.PROMOTION_ANCHORED,
+                anchor_receipt,
+                decision.evaluated_at_utc,
+            )
+            new_events = [*existing, promotion_event, anchor_event]
+            next_state = replay_events(new_events, ledger=self)
+            self._verify_artifact_files(next_state)
+            payload = b"".join(
+                (canonical_json(event.model_dump(mode="json")) + "\n").encode("utf-8")
+                for event in (promotion_event, anchor_event)
+            )
+            self._append_payload_and_checkpoint(payload, next_state)
+            return promotion_event, anchor_event
 
     def append(
         self,
@@ -813,7 +1304,7 @@ class TrialLedger:
             raise ValueError("secret-like content is forbidden in the research ledger")
         with self._writer_lock():
             existing = self._read_events_unlocked()
-            state = replay_events(existing)
+            state = replay_events(existing, ledger=self)
             when = occurred_at_utc or datetime.now(UTC)
             offset = when.utcoffset()
             if when.tzinfo is None or offset is None or offset != timedelta(0):
@@ -829,17 +1320,10 @@ class TrialLedger:
             }
             complete = {**base, "event_hash": calculate_event_hash(base)}
             event = EVENT_ADAPTER.validate_python(complete)
-            replay_events([*existing, event])
+            next_state = replay_events([*existing, event], ledger=self)
+            self._verify_artifact_files(next_state)
             line = (canonical_json(event.model_dump(mode="json")) + "\n").encode("utf-8")
-            file_descriptor = os.open(self.path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
-            try:
-                with os.fdopen(file_descriptor, "ab", closefd=False) as ledger_file:
-                    ledger_file.write(line)
-                    ledger_file.flush()
-                    os.fsync(file_descriptor)
-            finally:
-                os.close(file_descriptor)
-            self._write_head_checkpoint(replay_events([*existing, event]))
+            self._append_payload_and_checkpoint(line, next_state)
             return event
 
 

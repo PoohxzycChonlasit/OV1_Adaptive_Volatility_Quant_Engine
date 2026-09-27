@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,10 @@ class ResearchConfig:
     governance_schema_version: str
     ledger_format_version: str
     ledger_path: Path
+    ledger_id: str
+    external_anchor_provider: str
+    promotion_requires_external_anchor: bool
+    config_hash: str
     require_clean_tree_for_promotion: bool
     trial_count_policy: str
     technical_failure_exclusion_policy: str
@@ -40,6 +45,9 @@ _ROOT_KEYS = {
     "governance_schema_version",
     "ledger_format_version",
     "ledger_path",
+    "ledger_id",
+    "external_anchor_provider",
+    "promotion_requires_external_anchor",
     "require_clean_tree_for_promotion",
     "trial_count_policy",
     "technical_failure_exclusion_policy",
@@ -62,7 +70,8 @@ def repository_root() -> Path:
 def load_research_config(path: str | Path | None = None) -> ResearchConfig:
     config_path = Path(path) if path else repository_root() / "configs" / "research.yaml"
     try:
-        raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        config_bytes = config_path.read_bytes()
+        raw = yaml.safe_load(config_bytes.decode("utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         raise ResearchConfigError(f"cannot load research config: {exc}") from exc
     if not isinstance(raw, dict):
@@ -79,6 +88,7 @@ def load_research_config(path: str | Path | None = None) -> ResearchConfig:
         "private_execution_enabled",
         "locked_oos_required",
         "trial_ledger_required",
+        "promotion_requires_external_anchor",
         "require_clean_tree_for_promotion",
     ):
         if not isinstance(raw[key], bool):
@@ -93,9 +103,17 @@ def load_research_config(path: str | Path | None = None) -> ResearchConfig:
         "ledger_format_version",
         "trial_count_policy",
         "technical_failure_exclusion_policy",
+        "ledger_id",
+        "external_anchor_provider",
     ):
         if not isinstance(raw[key], str) or not raw[key].strip():
             raise ResearchConfigError(f"{key} must be a nonblank string")
+    if raw["external_anchor_provider"] != "NONE":
+        raise ResearchConfigError(
+            "no production external-anchor provider is implemented in OV1-000C-R1"
+        )
+    if raw["promotion_requires_external_anchor"] is not True:
+        raise ResearchConfigError("promotion must require an external monotonic ledger anchor")
 
     oos = raw["oos_policy"]
     if not isinstance(oos, dict) or set(oos) != _OOS_KEYS:
@@ -144,6 +162,10 @@ def load_research_config(path: str | Path | None = None) -> ResearchConfig:
         governance_schema_version=raw["governance_schema_version"],
         ledger_format_version=raw["ledger_format_version"],
         ledger_path=candidate,
+        ledger_id=raw["ledger_id"],
+        external_anchor_provider=raw["external_anchor_provider"],
+        promotion_requires_external_anchor=raw["promotion_requires_external_anchor"],
+        config_hash=hashlib.sha256(config_bytes).hexdigest(),
         require_clean_tree_for_promotion=raw["require_clean_tree_for_promotion"],
         trial_count_policy=raw["trial_count_policy"],
         technical_failure_exclusion_policy=raw["technical_failure_exclusion_policy"],
@@ -163,6 +185,9 @@ def validate_research_config(path: str | Path | None = None) -> dict[str, Any]:
         "ledger_format_version": config.ledger_format_version,
         "governance_schema_version": config.governance_schema_version,
         "ledger_path": config.ledger_path.as_posix(),
+        "external_anchor_provider": config.external_anchor_provider,
+        "promotion_requires_external_anchor": config.promotion_requires_external_anchor,
+        "require_clean_tree_for_promotion": config.require_clean_tree_for_promotion,
         "trial_count_policy": config.trial_count_policy,
         "baseline_count": len(config.baseline_registry),
         "stage_count": len(config.supported_research_stages),

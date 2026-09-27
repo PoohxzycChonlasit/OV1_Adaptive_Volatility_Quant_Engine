@@ -3,18 +3,27 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
+from ov1.research.config import repository_root
+from ov1.research.git_lineage import git_commit_exists
 from ov1.research.models import (
+    CANONICAL_STAGE_ORDER,
     AcceptanceCriterion,
     ActorType,
     CostModelPolicy,
     DatasetSpec,
     EventType,
+    EvidenceArtifact,
+    EvidenceArtifactType,
     ExperimentPlan,
+    ExternalLedgerAnchor,
+    GovernancePolicySnapshot,
     Hypothesis,
     HypothesisClosed,
     HypothesisStatus,
+    LedgerTrustLevel,
     MaterializedDataset,
     OOSAccess,
     OOSContamination,
@@ -43,6 +52,7 @@ from ov1.research.trial_ledger import (
     ReplayState,
     TrialLedger,
     parameters_within_search_space,
+    split_contained_in_dataset,
 )
 
 
@@ -154,6 +164,132 @@ def _result_criteria_pass(
     return not failures, tuple(failures)
 
 
+def _evidence_matches_trial(state: ReplayState, trial: TrialStarted, result: TrialResult) -> bool:
+    for evidence_id in result.evidence_refs:
+        artifact = state.evidence_artifacts.get(evidence_id)
+        if artifact is None or (
+            artifact.artifact_type != EvidenceArtifactType.TRIAL_RESULT
+            or artifact.producer_trial_id != trial.trial_id
+            or artifact.code_commit != trial.code_commit
+            or artifact.config_hash != trial.config_hash
+            or artifact.dataset_id != trial.dataset_id
+            or artifact.split_plan_id != trial.split_plan_id
+            or artifact.plan_id != trial.plan_id
+        ):
+            return False
+    for comparison in result.baseline_comparisons:
+        artifact = state.evidence_artifacts.get(comparison.evidence_ref)
+        if artifact is None or (
+            artifact.artifact_type != EvidenceArtifactType.BASELINE_COMPARISON
+            or artifact.producer_trial_id != trial.trial_id
+            or artifact.baseline_id != comparison.baseline_id
+            or artifact.code_commit != trial.code_commit
+            or artifact.config_hash != trial.config_hash
+            or artifact.dataset_id != trial.dataset_id
+            or artifact.split_plan_id != trial.split_plan_id
+            or artifact.plan_id != trial.plan_id
+            or comparison.dataset_id != trial.dataset_id
+            or comparison.split_plan_id != trial.split_plan_id
+            or comparison.plan_id != trial.plan_id
+            or comparison.trial_family_id != trial.trial_family_id
+            or comparison.cost_model_ref != trial.cost_model_ref
+        ):
+            return False
+    return True
+
+
+def _baseline_evidence_matches(state: ReplayState, trial: TrialStarted, comparison: Any) -> bool:
+    artifact = state.evidence_artifacts.get(comparison.evidence_ref)
+    return bool(
+        artifact is not None
+        and artifact.artifact_type == EvidenceArtifactType.BASELINE_COMPARISON
+        and artifact.producer_trial_id == trial.trial_id
+        and artifact.baseline_id == comparison.baseline_id
+        and artifact.code_commit == trial.code_commit
+        and artifact.config_hash == trial.config_hash
+        and artifact.dataset_id == trial.dataset_id
+        and artifact.split_plan_id == trial.split_plan_id
+        and artifact.plan_id == trial.plan_id
+        and comparison.dataset_id == trial.dataset_id
+        and comparison.split_plan_id == trial.split_plan_id
+        and comparison.plan_id == trial.plan_id
+        and comparison.trial_family_id == trial.trial_family_id
+        and comparison.cost_model_ref == trial.cost_model_ref
+    )
+
+
+def _stage_result_passes(
+    state: ReplayState,
+    plan: ExperimentPlan,
+    stage: ResearchStage,
+    hypothesis_id: str,
+    repo_root: Path | None = None,
+) -> bool:
+    if stage == ResearchStage.HYPOTHESIS:
+        return hypothesis_id in state.hypotheses
+    if stage == ResearchStage.SANITY:
+        return (hypothesis_id, plan.plan_version) in state.plans
+    registered_baselines = (
+        set(state.governance_policy.baseline_registry)
+        if state.governance_policy is not None
+        and state.governance_policy.baseline_registry is not None
+        else set()
+    )
+    policy = state.governance_policy
+    if policy is None:
+        return False
+    for trial_id, start in state.trial_starts.items():
+        result = state.trial_results.get(trial_id)
+        if (
+            start.hypothesis_id == hypothesis_id
+            and start.plan_version == plan.plan_version
+            and start.validation_stage == stage
+            and result is not None
+            and result.run_status == TrialRunStatus.COMPLETED
+            and result.material_result_inspected
+            and result.decision == TrialDecision.ELIGIBLE_FOR_NEXT_RESEARCH_GATE
+            and _result_criteria_pass(plan, result)[0]
+            and _evidence_matches_trial(state, start, result)
+            and start.config_hash == policy.config_hash == plan.config_hash_expectation
+            and not (
+                (policy.require_clean_tree_for_promotion or plan.require_clean_tree_for_promotion)
+                and start.repository_dirty
+            )
+            and git_commit_exists(start.code_commit, repo_root or repository_root())
+            and start.cost_model_ref == plan.cost_model_ref
+        ):
+            comparisons = {item.baseline_id: item for item in result.baseline_comparisons}
+            if all(
+                not requirement.required
+                or (
+                    requirement.baseline_id in registered_baselines
+                    and requirement.baseline_id in comparisons
+                    and _baseline_evidence_matches(
+                        state, start, comparisons[requirement.baseline_id]
+                    )
+                )
+                for requirement in plan.baseline_requirements
+            ):
+                if stage == ResearchStage.LOCKED_OOS:
+                    exact_locks = [
+                        lock
+                        for lock in state.oos_locks.values()
+                        if lock.hypothesis_id == start.hypothesis_id
+                        and lock.plan_id == start.plan_id
+                        and lock.plan_version == start.plan_version
+                        and lock.dataset_id == start.dataset_id
+                        and lock.split_plan_id == start.split_plan_id
+                        and lock.code_commit == start.code_commit
+                        and lock.config_hash == start.config_hash
+                        and state.is_lock_revealed(lock.lock_id)
+                        and not state.has_oos_contamination(lock.lock_id)
+                    ]
+                    if not exact_locks:
+                        continue
+                return True
+    return False
+
+
 def evaluate_promotion(
     state: ReplayState,
     *,
@@ -164,6 +300,9 @@ def evaluate_promotion(
     ai_recommendation: str | None = None,
     owner_recommendation: str | None = None,
     known_baselines: set[str] | None = None,
+    repo_root: Path | None = None,
+    external_anchor: ExternalLedgerAnchor | None = None,
+    external_anchor_verified: bool = False,
 ) -> PromotionDecision:
     reasons: list[PromotionReason] = []
 
@@ -176,6 +315,40 @@ def evaluate_promotion(
     result = state.trial_results.get(trial_id)
     rejected_attempt = state.rejected_attempts.get(trial_id)
     evidence_refs: list[str] = []
+    policy = state.governance_policy
+    if policy is None:
+        block(
+            PromotionReasonCode.CONFIG_HASH_UNVERIFIED,
+            "immutable governance policy snapshot is unavailable",
+        )
+        configured_baselines: set[str] = set()
+    else:
+        from ov1.research.config import load_research_config
+
+        canonical_config = load_research_config()
+        if (
+            policy.config_hash != canonical_config.config_hash
+            or policy.baseline_registry != canonical_config.baseline_registry
+            or policy.require_clean_tree_for_promotion
+            != canonical_config.require_clean_tree_for_promotion
+        ):
+            block(
+                PromotionReasonCode.CONFIG_HASH_UNVERIFIED,
+                "ledger policy snapshot does not match the repository governance config",
+            )
+        if policy.baseline_registry is None:
+            block(
+                PromotionReasonCode.BASELINE_REGISTRY_UNAVAILABLE,
+                "promotion requires a registered baseline identity registry",
+            )
+            configured_baselines = set()
+        else:
+            configured_baselines = set(policy.baseline_registry)
+    if not external_anchor_verified or external_anchor is None:
+        block(
+            PromotionReasonCode.EXTERNAL_LEDGER_ANCHOR_REQUIRED,
+            "promotion requires a verified external monotonic ledger anchor",
+        )
     if rejected_attempt is not None:
         block(
             PromotionReasonCode.INVALID_TRIAL_STATE,
@@ -221,25 +394,31 @@ def evaluate_promotion(
                     PromotionReasonCode.MISSING_VALIDATION_STAGE,
                     "requested stage was not preregistered for this trial",
                 )
-            elif plan.intended_stages.index(requested_stage) > 0:
-                earlier = plan.intended_stages[: plan.intended_stages.index(requested_stage)]
-                for stage in earlier:
-                    passed_prior = False
-                    for prior_trial_id, prior_start in state.trial_starts.items():
-                        if (
-                            prior_start.hypothesis_id == start.hypothesis_id
-                            and prior_start.plan_version == start.plan_version
-                            and prior_start.validation_stage == stage
-                            and prior_trial_id in state.trial_results
+            else:
+                not_applicable = {item.stage: item for item in plan.not_applicable_stage_policies}
+                for stage in CANONICAL_STAGE_ORDER[: CANONICAL_STAGE_ORDER.index(requested_stage)]:
+                    if stage in {ResearchStage.HYPOTHESIS, ResearchStage.SANITY}:
+                        if not _stage_result_passes(
+                            state, plan, stage, start.hypothesis_id, repo_root
                         ):
-                            prior_pass, _ = _result_criteria_pass(
-                                plan, state.trial_results[prior_trial_id]
+                            block(
+                                PromotionReasonCode.MISSING_VALIDATION_STAGE,
+                                f"canonical governance predecessor {stage.value} is missing",
                             )
-                            passed_prior = passed_prior or prior_pass
-                    if not passed_prior:
+                        continue
+                    if stage in plan.intended_stages:
+                        if not _stage_result_passes(
+                            state, plan, stage, start.hypothesis_id, repo_root
+                        ):
+                            block(
+                                PromotionReasonCode.MISSING_VALIDATION_STAGE,
+                                f"canonical predecessor {stage.value} lacks an accepted result",
+                            )
+                    elif stage not in not_applicable:
                         block(
                             PromotionReasonCode.MISSING_VALIDATION_STAGE,
-                            f"preregistered prior stage {stage.value} has no passing result",
+                            "canonical predecessor "
+                            f"{stage.value} is neither completed nor explicitly NOT_APPLICABLE",
                         )
 
             if plan.dataset_spec_id not in state.dataset_specs:
@@ -257,6 +436,16 @@ def evaluate_promotion(
                 block(
                     PromotionReasonCode.DATASET_IDENTITY_MISMATCH,
                     "materialized dataset does not match the frozen spec",
+                )
+            split_for_range = state.split_plans.get(start.split_plan_id)
+            if (
+                dataset is not None
+                and split_for_range is not None
+                and not split_contained_in_dataset(split_for_range, dataset)
+            ):
+                block(
+                    PromotionReasonCode.SPLIT_MISMATCH,
+                    "split ranges are not contained in the materialized dataset time range",
                 )
             if (
                 start.split_plan_id != plan.split_plan_id
@@ -289,8 +478,26 @@ def evaluate_promotion(
                     PromotionReasonCode.MISSING_TRIAL_COUNT_LINEAGE,
                     "multiple-testing family count cannot be reconstructed",
                 )
-            if plan.require_clean_tree_for_promotion and start.repository_dirty:
+            require_clean = bool(
+                (policy.require_clean_tree_for_promotion if policy is not None else True)
+                or plan.require_clean_tree_for_promotion
+            )
+            if require_clean and start.repository_dirty:
                 block(PromotionReasonCode.DIRTY_OR_NONREPRODUCIBLE, "trial code state was dirty")
+            expected_config_hash = policy.config_hash if policy is not None else None
+            if (
+                start.config_hash != plan.config_hash_expectation
+                or start.config_hash != expected_config_hash
+            ):
+                block(
+                    PromotionReasonCode.CONFIG_HASH_UNVERIFIED,
+                    "trial config hash does not resolve to the registered canonical config",
+                )
+            if not git_commit_exists(start.code_commit, repo_root or repository_root()):
+                block(
+                    PromotionReasonCode.CODE_COMMIT_UNVERIFIED,
+                    "trial code commit does not exist in the verified local repository",
+                )
             if (
                 plan.economic_claim
                 or plan.cost_model_policy
@@ -338,12 +545,20 @@ def evaluate_promotion(
                         PromotionReasonCode.MISSING_MANDATORY_EVIDENCE,
                         "trial has no durable result evidence reference",
                     )
+                elif not _evidence_matches_trial(state, start, result):
+                    block(
+                        PromotionReasonCode.EVIDENCE_LINEAGE_INVALID,
+                        "trial evidence is missing, unregistered, or bound to different lineage",
+                    )
                 evidence_refs.extend(result.evidence_refs)
                 comparisons = {
                     comparison.baseline_id: comparison for comparison in result.baseline_comparisons
                 }
+                effective_baselines = configured_baselines
+                if known_baselines is not None:
+                    effective_baselines &= known_baselines
                 for baseline in plan.baseline_requirements:
-                    if known_baselines is not None and baseline.baseline_id not in known_baselines:
+                    if baseline.baseline_id not in effective_baselines:
                         block(
                             PromotionReasonCode.MISSING_BASELINE,
                             f"baseline is not in the governance registry: {baseline.baseline_id}",
@@ -354,7 +569,14 @@ def evaluate_promotion(
                             f"required baseline missing: {baseline.baseline_id}",
                         )
                     elif baseline.required:
-                        evidence_refs.append(comparisons[baseline.baseline_id].evidence_ref)
+                        comparison = comparisons[baseline.baseline_id]
+                        if not _baseline_evidence_matches(state, start, comparison):
+                            block(
+                                PromotionReasonCode.BASELINE_LINEAGE_MISMATCH,
+                                "baseline lineage/evidence does not match the trial: "
+                                f"{baseline.baseline_id}",
+                            )
+                        evidence_refs.append(comparison.evidence_ref)
 
             if requested_stage.value in {
                 ResearchStage.LOCKED_OOS.value,
@@ -401,6 +623,20 @@ def evaluate_promotion(
                         if access.result_evidence_ref is not None
                     )
 
+    if (
+        external_anchor is not None
+        and external_anchor.provider_id == "SYNTHETIC_TEST_ONLY"
+        and any(
+            evidence_id not in state.evidence_artifacts
+            or not state.evidence_artifacts[evidence_id].synthetic
+            for evidence_id in evidence_refs
+        )
+    ):
+        block(
+            PromotionReasonCode.SYNTHETIC_WITNESS_CANNOT_ANCHOR_REAL_EVIDENCE,
+            "synthetic test witnesses may anchor only explicitly synthetic registered evidence",
+        )
+
     if ai_recommendation and reasons:
         block(
             PromotionReasonCode.AI_RECOMMENDATION_ONLY,
@@ -419,8 +655,36 @@ def evaluate_promotion(
         eligible_for_next_research_gate=not reasons,
         blockers=tuple(reasons),
         evidence_refs=tuple(dict.fromkeys(evidence_refs)),
+        ledger_trust_level=(
+            LedgerTrustLevel.EXTERNAL_MONOTONIC_ANCHOR_VERIFIED
+            if external_anchor_verified and external_anchor is not None
+            else LedgerTrustLevel.ROLLBACK_PROTECTION_UNAVAILABLE
+        ),
+        external_anchor=(external_anchor if external_anchor_verified else None),
         ai_recommendation=ai_recommendation,
         owner_recommendation=owner_recommendation,
+    )
+
+
+def recompute_promotion_event(
+    state: ReplayState, recorded: PromotionDecision, ledger: TrialLedger
+) -> PromotionDecision:
+    anchor_valid = bool(
+        recorded.external_anchor is not None
+        and recorded.external_anchor.anchored_at_utc <= recorded.evaluated_at_utc
+        and ledger.verify_external_anchor(recorded.external_anchor, state)
+    )
+    return evaluate_promotion(
+        state,
+        trial_id=recorded.trial_id,
+        requested_stage=recorded.requested_stage,
+        evaluated_at_utc=recorded.evaluated_at_utc,
+        decision_id=recorded.decision_id,
+        ai_recommendation=recorded.ai_recommendation,
+        owner_recommendation=recorded.owner_recommendation,
+        repo_root=ledger.repo_root,
+        external_anchor=recorded.external_anchor if anchor_valid else None,
+        external_anchor_verified=anchor_valid,
     )
 
 
@@ -428,12 +692,48 @@ class ResearchGovernance:
     """Typed operations over the one append-only OV1 research ledger."""
 
     def __init__(
-        self, ledger: TrialLedger, baseline_registry: tuple[str, ...] | None = None
+        self,
+        ledger: TrialLedger,
+        baseline_registry: tuple[str, ...] | None = None,
+        *,
+        require_clean_tree_for_promotion: bool = True,
+        config_hash: str | None = None,
     ) -> None:
         self.ledger = ledger
-        self.baseline_registry = set(baseline_registry) if baseline_registry is not None else None
+        if baseline_registry is not None and len(set(baseline_registry)) != len(baseline_registry):
+            raise ValueError("baseline registry entries must be unique")
+        self.baseline_registry = tuple(baseline_registry) if baseline_registry is not None else None
+        self.require_clean_tree_for_promotion = require_clean_tree_for_promotion
+        if config_hash is None:
+            from ov1.research.config import load_research_config
+
+            config_hash = load_research_config().config_hash
+        self.config_hash = config_hash
+
+    def _ensure_policy_snapshot(self, at_utc: datetime) -> None:
+        state = self.ledger.replay()
+        expected = GovernancePolicySnapshot(
+            registered_at_utc=at_utc,
+            baseline_registry=self.baseline_registry,
+            config_hash=self.config_hash,
+            require_clean_tree_for_promotion=self.require_clean_tree_for_promotion,
+        )
+        if state.governance_policy is None:
+            self.ledger.append(
+                EventType.GOVERNANCE_POLICY_REGISTERED,
+                expected,
+                occurred_at_utc=at_utc,
+            )
+        elif (
+            state.governance_policy.baseline_registry != expected.baseline_registry
+            or state.governance_policy.config_hash != expected.config_hash
+            or state.governance_policy.require_clean_tree_for_promotion
+            != expected.require_clean_tree_for_promotion
+        ):
+            raise ResearchActionRejected("immutable ledger governance policy differs from config")
 
     def register_hypothesis(self, hypothesis: Hypothesis) -> None:
+        self._ensure_policy_snapshot(hypothesis.created_at_utc)
         self.ledger.append(
             EventType.HYPOTHESIS_REGISTERED,
             hypothesis,
@@ -451,6 +751,7 @@ class ResearchGovernance:
     ) -> None:
         if status == HypothesisStatus.OPEN:
             raise ValueError("close status must be REJECTED or CLOSED")
+        self._ensure_policy_snapshot(occurred_at_utc)
         self.ledger.append(
             EventType.HYPOTHESIS_CLOSED,
             HypothesisClosed(
@@ -474,6 +775,7 @@ class ResearchGovernance:
     ) -> None:
         from ov1.research.models import CorrectionRecorded
 
+        self._ensure_policy_snapshot(occurred_at_utc)
         self.ledger.append(
             EventType.CORRECTION_RECORDED,
             CorrectionRecorded(
@@ -487,6 +789,7 @@ class ResearchGovernance:
         )
 
     def register_dataset_spec(self, spec: DatasetSpec) -> None:
+        self._ensure_policy_snapshot(spec.created_at_utc)
         self.ledger.append(
             EventType.DATASET_SPEC_REGISTERED,
             spec,
@@ -494,6 +797,7 @@ class ResearchGovernance:
         )
 
     def materialize_dataset(self, dataset: MaterializedDataset) -> None:
+        self._ensure_policy_snapshot(dataset.created_at_utc)
         self.ledger.append(
             EventType.DATASET_MATERIALIZED,
             dataset,
@@ -501,6 +805,7 @@ class ResearchGovernance:
         )
 
     def freeze_split(self, split: SplitPlan) -> None:
+        self._ensure_policy_snapshot(split.frozen_at_utc)
         self.ledger.append(
             EventType.SPLIT_PLAN_FROZEN,
             split,
@@ -508,6 +813,7 @@ class ResearchGovernance:
         )
 
     def freeze_plan(self, plan: ExperimentPlan) -> None:
+        self._ensure_policy_snapshot(plan.frozen_at_utc)
         before = self.ledger.replay()
         prior = before.current_plan(plan.hypothesis_id)
         self.ledger.append(
@@ -588,6 +894,7 @@ class ResearchGovernance:
                 multiple_testing_family_id=trial.multiple_testing_family_id,
                 trial_sequence_number=state.attempt_count_by_family[trial.trial_family_id] + 1,
                 hypothesis_id=trial.hypothesis_id,
+                multiplicity_root_hypothesis_id=trial.multiplicity_root_hypothesis_id,
                 plan_id=trial.plan_id,
                 plan_version=trial.plan_version,
                 plan_hash=trial.plan_hash,
@@ -648,6 +955,7 @@ class ResearchGovernance:
         config_hash: str,
         locked_at_utc: datetime,
     ) -> OOSLock:
+        self._ensure_policy_snapshot(locked_at_utc)
         state = self.ledger.replay()
         plan = state.plans.get((hypothesis_id, plan_version))
         split = state.split_plans.get(split_plan_id)
@@ -669,7 +977,16 @@ class ResearchGovernance:
         return lock
 
     def record_oos_access(self, access: OOSAccess) -> None:
+        self._ensure_policy_snapshot(access.accessed_at_utc)
         self.ledger.append(EventType.OOS_ACCESSED, access, occurred_at_utc=access.accessed_at_utc)
+
+    def register_evidence_artifact(self, artifact: EvidenceArtifact) -> None:
+        self._ensure_policy_snapshot(artifact.created_at_utc)
+        self.ledger.append(
+            EventType.EVIDENCE_ARTIFACT_REGISTERED,
+            artifact,
+            occurred_at_utc=artifact.created_at_utc,
+        )
 
     def evaluate_promotion(
         self,
@@ -698,6 +1015,14 @@ class ResearchGovernance:
                 ai_recommendation=ai_recommendation,
                 owner_recommendation=owner_recommendation,
             )
+        if state.governance_policy is None:
+            self._ensure_policy_snapshot(evaluated_at_utc)
+            state = self.ledger.replay()
+        external_anchor = self.ledger.request_external_anchor(state, evaluated_at_utc)
+        anchor_verified = bool(
+            external_anchor is not None
+            and self.ledger.verify_external_anchor(external_anchor, state)
+        )
         decision = evaluate_promotion(
             state,
             trial_id=trial_id,
@@ -705,19 +1030,27 @@ class ResearchGovernance:
             evaluated_at_utc=evaluated_at_utc,
             ai_recommendation=ai_recommendation,
             owner_recommendation=owner_recommendation,
-            known_baselines=self.baseline_registry,
+            repo_root=self.ledger.repo_root,
+            external_anchor=external_anchor,
+            external_anchor_verified=anchor_verified,
         )
-        self.ledger.append(
-            EventType.PROMOTION_EVALUATED,
-            decision,
-            occurred_at_utc=evaluated_at_utc,
-        )
+        self.ledger.append_promotion(decision)
         return decision
 
 
 def yaml_safe_summary(state: ReplayState) -> dict[str, Any]:
     """Small JSON-safe summary used by the operator CLI."""
     return {
+        "verification_status": (
+            "LOCAL_INTEGRITY_VERIFIED" if state.events else "NO_LEDGER_HISTORY_TO_VERIFY"
+        ),
+        "ledger_integrity": (
+            LedgerTrustLevel.LOCAL_INTEGRITY_VERIFIED.value
+            if state.events
+            else "NO_LEDGER_HISTORY_TO_VERIFY"
+        ),
+        "rollback_protection": LedgerTrustLevel.ROLLBACK_PROTECTION_UNAVAILABLE.value,
+        "external_anchor_provider": "NOT_CONFIGURED_IN_PRODUCTION",
         "hypotheses": sorted(state.hypotheses),
         "plans": [
             {
@@ -737,6 +1070,10 @@ def yaml_safe_summary(state: ReplayState) -> dict[str, Any]:
             family_id: state.multiplicity_count(family_id)
             for family_id in sorted(state.attempt_count_by_multiple_testing_family)
         },
+        "multiplicity_root_attempt_counts": dict(
+            sorted(state.attempt_count_by_multiplicity_root.items())
+        ),
+        "evidence_artifact_count": len(state.evidence_artifacts),
         "trials": [
             {
                 "trial_id": trial_id,
@@ -789,6 +1126,21 @@ def yaml_safe_summary(state: ReplayState) -> dict[str, Any]:
             lock_id: {
                 "revealed": state.is_lock_revealed(lock_id),
                 "contaminated": state.has_oos_contamination(lock_id),
+                "dataset_id": state.oos_locks[lock_id].dataset_id,
+                "split_plan_id": state.oos_locks[lock_id].split_plan_id,
+                "oos_segment_id": state.oos_locks[lock_id].oos_segment_id,
+                "locked_at_utc": state.oos_locks[lock_id].locked_at_utc.isoformat(),
+                "locked_oos_range": {
+                    "start_utc": state.split_plans[
+                        state.oos_locks[lock_id].split_plan_id
+                    ].locked_oos.start_utc.isoformat(),
+                    "end_utc": state.split_plans[
+                        state.oos_locks[lock_id].split_plan_id
+                    ].locked_oos.end_utc.isoformat(),
+                },
+                "canonical_market_product_scope_id": state.dataset_specs[
+                    state.datasets[state.oos_locks[lock_id].dataset_id].dataset_spec_id
+                ].canonical_market_product_scope_id,
             }
             for lock_id in sorted(state.oos_locks)
         },

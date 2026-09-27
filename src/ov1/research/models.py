@@ -70,7 +70,15 @@ DecimalString = Annotated[
     Field(pattern=_DECIMAL_PATTERN),
     AfterValidator(_finite_decimal),
 ]
-UTCDateTime = Annotated[datetime, AfterValidator(_utc)]
+UTCDateTime = Annotated[
+    datetime,
+    Field(
+        json_schema_extra={
+            "pattern": r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|\+00:00)$"
+        }
+    ),
+    AfterValidator(_utc),
+]
 type ParameterValue = StrictStr | StrictInt | StrictBool
 type TrialRejectionReason = Literal[
     "TRIAL_OUTSIDE_SEARCH_SPACE",
@@ -81,6 +89,29 @@ type TrialRejectionReason = Literal[
 
 class ContractModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, validate_default=True)
+
+
+def _search_parameter_json_schema(schema: dict[str, Any]) -> None:
+    numeric_value = {
+        "anyOf": [
+            {"type": "integer"},
+            {"type": "string", "pattern": _DECIMAL_PATTERN},
+        ]
+    }
+    schema["allOf"] = [
+        {
+            "if": {
+                "properties": {"value_type": {"const": SearchValueType.NUMBER.value}},
+                "required": ["value_type"],
+            },
+            "then": {
+                "properties": {
+                    "allowed_values": {"items": numeric_value},
+                    "fixed_value": {"anyOf": [numeric_value, {"type": "null"}]},
+                }
+            },
+        }
+    ]
 
 
 class ActorType(StrEnum):
@@ -166,7 +197,17 @@ class TrialDecision(StrEnum):
     ELIGIBLE_FOR_NEXT_RESEARCH_GATE = "ELIGIBLE_FOR_NEXT_RESEARCH_GATE"
 
 
+class TechnicalFailureCategory(StrEnum):
+    PROCESS_CRASH = "PROCESS_CRASH"
+    IO_INTERRUPTION = "IO_INTERRUPTION"
+    RESOURCE_EXHAUSTED = "RESOURCE_EXHAUSTED"
+    INVALID_INPUT = "INVALID_INPUT"
+    MATERIAL_OUTCOME_PARTIAL = "MATERIAL_OUTCOME_PARTIAL"
+    OTHER_DETERMINISTIC = "OTHER_DETERMINISTIC"
+
+
 class EventType(StrEnum):
+    GOVERNANCE_POLICY_REGISTERED = "GOVERNANCE_POLICY_REGISTERED"
     HYPOTHESIS_REGISTERED = "HYPOTHESIS_REGISTERED"
     HYPOTHESIS_CLOSED = "HYPOTHESIS_CLOSED"
     CORRECTION_RECORDED = "CORRECTION_RECORDED"
@@ -183,7 +224,40 @@ class EventType(StrEnum):
     OOS_LOCKED = "OOS_LOCKED"
     OOS_ACCESSED = "OOS_ACCESSED"
     OOS_CONTAMINATED = "OOS_CONTAMINATED"
+    EVIDENCE_ARTIFACT_REGISTERED = "EVIDENCE_ARTIFACT_REGISTERED"
     PROMOTION_EVALUATED = "PROMOTION_EVALUATED"
+    PROMOTION_ANCHORED = "PROMOTION_ANCHORED"
+
+
+CANONICAL_STAGE_ORDER = (
+    ResearchStage.HYPOTHESIS,
+    ResearchStage.SANITY,
+    ResearchStage.DEVELOPMENT,
+    ResearchStage.WALK_FORWARD_VALIDATION,
+    ResearchStage.TRANSACTION_COST_STRESS,
+    ResearchStage.PARAMETER_STABILITY,
+    ResearchStage.LOCKED_OOS,
+    ResearchStage.BENCHMARK_COMPARISON,
+    ResearchStage.PAPER_ELIGIBILITY_REVIEW,
+)
+
+STAGE_NA_ALLOWED = frozenset(
+    {ResearchStage.WALK_FORWARD_VALIDATION, ResearchStage.PARAMETER_STABILITY}
+)
+
+
+class LedgerTrustLevel(StrEnum):
+    LOCAL_INTEGRITY_VERIFIED = "LOCAL_INTEGRITY_VERIFIED"
+    EXTERNAL_MONOTONIC_ANCHOR_VERIFIED = "EXTERNAL_MONOTONIC_ANCHOR_VERIFIED"
+    ROLLBACK_PROTECTION_UNAVAILABLE = "ROLLBACK_PROTECTION_UNAVAILABLE"
+
+
+class EvidenceArtifactType(StrEnum):
+    TRIAL_RESULT = "TRIAL_RESULT"
+    BASELINE_COMPARISON = "BASELINE_COMPARISON"
+    OOS_ACCESS = "OOS_ACCESS"
+    TECHNICAL_FAILURE = "TECHNICAL_FAILURE"
+    OTHER = "OTHER"
 
 
 def canonical_json(value: Any) -> str:
@@ -243,12 +317,20 @@ class Hypothesis(ContractModel):
     created_at_utc: UTCDateTime
     created_by_actor_type: ActorType
     parent_hypothesis_id: Identifier | None = None
+    multiplicity_root_hypothesis_id: Identifier
     status: HypothesisStatus = HypothesisStatus.OPEN
     source_references: tuple[Identifier, ...] = ()
     notes: StrictStr = ""
 
 
 class SearchParameter(ContractModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        validate_default=True,
+        json_schema_extra=_search_parameter_json_schema,
+    )
+
     name: Identifier
     value_type: SearchValueType
     allowed_values: tuple[ParameterValue, ...] = ()
@@ -393,6 +475,17 @@ class BaselineComparison(ContractModel):
     baseline_id: Identifier
     evidence_ref: Identifier
     metrics_hash: Sha256
+    dataset_id: Identifier | None = None
+    split_plan_id: Identifier | None = None
+    plan_id: Identifier | None = None
+    trial_family_id: Identifier | None = None
+    cost_model_ref: Identifier | None = None
+
+
+class StageNotApplicable(ContractModel):
+    stage: ResearchStage
+    policy_id: Identifier
+    rationale: Identifier
 
 
 class ExperimentPlan(ContractModel):
@@ -404,6 +497,7 @@ class ExperimentPlan(ContractModel):
     dataset_spec_id: Identifier
     split_plan_id: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
     trial_family_id: Identifier
+    multiplicity_root_hypothesis_id: Identifier
     search_space: tuple[SearchParameter, ...] = Field(min_length=1)
     maximum_trial_budget: StrictInt = Field(ge=1)
     baseline_requirements: tuple[BaselineRequirement, ...]
@@ -415,6 +509,7 @@ class ExperimentPlan(ContractModel):
     failure_modes: tuple[StrictStr, ...] = Field(min_length=1)
     randomness_policy: Identifier
     intended_stages: tuple[ResearchStage, ...] = Field(min_length=1)
+    not_applicable_stage_policies: tuple[StageNotApplicable, ...] = ()
     locked_oos_intended: StrictBool
     multiple_testing_family_id: Identifier
     code_commit_expectation: Identifier
@@ -467,6 +562,23 @@ class ExperimentPlan(ContractModel):
             raise ValueError("economic plans must preregister at least one required baseline")
         if self.cost_model_policy == CostModelPolicy.VERSIONED_REF and not self.cost_model_ref:
             raise ValueError("VERSIONED_REF cost policy requires cost_model_ref")
+        stage_indexes = [CANONICAL_STAGE_ORDER.index(stage) for stage in self.intended_stages]
+        if stage_indexes != sorted(set(stage_indexes)):
+            raise ValueError("intended stages must follow canonical research-stage order")
+        if set(self.intended_stages) & {ResearchStage.HYPOTHESIS, ResearchStage.SANITY}:
+            raise ValueError(
+                "HYPOTHESIS and SANITY are derived governance stages, not trial stages"
+            )
+        not_applicable = [item.stage for item in self.not_applicable_stage_policies]
+        if len(not_applicable) != len(set(not_applicable)):
+            raise ValueError("NOT_APPLICABLE stage policies must be unique")
+        if set(not_applicable) & set(self.intended_stages):
+            raise ValueError("a stage cannot be both intended and NOT_APPLICABLE")
+        if set(not_applicable) - STAGE_NA_ALLOWED:
+            raise ValueError(
+                "NOT_APPLICABLE is permitted only for walk-forward validation "
+                "and parameter stability"
+            )
         return self
 
     @property
@@ -476,6 +588,8 @@ class ExperimentPlan(ContractModel):
 
 class DatasetSpec(ContractModel):
     dataset_spec_id: Identifier
+    venue: Identifier
+    product_scope: Identifier
     venue_product_scope: Identifier
     instrument_selection_rule: StrictStr
     time_range: TimeRange
@@ -485,6 +599,21 @@ class DatasetSpec(ContractModel):
     split_intent: Identifier
     created_at_utc: UTCDateTime
     notes: StrictStr = ""
+
+    @property
+    def canonical_scope_id(self) -> str:
+        return content_hash(
+            {
+                "venue": self.venue,
+                "product_scope": self.product_scope,
+                "instrument_selection_rule": self.instrument_selection_rule,
+            }
+        )
+
+    @property
+    def canonical_market_product_scope_id(self) -> str:
+        """Stable contamination scope that cannot be narrowed by relabeling instruments."""
+        return content_hash({"venue": self.venue, "product_scope": self.product_scope})
 
 
 class MaterializedDataset(ContractModel):
@@ -592,6 +721,7 @@ class TrialStarted(ContractModel):
     multiple_testing_family_id: Identifier
     trial_sequence_number: StrictInt = Field(ge=1)
     hypothesis_id: Identifier
+    multiplicity_root_hypothesis_id: Identifier
     plan_id: Identifier
     plan_version: StrictInt = Field(ge=1)
     plan_hash: Sha256
@@ -619,6 +749,7 @@ class TrialGovernanceRejected(ContractModel):
     multiple_testing_family_id: Identifier
     trial_sequence_number: StrictInt = Field(ge=1)
     hypothesis_id: Identifier
+    multiplicity_root_hypothesis_id: Identifier
     plan_id: Identifier
     plan_version: StrictInt = Field(ge=1)
     plan_hash: Sha256
@@ -674,8 +805,75 @@ class TrialTechnicalFailure(ContractModel):
     trial_id: Identifier
     failed_at_utc: UTCDateTime
     failure_reason: Identifier
+    failure_category: TechnicalFailureCategory
     technical_evidence_refs: tuple[Identifier, ...] = Field(min_length=1)
     material_outcome_observed_or_used: StrictBool = False
+
+    @model_validator(mode="after")
+    def partial_outcome_is_explicit(self) -> TrialTechnicalFailure:
+        if (
+            self.failure_category == TechnicalFailureCategory.MATERIAL_OUTCOME_PARTIAL
+            and not self.material_outcome_observed_or_used
+        ):
+            raise ValueError("partial material outcome category cannot claim no outcome")
+        return self
+
+
+class GovernancePolicySnapshot(ContractModel):
+    registered_at_utc: UTCDateTime
+    baseline_registry: tuple[Identifier, ...] | None
+    config_hash: Sha256
+    require_clean_tree_for_promotion: StrictBool
+    canonical_stage_order: tuple[ResearchStage, ...] = CANONICAL_STAGE_ORDER
+    external_anchor_required: StrictBool = True
+
+    @model_validator(mode="after")
+    def immutable_policy_identity(self) -> GovernancePolicySnapshot:
+        if self.canonical_stage_order != CANONICAL_STAGE_ORDER:
+            raise ValueError("canonical stage order cannot be changed by a policy snapshot")
+        if not self.external_anchor_required:
+            raise ValueError("promotion must require an external monotonic ledger anchor")
+        if self.baseline_registry is not None and (
+            not self.baseline_registry
+            or len(self.baseline_registry) != len(set(self.baseline_registry))
+        ):
+            raise ValueError("baseline registry must be nonempty and unique when configured")
+        return self
+
+
+class EvidenceArtifact(ContractModel):
+    evidence_id: Identifier
+    artifact_type: EvidenceArtifactType
+    artifact_uri: Identifier
+    content_hash: Sha256
+    created_at_utc: UTCDateTime
+    producer_trial_id: Identifier | None = None
+    producer_event_id: Identifier | None = None
+    lock_id: Sha256 | None = None
+    baseline_id: Identifier | None = None
+    code_commit: Annotated[str, Field(pattern=r"^[0-9a-f]{40,64}$")]
+    config_hash: Sha256
+    dataset_id: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
+    split_plan_id: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
+    plan_id: Identifier
+    synthetic: StrictBool
+    notes: StrictStr = ""
+
+
+class ExternalLedgerAnchor(ContractModel):
+    ledger_id: Identifier
+    sequence: StrictInt = Field(ge=0)
+    head_hash: Sha256
+    anchored_at_utc: UTCDateTime
+    provider_id: Identifier
+    witness_id: Identifier
+    receipt_ref: Identifier
+    verification_status: Literal["VERIFIED"] = "VERIFIED"
+
+
+class PromotionAnchorReceipt(ContractModel):
+    decision_id: Identifier
+    anchor: ExternalLedgerAnchor
 
 
 class TrialCancelled(ContractModel):
@@ -800,6 +998,13 @@ class PromotionReasonCode(StrEnum):
     AI_RECOMMENDATION_ONLY = "AI_RECOMMENDATION_ONLY"
     OWNER_RECOMMENDATION_ONLY = "OWNER_RECOMMENDATION_ONLY"
     INVALID_TRIAL_STATE = "INVALID_TRIAL_STATE"
+    BASELINE_REGISTRY_UNAVAILABLE = "BASELINE_REGISTRY_UNAVAILABLE"
+    BASELINE_LINEAGE_MISMATCH = "BASELINE_LINEAGE_MISMATCH"
+    EVIDENCE_LINEAGE_INVALID = "EVIDENCE_LINEAGE_INVALID"
+    CODE_COMMIT_UNVERIFIED = "CODE_COMMIT_UNVERIFIED"
+    CONFIG_HASH_UNVERIFIED = "CONFIG_HASH_UNVERIFIED"
+    EXTERNAL_LEDGER_ANCHOR_REQUIRED = "EXTERNAL_LEDGER_ANCHOR_REQUIRED"
+    SYNTHETIC_WITNESS_CANNOT_ANCHOR_REAL_EVIDENCE = "SYNTHETIC_WITNESS_CANNOT_ANCHOR_REAL_EVIDENCE"
 
 
 class PromotionReason(ContractModel):
@@ -817,6 +1022,8 @@ class PromotionDecision(ContractModel):
     evidence_tier_claimed: Literal["E0", "E1"] = "E1"
     canonical_evidence_tiers: tuple[EvidenceTier, ...] = tuple(EvidenceTier)
     evidence_refs: tuple[Identifier, ...] = ()
+    ledger_trust_level: LedgerTrustLevel = LedgerTrustLevel.ROLLBACK_PROTECTION_UNAVAILABLE
+    external_anchor: ExternalLedgerAnchor | None = None
     ai_recommendation: StrictStr | None = None
     owner_recommendation: StrictStr | None = None
 
@@ -828,6 +1035,10 @@ class PromotionDecision(ContractModel):
             raise ValueError("eligible promotion cannot contain blocking reasons")
         if not self.eligible_for_next_research_gate and not self.blockers:
             raise ValueError("blocked promotion must include typed reasons")
+        if (self.ledger_trust_level == LedgerTrustLevel.EXTERNAL_MONOTONIC_ANCHOR_VERIFIED) != (
+            self.external_anchor is not None
+        ):
+            raise ValueError("external anchor and ledger trust level must agree")
         return self
 
 
@@ -841,6 +1052,11 @@ class LedgerEventBase(ContractModel):
     occurred_at_utc: UTCDateTime
     previous_hash: Sha256
     event_hash: Sha256
+
+
+class GovernancePolicyRegisteredEvent(LedgerEventBase):
+    event_type: Literal[EventType.GOVERNANCE_POLICY_REGISTERED]
+    payload: GovernancePolicySnapshot
 
 
 class HypothesisRegisteredEvent(LedgerEventBase):
@@ -923,13 +1139,24 @@ class OOSContaminatedEvent(LedgerEventBase):
     payload: OOSContamination
 
 
+class EvidenceArtifactRegisteredEvent(LedgerEventBase):
+    event_type: Literal[EventType.EVIDENCE_ARTIFACT_REGISTERED]
+    payload: EvidenceArtifact
+
+
 class PromotionEvaluatedEvent(LedgerEventBase):
     event_type: Literal[EventType.PROMOTION_EVALUATED]
     payload: PromotionDecision
 
 
+class PromotionAnchoredEvent(LedgerEventBase):
+    event_type: Literal[EventType.PROMOTION_ANCHORED]
+    payload: PromotionAnchorReceipt
+
+
 type LedgerEvent = Annotated[
-    HypothesisRegisteredEvent
+    GovernancePolicyRegisteredEvent
+    | HypothesisRegisteredEvent
     | HypothesisClosedEvent
     | CorrectionRecordedEvent
     | PlanFrozenEvent
@@ -945,7 +1172,9 @@ type LedgerEvent = Annotated[
     | OOSLockedEvent
     | OOSAccessedEvent
     | OOSContaminatedEvent
-    | PromotionEvaluatedEvent,
+    | EvidenceArtifactRegisteredEvent
+    | PromotionEvaluatedEvent
+    | PromotionAnchoredEvent,
     Field(discriminator="event_type"),
 ]
 

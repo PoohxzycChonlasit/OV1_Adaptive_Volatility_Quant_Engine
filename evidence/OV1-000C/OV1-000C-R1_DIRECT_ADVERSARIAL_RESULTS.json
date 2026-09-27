@@ -1,0 +1,25 @@
+{
+  "attack_results": {
+    "10_technical_failure_self_attestation": "BLOCKED_AS_EXPECTED",
+    "1_oos_scope_relabel_laundering": "BLOCKED_AS_EXPECTED",
+    "2_dataset_split_containment": "BLOCKED_AS_EXPECTED",
+    "3_global_clean_policy_precedence": "BLOCKED_AS_EXPECTED",
+    "4_baseline_registry_fail_closed": "BLOCKED_AS_EXPECTED",
+    "5_lineage_git_and_config": "BLOCKED_AS_EXPECTED",
+    "5a_unregistered_evidence": "BLOCKED_AS_EXPECTED",
+    "5b_fabricated_config": "BLOCKED_AS_EXPECTED",
+    "5c_nonexistent_commit": "BLOCKED_AS_EXPECTED",
+    "6_child_multiplicity_root_reset": "BLOCKED_AS_EXPECTED",
+    "7_stage_skip_and_missing_predecessor": "BLOCKED_AS_EXPECTED",
+    "8_forged_eligible_promotion_event": "BLOCKED_AS_EXPECTED",
+    "9_restored_local_prefix": "PROMOTION_BLOCKED_BY_NEWER_WITNESS_HEAD",
+    "p2_duplicate_json_key": "BLOCKED_AS_EXPECTED",
+    "p2_oos_trial_start_before_lock": "BLOCKED_AS_EXPECTED"
+  },
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "execution": "Standalone bounded adversarial script outside pytest.",
+  "live_or_trading_authority_created": false,
+  "production_external_anchor_configured": false,
+  "successful_safety_bypasses": 0,
+  "task_id": "OV1-000C-R1_GOVERNANCE_INTEGRITY_AND_PROMOTION_CLOSURE"
+}

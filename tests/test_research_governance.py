@@ -1,12 +1,18 @@
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import re
 import tempfile
 import unittest
+from argparse import Namespace
+from contextlib import redirect_stdout
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from jsonschema import Draft202012Validator, FormatChecker  # type: ignore[import-untyped]
 from pydantic import ValidationError
@@ -17,16 +23,22 @@ from ov1.research.governance import (
     ResearchActionRejected,
     ResearchGovernance,
     evaluate_promotion,
+    make_materialized_dataset,
     make_split_plan,
 )
 from ov1.research.models import (
     ActorType,
     CostModelPolicy,
     EventType,
+    EvidenceArtifact,
+    EvidenceArtifactType,
     OOSAccess,
+    PromotionDecision,
     ResearchStage,
     SearchParameter,
     SearchValueType,
+    StageNotApplicable,
+    TechnicalFailureCategory,
     TimeRange,
     TrialCancelled,
     TrialDecision,
@@ -41,6 +53,7 @@ from ov1.research.trial_ledger import (
     TrialLedger,
 )
 from tests.research_fixtures import (
+    FileBackedSyntheticTestWitness,
     make_dataset,
     make_hypothesis,
     make_plan,
@@ -64,7 +77,8 @@ class ResearchGovernanceTests(unittest.TestCase):
         self.ledger_path = self.temp_path / "trial_ledger.jsonl"
 
     def _seed(self, **kwargs: Any) -> tuple[Any, ...]:
-        return seed_governance(self.ledger_path, **kwargs)
+        ledger_path = kwargs.pop("ledger_path", self.ledger_path)
+        return seed_governance(ledger_path, **kwargs)
 
     def test_schema_is_draft_2020_12_and_matches_typed_event_contracts(self) -> None:
         from ov1.research.models import EVENT_ADAPTER
@@ -93,6 +107,42 @@ class ResearchGovernanceTests(unittest.TestCase):
             self.assertTrue(has_identifier_content(identifier))
             self.assertIsNotNone(re.search(pattern, identifier))
 
+    def test_numeric_boolean_and_non_utc_offset_are_rejected_by_schema_and_python(self) -> None:
+        schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        numeric_schema = {
+            "$schema": schema["$schema"],
+            "$defs": schema["$defs"],
+            "$ref": "#/$defs/SearchParameter",
+        }
+        numeric_payload = make_plan().search_space[0].model_dump(mode="json")
+        numeric_payload["allowed_values"] = [True]
+        numeric_payload["minimum"] = None
+        numeric_payload["maximum"] = None
+        self.assertTrue(
+            list(
+                Draft202012Validator(numeric_schema, format_checker=FormatChecker()).iter_errors(
+                    numeric_payload
+                )
+            )
+        )
+        with self.assertRaises(ValidationError):
+            SearchParameter(**numeric_payload)
+
+        _, ledger, *_ = self._seed()
+        event_payload = ledger.replay().events[0].model_dump(mode="json")
+        event_payload["occurred_at_utc"] = "2026-09-01T00:00:00+07:00"
+        self.assertTrue(
+            list(
+                Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(
+                    event_payload
+                )
+            )
+        )
+        from ov1.research.models import EVENT_ADAPTER
+
+        with self.assertRaises(ValidationError):
+            EVENT_ADAPTER.validate_python(event_payload)
+
     def test_config_is_strict_and_keeps_execution_disabled(self) -> None:
         config = load_research_config()
         self.assertEqual(config.mode, "research")
@@ -110,11 +160,11 @@ class ResearchGovernanceTests(unittest.TestCase):
 
     def test_hypothesis_plan_dataset_and_split_are_registered_before_trial(self) -> None:
         governance, ledger, _, _, _, _, plan = self._seed()
-        self.assertEqual(ledger.verify()["event_count"], 5)
+        self.assertEqual(ledger.verify()["event_count"], 6)
         self.assertEqual(ledger.replay().current_plan(plan.hypothesis_id), plan)
         with self.assertRaises(LedgerIntegrityError):
             governance.complete_trial(make_result("never-started", at=when(5)))
-        self.assertEqual(ledger.verify()["event_count"], 5)
+        self.assertEqual(ledger.verify()["event_count"], 6)
 
     def test_plan_versions_are_immutable_and_do_not_reset_family_count(self) -> None:
         governance, ledger, _, _, dataset, split, plan = self._seed()
@@ -263,6 +313,7 @@ class ResearchGovernanceTests(unittest.TestCase):
                 trial_id="tech-excluded",
                 failed_at_utc=when(6),
                 failure_reason="SYNTHETIC_IO_INTERRUPTION",
+                failure_category=TechnicalFailureCategory.IO_INTERRUPTION,
                 technical_evidence_refs=("SYNTHETIC_ERROR_LOG_FIXTURE",),
                 material_outcome_observed_or_used=False,
             )
@@ -275,6 +326,7 @@ class ResearchGovernanceTests(unittest.TestCase):
                 trial_id="tech-counted",
                 failed_at_utc=when(8),
                 failure_reason="SYNTHETIC_PARTIAL_METRIC_OBSERVED",
+                failure_category=TechnicalFailureCategory.MATERIAL_OUTCOME_PARTIAL,
                 technical_evidence_refs=("SYNTHETIC_ERROR_LOG_FIXTURE_2",),
                 material_outcome_observed_or_used=True,
             )
@@ -294,9 +346,31 @@ class ResearchGovernanceTests(unittest.TestCase):
                 trial_id="bad-tech",
                 failed_at_utc=when(8),
                 failure_reason="SYNTHETIC_FAILURE",
+                failure_category=TechnicalFailureCategory.OTHER_DETERMINISTIC,
                 technical_evidence_refs=(),
                 material_outcome_observed_or_used=False,
             )
+
+    def test_opaque_technical_failure_evidence_cannot_exclude_a_started_attempt(self) -> None:
+        governance, ledger, _, _, dataset, split, plan = self._seed()
+        governance.start_trial(
+            make_trial("opaque-tech", 1, plan=plan, dataset=dataset, split=split)
+        )
+        failure = TrialTechnicalFailure(
+            trial_id="opaque-tech",
+            failed_at_utc=when(6),
+            failure_reason="SYNTHETIC_IO_FAILURE",
+            failure_category=TechnicalFailureCategory.IO_INTERRUPTION,
+            technical_evidence_refs=("no-such-registered-artifact",),
+            material_outcome_observed_or_used=False,
+        )
+        with self.assertRaisesRegex(LedgerIntegrityError, "unregistered evidence"):
+            ledger.append(EventType.TRIAL_TECHNICAL_FAILURE, failure, occurred_at_utc=when(6))
+        state = ledger.replay()
+        self.assertEqual(
+            state.attempt_count_by_multiplicity_root[plan.multiplicity_root_hypothesis_id], 1
+        )
+        self.assertNotIn("opaque-tech", state.technical_failures)
 
     def test_cancellation_is_retained_but_not_statistically_counted(self) -> None:
         governance, ledger, _, _, dataset, split, plan = self._seed()
@@ -480,21 +554,21 @@ class ResearchGovernanceTests(unittest.TestCase):
             at=when(5),
             stage=ResearchStage.LOCKED_OOS,
         )
-        governance.start_trial(oos_trial)
         with self.assertRaises(LedgerIntegrityError):
-            governance.complete_trial(make_result("oos-result-trial", at=when(6)))
+            governance.start_trial(oos_trial)
         lock = governance.lock_oos(
             hypothesis_id=hypothesis.hypothesis_id,
             plan_id=plan.plan_id,
             plan_version=1,
             dataset_id=dataset.dataset_id,
             split_plan_id=split.split_plan_id,
-            code_commit="1" * 40,
+            code_commit=oos_trial.code_commit,
             config_hash=plan.config_hash_expectation,
-            locked_at_utc=when(6),
+            locked_at_utc=when(4),
         )
+        governance.start_trial(oos_trial)
         with self.assertRaises(LedgerIntegrityError):
-            governance.complete_trial(make_result("oos-result-trial", at=when(7)))
+            governance.complete_trial(make_result("oos-result-trial", at=when(6)))
         governance.record_oos_access(
             OOSAccess(
                 access_id="oos-result-access",
@@ -502,7 +576,7 @@ class ResearchGovernanceTests(unittest.TestCase):
                 accessed_at_utc=when(7),
                 actor_type=ActorType.HUMAN,
                 purpose="SYNTHETIC_OOS_FIXTURE",
-                code_commit="1" * 40,
+                code_commit=oos_trial.code_commit,
                 config_hash=plan.config_hash_expectation,
                 result_evidence_ref="SYNTHETIC_OOS_METRICS",
                 metrics_revealed=True,
@@ -593,6 +667,225 @@ class ResearchGovernanceTests(unittest.TestCase):
         )
         self.assertIn(new_lock.lock_id, ledger.replay().oos_locks)
 
+    def test_oos_scope_relabel_and_new_dataset_identity_do_not_restore_revealed_period(
+        self,
+    ) -> None:
+        governance, ledger, hypothesis, spec, dataset, split, plan = self._seed()
+        first_lock = governance.lock_oos(
+            hypothesis_id=hypothesis.hypothesis_id,
+            plan_id=plan.plan_id,
+            plan_version=1,
+            dataset_id=dataset.dataset_id,
+            split_plan_id=split.split_plan_id,
+            code_commit=make_trial("scope-lock-source", 1, plan=plan).code_commit,
+            config_hash=plan.config_hash_expectation,
+            locked_at_utc=when(5),
+        )
+        governance.record_oos_access(
+            OOSAccess(
+                access_id="scope-revealed",
+                lock_id=first_lock.lock_id,
+                accessed_at_utc=when(6),
+                actor_type=ActorType.HUMAN,
+                purpose="SYNTHETIC_SCOPE_IDENTITY_TEST",
+                code_commit=first_lock.code_commit,
+                config_hash=first_lock.config_hash,
+                result_evidence_ref="SYNTHETIC_SCOPE_REVEAL",
+                metrics_revealed=True,
+            )
+        )
+        renamed_spec = spec.model_copy(
+            update={
+                "dataset_spec_id": "synthetic-btc-options-spec-relabeled",
+                "venue_product_scope": "arbitrary-display-label",
+                "instrument_selection_rule": "DIFFERENT_SELECTION_LABEL",
+                "created_at_utc": when(7),
+            }
+        )
+        renamed_dataset = make_materialized_dataset(
+            dataset_spec_id=renamed_spec.dataset_spec_id,
+            schema_version="synthetic-schema-v2",
+            source_artifact_ids=("new-independent-source-x", "new-independent-source-y"),
+            artifact_hashes=("c" * 64, "d" * 64),
+            time_range=dataset.time_range,
+            partition_ids=("synthetic-partition-relabeled",),
+            normalization_version=renamed_spec.normalization_version_intent,
+            transformation_version="features-synthetic-v2",
+            created_at_utc=when(7),
+        )
+        relabeled_split = make_split_plan(
+            development=split.development,
+            validation=split.validation,
+            locked_oos=split.locked_oos,
+            frozen_at_utc=when(7),
+            purge_window_seconds=1,
+        )
+        governance.register_dataset_spec(renamed_spec)
+        governance.materialize_dataset(renamed_dataset)
+        governance.freeze_split(relabeled_split)
+        relabeled_plan = make_plan(
+            relabeled_split,
+            plan_id="synthetic-plan-relabeled-scope",
+            version=2,
+            created_at=when(7),
+            frozen_at=when(8),
+        ).model_copy(update={"dataset_spec_id": renamed_spec.dataset_spec_id})
+        governance.freeze_plan(relabeled_plan)
+        self.assertEqual(
+            spec.canonical_market_product_scope_id,
+            renamed_spec.canonical_market_product_scope_id,
+        )
+        self.assertNotEqual(dataset.dataset_id, renamed_dataset.dataset_id)
+        with self.assertRaisesRegex(LedgerIntegrityError, "revealed OOS segment"):
+            governance.lock_oos(
+                hypothesis_id=hypothesis.hypothesis_id,
+                plan_id=relabeled_plan.plan_id,
+                plan_version=2,
+                dataset_id=renamed_dataset.dataset_id,
+                split_plan_id=relabeled_split.split_plan_id,
+                code_commit=first_lock.code_commit,
+                config_hash=relabeled_plan.config_hash_expectation,
+                locked_at_utc=when(9),
+            )
+
+        child = make_hypothesis(when(10)).model_copy(
+            update={
+                "hypothesis_id": "synthetic-oos-child",
+                "parent_hypothesis_id": hypothesis.hypothesis_id,
+                "multiplicity_root_hypothesis_id": hypothesis.multiplicity_root_hypothesis_id,
+            }
+        )
+        child_spec = spec.model_copy(
+            update={"dataset_spec_id": "synthetic-child-spec", "created_at_utc": when(10)}
+        )
+        child_dataset = make_materialized_dataset(
+            dataset_spec_id=child_spec.dataset_spec_id,
+            schema_version="synthetic-schema-child",
+            source_artifact_ids=("child-source-a", "child-source-b"),
+            artifact_hashes=("e" * 64, "f" * 64),
+            time_range=dataset.time_range,
+            partition_ids=("synthetic-child-partition",),
+            normalization_version=child_spec.normalization_version_intent,
+            transformation_version="features-synthetic-child",
+            created_at_utc=when(10),
+        )
+        child_split = make_split_plan(
+            development=split.development,
+            validation=split.validation,
+            locked_oos=split.locked_oos,
+            frozen_at_utc=when(10),
+            purge_window_seconds=2,
+        )
+        child_plan = make_plan(
+            child_split,
+            plan_id="synthetic-child-plan",
+            created_at=when(10),
+            frozen_at=when(11),
+        ).model_copy(
+            update={
+                "hypothesis_id": child.hypothesis_id,
+                "multiplicity_root_hypothesis_id": child.multiplicity_root_hypothesis_id,
+                "trial_family_id": "synthetic-child-trial-family",
+                "multiple_testing_family_id": "synthetic-child-multiplicity-family",
+                "dataset_spec_id": child_spec.dataset_spec_id,
+            }
+        )
+        governance.register_hypothesis(child)
+        governance.register_dataset_spec(child_spec)
+        governance.materialize_dataset(child_dataset)
+        governance.freeze_split(child_split)
+        governance.freeze_plan(child_plan)
+        with self.assertRaisesRegex(LedgerIntegrityError, "revealed OOS segment"):
+            governance.lock_oos(
+                hypothesis_id=child.hypothesis_id,
+                plan_id=child_plan.plan_id,
+                plan_version=1,
+                dataset_id=child_dataset.dataset_id,
+                split_plan_id=child_split.split_plan_id,
+                code_commit=first_lock.code_commit,
+                config_hash=child_plan.config_hash_expectation,
+                locked_at_utc=when(12),
+            )
+
+    def test_dataset_containment_blocks_outside_and_partial_ranges_at_trial_and_lock(self) -> None:
+        cases = (
+            make_split_plan(
+                development=data_range(11, 12),
+                validation=data_range(12, 13),
+                locked_oos=data_range(13, 14),
+                frozen_at_utc=when(3),
+            ),
+            make_split_plan(
+                development=data_range(1, 4),
+                validation=data_range(4, 5),
+                locked_oos=data_range(9, 11),
+                frozen_at_utc=when(3),
+            ),
+        )
+        for index, split in enumerate(cases):
+            with self.subTest(split=index):
+                path = self.temp_path / f"containment-{index}" / "ledger.jsonl"
+                plan = make_plan(split)
+                governance, _, hypothesis, _, dataset, _, _ = self._seed(
+                    ledger_path=path, split=split, plan=plan
+                )
+                trial = make_trial(
+                    f"outside-range-{index}", 1, plan=plan, dataset=dataset, split=split
+                )
+                with self.assertRaisesRegex(LedgerIntegrityError, "contained"):
+                    governance.start_trial(trial)
+                with self.assertRaisesRegex(LedgerIntegrityError, "dataset/split"):
+                    governance.lock_oos(
+                        hypothesis_id=hypothesis.hypothesis_id,
+                        plan_id=plan.plan_id,
+                        plan_version=1,
+                        dataset_id=dataset.dataset_id,
+                        split_plan_id=split.split_plan_id,
+                        code_commit=trial.code_commit,
+                        config_hash=plan.config_hash_expectation,
+                        locked_at_utc=when(5),
+                    )
+
+    def test_not_applicable_cannot_waive_cost_stress_or_tunable_parameter_stability(self) -> None:
+        with self.assertRaisesRegex(ValidationError, "NOT_APPLICABLE is permitted only"):
+            make_plan(
+                stages=(
+                    ResearchStage.DEVELOPMENT,
+                    ResearchStage.PARAMETER_STABILITY,
+                    ResearchStage.LOCKED_OOS,
+                ),
+                not_applicable_stage_policies=(
+                    StageNotApplicable(
+                        stage=ResearchStage.TRANSACTION_COST_STRESS,
+                        policy_id="SYNTHETIC_COST_SKIP",
+                        rationale="invalid economics waiver",
+                    ),
+                ),
+            )
+        split = make_split()
+        plan = make_plan(
+            split,
+            stages=(
+                ResearchStage.DEVELOPMENT,
+                ResearchStage.TRANSACTION_COST_STRESS,
+                ResearchStage.LOCKED_OOS,
+            ),
+            not_applicable_stage_policies=(
+                StageNotApplicable(
+                    stage=ResearchStage.WALK_FORWARD_VALIDATION,
+                    policy_id="SYNTHETIC_NO_FOLDS",
+                    rationale="no walk-forward folds registered",
+                ),
+                StageNotApplicable(
+                    stage=ResearchStage.PARAMETER_STABILITY,
+                    policy_id="SYNTHETIC_STABILITY_SKIP",
+                    rationale="invalid while threshold is tunable",
+                ),
+            ),
+        )
+        with self.assertRaisesRegex(LedgerIntegrityError, "tunable parameter"):
+            self._seed(plan=plan)
+
     def test_pre_reveal_plan_change_may_relock_untouched_segment(self) -> None:
         governance, ledger, hypothesis, _, dataset, split, plan = self._seed()
         first_lock = governance.lock_oos(
@@ -663,55 +956,290 @@ class ResearchGovernanceTests(unittest.TestCase):
             }.issubset(codes)
         )
 
+    def test_global_clean_tree_requirement_overrides_plan_false(self) -> None:
+        weak_plan = make_plan().model_copy(update={"require_clean_tree_for_promotion": False})
+        governance, ledger, _, _, dataset, split, plan = self._seed(plan=weak_plan)
+        trial = make_trial(
+            "global-clean-policy",
+            1,
+            plan=plan,
+            dataset=dataset,
+            split=split,
+            dirty=True,
+        )
+        governance.start_trial(trial)
+        governance.complete_trial(make_result(trial.trial_id, at=when(6)))
+        decision = evaluate_promotion(
+            ledger.replay(),
+            trial_id=trial.trial_id,
+            requested_stage=ResearchStage.DEVELOPMENT,
+            evaluated_at_utc=when(7),
+        )
+        self.assertIn("DIRTY_OR_NONREPRODUCIBLE", {item.code.value for item in decision.blockers})
+        self.assertFalse(decision.eligible_for_next_research_gate)
+
+    def test_missing_baseline_registry_is_an_explicit_promotion_blocker(self) -> None:
+        ledger = TrialLedger(self.ledger_path)
+        governance = ResearchGovernance(ledger, baseline_registry=None)
+        decision = governance.evaluate_promotion(
+            trial_id="missing-trial",
+            requested_stage=ResearchStage.DEVELOPMENT,
+            evaluated_at_utc=when(2),
+        )
+        self.assertIn(
+            "BASELINE_REGISTRY_UNAVAILABLE", {item.code.value for item in decision.blockers}
+        )
+        self.assertFalse(decision.eligible_for_next_research_gate)
+
+    def test_unregistered_trial_result_evidence_is_rejected_at_append(self) -> None:
+        governance, ledger, _, _, dataset, split, plan = self._seed()
+        governance.start_trial(
+            make_trial("opaque-result", 1, plan=plan, dataset=dataset, split=split)
+        )
+        with self.assertRaisesRegex(LedgerIntegrityError, "unregistered evidence"):
+            ledger.append(
+                EventType.TRIAL_COMPLETED,
+                make_result("opaque-result", at=when(6)),
+                occurred_at_utc=when(6),
+            )
+        self.assertNotIn("opaque-result", ledger.replay().trial_results)
+
+    def test_evidence_artifact_hash_and_lineage_are_verified(self) -> None:
+        governance, ledger, _, _, dataset, split, plan = self._seed()
+        trial = make_trial("wrong-evidence-lineage", 1, plan=plan, dataset=dataset, split=split)
+        governance.start_trial(trial)
+        evidence_path = ledger.artifact_root / "wrong-lineage.txt"
+        evidence_bytes = b"SYNTHETIC_TEST_ONLY wrong lineage evidence\n"
+        evidence_path.write_bytes(evidence_bytes)
+        evidence_id = f"wrong-evidence:{trial.trial_id}"
+        governance.register_evidence_artifact(
+            EvidenceArtifact(
+                evidence_id=evidence_id,
+                artifact_type=EvidenceArtifactType.TRIAL_RESULT,
+                artifact_uri="wrong-lineage.txt",
+                content_hash=hashlib.sha256(evidence_bytes).hexdigest(),
+                created_at_utc=when(6),
+                producer_trial_id=trial.trial_id,
+                code_commit=trial.code_commit,
+                config_hash=trial.config_hash,
+                dataset_id="sha256:" + "a" * 64,
+                split_plan_id=trial.split_plan_id,
+                plan_id=trial.plan_id,
+                synthetic=True,
+                notes="SYNTHETIC_TEST_ONLY",
+            )
+        )
+        result = make_result(trial.trial_id, at=when(7)).model_copy(
+            update={"evidence_refs": ("wrong-evidence",)}
+        )
+        with self.assertRaisesRegex(LedgerIntegrityError, "lineage mismatch"):
+            governance.complete_trial(result)
+        evidence_path.write_bytes(b"changed after registration\n")
+        with self.assertRaisesRegex(LedgerIntegrityError, "content hash mismatch"):
+            ledger.verify()
+
+    def test_nonexistent_commit_and_fabricated_config_cannot_reach_promotion(self) -> None:
+        governance, ledger, _, _, dataset, split, plan = self._seed()
+        trial = make_trial("fake-commit", 1, plan=plan, dataset=dataset, split=split).model_copy(
+            update={"code_commit": "0" * 40}
+        )
+        governance.start_trial(trial)
+        governance.complete_trial(make_result(trial.trial_id, at=when(6)))
+        decision = evaluate_promotion(
+            ledger.replay(),
+            trial_id=trial.trial_id,
+            requested_stage=ResearchStage.DEVELOPMENT,
+            evaluated_at_utc=when(7),
+        )
+        self.assertIn("CODE_COMMIT_UNVERIFIED", {item.code.value for item in decision.blockers})
+        invalid_config_trial = make_trial(
+            "fake-config", 2, plan=plan, dataset=dataset, split=split, at=when(8)
+        ).model_copy(update={"config_hash": "f" * 64})
+        with self.assertRaisesRegex(LedgerIntegrityError, "config hash"):
+            governance.start_trial(invalid_config_trial)
+        self.assertNotIn("fake-config", ledger.replay().trial_starts)
+
+    def test_child_hypothesis_cannot_choose_a_new_multiplicity_root(self) -> None:
+        governance, ledger, parent, _, _, _, _ = self._seed()
+        child = make_hypothesis(when(7)).model_copy(
+            update={
+                "hypothesis_id": "synthetic-child-reset-attempt",
+                "parent_hypothesis_id": parent.hypothesis_id,
+                "multiplicity_root_hypothesis_id": "synthetic-child-reset-attempt",
+            }
+        )
+        with self.assertRaisesRegex(LedgerIntegrityError, "cannot reset its multiplicity root"):
+            governance.register_hypothesis(child)
+        self.assertNotIn(child.hypothesis_id, ledger.replay().hypotheses)
+
+    def test_paper_only_plan_cannot_skip_mandatory_stage_predecessors(self) -> None:
+        paper_plan = make_plan(
+            stages=(ResearchStage.PAPER_ELIGIBILITY_REVIEW,),
+            not_applicable_stage_policies=(),
+        )
+        governance, ledger, _, _, dataset, split, plan = self._seed(plan=paper_plan)
+        trial = make_trial(
+            "paper-only-attempt",
+            1,
+            plan=plan,
+            dataset=dataset,
+            split=split,
+            stage=ResearchStage.PAPER_ELIGIBILITY_REVIEW,
+        )
+        governance.start_trial(trial)
+        governance.complete_trial(make_result(trial.trial_id, at=when(6)))
+        decision = evaluate_promotion(
+            ledger.replay(),
+            trial_id=trial.trial_id,
+            requested_stage=ResearchStage.PAPER_ELIGIBILITY_REVIEW,
+            evaluated_at_utc=when(7),
+        )
+        self.assertIn("MISSING_VALIDATION_STAGE", {item.code.value for item in decision.blockers})
+        self.assertFalse(decision.eligible_for_next_research_gate)
+
+    def test_direct_eligible_promotion_event_is_recomputed_and_rejected(self) -> None:
+        _, ledger, _, _, _, _, _ = self._seed()
+        forged = PromotionDecision(
+            decision_id="forged-eligible-promotion",
+            trial_id="nonexistent-trial",
+            evaluated_at_utc=when(5),
+            requested_stage=ResearchStage.DEVELOPMENT,
+            eligible_for_next_research_gate=True,
+            blockers=(),
+        )
+        with self.assertRaisesRegex(LedgerIntegrityError, "deterministic recomputation"):
+            ledger.append(EventType.PROMOTION_EVALUATED, forged, occurred_at_utc=when(5))
+        self.assertNotIn("forged-eligible-promotion", ledger.replay().promotions)
+
     def test_valid_synthetic_lifecycle_is_eligible_only_for_next_research_gate(self) -> None:
         governance, ledger, hypothesis, _, dataset, split, plan = self._seed()
-        governance.start_trial(make_trial("dev-pass", 1, plan=plan, dataset=dataset, split=split))
-        governance.complete_trial(make_result("dev-pass", at=when(6)))
+        governance.start_trial(
+            make_trial("dev-negative", 1, plan=plan, dataset=dataset, split=split)
+        )
+        governance.complete_trial(
+            make_result("dev-negative", at=when(6), metric="-0.1", decision=TrialDecision.REJECT)
+        )
+        governance.start_trial(
+            make_trial("dev-pass", 2, plan=plan, dataset=dataset, split=split, at=when(7))
+        )
+        governance.complete_trial(make_result("dev-pass", at=when(8)))
+        governance.start_trial(
+            make_trial(
+                "cost-stress-pass",
+                3,
+                plan=plan,
+                dataset=dataset,
+                split=split,
+                at=when(9),
+                stage=ResearchStage.TRANSACTION_COST_STRESS,
+            )
+        )
+        governance.complete_trial(make_result("cost-stress-pass", at=when(10)))
+        governance.start_trial(
+            make_trial(
+                "parameter-stability-pass",
+                4,
+                plan=plan,
+                dataset=dataset,
+                split=split,
+                at=when(11),
+                stage=ResearchStage.PARAMETER_STABILITY,
+            )
+        )
+        governance.complete_trial(make_result("parameter-stability-pass", at=when(12)))
+        oos_trial = make_trial(
+            "oos-pass",
+            5,
+            plan=plan,
+            dataset=dataset,
+            split=split,
+            at=when(14),
+            stage=ResearchStage.LOCKED_OOS,
+            actor=ActorType.AI,
+        )
         lock = governance.lock_oos(
             hypothesis_id=hypothesis.hypothesis_id,
             plan_id=plan.plan_id,
             plan_version=1,
             dataset_id=dataset.dataset_id,
             split_plan_id=split.split_plan_id,
-            code_commit="1" * 40,
+            code_commit=oos_trial.code_commit,
             config_hash=plan.config_hash_expectation,
-            locked_at_utc=when(7),
+            locked_at_utc=when(13),
         )
-        governance.start_trial(
-            make_trial(
-                "oos-pass",
-                2,
-                plan=plan,
-                dataset=dataset,
-                split=split,
-                at=when(8),
-                stage=ResearchStage.LOCKED_OOS,
-                actor=ActorType.AI,
-            )
-        )
+        governance.start_trial(oos_trial)
         governance.record_oos_access(
             OOSAccess(
                 access_id="synthetic-access",
                 lock_id=lock.lock_id,
-                accessed_at_utc=when(9),
+                accessed_at_utc=when(15),
                 actor_type=ActorType.HUMAN_AI_COLLABORATIVE,
                 purpose="SYNTHETIC_GOVERNANCE_DEMONSTRATION",
-                code_commit="1" * 40,
+                code_commit=oos_trial.code_commit,
                 config_hash=plan.config_hash_expectation,
                 result_evidence_ref="SYNTHETIC_OOS_RESULT_FIXTURE",
                 metrics_revealed=True,
             )
         )
-        governance.complete_trial(make_result("oos-pass", at=when(10)))
+        governance.complete_trial(make_result("oos-pass", at=when(16)))
         decision = governance.evaluate_promotion(
             trial_id="oos-pass",
             requested_stage=ResearchStage.LOCKED_OOS,
-            evaluated_at_utc=when(11),
+            evaluated_at_utc=when(17),
         )
-        self.assertTrue(decision.eligible_for_next_research_gate)
+        self.assertTrue(
+            decision.eligible_for_next_research_gate,
+            [item.detail for item in decision.blockers],
+        )
         self.assertEqual(decision.evidence_tier_claimed, "E1")
         self.assertFalse(any(reason.code.value == "INVALID_LEDGER" for reason in decision.blockers))
         self.assertEqual(ledger.replay().promotions[decision.decision_id], decision)
+
+    def test_synthetic_witness_cannot_promote_artifacts_marked_as_real(self) -> None:
+        witness_path = self.temp_path / "synthetic-witness-receipts.json"
+        witness = FileBackedSyntheticTestWitness(witness_path)
+        governance, ledger, _, _, dataset, split, plan = self._seed(anchor_provider=witness)
+        trial = make_trial(
+            "synthetic-witness-real-artifact", 1, plan=plan, dataset=dataset, split=split
+        )
+        governance.start_trial(trial)
+        evidence_bytes = b"fixture marked real for policy rejection test\n"
+        evidence_path = ledger.artifact_root / "misclassified-real.txt"
+        evidence_path.write_bytes(evidence_bytes)
+        evidence_id = f"real-marked-artifact:{trial.trial_id}"
+        governance.register_evidence_artifact(
+            EvidenceArtifact(
+                evidence_id=evidence_id,
+                artifact_type=EvidenceArtifactType.TRIAL_RESULT,
+                artifact_uri="misclassified-real.txt",
+                content_hash=hashlib.sha256(evidence_bytes).hexdigest(),
+                created_at_utc=when(6),
+                producer_trial_id=trial.trial_id,
+                code_commit=trial.code_commit,
+                config_hash=trial.config_hash,
+                dataset_id=trial.dataset_id,
+                split_plan_id=trial.split_plan_id,
+                plan_id=trial.plan_id,
+                synthetic=False,
+                notes="intentionally misclassified synthetic fixture",
+            )
+        )
+        governance.complete_trial(
+            make_result(trial.trial_id, at=when(7)).model_copy(
+                update={"evidence_refs": ("real-marked-artifact",)}
+            )
+        )
+        decision = governance.evaluate_promotion(
+            trial_id=trial.trial_id,
+            requested_stage=ResearchStage.DEVELOPMENT,
+            evaluated_at_utc=when(8),
+        )
+        self.assertIn(
+            "SYNTHETIC_WITNESS_CANNOT_ANCHOR_REAL_EVIDENCE",
+            {item.code.value for item in decision.blockers},
+        )
+        self.assertFalse(decision.eligible_for_next_research_gate)
+        self.assertTrue(witness_path.exists())
 
     def test_invalid_ledger_returns_typed_blocking_promotion_reason(self) -> None:
         governance, ledger, _, _, dataset, split, plan = self._seed()
@@ -808,8 +1336,7 @@ class ResearchGovernanceTests(unittest.TestCase):
         )
 
     def test_ledger_detects_edited_deleted_and_reordered_history(self) -> None:
-        _, ledger, _, _, dataset, split, plan = self._seed()
-        governance = ResearchGovernance(ledger, ("cash_no_trade",))
+        governance, ledger, _, _, dataset, split, plan = self._seed()
         governance.start_trial(
             make_trial("tamper-trial", 1, plan=plan, dataset=dataset, split=split)
         )
@@ -886,12 +1413,147 @@ class ResearchGovernanceTests(unittest.TestCase):
         with self.assertRaises(LedgerIntegrityError):
             ledger.verify()
 
+    def test_duplicate_json_keys_are_rejected_at_top_payload_and_nested_levels(self) -> None:
+        for target in ("top", "payload", "nested"):
+            with self.subTest(target=target):
+                path = self.temp_path / f"duplicate-{target}" / "ledger.jsonl"
+                _, ledger, _, _, _, _, _ = self._seed(ledger_path=path)
+                lines = path.read_text(encoding="utf-8").splitlines()
+                if target == "top":
+                    index = 0
+                    lines[index] = lines[index].replace(
+                        '"sequence":', '"sequence":1,"sequence":', 1
+                    )
+                elif target == "payload":
+                    index = next(
+                        i for i, line in enumerate(lines) if '"HYPOTHESIS_REGISTERED"' in line
+                    )
+                    lines[index] = lines[index].replace(
+                        '"hypothesis_id":', '"hypothesis_id":"duplicate","hypothesis_id":', 1
+                    )
+                else:
+                    index = next(i for i, line in enumerate(lines) if '"PLAN_FROZEN"' in line)
+                    lines[index] = lines[index].replace('"name":', '"name":"duplicate","name":', 1)
+                path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                with self.assertRaisesRegex(LedgerIntegrityError, "duplicate JSON object key"):
+                    ledger.verify()
+
+    def test_empty_ledger_status_does_not_imply_research_or_promotion_trust(self) -> None:
+        ledger = TrialLedger(self.ledger_path)
+        verification = ledger.verify()
+        self.assertEqual(verification["verification_status"], "NO_LEDGER_HISTORY_TO_VERIFY")
+        self.assertEqual(verification["trust_level"], "ROLLBACK_PROTECTION_UNAVAILABLE")
+        decision = ResearchGovernance(ledger).evaluate_promotion(
+            trial_id="no-history-trial",
+            requested_stage=ResearchStage.DEVELOPMENT,
+            evaluated_at_utc=when(2),
+        )
+        self.assertFalse(decision.eligible_for_next_research_gate)
+
+    def test_cli_marks_empty_ledger_as_unverified_history_without_trust(self) -> None:
+        from ov1.research.cli import run_research_command
+
+        config = replace(
+            load_research_config(),
+            ledger_path=self.temp_path / "empty-cli-ledger.jsonl",
+        )
+        for command in ("verify-ledger", "summary", "trial-counts", "oos-state"):
+            with self.subTest(command=command):
+                output = io.StringIO()
+                with (
+                    patch("ov1.research.cli.load_research_config", return_value=config),
+                    redirect_stdout(output),
+                ):
+                    args = Namespace(research_cmd=command, config=None, family=None)
+                    self.assertEqual(run_research_command(args), 0)
+                payload = json.loads(output.getvalue())
+                if command != "summary":
+                    self.assertEqual(payload["result"], "PASS_EMPTY")
+                self.assertEqual(
+                    payload.get("verification_status", payload.get("ledger_integrity")),
+                    "NO_LEDGER_HISTORY_TO_VERIFY",
+                )
+
+    def test_rehashed_local_history_and_restored_prefix_fail_external_anchor(self) -> None:
+        governance, ledger, _, _, _, _, _ = self._seed()
+        state = ledger.replay()
+        original_anchor = ledger.request_external_anchor(state, when(5))
+        self.assertIsNotNone(original_anchor)
+        original_history = self.ledger_path.read_bytes()
+        original_head = ledger.head_path.read_bytes()
+
+        records = [json.loads(line) for line in original_history.splitlines()]
+        records[1]["payload"]["notes"] = "locally rewritten but semantically valid"
+        previous_hash = "0" * 64
+        for record in records:
+            record["previous_hash"] = previous_hash
+            record["event_hash"] = calculate_event_hash(record)
+            previous_hash = record["event_hash"]
+        self.ledger_path.write_text(
+            "\n".join(canonical_json(record) for record in records) + "\n", encoding="utf-8"
+        )
+        ledger.head_path.write_text(
+            canonical_json(
+                {
+                    "format": "ov1-jsonl-hash-chain-head-v1",
+                    "sequence": len(records),
+                    "last_hash": previous_hash,
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(ledger.verify()["verification_status"], "LOCAL_INTEGRITY_VERIFIED")
+        rewritten_state = ledger.replay()
+        self.assertIsNone(ledger.request_external_anchor(rewritten_state, when(6)))
+
+        self.ledger_path.write_bytes(original_history)
+        ledger.head_path.write_bytes(original_head)
+        self.assertEqual(ledger.verify()["verification_status"], "LOCAL_INTEGRITY_VERIFIED")
+        parent = make_hypothesis()
+        later_hypothesis = make_hypothesis(when(7)).model_copy(
+            update={
+                "hypothesis_id": "rollback-later-child",
+                "parent_hypothesis_id": parent.hypothesis_id,
+                "multiplicity_root_hypothesis_id": parent.multiplicity_root_hypothesis_id,
+            }
+        )
+        governance.register_hypothesis(later_hypothesis)
+        newer_state = ledger.replay()
+        newer_anchor = ledger.request_external_anchor(newer_state, when(8))
+        self.assertIsNotNone(newer_anchor)
+        self.assertGreater(newer_anchor.sequence, original_anchor.sequence)
+        self.ledger_path.write_bytes(original_history)
+        ledger.head_path.write_bytes(original_head)
+        self.assertEqual(ledger.verify()["verification_status"], "LOCAL_INTEGRITY_VERIFIED")
+        decision = governance.evaluate_promotion(
+            trial_id="no-trial-in-restored-prefix",
+            requested_stage=ResearchStage.DEVELOPMENT,
+            evaluated_at_utc=when(7),
+        )
+        self.assertIn(
+            "EXTERNAL_LEDGER_ANCHOR_REQUIRED", {item.code.value for item in decision.blockers}
+        )
+
     def test_writer_lock_is_single_writer_and_fails_closed(self) -> None:
         ledger = TrialLedger(self.ledger_path)
         ledger.lock_path.parent.mkdir(parents=True, exist_ok=True)
         ledger.lock_path.write_text("pid=synthetic-active-writer\n", encoding="ascii")
         with self.assertRaises(LedgerWriterBusyError):
             ledger.replay()
+
+    def test_nested_writer_and_failed_checkpoint_leave_no_partial_event(self) -> None:
+        ledger = TrialLedger(self.ledger_path)
+        with ledger._writer_lock(), self.assertRaises(LedgerWriterBusyError):
+            ledger.replay()
+        governance = ResearchGovernance(ledger)
+        with (
+            patch.object(TrialLedger, "_write_head_checkpoint", side_effect=OSError("synthetic")),
+            self.assertRaisesRegex(OSError, "synthetic"),
+        ):
+            governance.register_hypothesis(make_hypothesis())
+        self.assertFalse(self.ledger_path.exists())
+        self.assertFalse(ledger.head_path.exists())
 
     def test_secret_like_payload_is_rejected_without_logging_value(self) -> None:
         ledger = TrialLedger(self.ledger_path)
