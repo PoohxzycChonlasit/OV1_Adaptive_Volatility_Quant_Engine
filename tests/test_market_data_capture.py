@@ -969,6 +969,19 @@ def test_verified_replay_starts_without_a_normal_sequence_zero_cursor(tmp_path: 
     view1 = replay.authoritative_view()
     assert view1.arrival_sequence == 1
     assert replay.require_authoritative_view(view1) is view1
+    assert view1.prefix_sha256 == sha256_text(
+        canonical_json(
+            {
+                "capture_session_id": view1.capture_session_id,
+                "verified_source_identity": view1.verified_source_identity,
+                "arrival_sequence": view1.arrival_sequence,
+                "causal_contract_version": view1.causal_contract_version,
+                "records": [
+                    row.model_dump(mode="json", exclude_none=False) for row in view1.records
+                ],
+            }
+        )
+    )
     second = replay.step()
     assert second is not None and second.raw_record.record_sequence == 2
     view2 = replay.authoritative_view()
@@ -986,8 +999,10 @@ def test_future_sequence_cutoff_attack_is_inspection_only_and_blocked(tmp_path: 
     view100 = replay.authoritative_view()
     assert view100.arrival_sequence == 100
     assert all(record.raw_record_sequence <= 100 for record in view100.records)
+    view100_records = view100.records
+    view100_prefix_sha256 = view100.prefix_sha256
     assert not hasattr(replay, "__dict__")
-    with pytest.raises(AttributeError, match="can only advance with step"):
+    with pytest.raises(AttributeError):
         replay._position = 300
     with pytest.raises(TypeError):
         replay.authoritative_view(300)  # type: ignore[call-arg]
@@ -1022,7 +1037,126 @@ def test_future_sequence_cutoff_attack_is_inspection_only_and_blocked(tmp_path: 
         assert replay.step() is not None
     assert replay.require_authoritative_view(view100) is view100
     assert view100.arrival_sequence == 100
+    assert view100.prefix_sha256 == view100_prefix_sha256
+    assert view100.records == view100_records
     assert all(record.raw_record_sequence <= 100 for record in view100.records)
+
+
+def test_replay_accumulator_mutation_cannot_expand_authoritative_prefix(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+
+    inspection300 = replay.inspect_through(300)
+    future_records = tuple(row for row in inspection300.records if row.raw_record_sequence > 100)
+    assert future_records
+    assert not hasattr(replay, "_visible_records")
+    assert not hasattr(replay, "_normalized_records")
+    with pytest.raises(AttributeError):
+        replay._visible_records.extend(future_records)  # type: ignore[attr-defined]
+    with pytest.raises(AttributeError):
+        object.__setattr__(replay, "_visible_records", list(future_records))
+
+    view = replay.authoritative_view()
+    accepted = replay.require_authoritative_view(view)
+    assert accepted is view
+    assert replay.current_arrival_sequence == 100
+    assert max(row.raw_record_sequence for row in view.records) <= 100
+    assert sum(row.raw_record_sequence > 100 for row in view.records) == 0
+    with pytest.raises(ReplayCursorValidationError, match="not a minted"):
+        replay.require_authoritative_view(inspection300)  # type: ignore[arg-type]
+
+
+def test_replay_position_object_mutation_cannot_advance_authority(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+
+    with pytest.raises(AttributeError):
+        object.__setattr__(replay, "_position", 300)
+    view = replay.authoritative_view()
+    assert replay.current_arrival_sequence == 100
+    assert view.arrival_sequence == 100
+    assert max(row.raw_record_sequence for row in view.records) <= 100
+    assert replay.require_authoritative_view(view) is view
+
+
+def test_combined_replay_instance_mutations_cannot_expose_future_rows(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+    future_records = tuple(
+        row for row in replay.inspect_through(300).records if row.raw_record_sequence > 100
+    )
+
+    with pytest.raises(AttributeError):
+        object.__setattr__(replay, "_position", 300)
+    with pytest.raises(AttributeError):
+        object.__setattr__(replay, "_visible_records", list(future_records))
+
+    view = replay.authoritative_view()
+    assert replay.require_authoritative_view(view) is view
+    assert replay.current_arrival_sequence == 100
+    assert sum(row.raw_record_sequence > 100 for row in view.records) == 0
+
+
+def test_authoritative_prefixes_match_exact_sequential_emissions(tmp_path: Path) -> None:
+    directory = _long_index_session(tmp_path)
+    replay = VerifiedReplaySession.from_directory(directory)
+    assert replay.current_arrival_sequence == 0
+    with pytest.raises(NoMarketDataYet, match="NO_MARKET_DATA_YET"):
+        replay.authoritative_view()
+
+    expected_sequences = (1, 2, 100, 300)
+    views: dict[int, Any] = {}
+    for expected_sequence in expected_sequences:
+        while replay.current_arrival_sequence < expected_sequence:
+            assert replay.step() is not None
+        view = replay.authoritative_view()
+        inspection = replay.inspect_through(expected_sequence)
+        assert view.arrival_sequence == expected_sequence
+        assert view.records == inspection.records
+        assert replay.require_authoritative_view(view) is view
+        views[expected_sequence] = view
+
+    replay_again = VerifiedReplaySession.from_directory(directory)
+    for _ in range(300):
+        assert replay_again.step() is not None
+    assert replay_again.authoritative_view().prefix_sha256 == views[300].prefix_sha256
+
+
+@pytest.mark.parametrize(
+    ("attribute", "replacement"),
+    [
+        ("_arrival_sequence", 300),
+        ("_capture_session_id", "forged-session"),
+        ("_verified_source_identity", "forged-source"),
+        ("_causal_contract_version", "forged-contract"),
+        ("_observed_available_utc", datetime(2000, 1, 1, tzinfo=UTC)),
+        ("_records", ()),
+        ("_records", None),
+        ("_prefix_sha256", "0" * 64),
+    ],
+)
+def test_authoritative_view_validator_rejects_mutated_mint_fields(
+    tmp_path: Path, attribute: str, replacement: Any
+) -> None:
+    replay = VerifiedReplaySession.from_directory(_full_session(tmp_path))
+    assert replay.step() is not None
+    view = replay.authoritative_view()
+    object.__setattr__(view, attribute, replacement)
+    with pytest.raises(ReplayCursorValidationError, match="content or prefix digest"):
+        replay.require_authoritative_view(view)
+
+
+def test_authoritative_view_validator_rejects_mutated_record_content(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_full_session(tmp_path))
+    assert replay.step() is not None
+    view = replay.authoritative_view()
+    assert view.records
+    object.__setattr__(view.records[0], "raw_record_sequence", 999)
+    with pytest.raises(ReplayCursorValidationError, match="content or prefix digest"):
+        replay.require_authoritative_view(view)
 
 
 def test_authoritative_views_are_bound_to_issuing_replay_and_immutable(tmp_path: Path) -> None:
