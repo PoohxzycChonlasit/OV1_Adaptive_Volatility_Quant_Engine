@@ -768,6 +768,7 @@ class CausalPosition(StrictDataModel):
 
 class NormalizedMarketRecord(StrictDataModel):
     _causal_raw_records: tuple[RawCaptureRecord, ...] | None = PrivateAttr(default=None)
+    _causal_raw_record: RawCaptureRecord | None = PrivateAttr(default=None)
 
     normalized_schema_version: Literal["ov1.normalized_market.v1"] = NORMALIZED_SCHEMA_VERSION
     normalizer_version: Literal["ov1.deribit_btc_usdc_normalizer.v1"] = NORMALIZER_VERSION
@@ -826,16 +827,18 @@ class NormalizedMarketRecord(StrictDataModel):
 
     @property
     def causal_position(self) -> CausalPosition:
-        raw_records = self._causal_raw_records
-        if raw_records is None:
-            raise CausalOrderViolation(
-                "CAUSAL_ORDER_VIOLATION: normalized record lacks verified raw position context"
-            )
-        if self.raw_record_sequence > len(raw_records):
-            raise CausalOrderViolation(
-                "CAUSAL_ORDER_VIOLATION: normalized sequence exceeds its raw session"
-            )
-        raw = raw_records[self.raw_record_sequence - 1]
+        raw = self._causal_raw_record
+        if raw is None:
+            raw_records = self._causal_raw_records
+            if raw_records is None:
+                raise CausalOrderViolation(
+                    "CAUSAL_ORDER_VIOLATION: normalized record lacks verified raw position context"
+                )
+            if self.raw_record_sequence > len(raw_records):
+                raise CausalOrderViolation(
+                    "CAUSAL_ORDER_VIOLATION: normalized sequence exceeds its raw session"
+                )
+            raw = raw_records[self.raw_record_sequence - 1]
         if (
             raw.record_sequence != self.raw_record_sequence
             or raw.capture_session_id != self.capture_session_id

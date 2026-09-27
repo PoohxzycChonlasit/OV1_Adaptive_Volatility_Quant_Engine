@@ -7,7 +7,7 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from threading import RLock
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 from weakref import WeakKeyDictionary
 
 from pydantic import ValidationError
@@ -696,306 +696,411 @@ class AuthoritativeCausalView:
         raise TypeError("authoritative views cannot be serialized")
 
 
-@dataclass(frozen=True, slots=True)
-class _TrustedReplayState:
-    verified_session: VerifiedSession
-    normalized_by_sequence: tuple[tuple[NormalizedMarketRecord, ...], ...]
-    verified_source_identity: str
-    issuer_capability: object
-    consumed_sequence: int
-
-
-@dataclass(frozen=True, slots=True)
-class _AuthoritativeViewMint:
-    issuer_capability: object
-    capture_session_id: str
-    verified_source_identity: str
-    arrival_sequence: int
-    causal_contract_version: str
-    observed_available_utc: datetime | None
-    records: tuple[NormalizedMarketRecord, ...]
-    prefix_sha256: str
-
-
-_trusted_replay_states: WeakKeyDictionary[VerifiedReplaySession, _TrustedReplayState] = (
-    WeakKeyDictionary()
-)
-_authoritative_view_mints: WeakKeyDictionary[AuthoritativeCausalView, _AuthoritativeViewMint] = (
-    WeakKeyDictionary()
-)
-_replay_state_lock = RLock()
-
-
-def _trusted_state_for(replay: VerifiedReplaySession) -> _TrustedReplayState:
-    state = _trusted_replay_states.get(replay)
-    if state is None:
-        raise ReplayCursorValidationError("replay instance has no verified trusted state")
-    return state
-
-
-def _prefix_records_through(
-    state: _TrustedReplayState, arrival_sequence: int
-) -> tuple[NormalizedMarketRecord, ...]:
-    return tuple(
-        record
-        for sequence_records in state.normalized_by_sequence[1 : arrival_sequence + 1]
-        for record in sequence_records
-    )
-
-
-def _authoritative_prefix_sha256(
-    *,
-    capture_session_id: str,
-    verified_source_identity: str,
-    arrival_sequence: int,
-    causal_contract_version: str,
-    records: tuple[NormalizedMarketRecord, ...],
-) -> str:
-    return sha256_text(
-        canonical_json(
-            {
-                "capture_session_id": capture_session_id,
-                "verified_source_identity": verified_source_identity,
-                "arrival_sequence": arrival_sequence,
-                "causal_contract_version": causal_contract_version,
-                "records": [
-                    record.model_dump(mode="json", exclude_none=False) for record in records
-                ],
-            }
-        )
-    )
-
-
-def _minted_view_for(view: AuthoritativeCausalView) -> _AuthoritativeViewMint | None:
-    return _authoritative_view_mints.get(view)
-
-
-class VerifiedReplaySession:
-    """Offline deterministic replay with authority tied to sequential progress."""
-
-    __slots__ = ("__weakref__",)
-
-    def __init__(self, *_args: Any, **_kwargs: Any) -> None:
-        raise TypeError("use VerifiedReplaySession.from_directory")
-
-    def __setattr__(self, _name: str, _value: Any) -> None:
-        raise AttributeError("verified replay state can only advance with step()")
-
+class _VerifiedReplaySessionAPI(Protocol):
     @classmethod
-    def from_directory(cls, directory: Path) -> VerifiedReplaySession:
-        session = verify_raw_session(directory)
-        replayed = normalize_verified_session(session)
-        if (session.directory / "normalized.jsonl").exists():
-            stored = verify_normalized_session(directory)
-            if normalized_bytes(stored) != normalized_bytes(replayed):
-                raise CaptureIntegrityError(
-                    "stored normalized data differs from deterministic replay"
-                )
+    def from_directory(cls, directory: Path) -> _VerifiedReplaySessionAPI: ...
 
-        normalized_content = normalized_bytes(replayed)
-        identity = sha256_text(
+    @property
+    def capture_session_id(self) -> str: ...
+
+    @property
+    def verified_source_identity(self) -> str: ...
+
+    @property
+    def current_arrival_sequence(self) -> int: ...
+
+    @property
+    def final_arrival_sequence(self) -> int: ...
+
+    def step(self) -> ReplayStep | None: ...
+
+    def authoritative_view(self) -> AuthoritativeCausalView: ...
+
+    def require_authoritative_view(
+        self, view: AuthoritativeCausalView
+    ) -> AuthoritativeCausalView: ...
+
+    def inspect_through(self, maximum_arrival_sequence: int | None = None) -> ReplayInspection: ...
+
+
+def _build_verified_replay_session_type() -> Any:
+    """Build replay operations with authority stores confined to this lexical scope."""
+
+    @dataclass(frozen=True, slots=True)
+    class TrustedReplayState:
+        capture_session_id: str
+        raw_records: tuple[RawCaptureRecord, ...]
+        normalized_by_sequence: tuple[tuple[NormalizedMarketRecord, ...], ...]
+        verified_source_identity: str
+        issuer_capability: object
+        consumed_sequence: int
+        final_sequence: int
+
+    @dataclass(frozen=True, slots=True)
+    class AuthoritativeViewMint:
+        issuer_capability: object
+        capture_session_id: str
+        verified_source_identity: str
+        arrival_sequence: int
+        causal_contract_version: str
+        observed_available_utc: datetime | None
+        records: tuple[NormalizedMarketRecord, ...]
+        prefix_sha256: str
+
+    replay_states: WeakKeyDictionary[Any, TrustedReplayState] = WeakKeyDictionary()
+    view_mints: WeakKeyDictionary[AuthoritativeCausalView, AuthoritativeViewMint] = (
+        WeakKeyDictionary()
+    )
+    replay_lock = RLock()
+
+    def trusted_state_for(replay: Any) -> TrustedReplayState:
+        state = replay_states.get(replay)
+        if state is None:
+            raise ReplayCursorValidationError("replay instance has no verified trusted state")
+        return state
+
+    def prefix_records_through(
+        state: TrustedReplayState, arrival_sequence: int
+    ) -> tuple[NormalizedMarketRecord, ...]:
+        return tuple(
+            record
+            for sequence_records in state.normalized_by_sequence[1 : arrival_sequence + 1]
+            for record in sequence_records
+        )
+
+    def copy_normalized_records(
+        state: TrustedReplayState, records: tuple[NormalizedMarketRecord, ...]
+    ) -> tuple[NormalizedMarketRecord, ...]:
+        copies: list[NormalizedMarketRecord] = []
+        for record in records:
+            sequence = record.raw_record_sequence
+            if sequence < 1 or sequence > state.final_sequence:
+                raise CaptureIntegrityError(
+                    "normalized replay record is outside the verified raw session"
+                )
+            raw = state.raw_records[sequence - 1].model_copy()
+            copied = NormalizedMarketRecord.model_validate(
+                record.model_dump(mode="python", exclude_none=False)
+            )
+            object.__setattr__(copied, "_causal_raw_record", raw)
+            copies.append(copied)
+        return tuple(copies)
+
+    def record_values(
+        records: tuple[NormalizedMarketRecord, ...],
+    ) -> tuple[dict[str, Any], ...]:
+        return tuple(record.model_dump(mode="json", exclude_none=False) for record in records)
+
+    def causal_positions_match(
+        state: TrustedReplayState,
+        records: tuple[NormalizedMarketRecord, ...],
+        maximum_sequence: int,
+    ) -> bool:
+        for record in records:
+            sequence = record.raw_record_sequence
+            if sequence < 1 or sequence > maximum_sequence or sequence > state.final_sequence:
+                return False
+            raw = state.raw_records[sequence - 1]
+            try:
+                position = record.causal_position
+            except (AttributeError, IndexError, TypeError, ValueError):
+                return False
+            if (
+                position.capture_session_id != state.capture_session_id
+                or position.capture_session_id != raw.capture_session_id
+                or position.continuity_id != raw.continuity_id
+                or position.connection_id != raw.connection_id
+                or position.arrival_sequence != raw.record_sequence
+                or position.observed_available_utc != raw.available_to_strategy_time
+            ):
+                return False
+        return True
+
+    def prefix_sha256(
+        *,
+        capture_session_id: str,
+        verified_source_identity: str,
+        arrival_sequence: int,
+        causal_contract_version: str,
+        records: tuple[NormalizedMarketRecord, ...],
+    ) -> str:
+        return sha256_text(
             canonical_json(
                 {
-                    "capture_session_id": session.capture_manifest.capture_session_id,
-                    "capture_manifest_sha256": session.capture_manifest.manifest_sha256,
-                    "raw_artifacts": [
-                        {
-                            "artifact_id": item.artifact_id,
-                            "sha256": item.sha256,
-                            "record_count": item.record_count,
-                        }
-                        for item in session.capture_manifest.raw_artifacts
+                    "capture_session_id": capture_session_id,
+                    "verified_source_identity": verified_source_identity,
+                    "arrival_sequence": arrival_sequence,
+                    "causal_contract_version": causal_contract_version,
+                    "records": [
+                        record.model_dump(mode="json", exclude_none=False) for record in records
                     ],
-                    "causal_contract_version": CAUSAL_ORDERING_CONTRACT_VERSION,
-                    "normalized_sha256": hashlib.sha256(normalized_content).hexdigest(),
                 }
             )
         )
 
-        grouped: list[list[NormalizedMarketRecord]] = [[] for _ in range(len(session.records) + 1)]
-        for record in replayed:
-            sequence = record.raw_record_sequence
-            if sequence < 1 or sequence > len(session.records):
-                raise CaptureIntegrityError(
-                    "deterministic replay produced a record outside the verified raw session"
+    class VerifiedReplaySession:
+        """Offline deterministic replay with authority tied to sequential progress."""
+
+        __slots__ = ("__weakref__",)
+
+        def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+            raise TypeError("use VerifiedReplaySession.from_directory")
+
+        def __setattr__(self, _name: str, _value: Any) -> None:
+            raise AttributeError("verified replay state can only advance with step()")
+
+        @classmethod
+        def from_directory(cls, directory: Path) -> VerifiedReplaySession:
+            session = verify_raw_session(directory)
+            replayed = normalize_verified_session(session)
+            if (session.directory / "normalized.jsonl").exists():
+                stored = verify_normalized_session(directory)
+                if normalized_bytes(stored) != normalized_bytes(replayed):
+                    raise CaptureIntegrityError(
+                        "stored normalized data differs from deterministic replay"
+                    )
+
+            raw_records = tuple(session.records)
+            final_sequence = len(raw_records)
+            normalized_content = normalized_bytes(replayed)
+            identity = sha256_text(
+                canonical_json(
+                    {
+                        "capture_session_id": session.capture_manifest.capture_session_id,
+                        "capture_manifest_sha256": session.capture_manifest.manifest_sha256,
+                        "raw_artifacts": [
+                            {
+                                "artifact_id": item.artifact_id,
+                                "sha256": item.sha256,
+                                "record_count": item.record_count,
+                            }
+                            for item in session.capture_manifest.raw_artifacts
+                        ],
+                        "causal_contract_version": CAUSAL_ORDERING_CONTRACT_VERSION,
+                        "normalized_sha256": hashlib.sha256(normalized_content).hexdigest(),
+                    }
                 )
-            grouped[sequence].append(record)
+            )
 
-        replay = object.__new__(cls)
-        state = _TrustedReplayState(
-            verified_session=session,
-            normalized_by_sequence=tuple(tuple(row) for row in grouped),
-            verified_source_identity=identity,
-            issuer_capability=object(),
-            consumed_sequence=0,
-        )
-        with _replay_state_lock:
-            _trusted_replay_states[replay] = state
-        return replay
+            grouped: list[list[NormalizedMarketRecord]] = [[] for _ in range(final_sequence + 1)]
+            for record in replayed:
+                sequence = record.raw_record_sequence
+                if sequence < 1 or sequence > final_sequence:
+                    raise CaptureIntegrityError(
+                        "deterministic replay produced a record outside the verified raw session"
+                    )
+                grouped[sequence].append(record)
 
-    @property
-    def capture_session_id(self) -> str:
-        with _replay_state_lock:
-            state = _trusted_state_for(self)
-            return state.verified_session.capture_manifest.capture_session_id
+            replay = object.__new__(cls)
+            state = TrustedReplayState(
+                capture_session_id=session.capture_manifest.capture_session_id,
+                raw_records=raw_records,
+                normalized_by_sequence=tuple(tuple(row) for row in grouped),
+                verified_source_identity=identity,
+                issuer_capability=object(),
+                consumed_sequence=0,
+                final_sequence=final_sequence,
+            )
+            with replay_lock:
+                replay_states[replay] = state
+            return replay
 
-    @property
-    def verified_source_identity(self) -> str:
-        with _replay_state_lock:
-            return _trusted_state_for(self).verified_source_identity
+        @property
+        def capture_session_id(self) -> str:
+            with replay_lock:
+                return trusted_state_for(self).capture_session_id
 
-    @property
-    def current_arrival_sequence(self) -> int:
-        with _replay_state_lock:
-            return _trusted_state_for(self).consumed_sequence
+        @property
+        def verified_source_identity(self) -> str:
+            with replay_lock:
+                return trusted_state_for(self).verified_source_identity
 
-    @property
-    def final_arrival_sequence(self) -> int:
-        with _replay_state_lock:
-            return len(_trusted_state_for(self).verified_session.records)
+        @property
+        def current_arrival_sequence(self) -> int:
+            with replay_lock:
+                return trusted_state_for(self).consumed_sequence
 
-    def step(self) -> ReplayStep | None:
-        """Consume exactly the next verified raw record, or return None at EOF."""
-        with _replay_state_lock:
-            state = _trusted_state_for(self)
-            position = state.consumed_sequence
-            if position >= len(state.verified_session.records):
-                return None
-            raw = state.verified_session.records[position]
-            expected_sequence = position + 1
-            if (
-                raw.record_sequence != expected_sequence
-                or raw.capture_session_id
-                != state.verified_session.capture_manifest.capture_session_id
-            ):
-                raise CaptureIntegrityError(
-                    "verified replay progression lost raw sequence integrity"
+        @property
+        def final_arrival_sequence(self) -> int:
+            with replay_lock:
+                return trusted_state_for(self).final_sequence
+
+        def step(self) -> ReplayStep | None:
+            """Consume exactly the next verified raw record, or return None at EOF."""
+            with replay_lock:
+                state = trusted_state_for(self)
+                position = state.consumed_sequence
+                if position >= state.final_sequence:
+                    return None
+                raw = state.raw_records[position]
+                expected_sequence = position + 1
+                if (
+                    raw.record_sequence != expected_sequence
+                    or raw.capture_session_id != state.capture_session_id
+                ):
+                    raise CaptureIntegrityError(
+                        "verified replay progression lost raw sequence integrity"
+                    )
+                emitted = copy_normalized_records(
+                    state, state.normalized_by_sequence[expected_sequence]
                 )
-            emitted = state.normalized_by_sequence[expected_sequence]
-            _trusted_replay_states[self] = replace(state, consumed_sequence=expected_sequence)
-            return ReplayStep(raw_record=raw, normalized_records=emitted)
+                replay_states[self] = replace(state, consumed_sequence=expected_sequence)
+                return ReplayStep(raw_record=raw.model_copy(), normalized_records=emitted)
 
-    def authoritative_view(self) -> AuthoritativeCausalView:
-        """Snapshot only the raw prefix actually consumed by this replay state."""
-        with _replay_state_lock:
-            state = _trusted_state_for(self)
-            sequence = state.consumed_sequence
-            if sequence == 0:
-                raise NoMarketDataYet("NO_MARKET_DATA_YET: replay has not consumed a raw record")
-            capture_session_id = state.verified_session.capture_manifest.capture_session_id
-            raw = state.verified_session.records[sequence - 1]
-            records = _prefix_records_through(state, sequence)
-            prefix_sha256 = _authoritative_prefix_sha256(
-                capture_session_id=capture_session_id,
-                verified_source_identity=state.verified_source_identity,
-                arrival_sequence=sequence,
-                causal_contract_version=CAUSAL_ORDERING_CONTRACT_VERSION,
-                records=records,
-            )
-            view = object.__new__(AuthoritativeCausalView)
-            object.__setattr__(view, "_capture_session_id", capture_session_id)
-            object.__setattr__(view, "_verified_source_identity", state.verified_source_identity)
-            object.__setattr__(view, "_arrival_sequence", sequence)
-            object.__setattr__(view, "_causal_contract_version", CAUSAL_ORDERING_CONTRACT_VERSION)
-            object.__setattr__(view, "_observed_available_utc", raw.available_to_strategy_time)
-            object.__setattr__(view, "_records", records)
-            object.__setattr__(view, "_prefix_sha256", prefix_sha256)
-            _authoritative_view_mints[view] = _AuthoritativeViewMint(
-                issuer_capability=state.issuer_capability,
-                capture_session_id=capture_session_id,
-                verified_source_identity=state.verified_source_identity,
-                arrival_sequence=sequence,
-                causal_contract_version=CAUSAL_ORDERING_CONTRACT_VERSION,
-                observed_available_utc=raw.available_to_strategy_time,
-                records=records,
-                prefix_sha256=prefix_sha256,
-            )
-            return view
+        def authoritative_view(self) -> AuthoritativeCausalView:
+            """Snapshot only the raw prefix actually consumed by this replay state."""
+            with replay_lock:
+                state = trusted_state_for(self)
+                sequence = state.consumed_sequence
+                if sequence == 0:
+                    raise NoMarketDataYet(
+                        "NO_MARKET_DATA_YET: replay has not consumed a raw record"
+                    )
+                raw = state.raw_records[sequence - 1]
+                trusted_records = prefix_records_through(state, sequence)
+                records = copy_normalized_records(state, trusted_records)
+                mint_records = copy_normalized_records(state, trusted_records)
+                digest = prefix_sha256(
+                    capture_session_id=state.capture_session_id,
+                    verified_source_identity=state.verified_source_identity,
+                    arrival_sequence=sequence,
+                    causal_contract_version=CAUSAL_ORDERING_CONTRACT_VERSION,
+                    records=trusted_records,
+                )
+                view = object.__new__(AuthoritativeCausalView)
+                object.__setattr__(view, "_capture_session_id", state.capture_session_id)
+                object.__setattr__(
+                    view, "_verified_source_identity", state.verified_source_identity
+                )
+                object.__setattr__(view, "_arrival_sequence", sequence)
+                object.__setattr__(
+                    view, "_causal_contract_version", CAUSAL_ORDERING_CONTRACT_VERSION
+                )
+                object.__setattr__(view, "_observed_available_utc", raw.available_to_strategy_time)
+                object.__setattr__(view, "_records", records)
+                object.__setattr__(view, "_prefix_sha256", digest)
+                view_mints[view] = AuthoritativeViewMint(
+                    issuer_capability=state.issuer_capability,
+                    capture_session_id=state.capture_session_id,
+                    verified_source_identity=state.verified_source_identity,
+                    arrival_sequence=sequence,
+                    causal_contract_version=CAUSAL_ORDERING_CONTRACT_VERSION,
+                    observed_available_utc=raw.available_to_strategy_time,
+                    records=mint_records,
+                    prefix_sha256=digest,
+                )
+                return view
 
-    def require_authoritative_view(self, view: AuthoritativeCausalView) -> AuthoritativeCausalView:
-        """Validate issuer identity and the exact immutable prefix recorded at mint time."""
-        if type(view) is not AuthoritativeCausalView:
-            raise ReplayCursorValidationError("view is not a minted AuthoritativeCausalView")
-        with _replay_state_lock:
-            state = _trusted_state_for(self)
-            mint = _minted_view_for(view)
-            if mint is None:
+        def require_authoritative_view(
+            self, view: AuthoritativeCausalView
+        ) -> AuthoritativeCausalView:
+            """Validate issuer identity and the exact immutable prefix recorded at mint time."""
+            if type(view) is not AuthoritativeCausalView:
                 raise ReplayCursorValidationError("view is not a minted AuthoritativeCausalView")
-            if mint.issuer_capability is not state.issuer_capability:
-                raise ReplayCursorValidationError(
-                    "authoritative view belongs to another replay state"
+            with replay_lock:
+                state = trusted_state_for(self)
+                mint = view_mints.get(view)
+                if mint is None:
+                    raise ReplayCursorValidationError(
+                        "view is not a minted AuthoritativeCausalView"
+                    )
+                if mint.issuer_capability is not state.issuer_capability:
+                    raise ReplayCursorValidationError(
+                        "authoritative view belongs to another replay state"
+                    )
+                if (
+                    mint.capture_session_id != state.capture_session_id
+                    or mint.verified_source_identity != state.verified_source_identity
+                    or mint.causal_contract_version != CAUSAL_ORDERING_CONTRACT_VERSION
+                    or type(mint.arrival_sequence) is not int
+                    or mint.arrival_sequence < 1
+                    or mint.arrival_sequence > state.consumed_sequence
+                    or mint.arrival_sequence > state.final_sequence
+                ):
+                    raise ReplayCursorValidationError(
+                        "authoritative view mint binding does not match trusted replay state"
+                    )
+                raw = state.raw_records[mint.arrival_sequence - 1]
+                expected_records = prefix_records_through(state, mint.arrival_sequence)
+                expected_digest = prefix_sha256(
+                    capture_session_id=state.capture_session_id,
+                    verified_source_identity=state.verified_source_identity,
+                    arrival_sequence=mint.arrival_sequence,
+                    causal_contract_version=CAUSAL_ORDERING_CONTRACT_VERSION,
+                    records=expected_records,
                 )
-            expected_session_id = state.verified_session.capture_manifest.capture_session_id
-            if (
-                mint.capture_session_id != expected_session_id
-                or mint.verified_source_identity != state.verified_source_identity
-                or mint.causal_contract_version != CAUSAL_ORDERING_CONTRACT_VERSION
-                or type(mint.arrival_sequence) is not int
-                or mint.arrival_sequence < 1
-                or mint.arrival_sequence > state.consumed_sequence
-                or mint.arrival_sequence > len(state.verified_session.records)
-            ):
-                raise ReplayCursorValidationError(
-                    "authoritative view mint binding does not match trusted replay state"
+                view_records = view.records
+                if type(view_records) is not tuple or any(
+                    type(record) is not NormalizedMarketRecord for record in view_records
+                ):
+                    raise ReplayCursorValidationError(
+                        "authoritative view content or prefix digest does not match its mint record"
+                    )
+                view_values_match = (
+                    view.capture_session_id == mint.capture_session_id
+                    and view.verified_source_identity == mint.verified_source_identity
+                    and view.arrival_sequence == mint.arrival_sequence
+                    and view.causal_contract_version == mint.causal_contract_version
+                    and view.observed_available_utc == mint.observed_available_utc
+                    and view.records == mint.records
+                    and view.prefix_sha256 == mint.prefix_sha256
                 )
-            raw = state.verified_session.records[mint.arrival_sequence - 1]
-            expected_records = _prefix_records_through(state, mint.arrival_sequence)
-            expected_digest = _authoritative_prefix_sha256(
-                capture_session_id=expected_session_id,
-                verified_source_identity=state.verified_source_identity,
-                arrival_sequence=mint.arrival_sequence,
-                causal_contract_version=CAUSAL_ORDERING_CONTRACT_VERSION,
-                records=expected_records,
-            )
-            view_values_match = (
-                view.capture_session_id == mint.capture_session_id
-                and view.verified_source_identity == mint.verified_source_identity
-                and view.arrival_sequence == mint.arrival_sequence
-                and view.causal_contract_version == mint.causal_contract_version
-                and view.observed_available_utc == mint.observed_available_utc
-                and view.records == mint.records
-                and view.prefix_sha256 == mint.prefix_sha256
-            )
-            mint_matches_verified_prefix = (
-                mint.records == expected_records
-                and mint.observed_available_utc == raw.available_to_strategy_time
-                and mint.prefix_sha256 == expected_digest
-            )
-            if not view_values_match or not mint_matches_verified_prefix:
-                raise ReplayCursorValidationError(
-                    "authoritative view content or prefix digest does not match its mint record"
+                mint_matches_verified_prefix = (
+                    record_values(mint.records) == record_values(expected_records)
+                    and mint.observed_available_utc == raw.available_to_strategy_time
+                    and mint.prefix_sha256 == expected_digest
                 )
-            actual_digest = _authoritative_prefix_sha256(
-                capture_session_id=view.capture_session_id,
-                verified_source_identity=view.verified_source_identity,
-                arrival_sequence=view.arrival_sequence,
-                causal_contract_version=view.causal_contract_version,
-                records=view.records,
-            )
-            if actual_digest != mint.prefix_sha256:
-                raise ReplayCursorValidationError(
-                    "authoritative view content or prefix digest does not match its mint record"
+                view_records_match = record_values(view_records) == record_values(mint.records)
+                view_causal_positions_match = causal_positions_match(
+                    state, view_records, mint.arrival_sequence
                 )
-            return view
+                if (
+                    not view_values_match
+                    or not view_records_match
+                    or not mint_matches_verified_prefix
+                    or not view_causal_positions_match
+                ):
+                    raise ReplayCursorValidationError(
+                        "authoritative view content or prefix digest does not match its mint record"
+                    )
+                actual_digest = prefix_sha256(
+                    capture_session_id=view.capture_session_id,
+                    verified_source_identity=view.verified_source_identity,
+                    arrival_sequence=view.arrival_sequence,
+                    causal_contract_version=view.causal_contract_version,
+                    records=view_records,
+                )
+                if actual_digest != mint.prefix_sha256:
+                    raise ReplayCursorValidationError(
+                        "authoritative view content or prefix digest does not match its mint record"
+                    )
+                return view
 
-    def inspect_through(self, maximum_arrival_sequence: int | None = None) -> ReplayInspection:
-        """Return operator-selected data clearly labeled as non-authoritative inspection."""
-        with _replay_state_lock:
-            state = _trusted_state_for(self)
-            final_sequence = len(state.verified_session.records)
-            sequence = (
-                final_sequence if maximum_arrival_sequence is None else maximum_arrival_sequence
-            )
-            if isinstance(sequence, bool) or not isinstance(sequence, int):
-                raise TypeError("inspection sequence must be an integer")
-            if sequence < 0 or sequence > final_sequence:
-                raise ValueError("inspection sequence is outside the verified session")
-            return ReplayInspection(
-                capture_session_id=state.verified_session.capture_manifest.capture_session_id,
-                verified_source_identity=state.verified_source_identity,
-                arrival_sequence=sequence,
-                records=_prefix_records_through(state, sequence),
-            )
+        def inspect_through(self, maximum_arrival_sequence: int | None = None) -> ReplayInspection:
+            """Return operator-selected data clearly labeled as non-authoritative inspection."""
+            with replay_lock:
+                state = trusted_state_for(self)
+                sequence = (
+                    state.final_sequence
+                    if maximum_arrival_sequence is None
+                    else maximum_arrival_sequence
+                )
+                if isinstance(sequence, bool) or not isinstance(sequence, int):
+                    raise TypeError("inspection sequence must be an integer")
+                if sequence < 0 or sequence > state.final_sequence:
+                    raise ValueError("inspection sequence is outside the verified session")
+                return ReplayInspection(
+                    capture_session_id=state.capture_session_id,
+                    verified_source_identity=state.verified_source_identity,
+                    arrival_sequence=sequence,
+                    records=copy_normalized_records(state, prefix_records_through(state, sequence)),
+                )
+
+    return VerifiedReplaySession
+
+
+VerifiedReplaySession: type[_VerifiedReplaySessionAPI] = _build_verified_replay_session_type()
+del _build_verified_replay_session_type
 
 
 def replay_session(directory: Path) -> tuple[NormalizedMarketRecord, ...]:

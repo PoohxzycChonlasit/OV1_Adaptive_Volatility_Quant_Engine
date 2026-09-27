@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import inspect
 import io
 import json
 import pickle
@@ -12,11 +13,13 @@ from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from weakref import WeakKeyDictionary
 
 import pytest
 from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 from pydantic import ValidationError
 
+from ov1.market import normalize as normalize_module
 from ov1.market.data import (
     CaptureManifest,
     ContinuityLifecycleViolation,
@@ -1003,7 +1006,7 @@ def test_future_sequence_cutoff_attack_is_inspection_only_and_blocked(tmp_path: 
     view100_prefix_sha256 = view100.prefix_sha256
     assert not hasattr(replay, "__dict__")
     with pytest.raises(AttributeError):
-        replay._position = 300
+        replay._position = 300  # type: ignore[attr-defined]
     with pytest.raises(TypeError):
         replay.authoritative_view(300)  # type: ignore[call-arg]
     assert replay.current_arrival_sequence == 100
@@ -1098,6 +1101,154 @@ def test_combined_replay_instance_mutations_cannot_expose_future_rows(tmp_path: 
     assert replay.require_authoritative_view(view) is view
     assert replay.current_arrival_sequence == 100
     assert sum(row.raw_record_sequence > 100 for row in view.records) == 0
+
+
+def test_replay_authority_backend_is_not_exposed_through_module_apis(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+
+    module_attributes = vars(normalize_module)
+    forbidden_attributes = {
+        "_trusted_replay_states",
+        "_authoritative_view_mints",
+        "_TrustedReplayState",
+        "_AuthoritativeViewMint",
+        "_replay_state_lock",
+        "_trusted_state_for",
+        "_minted_view_for",
+        "_build_verified_replay_session_type",
+    }
+    assert forbidden_attributes.isdisjoint(module_attributes)
+    assert all(not isinstance(value, WeakKeyDictionary) for value in module_attributes.values())
+
+    module_callables = {
+        name
+        for name, value in module_attributes.items()
+        if callable(value) and getattr(value, "__module__", None) == normalize_module.__name__
+    }
+    assert "VerifiedReplaySession" in module_callables
+    assert not {
+        name
+        for name in module_callables
+        if any(term in name.lower() for term in ("set_state", "register_state", "replace_state"))
+    }
+    assert not hasattr(replay, "__dict__")
+    for attribute in (
+        "_position",
+        "current_sequence",
+        "consumed_sequence",
+        "_visible_records",
+        "_normalized_records",
+        "state",
+        "trusted_state",
+    ):
+        with pytest.raises(AttributeError):
+            object.__getattribute__(replay, attribute)
+
+    assert tuple(inspect.signature(VerifiedReplaySession.step).parameters) == ("self",)
+    assert tuple(inspect.signature(VerifiedReplaySession.authoritative_view).parameters) == (
+        "self",
+    )
+    assert tuple(inspect.signature(VerifiedReplaySession.from_directory).parameters) == (
+        "directory",
+    )
+
+    for registry_name in ("_trusted_replay_states", "_authoritative_view_mints"):
+        with pytest.raises(AttributeError):
+            registry = getattr(normalize_module, registry_name)
+            del registry[replay]
+            registry[replay] = object()
+
+
+def test_replay_authority_cannot_be_replaced_deleted_or_swapped_through_module_api(
+    tmp_path: Path,
+) -> None:
+    directory = _long_index_session(tmp_path)
+    replay_a = VerifiedReplaySession.from_directory(directory)
+    replay_b = VerifiedReplaySession.from_directory(directory)
+    while replay_a.current_arrival_sequence < 100:
+        assert replay_a.step() is not None
+    while replay_b.current_arrival_sequence < 300:
+        assert replay_b.step() is not None
+
+    # The old replacement, delete/reinsert, and state-swap attacks all require
+    # a module-visible state registry. No ordinary module API exposes one.
+    for name in ("_trusted_replay_states", "_authoritative_view_mints"):
+        assert not hasattr(normalize_module, name)
+    view_a = replay_a.authoritative_view()
+    view_b = replay_b.authoritative_view()
+    assert replay_a.require_authoritative_view(view_a) is view_a
+    assert replay_b.require_authoritative_view(view_b) is view_b
+    with pytest.raises(ReplayCursorValidationError, match="another replay state"):
+        replay_a.require_authoritative_view(view_b)
+    assert replay_a.current_arrival_sequence == 100
+    assert replay_b.current_arrival_sequence == 300
+    assert max(row.raw_record_sequence for row in view_a.records) == 100
+    assert max(row.raw_record_sequence for row in view_b.records) == 300
+
+
+def test_direct_trusted_state_mutation_is_unavailable_through_ordinary_api(
+    tmp_path: Path,
+) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+
+    assert not any(
+        name in vars(normalize_module)
+        for name in ("_TrustedReplayState", "TrustedReplayState", "trusted_state")
+    )
+    assert not hasattr(replay, "__dict__")
+    for attribute in (
+        "_position",
+        "current_sequence",
+        "consumed_sequence",
+        "_visible_records",
+        "_normalized_records",
+        "state",
+        "trusted_state",
+    ):
+        with pytest.raises(AttributeError):
+            object.__setattr__(replay, attribute, 300)
+
+    view = replay.authoritative_view()
+    assert view.arrival_sequence == 100
+    assert max(row.raw_record_sequence for row in view.records) == 100
+    assert replay.require_authoritative_view(view) is view
+
+
+def test_replay_outputs_are_detached_from_trusted_records(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_full_session(tmp_path))
+    emitted_step = None
+    while emitted_step is None or not emitted_step.normalized_records:
+        emitted_step = replay.step()
+        assert emitted_step is not None
+    trusted_position = replay.current_arrival_sequence
+    emitted_record = emitted_step.normalized_records[0]
+    object.__setattr__(emitted_step.raw_record, "record_sequence", 300)
+    object.__setattr__(
+        emitted_step.raw_record, "available_to_strategy_time", datetime(2000, 1, 1, tzinfo=UTC)
+    )
+    object.__setattr__(emitted_record, "raw_record_sequence", 300)
+
+    view = replay.authoritative_view()
+    inspection = replay.inspect_through(trusted_position)
+    assert view.arrival_sequence == trusted_position
+    assert view.records == inspection.records
+    assert all(row.raw_record_sequence <= trusted_position for row in view.records)
+    assert replay.require_authoritative_view(view) is view
+
+    if view.records:
+        causal_raw = view.records[0]._causal_raw_record
+        assert causal_raw is not None
+        object.__setattr__(causal_raw, "record_sequence", 300)
+        with pytest.raises(ReplayCursorValidationError, match="content or prefix digest"):
+            replay.require_authoritative_view(view)
+
+    fresh_view = replay.authoritative_view()
+    assert fresh_view.arrival_sequence == trusted_position
+    assert replay.require_authoritative_view(fresh_view) is fresh_view
 
 
 def test_authoritative_prefixes_match_exact_sequential_emissions(tmp_path: Path) -> None:
