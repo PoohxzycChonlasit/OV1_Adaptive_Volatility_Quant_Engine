@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000D_R5_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_VERIFICATION`
+- **Status ID:** `OV1-000D_R6_REPAIR_COMPLETE_AWAITING_FINAL_MICRO_AUDIT`
 - **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -17,7 +17,7 @@
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
-| Causal historical data pipeline | R5 REPAIR COMPLETE — AWAITING FINAL CLOSURE VERIFICATION | `evidence/OV1-000D/OV1-000D-R5_EVIDENCE_RECEIPT.json` |
+| Causal historical data pipeline | R6 REPAIR COMPLETE — AWAITING FINAL MICRO AUDIT | `evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json` |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
@@ -32,12 +32,20 @@
 
 ## Current critical path
 
-1. `OV1-000D-INDEPENDENT-AUDIT-CLOSURE-FINAL` read-only final gate verification of R5.
+1. `OV1-000D-INDEPENDENT-AUDIT-R6-CLOSURE` read-only final gate verification of R6.
 2. `OV1-000E` executable surface/Q + physical P baseline contract, only after 000D is independently closed.
 3. `OV1-000F` cost/fill/hedge simulation, only after its prerequisites are closed.
 4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
-## OV1-000D R5 repair complete — awaiting final closure verification
+## OV1-000D R6 repair complete — awaiting final micro audit
+
+- Exact status: `OV1-000D_R6_REPAIR_COMPLETE_AWAITING_FINAL_MICRO_AUDIT`. The R5 final audit reproduced a subclass equality/hash collision that transferred sequence-300 authority to replay A at sequence 100. R6 makes `VerifiedReplaySession` runtime non-subclassable, checks the exact class before verification/registration, and checks exact replay type before every backend state lookup.
+- Base replay instances retain `object` identity equality/hash behavior. Regressions reject a custom equality/hash subclass, `types.new_class`, non-exact construction, and non-exact receivers; two legitimate base instances over the tracked R2 pilot remain isolated at 100 and 300 and reject one another’s views.
+- R5 backend encapsulation, detached outputs, copy/deepcopy/deserialization isolation, sequential progression, exact views, inspection separation, future-cutoff closure, causal clock, continuity/book, and dataset authority remain covered. Both preserved pilots replay identically at sequences 1, 2, 100, 300, and final; no new public pilot ran.
+- Verification: 201 pytest, 143 unittest, Ruff check/format, mypy (72 source files), pip check, preflight, 11 Draft 2020-12 schemas, 13 deterministic YAML files, both tracked pilot validations/replays, manifest, config safety, and runtime safety. Exact commands and outputs are in `evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json`.
+- Implementation commit: `56276ca6419b4d9aec87e7074b8882dec10f3957`. The evidence/status commit and final HEAD are recorded with the R6 receipt. Live remains blocked, private execution remains unimplemented, and OV1-000E has not started. This is implementation verification only; independent closure remains pending.
+
+## OV1-000D R5 repair handoff (historical)
 
 - Exact status: `OV1-000D_R5_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_VERIFICATION`. R5 implementation verification passed; this is not independent gate closure. The next bounded task is `OV1-000D-INDEPENDENT-AUDIT-CLOSURE-FINAL`. OV1-000E has not started.
 - The final R4 closure audit’s P1 was reproduced against the R2 pilot: after sequence 100, ordinary access to `_trusted_replay_states` allowed registry replacement, delete/reinsert, state swap, and `object.__setattr__` to set consumed sequence 300; the forged replay minted an accepted view with 200 later rows.

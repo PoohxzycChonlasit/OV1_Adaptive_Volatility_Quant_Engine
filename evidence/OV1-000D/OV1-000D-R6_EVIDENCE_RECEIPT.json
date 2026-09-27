@@ -1,0 +1,197 @@
+{
+  "task_id": "OV1-000D-R6_EXACT_REPLAY_TYPE_IDENTITY_CLOSURE",
+  "mode": "MINIMAL_FINAL_IDENTITY_REPAIR",
+  "role": "PRIMARY_REPAIR_IMPLEMENTER",
+  "verdict": "PASS",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000d-causal-data",
+  "starting_head": "6d4f09727547625c47a4867f4e6fc2e887d401d1",
+  "implementation_commit": "56276ca6419b4d9aec87e7074b8882dec10f3957",
+  "previous_audit": {
+    "task_id": "OV1-000D-INDEPENDENT-AUDIT-CLOSURE-FINAL",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "p0": 0,
+    "p1": 1,
+    "finding": "A normal VerifiedReplaySession subclass overriding __eq__ and __hash__ caused equal instances to collide in the lexical WeakKeyDictionary. Replay A at sequence 100 then reported sequence 300, minted a sequence-300 view, and accepted Replay B's view."
+  },
+  "pre_change_reproduction": {
+    "pilot_session_id": "20260927T183157Z-17c143071b",
+    "reproduction": "class EqualReplay(VerifiedReplaySession): __eq__ returns true for peer instances; __hash__ returns 1. Create A and advance to 100, then create B and advance to 300.",
+    "replay_a_before_b": 100,
+    "replay_a_after_b": 300,
+    "replay_b": 300,
+    "a_minted_sequence": 300,
+    "a_accepted_b_view": true,
+    "result": "REPRODUCED_BEFORE_REPAIR"
+  },
+  "root_cause": "WeakKeyDictionary weak-reference keys use referent equality and hashing. The previously subclassable replay class allowed caller overrides to violate the registry's object-identity assumption.",
+  "implementation": {
+    "runtime_final_type": "VerifiedReplaySession.__init_subclass__ raises TypeError, prohibiting normal subclass creation.",
+    "construction_guard": "from_directory checks cls is the exact VerifiedReplaySession type before raw verification, state construction, or weak-map registration.",
+    "backend_guard": "trusted_state_for requires type(replay) is VerifiedReplaySession before reading the weak-map state. All replay properties, progression, view mint/validation, and inspection use this lookup; registration is guarded by from_directory.",
+    "base_identity_semantics": "VerifiedReplaySession defines neither __eq__ nor __hash__; both are inherited from object.",
+    "backend_design": "The lexical WeakKeyDictionary backend and causal architecture remain unchanged; no registry is exposed or redesigned."
+  },
+  "adversarial_results": {
+    "class_statement_with_equal_hash_overrides": "PASS; TypeError during class definition.",
+    "types_new_class": "PASS; TypeError during dynamic subclass creation.",
+    "nonexact_from_directory_class": "PASS; rejected before accessing the deliberately nonexistent session path.",
+    "nonexact_backend_receivers": "PASS; scalar properties, step, view creation, validation, and inspection reject an unrelated object before backend lookup.",
+    "successful_subclass_bypasses": 0,
+    "base_instance_isolation": "PASS; exact replay A at 100 and B at 300 retain separate positions and exact prefixes; each rejects the other's view.",
+    "copy_deepcopy_pickle": "PASS; copy/deepcopy clones are unregistered; pickle rejects the local replay class and cannot produce an authorized clone.",
+    "instance_mutation": "PASS; existing plausible-field and object.__setattr__ regressions remain closed.",
+    "hidden_backend": "PASS; no module-visible authority registry, factory, state getter/setter, delete/reinsert, or ordinary state-swap path. No closure inspection was performed.",
+    "step_and_view": "PASS; sequential step progression and exact sequence-100/300 prefix, digest, and old-view behavior remain closed.",
+    "view_forgery": "PASS; fabricated, changed, wrong-issuer/session, copied, deep-copied, serialized, future-appended, and digest-modified views are rejected by the existing regressions.",
+    "inspection_and_future_cutoff": "PASS; inspection remains INSPECTION_ONLY and cannot alter or register authority; DecisionCausalCutoff and records_available_at remain absent.",
+    "same_backward_utc_continuity_book": "PASS; existing equal/backward UTC, continuity lifecycle, and required book-side regressions pass.",
+    "dataset_authority": "PASS; verified materialization remains deterministic; replay/inspection does not set strategy or promotion evidence."
+  },
+  "dataset_and_pilot_regression": {
+    "new_public_pilot_run": false,
+    "pilots": [
+      {
+        "session_id": "20260927T183157Z-17c143071b",
+        "raw_records": 314,
+        "normalized_records": 312,
+        "checkpoints": [1, 2, 100, 300, 314],
+        "prefix_sha256": {
+          "1": "04d9e9360ea82ab9d86a135b8996160e1c87424d4ec102613fa7cc4112656db5",
+          "2": "2142570fa05a8ebf08d9cd248f3f287d182423a8fc86670e04c3a04f547bd066",
+          "100": "5bca056d5dea4e2b7fde99872ce20c5e69a49d01b973b34e1f57a58ec9359b5c",
+          "300": "a3d7b279a2b58aca1506cc173818d0dc87608065c846971ab473021752cb2559",
+          "314": "6e8218ad246444f5304bdcfce551b02fdc115cf501a9d4e2eda9dbabf2d306bc"
+        },
+        "final_normalized_sha256": "407fb42effee5f262f35292825bbcd53f9529744bc96f4571fa85511df3c7495",
+        "two_exact_base_replays_identical": true
+      },
+      {
+        "session_id": "20260927T131138Z-6e55c7eafa",
+        "raw_records": 386,
+        "normalized_records": 384,
+        "checkpoints": [1, 2, 100, 300, 386],
+        "prefix_sha256": {
+          "1": "594c5edc0340c5d5191df855811499058c108c884f165fcaaacc65f44ee32ea3",
+          "2": "19939202feb31241963deef7d884b7b3c7d0d22a9d6bb7c2db3973ee681dbcb4",
+          "100": "1373c09927b1e30991c4bcddb75a29d61c447a88115a56f995a2f674364e4cc1",
+          "300": "514c24027a2417ea1762ebf91dbd9129570a741632a77bb32f8cfafdeac679fd",
+          "386": "7f5ab2df07c7f896a62e572137feb1d2d45ac24b7e8a3e74547b69d1562b68b3"
+        },
+        "final_normalized_sha256": "7bb2fcacc1dc4be8128faaa70c8c1bdbd6b4022867c827a303188f1e8691d301",
+        "two_exact_base_replays_identical": true
+      }
+    ]
+  },
+  "verification": {
+    "preflight": "PASS",
+    "focused_replay_regressions": "PASS; 34 passed",
+    "r6_subclass_and_copy_regressions": "PASS; 3 passed",
+    "pytest": "PASS; 201 passed",
+    "unittest": "PASS; 143 tests",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS; 153 files already formatted",
+    "mypy": "PASS; 72 source files",
+    "pip_check": "PASS; no broken requirements",
+    "draft_2020_12_schemas": "PASS; 11 tracked schemas",
+    "deterministic_yaml": "PASS; 13 tracked YAML files loaded twice",
+    "pilot_validation": "PASS; R2 314 raw/312 normalized and R1 386 raw/384 normalized",
+    "offline_replay_determinism": "PASS; both preserved pilots, two exact base instances each, matching steps, emissions, checkpoint views/digests, and final normalized output",
+    "runtime_safety": "PASS; live_permitted=false, DERIBIT_ENV=test, private execution NOT_IMPLEMENTED; validate-config passes",
+    "manifest": "PASS; 259 indexed entries, no missing/unexpected/mismatched/untracked files",
+    "git_diff_check": "PASS"
+  },
+  "commands": [
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe -m pytest",
+    ".venv\\Scripts\\python.exe -m pytest tests/test_market_data_capture.py -k \"verified_replay_rejects_subclasses or exact_replay_type_keeps_identity_hash or replay_copy_and_deserialization\"",
+    ".venv\\Scripts\\python.exe -m pytest tests/test_market_data_capture.py -k \"verified_replay_rejects_subclasses or exact_replay_type_keeps_identity_hash or replay_authority_backend or replay_authority_cannot_be_replaced or direct_trusted_state_mutation or replay_outputs_are_detached or future_sequence_cutoff or authoritative_view or replay_accumulator or replay_position or combined_replay or duplicate_and_backward_wall_clocks or reconnect_establishes_new_continuity or normalization_replay_lineage or verified_replay_states_traverse_identically or data_replay_cli_reports_only_inspection or grouped_book or explicit_empty_book_sides\"",
+    ".venv\\Scripts\\python.exe -m unittest discover",
+    ".venv\\Scripts\\ruff.exe check .",
+    ".venv\\Scripts\\ruff.exe format --check .",
+    ".venv\\Scripts\\python.exe -m mypy src tests",
+    ".venv\\Scripts\\python.exe -m pip check",
+    "Inline Draft202012Validator.check_schema over all tracked Draft 2020-12 schemas and deterministic double yaml.safe_load over all tracked YAML files",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot\\20260927T131138Z-6e55c7eafa",
+    "Inline two-exact-replay offline determinism check over both pilots at checkpoints 1/2/100/300/final",
+    ".venv\\Scripts\\python.exe -m ov1 status",
+    ".venv\\Scripts\\python.exe -m ov1 validate-config",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "git diff --check"
+  ],
+  "security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "credentials_added_or_used": false,
+    "private_api_calls": false,
+    "account_mutations": false,
+    "orders_placed": false,
+    "paper_shadow_or_live_authority_added": false
+  },
+  "artifacts": [
+    "src/ov1/market/normalize.py",
+    "tests/test_market_data_capture.py",
+    "docs/engineering/OV1-000D_DATA_PIPELINE.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "Replay subclasses cannot be created or receive backend authority through normal Python class construction APIs.",
+      "evidence": "Runtime __init_subclass__ guard, exact from_directory cls check, central trusted_state_for type check, direct subclass/types.new_class tests, and non-exact receiver tests in tests/test_market_data_capture.py."
+    },
+    {
+      "claim": "Exact base replay instances preserve object identity equality/hash and remain issuer-isolated.",
+      "evidence": "test_exact_replay_type_keeps_identity_hash_and_isolates_base_instances plus independent two-instance pilot replay results recorded above."
+    },
+    {
+      "claim": "R5 hidden backend, sequential prefix authority, inspection separation, and clone isolation remain intact.",
+      "evidence": "Existing replay backend/output/view regressions and new copy/deepcopy/deserialization regression in tests/test_market_data_capture.py; both pilot replay checkpoints and digests recorded above."
+    },
+    {
+      "claim": "Live/private execution remains disabled and no credentials, private calls, account changes, or orders were used.",
+      "evidence": "Preflight, ov1 status, validate-config, and security fields in this receipt."
+    }
+  ],
+  "changed_files": [
+    "src/ov1/market/normalize.py",
+    "tests/test_market_data_capture.py",
+    "docs/engineering/OV1-000D_DATA_PIPELINE.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "commits": {
+    "implementation": "56276ca6419b4d9aec87e7074b8882dec10f3957",
+    "evidence_status": "receipt-containing second commit; full hash is the final task HEAD reported with this receipt",
+    "pushed": false,
+    "history_rewritten": false
+  },
+  "manifest": {
+    "result": "PASS",
+    "entry_count": 259,
+    "sha256": "96c936fc7250f4c4fdf3159b0e1cf2a9dfb381817bbe20051a06af020e7aac43",
+    "sha256_kind": "SHA-256 of MANIFEST_SHA256.json file bytes"
+  },
+  "remaining_p0": [],
+  "remaining_p1": [],
+  "non_blocking_p2": [
+    "Host UTC synchronization was not independently measured.",
+    "Public market channels use 100 ms aggregated data; raw channels remain outside the unauthenticated capture scope.",
+    "The R2 pilot contains no option trade records; it demonstrates data provenance only, not strategy evidence.",
+    "Independent trade_id duplicate tracking, malformed-frame exact-payload retention, and max_chunk_bytes configurability remain deferred.",
+    "The preserved historical pilot contains two GAP_UNKNOWN book change-ID observations."
+  ],
+  "exact_project_status": "OV1-000D_R6_REPAIR_COMPLETE_AWAITING_FINAL_MICRO_AUDIT",
+  "next_task": "OV1-000D-INDEPENDENT-AUDIT-R6-CLOSURE",
+  "independent_gate_closure_claim": false,
+  "ov1_000e_started": false,
+  "final_worktree_clean": true
+}
