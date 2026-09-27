@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000D_R4_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`
+- **Status ID:** `OV1-000D_R5_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_VERIFICATION`
 - **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -17,7 +17,7 @@
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
-| Causal historical data pipeline | R4 REPAIR COMPLETE — AWAITING FINAL CLOSURE AUDIT | `evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json` |
+| Causal historical data pipeline | R5 REPAIR COMPLETE — AWAITING FINAL CLOSURE VERIFICATION | `evidence/OV1-000D/OV1-000D-R5_EVIDENCE_RECEIPT.json` |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
@@ -32,19 +32,25 @@
 
 ## Current critical path
 
-1. `OV1-000D-INDEPENDENT-AUDIT-CLOSURE` read-only final gate verification of R4.
+1. `OV1-000D-INDEPENDENT-AUDIT-CLOSURE-FINAL` read-only final gate verification of R5.
 2. `OV1-000E` executable surface/Q + physical P baseline contract, only after 000D is independently closed.
 3. `OV1-000F` cost/fill/hedge simulation, only after its prerequisites are closed.
 4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
-## OV1-000D R4 repair complete — awaiting final closure audit
+## OV1-000D R5 repair complete — awaiting final closure verification
 
-- Exact status: `OV1-000D_R4_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. R4 implementation verification passed; this is not independent closure. The next bounded task is `OV1-000D-INDEPENDENT-AUDIT-CLOSURE`; OV1-000E has not started.
-- The final-repeat audit’s P1 was reproduced on the tracked R2 pilot: after legitimate replay through sequence 100, appending later rows to `_visible_records` caused a registered sequence-100 view to contain 312 rows through sequence 314; validation accepted it, including 214 future rows. Separately, setting `_position` to 300 changed the reported/view sequence to 300 while the visible rows still ended at 100.
-- R4 moves the verified session, immutable normalized tuples, issuer capability, and consumed sequence into frozen state held by a module-private weak registry. Replay instances contain no `_position`, `_visible_records`, or `_normalized_records` slots. `step()` alone replaces the trusted state with its next sequential position. Views derive exact prefixes from immutable per-sequence data.
-- Each view snapshots an immutable tuple and carries a deterministic canonical SHA-256 bound to session, verified source, sequence, causal contract, and exact records. Mint registration binds the issuer capability and exact metadata/content; validation compares registration to the verified session prefix and recomputes the digest. Mutation of the former accumulator/position fields, together or separately, cannot add future rows. Inspection remains `INSPECTION_ONLY`.
-- Focused R4 adversarial regressions pass for both mutations, the combined attack, inspection separation, exact sequential prefixes at 1/2/100/300, old-view preservation, copied/fabricated/wrong-issuer views, and modified view metadata/content. Full test, static, schema/YAML, pilot, manifest, and runtime safety results are in `evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json`.
-- The R2 and historical R1 pilots remain unchanged; no new public pilot was run. Equal/backward UTC, continuity, book, dataset materialization, and live/private controls retain their existing semantics. No independent closure is claimed.
+- Exact status: `OV1-000D_R5_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_VERIFICATION`. R5 implementation verification passed; this is not independent gate closure. The next bounded task is `OV1-000D-INDEPENDENT-AUDIT-CLOSURE-FINAL`. OV1-000E has not started.
+- The final R4 closure audit’s P1 was reproduced against the R2 pilot: after sequence 100, ordinary access to `_trusted_replay_states` allowed registry replacement, delete/reinsert, state swap, and `object.__setattr__` to set consumed sequence 300; the forged replay minted an accepted view with 200 later rows.
+- R5 creates replay and view-mint weak registries inside a lexical factory and deletes the factory after constructing the typed replay API. The stores, state types, lock, and getters are absent from normal module attributes. Trusted state contains session/source strings, verified frozen raw and normalized records, capability, and integer progress/bounds; it no longer retains `VerifiedSession` or its artifact mapping. Returned step, inspection, and view records are detached copies, and view validation checks their causal position against the hidden verified raw record.
+- Only verified `from_directory()` creation attaches initial state. `step()` advances one verified sequence per call. Scalar position/source properties, no-argument view minting, view validation, and `INSPECTION_ONLY` prefix inspection are the other replay operations. Prefix SHA-256 and issuer/view binding semantics remain intact.
+- Ordinary module enumeration found no weak registry instances, legacy trusted-state names, getter, setter, replacement, arbitrary cursor, or caller-record view-mint operation. The trust boundary excludes debugger/process-memory changes, `ctypes`, GC object hunting, interpreter/runtime mutation, bytecode replacement, and deliberate closure-cell extraction; a Python closure is not described as a cryptographic secret.
+- Full verification passed: 198 pytest tests, 143 unittest tests, Ruff check/format, mypy (72 source files), pip check, preflight, 11 Draft 2020-12 schemas, 13 deterministic YAML files, both tracked pilot validations/replays, replay mutation/view regressions, dataset materialization, and runtime safety. R2 and historical R1 pilots were not modified; no new public pilot was run.
+- Exact attack details, checkpoint hashes, callable inventory, commands, security results, changed files, and commits are in `evidence/OV1-000D/OV1-000D-R5_EVIDENCE_RECEIPT.json`. Live remains blocked, private execution remains unimplemented, and no independent closure is claimed.
+
+## OV1-000D R4 repair handoff (historical)
+
+- R4 removed the replay instance cursor and visible-record accumulator and bound immutable prefix views to the consumed raw sequence. Its module-level weak registries were later identified as the R5 closure-audit P1; the reproduction and repair are recorded in the R5 receipt.
+- R4 verification and evidence remain preserved in `evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json`.
 
 ## OV1-000D R3 repair handoff (historical)
 

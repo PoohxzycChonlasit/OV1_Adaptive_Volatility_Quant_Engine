@@ -2,17 +2,23 @@
 
 ## Task / verdict
 
-OV1-000D R4 implementation verification: PASS, awaiting final independent closure audit. Exact status: `OV1-000D_R4_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. This is not independent closure. The R4 receipt is `evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
+OV1-000D R5 implementation verification: PASS, awaiting final independent closure verification. Exact status: `OV1-000D_R5_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_VERIFICATION`. This is not independent closure. The R5 receipt is `evidence/OV1-000D/OV1-000D-R5_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
 
-Next bounded task after implementation verification: `OV1-000D-INDEPENDENT-AUDIT-CLOSURE`, a narrow read-only closure audit. Do not enable live trading, use private endpoints, place orders, or begin OV1-000E.
+Next bounded task after implementation verification: `OV1-000D-INDEPENDENT-AUDIT-CLOSURE-FINAL`, a narrow read-only closure audit. OV1-000E has not started. Do not enable live trading, use private endpoints, or place orders.
 
-## OV1-000D R4 repair handoff
+## OV1-000D R5 repair handoff
 
-- The final-repeat audit reproduced a P1 in R3: caller mutation of `_visible_records` inserted 214 records after sequence 100 into an accepted sequence-100 view. Setting `_position` to 300 changed the claimed position while records still ended at 100.
-- R4 stores authority-bearing replay progression in frozen state held by a module-private weak registry. The instance has no mutable cursor or normalized/visible record fields; `step()` alone advances sequential state. View contents derive from immutable normalized records grouped by raw sequence.
-- Each immutable view carries a canonical prefix SHA-256 bound to its source/session identity, trusted sequence, causal contract, and exact normalized prefix. Its registry entry binds the issuer capability and full mint metadata. Validation compares exact records and metadata against the verified session and recomputes the digest, including for old views after replay advances.
-- The direct accumulator, position, combined mutation, inspection, view field/content tampering, and sequence-1/2/100/300 replay regressions pass. Full verification and tracked pilot checks are detailed in the R4 receipt. No new pilot ran; continuity, book, same/backward UTC, and dataset semantics remain unchanged. Live stays OFF, private execution is unimplemented, and 000E has not started.
-- R4 implementation commit and evidence/status commit are recorded in the receipt. This is implementation verification only; final independent closure remains pending.
+- The R4 final closure audit’s P1 came from module-visible weak registries. On the tracked R2 pilot, ordinary registry replacement, delete/reinsert, cross-replay state swap, and direct `object.__setattr__` each permitted a replay at 100 to mint an accepted sequence-300 view containing 200 future rows.
+- R5 creates replay-state and view-mint stores inside a lexical factory, then removes that factory from module attributes. Trusted snapshots contain session/source identity, verified frozen raw/normalized tuples, issuer capability, and sequence integers; they do not retain a mutable `VerifiedSession` or artifact mapping. Only verified creation registers initial state, and each `step()` advances one raw record.
+- The replay instance has only a weak-reference slot. Step emissions, inspections, and views use detached record copies; view validation binds each copied record’s causal position to the hidden verified raw record. View prefix digest and mint binding remain tied to exact records, issuer, session, source, sequence, and causal contract.
+- Ordinary module/API enumeration exposes no authority registry, state type/reference, state getter/replacer, cursor jump, or caller-record mint operation. The documented in-process boundary excludes debugger/process-memory edits, `ctypes`, GC object hunting, interpreter/runtime mutation, bytecode replacement, and deliberate function closure-cell extraction. Closures are not cryptographic secrets.
+- Verification: 198 pytest, 143 unittest, Ruff check/format, mypy (72 source files), pip check, preflight, 11 Draft 2020-12 schemas, 13 deterministic YAML loads, both tracked pilot contract checks and two-run replay determinism through sequence 1/2/100/300/final, dataset materialization, and live/private safety. R2 and R1 pilot artifacts were preserved; no new public pilot ran.
+- Implementation commit: `bf6e813399f50aa2cff25db97d582deb3e6af771` (`fix(data): encapsulate replay authority backend`). Evidence/status commit and final HEAD are recorded in the R5 receipt. The manifest is regenerated after status/handoff/receipt updates. This is implementation verification only; final independent closure remains pending.
+
+## OV1-000D R4 repair handoff (historical)
+
+- R4 removed replay-instance accumulator and position authority and bound views to exact immutable prefixes. Its module-level weak registries were later shown to permit the R5 bypasses; the reproduction and fix are documented in the R5 receipt.
+- R4 source verification and evidence remain preserved in `evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json`.
 
 ## OV1-000D R3 repair handoff (historical)
 
