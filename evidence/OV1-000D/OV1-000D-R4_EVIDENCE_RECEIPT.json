@@ -1,0 +1,177 @@
+{
+  "task_id": "OV1-000D-R4_IMMUTABLE_REPLAY_PREFIX_AUTHORITY_CLOSURE",
+  "mode": "MINIMAL_FINAL_AUTHORITY_REPAIR",
+  "verdict": "PASS",
+  "starting_state": {
+    "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-000d-causal-data",
+    "head": "5d0749f6bf0baae5af3c6d25521f5919749bccf8",
+    "worktree_clean": true
+  },
+  "previous_audit": {
+    "task_id": "OV1-000D-INDEPENDENT-AUDIT-FINAL-REPEAT",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "p0": 0,
+    "p1": 1,
+    "finding": "Caller mutation of the replay visible-record accumulator inserted normalized rows after the consumed sequence into an accepted authoritative view."
+  },
+  "pre_change_reproduction": {
+    "pilot_session_id": "20260927T183157Z-17c143071b",
+    "raw_records": 314,
+    "normalized_records": 312,
+    "accumulator_attack": {
+      "legitimate_consumed_sequence": 100,
+      "mutation": "replay._visible_records.extend(row for row in replay._normalized_records if row.raw_record_sequence > 100)",
+      "view_sequence": 100,
+      "view_records": 312,
+      "maximum_raw_sequence": 314,
+      "future_rows": 214,
+      "require_authoritative_view_accepted": true,
+      "result": "REPRODUCED"
+    },
+    "position_attack": {
+      "legitimate_consumed_sequence": 100,
+      "mutation": "object.__setattr__(replay, '_position', 300)",
+      "reported_and_view_sequence": 300,
+      "view_records": 98,
+      "maximum_raw_sequence": 100,
+      "future_rows": 0,
+      "result": "REPRODUCED_POSITION_MISMATCH"
+    }
+  },
+  "implementation": {
+    "previous_authority_model": "Verified raw session, full normalized tuple, cursor, source identity, and mutable visible-record list were stored on the caller-accessible replay instance. View registration tied the view object to the replay but did not bind exact view contents or a prefix digest.",
+    "trusted_state_model": "Frozen _TrustedReplayState values are held in a module-private WeakKeyDictionary keyed by VerifiedReplaySession. State contains the verified session, immutable normalized records grouped by raw sequence, source identity, issuer capability, and consumed sequence. Replay instances have only a weak-reference slot and no position or record accumulator fields.",
+    "step_authority": "step() reads the registered frozen state under a module RLock, validates the next raw sequence and session, and atomically replaces the state with consumed_sequence + 1. Other replay methods do not advance state; initialization registers sequence zero.",
+    "prefix_derivation": "authoritative_view() derives a tuple from immutable per-sequence normalized tuples through the trusted consumed sequence. It does not read caller instance attributes or inspection results.",
+    "view_snapshot": "View records are an immutable tuple of frozen normalized value models. Advancing replay or creating inspection results leaves previously minted views unchanged.",
+    "view_binding": "Mint registry binds issuer capability, capture session, verified source identity, consumed sequence, causal contract version, observed availability timestamp, exact record tuple, and prefix SHA-256.",
+    "prefix_digest": "SHA-256 of canonical JSON containing capture session ID, verified source identity, arrival sequence, causal contract version, and each exact normalized record serialized in JSON mode. It uses no time, network, or random UUID input.",
+    "view_validation": "require_authoritative_view checks exact view type, issuer capability, trusted sequence bounds, all registered metadata and tuple content, derives the registered prefix from verified state, and recomputes/compares the digest."
+  },
+  "adversarial_results": {
+    "accumulator_mutation": "PASS; replay has no _visible_records or _normalized_records field, injected-list assignment fails, accepted sequence-100 view has zero rows after 100.",
+    "position_tampering": "PASS; object.__setattr__(replay, '_position', 300) fails because the slotted replay has no such field; trusted position and view remain 100.",
+    "combined_position_and_accumulator_mutation": "PASS; both direct instance mutations fail; accepted view remains sequence 100 with maximum raw sequence 100 and zero future rows.",
+    "successful_authoritative_bypasses": 0,
+    "inspection_separation": "PASS; future inspection remains INSPECTION_ONLY, cannot validate as a view, and cannot change trusted state.",
+    "fresh_and_sequential_replay": "PASS; position zero raises NO_MARKET_DATA_YET; views at 1, 2, 100, and 300 equal deterministic normalized emissions through exactly their arrival sequence.",
+    "old_view_after_advance": "PASS; sequence-100 view records and digest are unchanged after advancing to 300 and the old view still validates.",
+    "view_forgery": "PASS; direct constructor, fabricated/unregistered value, copy, deepcopy, pickle, wrong session/instance, changed sequence/session/source/contract/time/records/digest, and mutated normalized record content are rejected.",
+    "future_sequence_request": "PASS; authoritative_view accepts no sequence/time argument; at trusted sequence 100 an attempted sequence-300 request fails; removed DecisionCausalCutoff and records_available_at remain absent.",
+    "equal_and_backward_utc": "PASS; existing tests preserve increasing arrival-sequence authority when UTC is equal or moves backward.",
+    "continuity_and_book": "PASS; full suite preserves forged/reused continuity rejection, reconnect lifecycle, fixed HTTPS identity, required list-valued book sides, explicit empty sides, and raw evidence on rejection."
+  },
+  "dataset_and_pilot_regression": {
+    "dataset_materialization": "PASS; full verified-session materialization regression passes; runtime inspection and authoritative views do not serve as strategy or promotion evidence.",
+    "cli_evidence_flags": {
+      "strategy_evidence": false,
+      "promotion_evidence": false
+    },
+    "new_public_pilot_run": false,
+    "tracked_pilots": [
+      {
+        "session_id": "20260927T183157Z-17c143071b",
+        "raw_records": 314,
+        "market_records": 303,
+        "lifecycle_records": 11,
+        "normalized_records": 312,
+        "schema_validation": "PASS",
+        "deterministic_offline_replay": "PASS",
+        "replay_sha256": "407fb42effee5f262f35292825bbcd53f9529744bc96f4571fa85511df3c7495"
+      },
+      {
+        "session_id": "20260927T131138Z-6e55c7eafa",
+        "raw_records": 386,
+        "market_records": 373,
+        "lifecycle_records": 13,
+        "normalized_records": 384,
+        "schema_validation": "PASS",
+        "deterministic_offline_replay": "PASS",
+        "replay_sha256": "7bb2fcacc1dc4be8128faaa70c8c1bdbd6b4022867c827a303188f1e8691d301"
+      }
+    ]
+  },
+  "verification": {
+    "preflight": "PASS",
+    "focused_replay_regressions": "21 passed, 30 deselected",
+    "pytest": "194 passed",
+    "unittest": "143 tests, OK",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS; 153 files already formatted",
+    "mypy": "PASS; 72 source files",
+    "pip_check": "PASS; no broken requirements",
+    "tracked_draft_2020_12_schemas": "PASS; 11 schemas",
+    "tracked_yaml_deterministic_loads": "PASS; 13 YAML files loaded twice",
+    "pilot_raw_normalized_and_schema_validation": "PASS; R2 and R1 tracked pilots",
+    "pilot_offline_replay_determinism": "PASS; both tracked pilots replayed twice with identical normalized bytes",
+    "trusted_state_write_audit": "PASS; trusted consumed_sequence is initialized at zero and advanced only by step() state replacement",
+    "runtime_safety": "PASS; ov1 status reports live_permitted=false, Deribit test environment, and private execution NOT_IMPLEMENTED; validate-config passes",
+    "git_diff_check": "PASS"
+  },
+  "commands": [
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe -m pytest",
+    ".venv\\Scripts\\python.exe -m pytest tests/test_market_data_capture.py -k \"verified_replay or future_sequence_cutoff or authoritative_view or replay_accumulator or replay_position or combined_replay or sequential_emissions or duplicate_and_backward_wall_clocks or reconnect_establishes_new_continuity\"",
+    ".venv\\Scripts\\python.exe -m unittest discover",
+    ".venv\\Scripts\\ruff.exe check .",
+    ".venv\\Scripts\\ruff.exe format --check .",
+    ".venv\\Scripts\\python.exe -m mypy src tests",
+    ".venv\\Scripts\\python.exe -m pip check",
+    "Inline Draft202012Validator.check_schema over all 11 tracked schemas and deterministic double yaml.safe_load over all 13 tracked YAML files",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot\\20260927T131138Z-6e55c7eafa",
+    "Inline offline replay check: replay_session each tracked pilot twice and compare normalized bytes",
+    "Inline exact accumulator, object.__setattr__ position, and combined attacks against tracked R2 pilot at trusted sequence 100",
+    ".venv\\Scripts\\ov1.exe status",
+    ".venv\\Scripts\\ov1.exe validate-config",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "git diff --check"
+  ],
+  "security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "credentials_added_or_used": false,
+    "private_api_calls": false,
+    "account_mutations": false,
+    "orders_placed": false,
+    "paper_shadow_or_live_authority_added": false
+  },
+  "changed_files": [
+    "src/ov1/market/normalize.py",
+    "tests/test_market_data_capture.py",
+    "docs/engineering/OV1-000D_DATA_PIPELINE.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "commits": {
+    "implementation": "f7af8199cabc2275440f7c48439e5ecaf3cdbb59",
+    "evidence_status": "receipt-containing second commit; final task HEAD is in the task completion report",
+    "pushed": false,
+    "history_rewritten": false
+  },
+  "manifest": {
+    "result": "PASS",
+    "entry_count": 259,
+    "sha256": "9c50c910753fa0aacc53b17cec5ef259919103a361b07d476788df408d2f24aa"
+  },
+  "remaining_p0": [],
+  "remaining_p1": [],
+  "non_blocking_p2": [
+    "Host UTC synchronization was not independently measured.",
+    "Public market channels use 100 ms aggregated data; raw channels remain outside the unauthenticated capture scope.",
+    "The R2 pilot contains no option trade records; it demonstrates data provenance only, not strategy evidence.",
+    "Independent trade_id duplicate tracking, malformed-frame exact-payload retention, and max_chunk_bytes configurability remain deferred.",
+    "The preserved historical pilot contains two GAP_UNKNOWN book change-ID observations."
+  ],
+  "exact_project_status": "OV1-000D_R4_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT",
+  "next_task": "OV1-000D-INDEPENDENT-AUDIT-CLOSURE",
+  "independent_gate_closure_claim": false,
+  "ov1_000e_started": false,
+  "final_worktree_clean": true
+}

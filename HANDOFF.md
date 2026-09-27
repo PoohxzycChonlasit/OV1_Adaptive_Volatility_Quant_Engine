@@ -2,9 +2,19 @@
 
 ## Task / verdict
 
-OV1-000D R3 implementation verification: PASS, awaiting final repeat independent audit. Exact status: `OV1-000D_R3_REPAIR_COMPLETE_AWAITING_FINAL_REPEAT_AUDIT`. This is not independent closure. The R3 receipt is `evidence/OV1-000D/OV1-000D-R3_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
+OV1-000D R4 implementation verification: PASS, awaiting final independent closure audit. Exact status: `OV1-000D_R4_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. This is not independent closure. The R4 receipt is `evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
 
-Next bounded task after implementation verification: `OV1-000D-INDEPENDENT-AUDIT-FINAL-REPEAT`, a narrow read-only closure audit. Do not enable live trading, use private endpoints, place orders, or begin OV1-000E.
+Next bounded task after implementation verification: `OV1-000D-INDEPENDENT-AUDIT-CLOSURE`, a narrow read-only closure audit. Do not enable live trading, use private endpoints, place orders, or begin OV1-000E.
+
+## OV1-000D R4 repair handoff
+
+- The final-repeat audit reproduced a P1 in R3: caller mutation of `_visible_records` inserted 214 records after sequence 100 into an accepted sequence-100 view. Setting `_position` to 300 changed the claimed position while records still ended at 100.
+- R4 stores authority-bearing replay progression in frozen state held by a module-private weak registry. The instance has no mutable cursor or normalized/visible record fields; `step()` alone advances sequential state. View contents derive from immutable normalized records grouped by raw sequence.
+- Each immutable view carries a canonical prefix SHA-256 bound to its source/session identity, trusted sequence, causal contract, and exact normalized prefix. Its registry entry binds the issuer capability and full mint metadata. Validation compares exact records and metadata against the verified session and recomputes the digest, including for old views after replay advances.
+- The direct accumulator, position, combined mutation, inspection, view field/content tampering, and sequence-1/2/100/300 replay regressions pass. Full verification and tracked pilot checks are detailed in the R4 receipt. No new pilot ran; continuity, book, same/backward UTC, and dataset semantics remain unchanged. Live stays OFF, private execution is unimplemented, and 000E has not started.
+- R4 implementation commit and evidence/status commit are recorded in the receipt. This is implementation verification only; final independent closure remains pending.
+
+## OV1-000D R3 repair handoff (historical)
 
 ## OV1-000D R3 repair handoff
 

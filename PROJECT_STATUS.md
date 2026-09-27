@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000D_R3_REPAIR_COMPLETE_AWAITING_FINAL_REPEAT_AUDIT`
+- **Status ID:** `OV1-000D_R4_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`
 - **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -17,7 +17,7 @@
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
-| Causal historical data pipeline | R3 REPAIR COMPLETE — AWAITING FINAL REPEAT AUDIT | `evidence/OV1-000D/OV1-000D-R3_EVIDENCE_RECEIPT.json` |
+| Causal historical data pipeline | R4 REPAIR COMPLETE — AWAITING FINAL CLOSURE AUDIT | `evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json` |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
@@ -32,12 +32,21 @@
 
 ## Current critical path
 
-1. `OV1-000D-INDEPENDENT-AUDIT-FINAL-REPEAT` read-only final gate verification.
+1. `OV1-000D-INDEPENDENT-AUDIT-CLOSURE` read-only final gate verification of R4.
 2. `OV1-000E` executable surface/Q + physical P baseline contract, only after 000D is independently closed.
 3. `OV1-000F` cost/fill/hedge simulation, only after its prerequisites are closed.
 4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
-## OV1-000D R3 repair complete — awaiting final repeat audit
+## OV1-000D R4 repair complete — awaiting final closure audit
+
+- Exact status: `OV1-000D_R4_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. R4 implementation verification passed; this is not independent closure. The next bounded task is `OV1-000D-INDEPENDENT-AUDIT-CLOSURE`; OV1-000E has not started.
+- The final-repeat audit’s P1 was reproduced on the tracked R2 pilot: after legitimate replay through sequence 100, appending later rows to `_visible_records` caused a registered sequence-100 view to contain 312 rows through sequence 314; validation accepted it, including 214 future rows. Separately, setting `_position` to 300 changed the reported/view sequence to 300 while the visible rows still ended at 100.
+- R4 moves the verified session, immutable normalized tuples, issuer capability, and consumed sequence into frozen state held by a module-private weak registry. Replay instances contain no `_position`, `_visible_records`, or `_normalized_records` slots. `step()` alone replaces the trusted state with its next sequential position. Views derive exact prefixes from immutable per-sequence data.
+- Each view snapshots an immutable tuple and carries a deterministic canonical SHA-256 bound to session, verified source, sequence, causal contract, and exact records. Mint registration binds the issuer capability and exact metadata/content; validation compares registration to the verified session prefix and recomputes the digest. Mutation of the former accumulator/position fields, together or separately, cannot add future rows. Inspection remains `INSPECTION_ONLY`.
+- Focused R4 adversarial regressions pass for both mutations, the combined attack, inspection separation, exact sequential prefixes at 1/2/100/300, old-view preservation, copied/fabricated/wrong-issuer views, and modified view metadata/content. Full test, static, schema/YAML, pilot, manifest, and runtime safety results are in `evidence/OV1-000D/OV1-000D-R4_EVIDENCE_RECEIPT.json`.
+- The R2 and historical R1 pilots remain unchanged; no new public pilot was run. Equal/backward UTC, continuity, book, dataset materialization, and live/private controls retain their existing semantics. No independent closure is claimed.
+
+## OV1-000D R3 repair handoff (historical)
 
 - Exact status: `OV1-000D_R3_REPAIR_COMPLETE_AWAITING_FINAL_REPEAT_AUDIT`. R3 implementation verification passed; this is not independent closure. The next bounded task is `OV1-000D-INDEPENDENT-AUDIT-FINAL-REPEAT`; OV1-000E has not started.
 - The old caller-constructible `DecisionCausalCutoff` and free-standing `records_available_at` authority path are removed. `VerifiedReplaySession.from_directory()` verifies sealed raw evidence, performs deterministic normalization, checks stored normalized bytes when present, and derives a stable source identity from session/artifact/normalization hashes and the causal contract.
