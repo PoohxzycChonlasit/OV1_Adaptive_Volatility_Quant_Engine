@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000C_VERIFIED_CLOSED`
+- **Status ID:** `OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`
 - **Last update:** 2026-09-27
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Live:** BLOCKED
@@ -17,7 +17,7 @@
 | Repository/harness and domain contract repair | **OV1-000A_VERIFIED_CLOSED** | R1–R4 receipts and owner-supplied Audit 004 closure receipt |
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
-| Causal historical data pipeline | NOT STARTED | — |
+| Causal historical data pipeline | IMPLEMENTED — AWAITING INDEPENDENT AUDIT 001 | `evidence/OV1-000D/OV1-000D_EVIDENCE_RECEIPT.json` |
 | Executable surface/Q | NOT IMPLEMENTED | — |
 | Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
@@ -32,10 +32,20 @@
 
 ## Current critical path
 
-1. `OV1-000D` causal raw market capture + normalization.
+1. `OV1-000D-INDEPENDENT-AUDIT-001` read-only gate verification.
 2. `OV1-000E` executable surface/Q + physical P baseline contract.
 3. `OV1-000F` cost/fill/hedge simulation.
 4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration.
+
+## OV1-000D implementation awaiting independent audit 001
+
+- Exact status: `OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. OV1-000C remains closed; its closure-only commit `40f29724d19d6ef9f0d23123ba547a20f5039073` was fast-forwarded into `main`, and `task/ov1-000d-causal-data` was based on that commit.
+- Implementation commits: `d4037c39c95f916b036c53723735c3a1cf931ab3` and schema serialization repair `522a00d8af9bcd31f8800ef58736c72adf269831`.
+- One 30-second unauthenticated production-public Deribit pilot passed. Session `20260927T131138Z-6e55c7eafa` sealed 386 raw records (373 market messages and 13 lifecycle events), 384 normalized records, 3 BTC option/perpetual instruments, and 10 public channels. Raw and normalized files, both manifests, and an OV1-000C materialized dataset identity are retained under `evidence/OV1-000D/public_pilot/`.
+- The pilot records two `GAP_UNKNOWN` out-of-order native book change IDs and no disconnect/reconnect. It does not establish complete continuous book history, strategy evidence, or profitability. Consumers must honor the gap markers.
+- Full verification: 160 pytest tests, 143 unittest tests, Ruff check/format, mypy (72 source files), pip check, three Draft 2020-12 market schemas, 13 YAML files loaded twice, 386 raw and 384 normalized session records, CLI validate/normalize/inspect, two matching replays, dataset identity bridge, live safety checks, and manifest verification passed.
+- P2 limitations: system UTC synchronization was not independently measured; the pilot uses 100 ms aggregated public channels; two observed book sequence regressions remain explicitly unknown gaps. Live trading remains blocked and private execution remains unimplemented.
+- Required next task: `OV1-000D-INDEPENDENT-AUDIT-001`. Do not claim the 000D gate is independently closed.
 
 ## OV1-000A closure
 
@@ -45,7 +55,7 @@ Audit 004 concluded PASS with zero P0, zero P1, no required repairs, and status 
 
 - The owner supplied repeat Independent Audit 003 with verdict PASS, zero P0, zero P1, and no required repairs. Its result is recorded at `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; the repository did not perform or generate the independent audit.
 - The audit reviewed `task/ov1-000c-research-governance` at `615cddbbd0ef52941e5101338fe57ac97d8d6a44`. The audit summary did not specify nonblocking P2 findings.
-- Exact status: `OV1-000C_VERIFIED_CLOSED`. Next task: `OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION`.
+- Exact status: `OV1-000C_VERIFIED_CLOSED`. At that closure, the next task was `OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION`; the current critical path is `OV1-000D-INDEPENDENT-AUDIT-001`.
 
 ## Repair boundaries
 

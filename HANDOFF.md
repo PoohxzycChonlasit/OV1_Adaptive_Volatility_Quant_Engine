@@ -2,9 +2,18 @@
 
 ## Task / verdict
 
-OV1-000C is `OV1-000C_VERIFIED_CLOSED`. The owner supplied repeat Independent Audit 003 with PASS, zero P0, zero P1, and no required repairs. The closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; the repository did not generate the audit. The audited head is `615cddbbd0ef52941e5101338fe57ac97d8d6a44`. Next task: `OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION`.
+OV1-000D implementation verdict: PASS, with zero P0 and zero P1; P2 limitations are recorded in `evidence/OV1-000D/OV1-000D_EVIDENCE_RECEIPT.json`. Exact status: `OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
 
-Next bounded task: implement OV1-000D causal raw market capture, normalization, deterministic replay, and a short public-only Deribit pilot. Do not enable live trading, use private endpoints, or place orders.
+Next bounded task: `OV1-000D-INDEPENDENT-AUDIT-001`, a read-only final gate verification. Do not enable live trading, use private endpoints, or place orders.
+
+## OV1-000D implementation handoff
+
+- Closure commit `40f29724d19d6ef9f0d23123ba547a20f5039073` records the owner-supplied OV1-000C closure, is integrated into `main`, and is the base for `task/ov1-000d-causal-data`.
+- Implementation commits: `d4037c39c95f916b036c53723735c3a1cf931ab3` (capture, immutable raw chunks, normalization, replay, schemas, tests, docs) and `522a00d8af9bcd31f8800ef58736c72adf269831` (serialized Decimal schema support and regression test).
+- The single production-public pilot passed in 30.594 seconds with no authentication or orders. Session `20260927T131138Z-6e55c7eafa` contains 386 raw records, 373 market messages, 13 lifecycle events, 384 normalized records, one raw chunk, and three selected BTC option/perpetual instruments. Raw/final manifest and normalized hashes are in the evidence receipt and session directory.
+- The feed had zero disconnects/reconnects and two explicit `GAP_UNKNOWN` book change-ID regressions. Exact counts are never inferred for those gaps. Repeated replay returned the same 384 record IDs and hashes. The OV1-000C materialized dataset identity is retained with strategy evidence and promotion both false.
+- Full pytest (160), unittest (143), Ruff, mypy (72 source files), pip check, Draft 2020-12 schema checks, 13 deterministic YAML loads, pilot raw/normalized schema validation, integrity checks, and preflight passed. `ov1 status` confirms live is not permitted, `DERIBIT_ENV=test`, owner live authorization false, and private execution absent.
+- P2: host clock synchronization was not independently certified; channels are 100 ms aggregated; pilot native book regressions must remain visible to downstream use. This pilot is market-data provenance only, not strategy evidence or a profitability claim.
 
 The prior OV1-000B independent Audit 003 result remains owner-supplied PASS with zero P0, zero P1, and no required repairs. OV1-000B remains closed; its result was recorded without claiming the repository generated the independent audit. The OV1-000A Audit 004 owner-supplied PASS remains unchanged.
 
@@ -28,7 +37,7 @@ The closure receipt at `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.jso
 - Synthetic witness injection is restricted to `TrialLedger.for_synthetic_test`, whose execution and anchor trust domains remain `SYNTHETIC_TEST_ONLY` even if its display provider ID changes. Historical receipt authenticity is separate from latest-head currentness; synthetic witness JSON rejects duplicate keys.
 - R2 synthetic lifecycle artifacts are in `evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/`; the direct checker is `evidence/OV1-000C/OV1-000C-R2_DIRECT_ADVERSARIAL_RESULTS.json`; the implementation receipt is `evidence/OV1-000C/OV1-000C-R2_EVIDENCE_RECEIPT.json`. R1 evidence was preserved unchanged.
 - Byte-sensitive YAML config hashing remains a documented, fail-closed P2. No production external anchor, real-data producer, strategy result, paper/shadow/live authority, private API use, account mutation, or order was added.
-- Full verification details and commit IDs are recorded in the R2 receipt and final worktree history. The required next task is independent Audit 003; do not start OV1-000D.
+- At the R2 handoff, independent Audit 003 was the required next task and 000D had not started; this historical handoff was superseded by the owner-supplied 000C closure and the 000D implementation recorded above.
 
 ## OV1-000C R1 handoff
 
@@ -69,12 +78,12 @@ Live trading remains OFF, owner live authorization is absent, and Deribit enviro
 ## Known limitations / blockers
 
 - Exact Decimal authorization still depends on realistic loss-per-unit input; that input is not empirically calibrated.
-- Market/account truth collection, executable fill simulation, validated strategy evidence, and live execution remain out of scope and unimplemented.
+- Authenticated account truth, executable fill simulation, validated strategy evidence, and live execution remain out of scope and unimplemented.
 
 ## Exact next bounded task
 
-`OV1-000C-INDEPENDENT-AUDIT-003`
+`OV1-000D-INDEPENDENT-AUDIT-001`
 
 ## Required independent review
 
-OV1-000B is closed by the owner-supplied Audit 003 result. OV1-000C R1/R2 implementation is awaiting independent Audit 003, which owns closure. Do not report `OV1-000C_VERIFIED_CLOSED` until that independent review passes.
+OV1-000B and OV1-000C are closed by their owner-supplied independent audit results. OV1-000D implementation is awaiting independent Audit 001; do not report `OV1-000D_VERIFIED_CLOSED` until that review passes.
