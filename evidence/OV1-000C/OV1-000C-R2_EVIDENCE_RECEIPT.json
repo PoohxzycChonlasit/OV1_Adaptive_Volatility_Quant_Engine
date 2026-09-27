@@ -9,6 +9,7 @@
     ],
     "copied_synthetic_bytes_real_label": "BLOCKED_BY_DERIVED_PROVENANCE",
     "duplicate_anchor_json": "REJECTED",
+    "genuinely_disjoint_later_oos": "PASS",
     "outer_and_unrelated_git_repositories": "REJECTED",
     "preserved_r1_direct_checks": {
       "10_technical_failure_self_attestation": "BLOCKED_AS_EXPECTED",
@@ -28,6 +29,7 @@
       "p2_oos_trial_start_before_lock": "BLOCKED_AS_EXPECTED"
     },
     "product_alias_case_relabel": "BLOCKED",
+    "r2_direct_case_count": 11,
     "renamed_witness": "REMAINS_SYNTHETIC_TEST_ONLY",
     "same_content_repackaged_dataset": "BLOCKED",
     "same_hash_new_evidence_id_or_producer_real_label": "BLOCKED_BY_DERIVED_PROVENANCE",
@@ -92,6 +94,7 @@
     "PROJECT_STATUS.md",
     "docs/research/OV1_RESEARCH_GOVERNANCE.md",
     "evidence/OV1-000C/OV1-000C-R2_DIRECT_ADVERSARIAL_RESULTS.json",
+    "evidence/OV1-000C/OV1-000C-R2_EVIDENCE_RECEIPT.json",
     "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/0cd351d3502d8e8630704da17d1a7232a1309bb0b85a3fb7a51200107596e622.txt",
     "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/1279e96c2d23c9cd3aec1df769947c06471a88e2b26dcdca892cc22dd52c9498.txt",
     "evidence/OV1-000C/R2_SYNTHETIC_ARTIFACTS/.synthetic-evidence/41380e16ca788db3803b7f42db6320248cd4097e1714f7cca7c6c13542858b53.txt",
@@ -128,9 +131,11 @@
     "tools/research/run_r2_trust_boundary_adversarial_checks.py"
   ],
   "commits": {
+    "current_receipt_commit": "this receipt is committed in the receipt-only follow-up immediately after the positive disjoint OOS regression commit; resulting HEAD recorded in task completion",
     "implementation_and_synthetic_evidence_commit": "a945c9adbb2285f1f2fef5433571d403f85b7234",
+    "positive_disjoint_oos_test_and_adversarial_receipt_commit": "e8b4c383b8e5963f63c96f10c23810c4c94b4f1b",
     "push": false,
-    "receipt_follow_up": "this receipt is added in the immediately following evidence-only commit; see final HEAD recorded by task handoff"
+    "receipt_follow_up_commit": "receipt-only follow-up immediately after the positive disjoint OOS regression commit; resulting HEAD recorded in task completion"
   },
   "derived_evidence_provenance": {
     "artifact_bytes": "re-read and hash-verified on registration and replay",
@@ -146,6 +151,8 @@
   },
   "do_not_start": "OV1-000D",
   "exact_project_status": "OV1-000C_R2_REPAIR_COMPLETE_AWAITING_INDEPENDENT_AUDIT_003",
+  "final_head_before_receipt_only_follow_up": "e8b4c383b8e5963f63c96f10c23810c4c94b4f1b",
+  "final_worktree_before_receipt_only_follow_up": "CLEAN",
   "independent_gate_closure_claimed": false,
   "live_security": {
     "DERIBIT_ENV": "test",
@@ -161,9 +168,11 @@
   },
   "manifest": {
     "entry_count": 236,
+    "hash_mismatches": 0,
     "path": "MANIFEST_SHA256.json",
     "result": "PASS",
-    "sha256": "0aefc1bb45d7bc398b07ce7d1bf509721874f30acd1c0e83f5493fef691439e7"
+    "sha256": "8abf82eef2176ff389be725e5a987918c6bfcc40ce7cba1db392af01be86f6af",
+    "untracked_files": 0
   },
   "next_critical_path_task": "OV1-000C-INDEPENDENT-AUDIT-003",
   "oos_contamination": {
@@ -205,7 +214,8 @@
     "P0": 0,
     "P1": 0,
     "non_blocking_P2": [
-      "config hash remains byte-sensitive to exact YAML bytes; documented and fail-closed"
+      "config hash remains byte-sensitive to exact YAML bytes; documented and fail-closed",
+      "initial full unittest run had one transient fail-closed root-discovery error; full rerun passed and no bypass was demonstrated"
     ]
   },
   "source_artifact_lineage": {
@@ -258,12 +268,12 @@
       "anchored_promotion_count": 4,
       "attempt_count": 5,
       "comparison_basis": "No R1-named evidence path differs in Git between starting HEAD and implementation commit; working-tree CRLF normalization is ignored by Git.",
-      "direct_adversarial_receipt_unchanged_from_start": true,
       "event_count": 37,
       "ledger_path": "evidence/OV1-000C/R1_SYNTHETIC_ARTIFACTS/R1_SYNTHETIC_GOVERNANCE.jsonl",
       "tracked_r1_evidence_path_count_at_start": 17,
       "tracked_r1_evidence_paths_changed": [],
-      "verification_status": "LOCAL_INTEGRITY_VERIFIED"
+      "verification_status": "LOCAL_INTEGRITY_VERIFIED",
+      "r1_named_evidence_unchanged_in_git_history": true
     },
     "retained_prior_r2_replayed_under_final_code": {
       "anchored_promotion_count": 4,
@@ -285,11 +295,18 @@
   "task_id": "OV1-000C-R2_TRUST_BOUNDARY_CANONICAL_SCOPE_AND_PROVENANCE_CLOSURE",
   "verdict": "PASS_IMPLEMENTATION_VERIFICATION_ONLY",
   "verification": {
+    "direct_r2": {
+      "disjoint_later_oos": "PASS",
+      "preserved_r1_checks": 15,
+      "result": "PASS",
+      "successful_bypass_count": 0
+    },
     "focused_r2_regressions": {
       "result": "PASS",
       "tests": 8
     },
     "git_diff_check": "PASS",
+    "git_diff_check_final_committed_range": "PASS",
     "json_schemas": {
       "count": 6,
       "dialect": "Draft 2020-12",
@@ -300,18 +317,24 @@
       "hash_mismatches": 0,
       "missing_entries": 0,
       "result": "PASS",
-      "sha256": "0aefc1bb45d7bc398b07ce7d1bf509721874f30acd1c0e83f5493fef691439e7",
+      "sha256": "8abf82eef2176ff389be725e5a987918c6bfcc40ce7cba1db392af01be86f6af",
       "unexpected_entries": 0,
       "untracked_files": 0
     },
     "mypy_src_tests": "PASS; 66 source files",
+    "new_disjoint_oos_regression": {
+      "pytest": 1,
+      "result": "PASS",
+      "unittest_included": true
+    },
     "pip_check": "PASS; no broken requirements",
     "preflight": "PASS; live trading blocked, canonical context present, starter secrets blank",
     "production_anchor_policy": "PASS; no production provider, no external network call",
     "project_repository_identity": "PASS; inner OV1 identity discovered and pinned",
     "pytest": {
-      "collected": 141,
-      "passed": 141,
+      "collected": 142,
+      "command": "python -m pytest -q",
+      "passed": 142,
       "result": "PASS"
     },
     "r1_r2_local_integrity_and_semantic_replay": "PASS; R1, retained earlier R2, and final R2 each replayed 37 events with four anchored synthetic promotions",
@@ -324,8 +347,14 @@
     },
     "synthetic_provenance": "PASS; final R2 derives one synthetic dataset, five synthetic trials, and eleven synthetic evidence artifacts",
     "unittest_discover": {
+      "command": "python -m unittest discover -s tests",
+      "duration_seconds": 175.732,
       "result": "PASS",
-      "tests": 141
+      "tests": 142
+    },
+    "unittest_initial_attempt": {
+      "details": "Initial full run saw ProjectRepositoryIdentity discovery report the OV1 root mismatch during one production-ledger test. The test passed alone, the preceding-six ordered-test subset passed, and a complete subsequent unittest discovery passed all 142 tests; no trust bypass occurred.",
+      "result": "ONE_TRANSIENT_FAIL_CLOSED_IDENTITY_DISCOVERY_ERROR"
     },
     "yaml": {
       "count": 13,
