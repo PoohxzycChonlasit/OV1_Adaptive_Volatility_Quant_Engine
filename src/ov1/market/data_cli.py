@@ -7,9 +7,13 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from ov1.market.data import DecisionCausalCutoff, records_available_at
+from ov1.market.data import require_utc
 from ov1.market.deribit.public_capture import MAX_CAPTURE_SECONDS, capture_public_session_sync
-from ov1.market.normalize import normalize_session, replay_session, verify_normalized_session
+from ov1.market.normalize import (
+    VerifiedReplaySession,
+    normalize_session,
+    verify_normalized_session,
+)
 from ov1.market.storage import load_session_manifest, verify_raw_session
 
 
@@ -126,22 +130,42 @@ def run_data_command(args: Namespace) -> int:
                 {
                     "result": "FAIL",
                     "error": (
-                        "causal replay requires both --decision-time and --max-arrival-sequence"
+                        "inspection metadata requires both --decision-time and "
+                        "--max-arrival-sequence"
                     ),
                 }
             )
             return 2
-        records = replay_session(session_path)
+        decision_time = None
         if args.decision_time is not None:
-            cutoff = DecisionCausalCutoff(
-                capture_session_id=load_session_manifest(session_path).capture_session_id,
-                decision_time_utc=datetime.fromisoformat(args.decision_time.replace("Z", "+00:00")),
-                maximum_arrival_sequence=args.max_arrival_sequence,
-            )
-            records = records_available_at(records, cutoff)
+            try:
+                decision_time = require_utc(
+                    datetime.fromisoformat(args.decision_time.replace("Z", "+00:00")),
+                    "decision_time_utc metadata",
+                )
+            except ValueError as exc:
+                _print({"result": "FAIL", "error": str(exc)})
+                return 2
+        replay = VerifiedReplaySession.from_directory(session_path)
+        try:
+            inspection = replay.inspect_through(args.max_arrival_sequence)
+        except (TypeError, ValueError) as exc:
+            _print({"result": "FAIL", "error": str(exc)})
+            return 2
+        records = inspection.records
         _print(
             {
-                "result": "PASS",
+                "result": "INSPECTION_ONLY",
+                "authority": inspection.authority,
+                "strategy_evidence": False,
+                "promotion_evidence": False,
+                "decision_time_utc_metadata": decision_time,
+                "decision_time_used_as_filter": False,
+                "operator_requested_maximum_arrival_sequence": args.max_arrival_sequence,
+                "arrival_sequence_is_authoritative": False,
+                "verified_source_identity": inspection.verified_source_identity,
+                "capture_session_id": inspection.capture_session_id,
+                "inspection_arrival_sequence": inspection.arrival_sequence,
                 "record_count": len(records),
                 "record_ids": [record.record_id for record in records],
                 "session": _manifest_summary(session_path),

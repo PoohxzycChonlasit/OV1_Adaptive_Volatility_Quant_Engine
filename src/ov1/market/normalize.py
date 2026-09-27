@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+from weakref import WeakKeyDictionary
 
 from pydantic import ValidationError
 
@@ -27,6 +29,7 @@ from ov1.market.data import (
     NormalizedTrade,
     NormalizedVenueStatus,
     PayloadUnion,
+    RawCaptureRecord,
     canonical_json,
     is_allowlisted_instrument_id,
     normalized_record_id,
@@ -601,7 +604,259 @@ def _read_json_line(line: bytes) -> Any:
         raise CaptureIntegrityError(f"normalized output is not valid JSON: {exc}") from exc
 
 
+class NoMarketDataYet(RuntimeError):
+    """Raised when a replay has not consumed any verified raw record."""
+
+
+class ReplayCursorValidationError(ValueError):
+    """Raised when a view was not issued by this verified replay instance."""
+
+
+@dataclass(frozen=True, slots=True)
+class ReplayStep:
+    raw_record: RawCaptureRecord
+    normalized_records: tuple[NormalizedMarketRecord, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ReplayInspection:
+    """Caller-bounded data inspection; this value carries no replay authority."""
+
+    capture_session_id: str
+    verified_source_identity: str
+    arrival_sequence: int
+    records: tuple[NormalizedMarketRecord, ...]
+    authority: Literal["INSPECTION_ONLY"] = "INSPECTION_ONLY"
+
+
+class AuthoritativeCausalView:
+    """Immutable prefix snapshot issued and registered by one replay instance."""
+
+    _capture_session_id: str
+    _verified_source_identity: str
+    _arrival_sequence: int
+    _causal_contract_version: str
+    _observed_available_utc: datetime | None
+    _records: tuple[NormalizedMarketRecord, ...]
+
+    __slots__ = (
+        "_capture_session_id",
+        "_verified_source_identity",
+        "_arrival_sequence",
+        "_causal_contract_version",
+        "_observed_available_utc",
+        "_records",
+        "__weakref__",
+    )
+
+    def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+        raise TypeError("authoritative views are issued by VerifiedReplaySession")
+
+    def __setattr__(self, _name: str, _value: Any) -> None:
+        raise AttributeError("authoritative views are immutable")
+
+    @property
+    def capture_session_id(self) -> str:
+        return self._capture_session_id
+
+    @property
+    def verified_source_identity(self) -> str:
+        return self._verified_source_identity
+
+    @property
+    def arrival_sequence(self) -> int:
+        return self._arrival_sequence
+
+    @property
+    def causal_contract_version(self) -> str:
+        return self._causal_contract_version
+
+    @property
+    def observed_available_utc(self) -> datetime | None:
+        return self._observed_available_utc
+
+    @property
+    def records(self) -> tuple[NormalizedMarketRecord, ...]:
+        return self._records
+
+    def __copy__(self) -> AuthoritativeCausalView:
+        raise TypeError("authoritative views cannot be copied")
+
+    def __deepcopy__(self, _memo: dict[int, Any]) -> AuthoritativeCausalView:
+        raise TypeError("authoritative views cannot be copied")
+
+    def __reduce__(self) -> Any:
+        raise TypeError("authoritative views cannot be serialized")
+
+
+_authoritative_view_issuers: WeakKeyDictionary[AuthoritativeCausalView, Any] = WeakKeyDictionary()
+
+
+class VerifiedReplaySession:
+    """Offline deterministic replay with authority tied to sequential progress."""
+
+    _verified_session: VerifiedSession
+    _normalized_records: tuple[NormalizedMarketRecord, ...]
+    _normalized_by_sequence: tuple[tuple[NormalizedMarketRecord, ...], ...]
+    _position: int
+    _visible_records: list[NormalizedMarketRecord]
+    _verified_source_identity: str
+
+    __slots__ = (
+        "_verified_session",
+        "_normalized_records",
+        "_normalized_by_sequence",
+        "_position",
+        "_visible_records",
+        "_verified_source_identity",
+    )
+
+    def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+        raise TypeError("use VerifiedReplaySession.from_directory")
+
+    def __setattr__(self, _name: str, _value: Any) -> None:
+        raise AttributeError("verified replay state can only advance with step()")
+
+    @classmethod
+    def from_directory(cls, directory: Path) -> VerifiedReplaySession:
+        session = verify_raw_session(directory)
+        replayed = normalize_verified_session(session)
+        if (session.directory / "normalized.jsonl").exists():
+            stored = verify_normalized_session(directory)
+            if normalized_bytes(stored) != normalized_bytes(replayed):
+                raise CaptureIntegrityError(
+                    "stored normalized data differs from deterministic replay"
+                )
+
+        normalized_content = normalized_bytes(replayed)
+        identity = sha256_text(
+            canonical_json(
+                {
+                    "capture_session_id": session.capture_manifest.capture_session_id,
+                    "capture_manifest_sha256": session.capture_manifest.manifest_sha256,
+                    "raw_artifacts": [
+                        {
+                            "artifact_id": item.artifact_id,
+                            "sha256": item.sha256,
+                            "record_count": item.record_count,
+                        }
+                        for item in session.capture_manifest.raw_artifacts
+                    ],
+                    "causal_contract_version": CAUSAL_ORDERING_CONTRACT_VERSION,
+                    "normalized_sha256": hashlib.sha256(normalized_content).hexdigest(),
+                }
+            )
+        )
+
+        grouped: list[list[NormalizedMarketRecord]] = [[] for _ in range(len(session.records) + 1)]
+        for record in replayed:
+            sequence = record.raw_record_sequence
+            if sequence < 1 or sequence > len(session.records):
+                raise CaptureIntegrityError(
+                    "deterministic replay produced a record outside the verified raw session"
+                )
+            grouped[sequence].append(record)
+
+        replay = object.__new__(cls)
+        object.__setattr__(replay, "_verified_session", session)
+        object.__setattr__(replay, "_normalized_records", replayed)
+        object.__setattr__(replay, "_normalized_by_sequence", tuple(tuple(row) for row in grouped))
+        object.__setattr__(replay, "_position", 0)
+        object.__setattr__(replay, "_visible_records", [])
+        object.__setattr__(replay, "_verified_source_identity", identity)
+        return replay
+
+    @property
+    def capture_session_id(self) -> str:
+        return self._verified_session.capture_manifest.capture_session_id
+
+    @property
+    def verified_source_identity(self) -> str:
+        return self._verified_source_identity
+
+    @property
+    def current_arrival_sequence(self) -> int:
+        return self._position
+
+    @property
+    def final_arrival_sequence(self) -> int:
+        return len(self._verified_session.records)
+
+    def step(self) -> ReplayStep | None:
+        """Consume exactly the next verified raw record, or return None at EOF."""
+        position = self._position
+        if position >= self.final_arrival_sequence:
+            return None
+        raw = self._verified_session.records[position]
+        expected_sequence = position + 1
+        if (
+            raw.record_sequence != expected_sequence
+            or raw.capture_session_id != self.capture_session_id
+        ):
+            raise CaptureIntegrityError("verified replay progression lost raw sequence integrity")
+        emitted = self._normalized_by_sequence[expected_sequence]
+        object.__setattr__(self, "_position", expected_sequence)
+        self._visible_records.extend(emitted)
+        return ReplayStep(raw_record=raw, normalized_records=emitted)
+
+    def authoritative_view(self) -> AuthoritativeCausalView:
+        """Snapshot only the raw prefix actually consumed by this replay state."""
+        if self._position == 0:
+            raise NoMarketDataYet("NO_MARKET_DATA_YET: replay has not consumed a raw record")
+        raw = self._verified_session.records[self._position - 1]
+        view = object.__new__(AuthoritativeCausalView)
+        object.__setattr__(view, "_capture_session_id", self.capture_session_id)
+        object.__setattr__(view, "_verified_source_identity", self._verified_source_identity)
+        object.__setattr__(view, "_arrival_sequence", self._position)
+        object.__setattr__(view, "_causal_contract_version", CAUSAL_ORDERING_CONTRACT_VERSION)
+        object.__setattr__(view, "_observed_available_utc", raw.available_to_strategy_time)
+        object.__setattr__(view, "_records", tuple(self._visible_records))
+        _authoritative_view_issuers[view] = self
+        return view
+
+    def require_authoritative_view(self, view: AuthoritativeCausalView) -> AuthoritativeCausalView:
+        """Validate issuer identity, source binding, and that the view is not from the future."""
+        if type(view) is not AuthoritativeCausalView:
+            raise ReplayCursorValidationError("view is not a minted AuthoritativeCausalView")
+        issuer = _authoritative_view_issuers.get(view)
+        if issuer is None:
+            raise ReplayCursorValidationError("view is not a minted AuthoritativeCausalView")
+        if issuer is not self:
+            raise ReplayCursorValidationError("authoritative view belongs to another replay state")
+        if (
+            view.capture_session_id != self.capture_session_id
+            or view.verified_source_identity != self._verified_source_identity
+            or view.arrival_sequence > self._position
+        ):
+            raise ReplayCursorValidationError(
+                "authoritative view binding does not match replay state"
+            )
+        return view
+
+    def inspect_through(self, maximum_arrival_sequence: int | None = None) -> ReplayInspection:
+        """Return operator-selected data clearly labeled as non-authoritative inspection."""
+        sequence = (
+            self.final_arrival_sequence
+            if maximum_arrival_sequence is None
+            else maximum_arrival_sequence
+        )
+        if isinstance(sequence, bool) or not isinstance(sequence, int):
+            raise TypeError("inspection sequence must be an integer")
+        if sequence < 0 or sequence > self.final_arrival_sequence:
+            raise ValueError("inspection sequence is outside the verified session")
+        records = tuple(
+            record for record in self._normalized_records if record.raw_record_sequence <= sequence
+        )
+        return ReplayInspection(
+            capture_session_id=self.capture_session_id,
+            verified_source_identity=self._verified_source_identity,
+            arrival_sequence=sequence,
+            records=records,
+        )
+
+
 def replay_session(directory: Path) -> tuple[NormalizedMarketRecord, ...]:
+    """Return whole-session deterministic replay data; this does not mint authority."""
     session = verify_raw_session(directory)
     replayed = normalize_verified_session(session)
     if (session.directory / "normalized.jsonl").exists():

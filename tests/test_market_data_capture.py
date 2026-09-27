@@ -2,8 +2,12 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import io
 import json
+import pickle
 import time
+from contextlib import redirect_stdout
+from copy import copy, deepcopy
 from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -15,20 +19,21 @@ from pydantic import ValidationError
 
 from ov1.market.data import (
     CaptureManifest,
-    CausalOrderViolation,
     ContinuityLifecycleViolation,
-    DecisionCausalCutoff,
     NormalizedInstrument,
     RawCaptureRecord,
     canonical_json,
-    records_available_at,
     require_utc,
     sha256_text,
 )
-from ov1.market.data_cli import _manifest_summary, _print
+from ov1.market.data_cli import _manifest_summary, _print, run_data_command
 from ov1.market.deribit import public_capture
 from ov1.market.normalize import (
+    AuthoritativeCausalView,
+    NoMarketDataYet,
     NormalizationError,
+    ReplayCursorValidationError,
+    VerifiedReplaySession,
     materialize_dataset_identity,
     normalize_session,
     normalized_bytes,
@@ -110,18 +115,15 @@ def _append_market(
     )
 
 
-def _decision_cutoff(
-    records: tuple[Any, ...] | list[Any], maximum_arrival_sequence: int
-) -> DecisionCausalCutoff:
-    if not records:
-        raise ValueError("a decision cutoff helper requires a normalized record")
-    position = records[0].causal_position
-    decision_time = position.observed_available_utc or datetime(2026, 1, 1, tzinfo=UTC)
-    return DecisionCausalCutoff(
-        capture_session_id=position.capture_session_id,
-        decision_time_utc=decision_time,
-        maximum_arrival_sequence=maximum_arrival_sequence,
-    )
+def _authoritative_view_through(directory: Path, sequence: int) -> Any:
+    replay = VerifiedReplaySession.from_directory(directory)
+    while replay.current_arrival_sequence < sequence:
+        assert replay.step() is not None
+    return replay.authoritative_view()
+
+
+def _view_market_records(view: Any) -> tuple[Any, ...]:
+    return tuple(record for record in view.records if record.payload.record_type != "capture_event")
 
 
 def _install_market_clock_override(
@@ -356,6 +358,29 @@ def _full_session(root: Path, session_id: str = "fixture-full-0001") -> Path:
 def _minimal_session(root: Path, session_id: str = "fixture-min-0001") -> Path:
     writer = _new_writer(root, session_id)
     writer.append_lifecycle("INTERRUPTED_WORKER_MARKER", details={"safe": True})
+    writer.stop()
+    writer.seal()
+    return writer.directory
+
+
+def _long_index_session(root: Path, session_id: str = "fixture-long-0001") -> Path:
+    writer = _new_writer(root, session_id)
+    base = datetime(2026, 9, 27, 13, 0, 0, tzinfo=UTC)
+    for message_id in range(1, 301):
+        _append_market(
+            writer,
+            {
+                "jsonrpc": "2.0",
+                "id": message_id,
+                "result": {
+                    "index_name": "btc_usdc",
+                    "index_price": 60000 + message_id,
+                    "timestamp": 1780000000000 + message_id,
+                },
+            },
+            "public/get_index_price",
+            received_time=base,
+        )
     writer.stop()
     writer.seal()
     return writer.directory
@@ -606,8 +631,9 @@ def test_disconnect_and_reconnect_create_a_replay_boundary(tmp_path: Path) -> No
         if item.payload.record_type == "capture_event"
         and item.payload.lifecycle_kind == "GAP_DETECTED"
     )
-    assert boundary in records_available_at(
-        (boundary,), _decision_cutoff((boundary,), boundary.raw_record_sequence)
+    assert (
+        boundary
+        in _authoritative_view_through(writer.directory, boundary.raw_record_sequence).records
     )
     assert load_session_manifest(writer.directory).reconnect_count == 1
 
@@ -637,15 +663,14 @@ def test_causal_boundary_and_later_ingestion_do_not_leak(tmp_path: Path) -> None
     )
     first = market[0]
     later = market[1]
-    assert records_available_at(
-        (first,), _decision_cutoff((first,), first.raw_record_sequence)
-    ) == (first,)
-    assert records_available_at(
-        (first, later), _decision_cutoff((first, later), first.raw_record_sequence)
-    ) == (first,)
-    assert records_available_at(
-        (first, later), _decision_cutoff((first, later), later.raw_record_sequence)
-    ) == (first, later)
+    before_later = _view_market_records(
+        _authoritative_view_through(directory, first.raw_record_sequence)
+    )
+    after_later = _view_market_records(
+        _authoritative_view_through(directory, later.raw_record_sequence)
+    )
+    assert before_later == (first,)
+    assert after_later == (first, later)
 
 
 @pytest.mark.parametrize(
@@ -702,22 +727,14 @@ def test_duplicate_and_backward_wall_clocks_preserve_sequence_authority(
         record for record in normalized if record.payload.record_type != "capture_event"
     )
     first, second = normalized_market
-    before_second = records_available_at(
-        normalized, _decision_cutoff((first, second), first.raw_record_sequence)
+    before_second = _view_market_records(
+        _authoritative_view_through(writer.directory, first.raw_record_sequence)
     )
-    after_second = records_available_at(
-        normalized, _decision_cutoff((first, second), second.raw_record_sequence)
+    after_second = _view_market_records(
+        _authoritative_view_through(writer.directory, second.raw_record_sequence)
     )
-    assert tuple(
-        item.raw_record_sequence
-        for item in before_second
-        if item.payload.record_type != "capture_event"
-    ) == (first.raw_record_sequence,)
-    assert tuple(
-        item.raw_record_sequence
-        for item in after_second
-        if item.payload.record_type != "capture_event"
-    ) == (
+    assert tuple(item.raw_record_sequence for item in before_second) == (first.raw_record_sequence,)
+    assert tuple(item.raw_record_sequence for item in after_second) == (
         first.raw_record_sequence,
         second.raw_record_sequence,
     )
@@ -805,23 +822,17 @@ def test_reconnect_establishes_new_continuity_with_backward_wall_clock(tmp_path:
     assert verify_raw_session(writer.directory).capture_manifest.reconnect_count == 1
     normalized = normalize_session(writer.directory)
     market = tuple(record for record in normalized if record.payload.record_type != "capture_event")
-    before_last = records_available_at(
-        normalized,
-        _decision_cutoff(market, market[-2].raw_record_sequence),
-    )
-    after_last = records_available_at(
-        normalized,
-        _decision_cutoff(market, market[-1].raw_record_sequence),
-    )
     before_sequences = [
         record.raw_record_sequence
-        for record in before_last
-        if record.payload.record_type != "capture_event"
+        for record in _view_market_records(
+            _authoritative_view_through(writer.directory, market[-2].raw_record_sequence)
+        )
     ]
     after_sequences = [
         record.raw_record_sequence
-        for record in after_last
-        if record.payload.record_type != "capture_event"
+        for record in _view_market_records(
+            _authoritative_view_through(writer.directory, market[-1].raw_record_sequence)
+        )
     ]
     assert before_sequences == [
         market[0].raw_record_sequence,
@@ -948,34 +959,138 @@ def test_writer_rejects_connection_continuity_mismatch_and_reuse(tmp_path: Path)
         reuse.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-001")
 
 
-def test_time_only_causal_query_fails_closed(tmp_path: Path) -> None:
-    normalized = verify_normalized_session(_full_session(tmp_path))
-    with pytest.raises(TypeError, match="DecisionCausalCutoff"):
-        records_available_at(normalized, datetime.now(UTC))  # type: ignore[arg-type]
+def test_verified_replay_starts_without_a_normal_sequence_zero_cursor(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_full_session(tmp_path))
+    assert replay.current_arrival_sequence == 0
+    with pytest.raises(NoMarketDataYet, match="NO_MARKET_DATA_YET"):
+        replay.authoritative_view()
+    first = replay.step()
+    assert first is not None and first.raw_record.record_sequence == 1
+    view1 = replay.authoritative_view()
+    assert view1.arrival_sequence == 1
+    assert replay.require_authoritative_view(view1) is view1
+    second = replay.step()
+    assert second is not None and second.raw_record.record_sequence == 2
+    view2 = replay.authoritative_view()
+    assert view2.arrival_sequence == 2
+    assert view2.records[: len(view1.records)] == view1.records
 
 
-def test_causal_cutoff_must_match_session_and_observed_sequence(tmp_path: Path) -> None:
-    normalized = verify_normalized_session(_full_session(tmp_path))
-    first = normalized[0]
-    position = first.causal_position
-    with pytest.raises(CausalOrderViolation, match="different session"):
-        records_available_at(
-            (first,),
-            DecisionCausalCutoff(
-                capture_session_id="another-session",
-                decision_time_utc=datetime.now(UTC),
-                maximum_arrival_sequence=position.arrival_sequence,
-            ),
-        )
-    with pytest.raises(CausalOrderViolation, match="exceeds observed raw arrival sequence"):
-        records_available_at(
-            (first,),
-            DecisionCausalCutoff(
-                capture_session_id=position.capture_session_id,
-                decision_time_utc=datetime.now(UTC),
-                maximum_arrival_sequence=len(first._causal_raw_records or ()) + 1,
-            ),
-        )
+def test_future_sequence_cutoff_attack_is_inspection_only_and_blocked(tmp_path: Path) -> None:
+    directory = _long_index_session(tmp_path)
+    replay = VerifiedReplaySession.from_directory(directory)
+    assert replay.final_arrival_sequence >= 300
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+
+    view100 = replay.authoritative_view()
+    assert view100.arrival_sequence == 100
+    assert all(record.raw_record_sequence <= 100 for record in view100.records)
+    assert not hasattr(replay, "__dict__")
+    with pytest.raises(AttributeError, match="can only advance with step"):
+        replay._position = 300
+    with pytest.raises(TypeError):
+        replay.authoritative_view(300)  # type: ignore[call-arg]
+    assert replay.current_arrival_sequence == 100
+
+    inspection300 = replay.inspect_through(300)
+    assert inspection300.authority == "INSPECTION_ONLY"
+    assert max(record.raw_record_sequence for record in inspection300.records) <= 300
+    with pytest.raises(ReplayCursorValidationError, match="not a minted"):
+        replay.require_authoritative_view(inspection300)  # type: ignore[arg-type]
+
+    fake_cutoff = type(
+        "DecisionCausalCutoffLike",
+        (),
+        {
+            "capture_session_id": replay.capture_session_id,
+            "decision_time_utc": datetime(2000, 1, 1, tzinfo=UTC),
+            "maximum_arrival_sequence": 300,
+        },
+    )()
+    with pytest.raises(ReplayCursorValidationError, match="not a minted"):
+        replay.require_authoritative_view(fake_cutoff)
+
+    from ov1.market import data as market_data
+
+    assert not hasattr(market_data, "DecisionCausalCutoff")
+    assert not hasattr(market_data, "records_available_at")
+    with pytest.raises(TypeError):
+        AuthoritativeCausalView(capture_session_id=replay.capture_session_id)
+
+    while replay.current_arrival_sequence < 300:
+        assert replay.step() is not None
+    assert replay.require_authoritative_view(view100) is view100
+    assert view100.arrival_sequence == 100
+    assert all(record.raw_record_sequence <= 100 for record in view100.records)
+
+
+def test_authoritative_views_are_bound_to_issuing_replay_and_immutable(tmp_path: Path) -> None:
+    directory = _full_session(tmp_path, "fixture-view-binding-01")
+    replay = VerifiedReplaySession.from_directory(directory)
+    assert replay.step() is not None
+    view = replay.authoritative_view()
+
+    same_session_replay = VerifiedReplaySession.from_directory(directory)
+    with pytest.raises(ReplayCursorValidationError, match="another replay state"):
+        same_session_replay.require_authoritative_view(view)
+
+    different_session = VerifiedReplaySession.from_directory(
+        _full_session(tmp_path, "fixture-view-binding-02")
+    )
+    with pytest.raises(ReplayCursorValidationError, match="another replay state"):
+        different_session.require_authoritative_view(view)
+
+    with pytest.raises(AttributeError, match="immutable"):
+        view._arrival_sequence = 300
+    with pytest.raises(TypeError, match="cannot be copied"):
+        copy(view)
+    with pytest.raises(TypeError, match="cannot be copied"):
+        deepcopy(view)
+    with pytest.raises(TypeError, match="cannot be serialized"):
+        pickle.dumps(view)
+
+    fabricated = object.__new__(AuthoritativeCausalView)
+    with pytest.raises(ReplayCursorValidationError, match="not a minted"):
+        replay.require_authoritative_view(fabricated)
+
+
+def test_early_time_future_sequence_has_no_authoritative_query_path(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+    early_time = datetime(2000, 1, 1, tzinfo=UTC)
+    with pytest.raises(TypeError):
+        replay.authoritative_view(decision_time_utc=early_time, maximum_arrival_sequence=300)  # type: ignore[call-arg]
+    view = replay.authoritative_view()
+    assert view.arrival_sequence == 100
+    assert view.observed_available_utc != early_time
+    assert all(record.raw_record_sequence <= 100 for record in view.records)
+
+
+def test_data_replay_cli_reports_only_inspection(tmp_path: Path) -> None:
+    directory = _full_session(tmp_path, "fixture-cli-inspection-01")
+    output = io.StringIO()
+    args = type(
+        "ReplayArgs",
+        (),
+        {
+            "data_cmd": "replay",
+            "session_dir": str(directory),
+            "decision_time": "2000-01-01T00:00:00Z",
+            "max_arrival_sequence": 3,
+        },
+    )()
+    with redirect_stdout(output):
+        assert run_data_command(args) == 0
+    result = json.loads(output.getvalue())
+    assert result["result"] == "INSPECTION_ONLY"
+    assert result["authority"] == "INSPECTION_ONLY"
+    assert result["strategy_evidence"] is False
+    assert result["promotion_evidence"] is False
+    assert result["decision_time_used_as_filter"] is False
+    assert result["arrival_sequence_is_authoritative"] is False
+    assert result["inspection_arrival_sequence"] == 3
 
 
 @pytest.mark.parametrize(
@@ -1117,6 +1232,33 @@ def test_normalization_replay_lineage_and_dataset_identity_are_deterministic(
     assert dataset.dataset_id.startswith("sha256:")
     assert dataset.source_artifact_ids
     assert len(dataset.source_artifact_ids) == len(dataset.artifact_hashes)
+
+
+def test_verified_replay_states_traverse_identically_offline(tmp_path: Path) -> None:
+    directory = _full_session(tmp_path, "fixture-replay-state-determinism-01")
+    first = VerifiedReplaySession.from_directory(directory)
+    second = VerifiedReplaySession.from_directory(directory)
+    assert first.verified_source_identity == second.verified_source_identity
+    first_steps = []
+    second_steps = []
+    while True:
+        left = first.step()
+        right = second.step()
+        assert (left is None) == (right is None)
+        if left is None or right is None:
+            break
+        first_steps.append(left)
+        second_steps.append(right)
+    assert [step.raw_record.record_sequence for step in first_steps] == [
+        step.raw_record.record_sequence for step in second_steps
+    ]
+    assert [step.raw_record for step in first_steps] == [step.raw_record for step in second_steps]
+    assert normalized_bytes(
+        tuple(record for step in first_steps for record in step.normalized_records)
+    ) == normalized_bytes(
+        tuple(record for step in second_steps for record in step.normalized_records)
+    )
+    assert first.current_arrival_sequence == second.current_arrival_sequence
 
 
 def test_manifest_mutation_and_final_dataset_manifest_hash_mismatch_fail(
