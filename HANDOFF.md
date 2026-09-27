@@ -2,11 +2,24 @@
 
 ## Task / verdict
 
-OV1-000D implementation verdict: PASS, with zero P0 and zero P1; P2 limitations are recorded in `evidence/OV1-000D/OV1-000D_EVIDENCE_RECEIPT.json`. Exact status: `OV1-000D_CAUSAL_RAW_CAPTURE_AND_NORMALIZATION_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
+OV1-000D R1 implementation verification: PASS, with zero remaining P0/P1 repairs. This is not an independent audit or gate closure. Exact status: `OV1-000D_R1_REPAIR_COMPLETE_AWAITING_REPEAT_INDEPENDENT_AUDIT_001`. The receipt is `evidence/OV1-000D/OV1-000D-R1_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
 
-Next bounded task: `OV1-000D-INDEPENDENT-AUDIT-001`, a read-only final gate verification. Do not enable live trading, use private endpoints, or place orders.
+Next bounded task: `OV1-000D-INDEPENDENT-AUDIT-001-REPEAT`, a narrow read-only closure audit. Do not enable live trading, use private endpoints, place orders, or begin OV1-000E.
 
-## OV1-000D implementation handoff
+## OV1-000D R1 repair handoff
+
+- R1 closed the two Audit-001 P1 implementation findings: strict cross-record causal clock ordering and explicit required grouped-book `bids`/`asks` list validation. The clock contract is scoped to market records in raw sequence order within one `(capture_session_id, continuity_id)`; it resets at a new continuity and never compares separate sessions.
+- Duplicate/backward `available_to_strategy_time` and backward receive/ingestion clocks raise typed `CausalOrderViolation`. The writer refuses to continue/seal; raw validation, normalization/replay, `records_available_at`, and dataset materialization recheck the complete raw stream. No timestamps are clamped or fabricated.
+- `records_available_at` requires normalized records carrying the full verified raw-session context, checks normalized clock fields against raw evidence, and preserves arrival order. A standalone deserialized normalized row cannot be used as an authoritative decision view.
+- Grouped-book normalization requires both keys with list values. Explicit empty sides normalize as empty; missing, null, and wrong-type sides reject while the sealed raw bytes remain unchanged.
+- The prior pilot and its receipts remain immutable. R1 found 39 duplicate adjacent availability times across its 373 market records, so that historical pilot is no longer valid for R1 causal replay or dataset materialization. Its raw/normalized hashes and prior materialized identity remain preserved. No new unauthenticated pilot was run.
+- Verification passed: 175 pytest tests, 143 unittest tests, Ruff, mypy (72 source files), pip check, preflight, all 9 tracked Draft 2020-12 schemas, 3 generated market schemas, 13 deterministic YAML loads, adversarial raw/clock/book/replay/reconnect/dataset-bridge checks, and live/private safety checks. The exact commands and results are in the R1 receipt.
+- R1 code/tests/pipeline commit: `0234d87`. Evidence/status commit: this handoff and receipt are included in the final evidence commit; its full hash is the final task HEAD reported with the task result.
+- Deferred P2s remain: independent system clock/NTP measurement, 100 ms aggregated channels, no option trades in the pilot, independent `trade_id` duplicate tracking, malformed-frame exact-payload retention, and writer `max_chunk_bytes` configurability.
+
+Required next task: `OV1-000D-INDEPENDENT-AUDIT-001-REPEAT`. The gate remains open pending that audit; do not report `OV1-000D_VERIFIED_CLOSED`.
+
+## OV1-000D original implementation handoff (historical)
 
 - Closure commit `40f29724d19d6ef9f0d23123ba547a20f5039073` records the owner-supplied OV1-000C closure, is integrated into `main`, and is the base for `task/ov1-000d-causal-data`.
 - Implementation commits: `d4037c39c95f916b036c53723735c3a1cf931ab3` (capture, immutable raw chunks, normalization, replay, schemas, tests, docs) and `522a00d8af9bcd31f8800ef58736c72adf269831` (serialized Decimal schema support and regression test).
@@ -82,8 +95,8 @@ Live trading remains OFF, owner live authorization is absent, and Deribit enviro
 
 ## Exact next bounded task
 
-`OV1-000D-INDEPENDENT-AUDIT-001`
+`OV1-000D-INDEPENDENT-AUDIT-001-REPEAT`
 
 ## Required independent review
 
-OV1-000B and OV1-000C are closed by their owner-supplied independent audit results. OV1-000D implementation is awaiting independent Audit 001; do not report `OV1-000D_VERIFIED_CLOSED` until that review passes.
+OV1-000B and OV1-000C are closed by their owner-supplied independent audit results. OV1-000D R1 repair is awaiting repeat independent Audit 001; do not report `OV1-000D_VERIFIED_CLOSED` until that review passes.

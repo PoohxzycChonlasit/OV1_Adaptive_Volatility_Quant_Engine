@@ -1,0 +1,187 @@
+{
+  "task_id": "OV1-000D-R1_CAUSAL_CLOCK_AND_REQUIRED_BOOK_FIELD_CLOSURE",
+  "mode": "MINIMAL_BOUNDED_P1_REPAIR",
+  "verdict": "PASS",
+  "starting_state": {
+    "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-000d-causal-data",
+    "head": "13b31b8b09467144fad3ec391c7d9eb240680ba7",
+    "worktree_clean": true
+  },
+  "previous_audit": {
+    "task_id": "OV1-000D-INDEPENDENT-AUDIT-001",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "p0": 0,
+    "p1": 2,
+    "findings": [
+      "Cross-record causal ordering allowed later sequence records to have equal or backward authoritative availability times.",
+      "Grouped-book normalization defaulted missing bids/asks to empty lists."
+    ]
+  },
+  "pre_change_reproductions": {
+    "clock": {
+      "result": "REPRODUCED",
+      "temporary_session_sealed": true,
+      "raw_records_verified": 5,
+      "normalized_records": 5,
+      "market_sequence_2_available": "2026-09-27T13:00:10Z",
+      "market_sequence_3_available": "2026-09-27T13:00:05Z",
+      "decision_time": "2026-09-27T13:00:10Z",
+      "returned_market_sequences": [3, 2]
+    },
+    "book": {
+      "result": "REPRODUCED",
+      "payload_had_bids_key": false,
+      "normalized_bids": [],
+      "normalized_asks_count": 1
+    }
+  },
+  "implementation": {
+    "causal_order_contract": {
+      "scope": "Market-data records in raw record_sequence order, grouped by capture_session_id and continuity_id.",
+      "received_time": "nondecreasing within one continuity",
+      "ingested_time": "nondecreasing within one continuity",
+      "available_to_strategy_time": "strictly increasing within one continuity",
+      "lifecycle_records": "excluded from market clock comparisons",
+      "continuity": "new continuity resets comparisons; distinct sessions are never compared",
+      "clock_anomaly": "typed CausalOrderViolation with code CAUSAL_ORDER_VIOLATION; observed timestamps are never clamped or rewritten"
+    },
+    "authority_checks": [
+      "writer append rejects an invalid transition and poisons the writer against further writes or sealing",
+      "seal revalidates the complete raw record sequence before emitting capture-manifest.json",
+      "raw session validation rechecks the full sequence after integrity, hash, and sequence checks",
+      "normalization/replay rejects manually constructed or invalid VerifiedSession records",
+      "records_available_at validates the complete verified raw context, raw lineage, clocks, and input arrival order before filtering",
+      "dataset materialization verifies normalized bytes by deterministic replay and rechecks the raw causal stream"
+    ],
+    "decision_view": "Filters by inclusive available_to_strategy_time <= decision_time and preserves arrival order; it does not timestamp-sort records. Standalone deserialized normalized rows without verified raw context fail closed.",
+    "book_contract": {
+      "required_keys": ["bids", "asks"],
+      "required_type": "list for each side",
+      "explicit_empty_lists": "valid and normalize to empty sides",
+      "missing_null_or_wrong_type": "NormalizationError; raw sealed evidence remains unchanged"
+    },
+    "schema_impact": "No normalized serialized fields or schema versions changed; generated schemas remain current."
+  },
+  "adversarial_regression_matrix": {
+    "clock": {
+      "strictly_increasing": "PASS",
+      "backward_received_time": "BLOCKED at writer append",
+      "backward_ingested_time": "BLOCKED at writer append",
+      "backward_available_time": "BLOCKED at writer append",
+      "equal_available_time": "BLOCKED at writer append",
+      "manually_altered_open_chunk_at_seal": "BLOCKED before capture manifest creation",
+      "manually_rehashed_session": "BLOCKED at raw validation and normalization/replay",
+      "invalid_stream_decision_view": "BLOCKED with CausalOrderViolation",
+      "forward_jump": "PASS; later record is excluded before its availability time",
+      "new_reconnect_continuity": "PASS; clock comparison resets at the new continuity"
+    },
+    "book": {
+      "explicit_nonempty_bids_and_asks": "PASS in existing full-session normalization regression",
+      "explicit_empty_bids_and_asks": "PASS",
+      "missing_bids": "BLOCKED",
+      "missing_asks": "BLOCKED",
+      "null_bids": "BLOCKED",
+      "null_asks": "BLOCKED",
+      "wrong_type_bids": "BLOCKED",
+      "wrong_type_asks": "BLOCKED",
+      "raw_preservation_after_rejection": "PASS; sealed chunk bytes and original payload remain unchanged"
+    }
+  },
+  "preserved_000d_controls": {
+    "raw_payload_fidelity_and_hash_binding": "PASS",
+    "raw_chunk_mutation_detection": "PASS",
+    "sealed_artifact_and_truncation_checks": "PASS",
+    "gap_and_reconnect_handling": "PASS",
+    "normalization_and_replay_determinism": "PASS",
+    "raw_to_normalized_lineage": "PASS",
+    "dataset_identity_bridge": "PASS on valid synthetic session; invalid causal session is rejected",
+    "public_private_allowlist": "PASS",
+    "capture_duration_hard_limit_120_seconds": "PASS in existing regression suite",
+    "generated_market_schemas": "PASS; no schema drift"
+  },
+  "prior_public_pilot_revalidation": {
+    "session_id": "20260927T131138Z-6e55c7eafa",
+    "prior_receipt": "evidence/OV1-000D/OV1-000D_EVIDENCE_RECEIPT.json",
+    "prior_receipt_and_session_artifacts_modified": false,
+    "raw_records": 386,
+    "market_records": 373,
+    "normalized_records_in_original_receipt": 384,
+    "received_time_regressions": 0,
+    "ingested_time_regressions": 0,
+    "availability_regressions": 0,
+    "adjacent_duplicate_availability_timestamps": 39,
+    "r1_causal_result": "REJECTED as an R1 causal replay/dataset because strict availability order is ambiguous",
+    "artifact_integrity": "raw chunk, payload, sequence, and capture manifest checks passed before verify_raw_session raised the expected CausalOrderViolation",
+    "historical_dataset_identity": "original materialization receipt remains preserved; it is not newly verified as R1-causal"
+  },
+  "optional_public_pilot": {
+    "run": false,
+    "reason": "The prior public pilot exposes the exact duplicate-clock failure and must remain immutable; synthetic clock, replay, book, reconnect, and dataset-bridge regressions cover the repair without creating another ambiguous capture."
+  },
+  "verification": {
+    "preflight": "PASS",
+    "pytest": "175 passed in 36.66s",
+    "unittest": "143 tests, OK",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS, 153 files already formatted",
+    "mypy": "PASS, 72 source files",
+    "pip_check": "PASS, no broken requirements",
+    "draft_2020_12_tracked_schemas": "PASS, all 9 tracked Draft 2020-12 schemas",
+    "generated_market_schema_and_yaml_contracts": "PASS, 3 generated market schemas current; 13 YAML documents loaded twice deterministically",
+    "raw_integrity_causal_clock_book_replay_reconnect_dataset_bridge": "PASS on adversarial and valid synthetic sessions; prior real pilot explicitly rejected for 39 equal availability pairs",
+    "live_status": "PASS; DERIBIT_ENV=test, live_permitted=false, private_execution=NOT_IMPLEMENTED",
+    "config_validation": "PASS, safe starter configuration",
+    "git_diff_check": "PASS after evidence/status finalization",
+    "manifest": "PASS, 254 tracked entries; SHA-256 47dda0afbffb4211530ecd7a36573e8aebfd12d35101d81604735eeb598013ab"
+  },
+  "security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "credentials_added_or_used": false,
+    "private_api_calls": false,
+    "account_mutations": false,
+    "orders_placed": false,
+    "paper_shadow_or_live_authority_added": false
+  },
+  "changed_files": [
+    "src/ov1/market/data.py",
+    "src/ov1/market/storage.py",
+    "src/ov1/market/normalize.py",
+    "tests/test_market_data_capture.py",
+    "docs/engineering/OV1-000D_DATA_PIPELINE.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000D/OV1-000D-R1_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "commits": {
+    "implementation": {
+      "subject": "fix(data): close causal clock and required book-field P1s",
+      "hash": "0234d872af1d37e506fcbe6df488c433ae6d85d8"
+    },
+    "evidence": {
+      "subject": "evidence: record OV1-000D R1 verification",
+      "hash": "final Git HEAD reported with task result; this receipt is included in that commit"
+    }
+  },
+  "remaining_findings": {
+    "p0": [],
+    "p1": [],
+    "p2_deferred": [
+      "Independent host UTC/NTP measurement",
+      "100 ms aggregated channels",
+      "No option trades in the prior public pilot",
+      "Independent trade_id duplicate tracking",
+      "Malformed-frame exact-payload retention",
+      "Writer max_chunk_bytes configurability",
+      "Two prior pilot book sequence regressions remain GAP_UNKNOWN"
+    ]
+  },
+  "status": "OV1-000D_R1_REPAIR_COMPLETE_AWAITING_REPEAT_INDEPENDENT_AUDIT_001",
+  "next_task": "OV1-000D-INDEPENDENT-AUDIT-001-REPEAT",
+  "independent_gate_closure_claim": false,
+  "ov1_000e_started": false
+}
