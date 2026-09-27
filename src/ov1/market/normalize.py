@@ -1,0 +1,637 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
+
+from pydantic import ValidationError
+
+from ov1.market.data import (
+    MAX_BOOK_LEVELS_PER_SIDE,
+    NORMALIZED_SCHEMA_VERSION,
+    NORMALIZER_VERSION,
+    BookLevel,
+    CaptureManifest,
+    NormalizedCaptureEvent,
+    NormalizedFunding,
+    NormalizedFuturePerpState,
+    NormalizedIndexPrice,
+    NormalizedInstrument,
+    NormalizedMarketRecord,
+    NormalizedOptionBook,
+    NormalizedOptionTicker,
+    NormalizedTrade,
+    NormalizedVenueStatus,
+    PayloadUnion,
+    canonical_json,
+    is_allowlisted_instrument_id,
+    normalized_record_id,
+    require_utc,
+    sha256_text,
+    utc_from_epoch_ms,
+)
+from ov1.market.storage import (
+    CaptureIntegrityError,
+    VerifiedSession,
+    _atomic_create,
+    load_session_manifest,
+    verify_raw_session,
+)
+from ov1.research.governance import make_materialized_dataset
+from ov1.research.models import (
+    DatasetSpec,
+    MaterializedDataset,
+    TimeRange,
+    canonical_product_family_id,
+    canonical_venue_id,
+)
+
+
+class NormalizationError(ValueError):
+    pass
+
+
+def _strict_json(text: str) -> Any:
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise NormalizationError(f"duplicate key in raw JSON: {key}")
+            result[key] = value
+        return result
+
+    def reject_constant(value: str) -> None:
+        raise NormalizationError(f"invalid raw JSON numeric constant: {value}")
+
+    try:
+        return json.loads(
+            text,
+            parse_float=Decimal,
+            parse_int=int,
+            parse_constant=reject_constant,
+            object_pairs_hook=unique,
+        )
+    except (json.JSONDecodeError, InvalidOperation) as exc:
+        raise NormalizationError(f"raw payload is not strict JSON: {exc}") from exc
+
+
+def _decimal(value: Any) -> Decimal | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
+        raise NormalizationError(f"venue numeric value has unsupported type {type(value).__name__}")
+    try:
+        result = value if isinstance(value, Decimal) else Decimal(str(value))
+    except InvalidOperation as exc:
+        raise NormalizationError("venue numeric value is not a decimal") from exc
+    if not result.is_finite():
+        raise NormalizationError("venue numeric value must be finite")
+    return result
+
+
+def _dict(value: Any) -> dict[str, Any] | None:
+    return value if isinstance(value, dict) else None
+
+
+def _data_from_message(payload: Any) -> Any:
+    if not isinstance(payload, dict):
+        return None
+    params = _dict(payload.get("params"))
+    if params is not None:
+        return params.get("data")
+    return payload.get("result")
+
+
+def _instrument_is_in_scope(item: dict[str, Any]) -> bool:
+    name = item.get("instrument_name")
+    return (
+        item.get("kind") == "option"
+        and item.get("base_currency") == "BTC"
+        and item.get("quote_currency") == "USDC"
+        and item.get("settlement_currency") == "USDC"
+        and isinstance(name, str)
+        and is_allowlisted_instrument_id(name)
+        and name != "BTC_USDC-PERPETUAL"
+    )
+
+
+def _instrument_payload(item: dict[str, Any]) -> NormalizedInstrument:
+    try:
+        expiry = (
+            utc_from_epoch_ms(item["expiration_timestamp"])
+            if item.get("expiration_timestamp") is not None
+            else None
+        )
+        created = (
+            utc_from_epoch_ms(item["creation_timestamp"])
+            if item.get("creation_timestamp") is not None
+            else None
+        )
+    except (ValueError, OverflowError, OSError) as exc:
+        raise NormalizationError("instrument has an invalid venue timestamp") from exc
+    return NormalizedInstrument(
+        record_type="instrument",
+        instrument_id=item["instrument_name"],
+        product_kind=item["kind"],
+        base_currency=item.get("base_currency"),
+        quote_currency=item.get("quote_currency"),
+        settlement_currency=item.get("settlement_currency"),
+        option_type=item.get("option_type"),
+        strike=_decimal(item.get("strike")),
+        expiration_time_utc=expiry,
+        creation_time_utc=created,
+        contract_size=_decimal(item.get("contract_size")),
+        min_trade_amount=_decimal(item.get("min_trade_amount")),
+        tick_size=_decimal(item.get("tick_size")),
+        state=item.get("state"),
+    )
+
+
+def _levels(value: Any) -> tuple[BookLevel, ...]:
+    if not isinstance(value, list):
+        raise NormalizationError("book side must be a list")
+    levels: list[BookLevel] = []
+    for row in value:
+        if not isinstance(row, list):
+            raise NormalizationError("book level must be an array")
+        if len(row) == 2:
+            price_value, amount_value = row
+        elif len(row) == 3 and isinstance(row[0], str) and row[0] in {"new", "change", "delete"}:
+            _, price_value, amount_value = row
+        else:
+            raise NormalizationError("book level does not match a supported Deribit format")
+        price = _decimal(price_value)
+        amount = _decimal(amount_value)
+        if price is None or amount is None:
+            raise NormalizationError("book price and amount cannot be null")
+        levels.append(BookLevel(price=price, amount=amount))
+    if len(levels) > MAX_BOOK_LEVELS_PER_SIDE:
+        raise NormalizationError("book message exceeds configured per-side depth")
+    return tuple(levels)
+
+
+def _make_record(
+    session: VerifiedSession,
+    raw: Any,
+    payload: PayloadUnion,
+    *,
+    item_index: int = 0,
+    instrument_id: str | None = None,
+    exchange_time: datetime | None = None,
+) -> NormalizedMarketRecord:
+    artifact_id, artifact_hash = session.artifact_hash_by_sequence[raw.record_sequence]
+    raw_record_hash = sha256_text(canonical_json(raw))
+    record_id = normalized_record_id(
+        capture_session_id=raw.capture_session_id,
+        raw_artifact_id=artifact_id,
+        raw_artifact_sha256=artifact_hash,
+        raw_record_sequence=raw.record_sequence,
+        raw_record_sha256=raw_record_hash,
+        item_index=item_index,
+    )
+    return NormalizedMarketRecord(
+        record_id=record_id,
+        capture_session_id=raw.capture_session_id,
+        source_channel_or_method=raw.channel_or_method,
+        instrument_id=instrument_id,
+        raw_artifact_id=artifact_id,
+        raw_artifact_sha256=artifact_hash,
+        raw_record_sequence=raw.record_sequence,
+        raw_record_sha256=raw_record_hash,
+        raw_payload_sha256=raw.raw_payload_sha256,
+        item_index=item_index,
+        event_time=raw.event_time,
+        published_time=raw.published_time,
+        exchange_time=exchange_time if exchange_time is not None else raw.exchange_time,
+        received_time=raw.received_time or raw.event_time,
+        ingested_time=raw.ingested_time or raw.event_time,
+        available_to_strategy_time=raw.available_to_strategy_time or raw.event_time,
+        payload=payload,
+    )
+
+
+def _instrument_messages(
+    session: VerifiedSession, raw: Any, payload: Any
+) -> list[NormalizedMarketRecord]:
+    if not isinstance(payload, dict) or not isinstance(payload.get("result"), list):
+        return []
+    selected_instruments = set(session.capture_manifest.instrument_ids)
+    records: list[NormalizedMarketRecord] = []
+    for item_index, item in enumerate(payload["result"]):
+        if (
+            isinstance(item, dict)
+            and _instrument_is_in_scope(item)
+            and item["instrument_name"] in selected_instruments
+        ):
+            normalized = _instrument_payload(item)
+            records.append(
+                _make_record(
+                    session,
+                    raw,
+                    normalized,
+                    item_index=item_index,
+                    instrument_id=normalized.instrument_id,
+                )
+            )
+    return records
+
+
+def _index_payload(data: Any) -> NormalizedIndexPrice | None:
+    if not isinstance(data, dict):
+        return None
+    name = data.get("index_name")
+    price = _decimal(data.get("index_price", data.get("price")))
+    if not isinstance(name, str) or name != "btc_usdc" or price is None:
+        return None
+    return NormalizedIndexPrice(record_type="index_price", index_name=name, price=price)
+
+
+def _greeks(data: dict[str, Any]) -> dict[str, Decimal | None]:
+    greeks = _dict(data.get("greeks")) or {}
+    return {name: _decimal(greeks.get(name)) for name in ("delta", "gamma", "theta", "vega", "rho")}
+
+
+def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMarketRecord, ...]:
+    result: list[NormalizedMarketRecord] = []
+    for raw in session.records:
+        if raw.record_type != "market_data":
+            lifecycle_payload = _strict_json(raw.raw_payload_text)
+            details = (
+                lifecycle_payload.get("details", {}) if isinstance(lifecycle_payload, dict) else {}
+            )
+            if isinstance(lifecycle_payload, dict) and "details" not in lifecycle_payload:
+                details = lifecycle_payload
+            result.append(
+                _make_record(
+                    session,
+                    raw,
+                    NormalizedCaptureEvent(
+                        record_type="capture_event",
+                        lifecycle_kind=raw.lifecycle_kind or "UNKNOWN",
+                        continuity_id=raw.continuity_id,
+                        connection_id=raw.connection_id,
+                        instrument_id=raw.instrument_id,
+                        gap_class=raw.gap_class,
+                        gap_first_missing_id=raw.gap_first_missing_id,
+                        gap_last_missing_id=raw.gap_last_missing_id,
+                        details_json=canonical_json(details),
+                    ),
+                    instrument_id=raw.instrument_id,
+                )
+            )
+            continue
+        payload = _strict_json(raw.raw_payload_text)
+        data = _data_from_message(payload)
+        if raw.channel_or_method == "public/get_instruments":
+            result.extend(_instrument_messages(session, raw, payload))
+            continue
+        if raw.channel_or_method == "public/get_index_price":
+            result_payload = _index_payload(data)
+            if result_payload is not None:
+                result.append(_make_record(session, raw, result_payload))
+            continue
+        if raw.channel_or_method.startswith("deribit_price_index."):
+            result_payload = _index_payload(data)
+            if result_payload is not None:
+                result.append(_make_record(session, raw, result_payload))
+            continue
+        if raw.channel_or_method.startswith("book."):
+            if raw.instrument_id is None or not raw.instrument_id.startswith("BTC_USDC-"):
+                continue
+            body = _dict(data)
+            if body is None:
+                continue
+            body_name = body.get("instrument_name")
+            if isinstance(body_name, str) and body_name != raw.instrument_id:
+                raise NormalizationError("book payload instrument does not match its channel")
+            book = NormalizedOptionBook(
+                record_type="option_book",
+                instrument_id=raw.instrument_id,
+                bids=_levels(body.get("bids", [])),
+                asks=_levels(body.get("asks", [])),
+                change_id=body.get("change_id")
+                if isinstance(body.get("change_id"), int)
+                and not isinstance(body.get("change_id"), bool)
+                else None,
+                prev_change_id=body.get("prev_change_id")
+                if isinstance(body.get("prev_change_id"), int)
+                and not isinstance(body.get("prev_change_id"), bool)
+                else None,
+            )
+            result.append(_make_record(session, raw, book, instrument_id=raw.instrument_id))
+            continue
+        if raw.channel_or_method.startswith("ticker."):
+            body = _dict(data)
+            if body is None:
+                continue
+            name = body.get("instrument_name") or raw.instrument_id
+            if not isinstance(name, str) or name != raw.instrument_id:
+                continue
+            if name == "BTC_USDC-PERPETUAL":
+                state = NormalizedFuturePerpState(
+                    record_type="future_perp_state",
+                    instrument_id=name,
+                    best_bid_price=_decimal(body.get("best_bid_price")),
+                    best_ask_price=_decimal(body.get("best_ask_price")),
+                    mark_price=_decimal(body.get("mark_price")),
+                    last_price=_decimal(body.get("last_price")),
+                    index_price=_decimal(body.get("index_price")),
+                    current_funding=_decimal(body.get("current_funding")),
+                    funding_8h=_decimal(body.get("funding_8h")),
+                    funding_interest=_decimal(body.get("interest_value")),
+                )
+                result.append(_make_record(session, raw, state, instrument_id=name))
+                continue
+            if not is_allowlisted_instrument_id(name) or name == "BTC_USDC-PERPETUAL":
+                continue
+            ticker_values = _greeks(body)
+            ticker = NormalizedOptionTicker(
+                record_type="option_ticker",
+                instrument_id=name,
+                best_bid_price=_decimal(body.get("best_bid_price")),
+                best_bid_amount=_decimal(body.get("best_bid_amount")),
+                best_ask_price=_decimal(body.get("best_ask_price")),
+                best_ask_amount=_decimal(body.get("best_ask_amount")),
+                mark_price=_decimal(body.get("mark_price")),
+                last_price=_decimal(body.get("last_price")),
+                index_price=_decimal(body.get("index_price")),
+                underlying_price=_decimal(body.get("underlying_price")),
+                bid_iv=_decimal(body.get("bid_iv")),
+                ask_iv=_decimal(body.get("ask_iv")),
+                mark_iv=_decimal(body.get("mark_iv")),
+                delta=ticker_values["delta"],
+                gamma=ticker_values["gamma"],
+                theta=ticker_values["theta"],
+                vega=ticker_values["vega"],
+                rho=ticker_values["rho"],
+            )
+            result.append(_make_record(session, raw, ticker, instrument_id=name))
+            continue
+        if raw.channel_or_method.startswith("perpetual."):
+            body = _dict(data)
+            if body is None or raw.instrument_id != "BTC_USDC-PERPETUAL":
+                continue
+            body_name = body.get("instrument_name")
+            if isinstance(body_name, str) and body_name != raw.instrument_id:
+                raise NormalizationError("perpetual payload instrument does not match its channel")
+            result.append(
+                _make_record(
+                    session,
+                    raw,
+                    NormalizedFunding(
+                        record_type="funding",
+                        instrument_id=raw.instrument_id,
+                        interest=_decimal(body.get("interest")),
+                        index_price=_decimal(body.get("index_price")),
+                    ),
+                    instrument_id=raw.instrument_id,
+                )
+            )
+            continue
+        if raw.channel_or_method.startswith("trades."):
+            trades = data if isinstance(data, list) else [data]
+            for item_index, trade_data in enumerate(trades):
+                trade = _dict(trade_data)
+                if trade is None:
+                    continue
+                name = trade.get("instrument_name")
+                if (
+                    not isinstance(name, str)
+                    or not is_allowlisted_instrument_id(name)
+                    or name == "BTC_USDC-PERPETUAL"
+                ):
+                    continue
+                if name != raw.instrument_id:
+                    raise NormalizationError("trade payload instrument does not match its channel")
+                price = _decimal(trade.get("price"))
+                amount = _decimal(trade.get("amount"))
+                if price is None or amount is None:
+                    raise NormalizationError("trade price and amount are required")
+                normalized_trade = NormalizedTrade(
+                    record_type="trade",
+                    instrument_id=name,
+                    trade_id=trade.get("trade_id")
+                    if isinstance(trade.get("trade_id"), str)
+                    else None,
+                    trade_sequence=trade.get("trade_seq")
+                    if isinstance(trade.get("trade_seq"), int)
+                    and not isinstance(trade.get("trade_seq"), bool)
+                    else None,
+                    direction=trade.get("direction")
+                    if isinstance(trade.get("direction"), str)
+                    else None,
+                    price=price,
+                    amount=amount,
+                    contracts=_decimal(trade.get("contracts")),
+                    index_price=_decimal(trade.get("index_price")),
+                    mark_price=_decimal(trade.get("mark_price")),
+                    implied_volatility=_decimal(trade.get("iv")),
+                    item_index=item_index,
+                )
+                result.append(
+                    _make_record(
+                        session,
+                        raw,
+                        normalized_trade,
+                        item_index=item_index,
+                        instrument_id=name,
+                        exchange_time=(
+                            utc_from_epoch_ms(trade["timestamp"])
+                            if isinstance(trade.get("timestamp"), int)
+                            and not isinstance(trade.get("timestamp"), bool)
+                            else None
+                        ),
+                    )
+                )
+            continue
+        if raw.channel_or_method == "platform_state":
+            body = _dict(data)
+            if body is not None:
+                details = {
+                    key: value
+                    for key, value in body.items()
+                    if isinstance(value, (str, int, bool)) or value is None
+                }
+                result.append(
+                    _make_record(
+                        session,
+                        raw,
+                        NormalizedVenueStatus(
+                            record_type="venue_status",
+                            status=body.get("state")
+                            if isinstance(body.get("state"), str)
+                            else None,
+                            locked=body.get("locked")
+                            if isinstance(body.get("locked"), bool)
+                            else None,
+                            details=details,
+                        ),
+                    )
+                )
+    return tuple(
+        sorted(
+            result,
+            key=lambda record: (record.raw_record_sequence, record.item_index, record.record_id),
+        )
+    )
+
+
+def normalized_bytes(records: tuple[NormalizedMarketRecord, ...]) -> bytes:
+    return b"".join((canonical_json(record) + "\n").encode("utf-8") for record in records)
+
+
+def _final_manifest(
+    directory: Path,
+    base: CaptureManifest,
+    records: tuple[NormalizedMarketRecord, ...],
+    normalized_sha256: str,
+) -> CaptureManifest:
+    raw_manifest_bytes = (directory / "capture-manifest.json").read_bytes()
+    counts: dict[str, int] = {}
+    for record in records:
+        kind = record.payload.record_type
+        counts[kind] = counts.get(kind, 0) + 1
+    values = base.model_dump(mode="python")
+    values.pop("manifest_sha256")
+    values["raw_artifacts"] = base.raw_artifacts
+    values.update(
+        normalized_record_count=len(records),
+        normalized_counts_by_type=dict(sorted(counts.items())),
+        normalized_artifact_id="normalized-records",
+        normalized_artifact_sha256=normalized_sha256,
+        raw_capture_manifest_sha256=hashlib.sha256(raw_manifest_bytes).hexdigest(),
+    )
+    draft = CaptureManifest.model_construct(**values, manifest_sha256="0" * 64)
+    digest = sha256_text(canonical_json(draft.model_dump(mode="json", exclude={"manifest_sha256"})))
+    return CaptureManifest(**values, manifest_sha256=digest)
+
+
+def normalize_session(directory: Path) -> tuple[NormalizedMarketRecord, ...]:
+    session = verify_raw_session(directory)
+    records = normalize_verified_session(session)
+    content = normalized_bytes(records)
+    if not records:
+        return records
+    normalized_path = session.directory / "normalized.jsonl"
+    if normalized_path.exists():
+        if normalized_path.read_bytes() != content:
+            raise CaptureIntegrityError("refusing to replace different normalized output")
+    else:
+        _atomic_create(normalized_path, content)
+    final_manifest = _final_manifest(
+        session.directory,
+        session.capture_manifest,
+        records,
+        hashlib.sha256(content).hexdigest(),
+    )
+    manifest_bytes = (canonical_json(final_manifest) + "\n").encode("utf-8")
+    final_manifest_path = session.directory / "session-manifest.json"
+    if final_manifest_path.exists():
+        if final_manifest_path.read_bytes() != manifest_bytes:
+            raise CaptureIntegrityError("refusing to replace a different session manifest")
+    else:
+        _atomic_create(final_manifest_path, manifest_bytes)
+    return records
+
+
+def verify_normalized_session(directory: Path) -> tuple[NormalizedMarketRecord, ...]:
+    session = verify_raw_session(directory)
+    manifest = load_session_manifest(directory)
+    if manifest.normalized_artifact_id is None:
+        raise CaptureIntegrityError("session has no finalized normalized artifact")
+    path = session.directory / "normalized.jsonl"
+    data = path.read_bytes()
+    if data and not data.endswith(b"\n"):
+        raise CaptureIntegrityError("normalized artifact is truncated")
+    records: list[NormalizedMarketRecord] = []
+    for line_no, line in enumerate(data.splitlines(), start=1):
+        try:
+            _read_json_line(line)
+            records.append(NormalizedMarketRecord.model_validate_json(line))
+        except (ValidationError, CaptureIntegrityError) as exc:
+            raise CaptureIntegrityError(
+                f"invalid normalized record at line {line_no}: {exc}"
+            ) from exc
+    if len(records) != manifest.normalized_record_count:
+        raise CaptureIntegrityError("normalized record count does not match session manifest")
+    if hashlib.sha256(data).hexdigest() != manifest.normalized_artifact_sha256:
+        raise CaptureIntegrityError("normalized artifact hash does not match session manifest")
+    counts: dict[str, int] = {}
+    for record in records:
+        counts[record.payload.record_type] = counts.get(record.payload.record_type, 0) + 1
+        raw = session.records[record.raw_record_sequence - 1]
+        if record.raw_record_sha256 != sha256_text(canonical_json(raw)):
+            raise CaptureIntegrityError("normalized record references the wrong raw record")
+        artifact = session.artifact_hash_by_sequence.get(record.raw_record_sequence)
+        if artifact != (record.raw_artifact_id, record.raw_artifact_sha256):
+            raise CaptureIntegrityError("normalized record references the wrong raw artifact")
+    if dict(sorted(counts.items())) != manifest.normalized_counts_by_type:
+        raise CaptureIntegrityError("normalized type counts do not match session manifest")
+    deterministic = normalized_bytes(normalize_verified_session(session))
+    if deterministic != data:
+        raise CaptureIntegrityError("normalization replay is not deterministic")
+    return tuple(records)
+
+
+def _read_json_line(line: bytes) -> Any:
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise CaptureIntegrityError(f"duplicate normalized JSON key: {key}")
+            result[key] = value
+        return result
+
+    try:
+        return json.loads(line.decode("utf-8"), object_pairs_hook=unique)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise CaptureIntegrityError(f"normalized output is not valid JSON: {exc}") from exc
+
+
+def replay_session(directory: Path) -> tuple[NormalizedMarketRecord, ...]:
+    session = verify_raw_session(directory)
+    replayed = normalize_verified_session(session)
+    if (session.directory / "normalized.jsonl").exists():
+        stored = verify_normalized_session(directory)
+        if normalized_bytes(stored) != normalized_bytes(replayed):
+            raise CaptureIntegrityError("stored normalized data differs from deterministic replay")
+    return replayed
+
+
+def materialize_dataset_identity(
+    directory: Path,
+    dataset_spec: DatasetSpec,
+    *,
+    created_at_utc: datetime,
+) -> MaterializedDataset:
+    manifest = load_session_manifest(directory)
+    if manifest.normalized_artifact_id is None or manifest.normalized_artifact_sha256 is None:
+        raise CaptureIntegrityError("dataset identity requires a finalized normalized session")
+    if manifest.time_bounds is None:
+        raise CaptureIntegrityError("dataset identity requires observed market-data time bounds")
+    if canonical_venue_id(dataset_spec.venue).value != "DERIBIT":
+        raise NormalizationError("dataset spec venue does not match capture session")
+    if canonical_product_family_id(dataset_spec.product_scope).value != "BTC_LINEAR_USDC_OPTIONS":
+        raise NormalizationError("dataset spec product scope does not match capture session")
+    start, end = manifest.time_bounds
+    dataset_range = TimeRange(start_utc=start, end_utc=end)
+    if start < dataset_spec.time_range.start_utc or end > dataset_spec.time_range.end_utc:
+        raise NormalizationError("observed capture time bounds exceed dataset spec bounds")
+    ids = [artifact.artifact_id for artifact in manifest.raw_artifacts]
+    hashes = [artifact.sha256 for artifact in manifest.raw_artifacts]
+    ids.extend((manifest.normalized_artifact_id, f"session-manifest:{manifest.capture_session_id}"))
+    hashes.extend((manifest.normalized_artifact_sha256, manifest.manifest_sha256))
+    return make_materialized_dataset(
+        dataset_spec_id=dataset_spec.dataset_spec_id,
+        schema_version=NORMALIZED_SCHEMA_VERSION,
+        source_artifact_ids=tuple(ids),
+        artifact_hashes=tuple(hashes),
+        time_range=dataset_range,
+        partition_ids=tuple(artifact.artifact_id for artifact in manifest.raw_artifacts),
+        normalization_version=NORMALIZER_VERSION,
+        transformation_version=manifest.manifest_schema_version,
+        created_at_utc=require_utc(created_at_utc, "created_at_utc"),
+    )

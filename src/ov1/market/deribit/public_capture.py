@@ -1,0 +1,747 @@
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+import websockets
+
+from ov1.market.data import (
+    PUBLIC_DERIBIT_METHOD_ALLOWLIST,
+    canonical_json,
+    is_allowlisted_instrument_id,
+    is_allowlisted_public_channel,
+    sha256_text,
+    utc_from_epoch_ms,
+    validate_capture_request_params,
+)
+from ov1.market.deribit.public_http import require_public_read_method
+from ov1.market.normalize import NormalizationError, normalize_session
+from ov1.market.storage import CaptureSessionWriter, load_session_manifest
+
+PRODUCTION_HTTP_URL = "https://www.deribit.com/api/v2"
+PRODUCTION_WS_URL = "wss://www.deribit.com/ws/api/v2"
+MAX_CAPTURE_SECONDS = 120
+PREFERRED_CAPTURE_SECONDS = 30
+MAX_OPTION_INSTRUMENTS = 2
+OPTION_DEPTH = 10
+MAX_HTTP_RESPONSE_BYTES = 16 * 1024 * 1024
+PUBLIC_CAPTURE_METHODS = PUBLIC_DERIBIT_METHOD_ALLOWLIST
+
+
+class PublicIntegrationBlocked(RuntimeError):
+    pass
+
+
+class CaptureDeadlineReached(TimeoutError):
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class CaptureOutcome:
+    status: str
+    session_directory: Path
+    session_id: str
+    manifest_sha256: str | None
+    normalized_record_count: int
+    error: str | None
+    elapsed_seconds: float
+
+
+def require_capture_method(method: str) -> None:
+    if method not in PUBLIC_CAPTURE_METHODS:
+        raise ValueError(f"collector method rejected before network execution: {method}")
+    if method != "public/subscribe":
+        require_public_read_method(method)
+
+
+def build_public_ws_request(
+    method: str,
+    params: dict[str, Any],
+    *,
+    allowed_channels: tuple[str, ...],
+    request_id: int,
+) -> str:
+    require_capture_method(method)
+    validate_capture_request_params(method, params, allowed_channels)
+    return canonical_json({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params})
+
+
+def build_public_channels(
+    option_ids: tuple[str, ...], *, include_perpetual: bool
+) -> tuple[str, ...]:
+    if not 1 <= len(option_ids) <= MAX_OPTION_INSTRUMENTS:
+        raise ValueError("collector accepts one or two BTC Linear USDC option instruments")
+    if len(set(option_ids)) != len(option_ids):
+        raise ValueError("option instrument IDs must be unique")
+    if any(
+        not is_allowlisted_instrument_id(item) or item == "BTC_USDC-PERPETUAL"
+        for item in option_ids
+    ):
+        raise ValueError("collector option universe must contain only BTC Linear USDC options")
+    channels = ["deribit_price_index.btc_usdc", "platform_state"]
+    for instrument_id in option_ids:
+        channels.extend(
+            (
+                f"book.{instrument_id}.none.{OPTION_DEPTH}.100ms",
+                f"ticker.{instrument_id}.100ms",
+                f"trades.{instrument_id}.100ms",
+            )
+        )
+    if include_perpetual:
+        perpetual = "BTC_USDC-PERPETUAL"
+        channels.extend((f"ticker.{perpetual}.100ms", f"perpetual.{perpetual}.100ms"))
+    return tuple(sorted(channels))
+
+
+def validate_public_channels(
+    channels: tuple[str, ...], option_ids: tuple[str, ...], *, include_perpetual: bool
+) -> None:
+    expected = build_public_channels(option_ids, include_perpetual=include_perpetual)
+    if channels != expected:
+        raise ValueError("requested channel set does not match the bounded BTC public feed")
+    if not all(is_allowlisted_public_channel(channel) for channel in channels):
+        raise ValueError("subscription channels are outside the public channel allowlist")
+
+
+def _session_id() -> str:
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    return f"{stamp}-{uuid.uuid4().hex[:10]}"
+
+
+def _commit_id() -> str:
+    import subprocess
+
+    result = subprocess.run(
+        ["git", "rev-parse", "--verify", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    value = result.stdout.strip()
+    if not value or any(char not in "0123456789abcdef" for char in value.lower()):
+        raise RuntimeError("cannot identify the capture software commit")
+    return value
+
+
+def _config_hash(duration_seconds: int) -> str:
+    config = {
+        "venue": "DERIBIT",
+        "product_scope": "BTC_LINEAR_USDC_OPTIONS",
+        "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY",
+        "http_url": PRODUCTION_HTTP_URL,
+        "websocket_url": PRODUCTION_WS_URL,
+        "duration_seconds": duration_seconds,
+        "max_duration_seconds": MAX_CAPTURE_SECONDS,
+        "option_universe_cap": MAX_OPTION_INSTRUMENTS,
+        "book_depth": OPTION_DEPTH,
+        "interval": "100ms",
+        "methods": sorted(PUBLIC_CAPTURE_METHODS),
+        "raw_interval_allowed": False,
+        "private_api_allowed": False,
+        "live_trading_enabled": False,
+        "owner_live_authorized": False,
+    }
+    return sha256_text(canonical_json(config))
+
+
+def _http_call(
+    writer: CaptureSessionWriter,
+    *,
+    method: str,
+    params: dict[str, Any],
+    timeout: float,
+    continuity_id: str,
+) -> tuple[str, Any]:
+    require_capture_method(method)
+    if method in {"public/subscribe", "public/test"}:
+        raise ValueError(f"{method} is not callable through the HTTP capture path")
+    request_text = canonical_json(
+        {"jsonrpc": "2.0", "id": writer.next_sequence, "method": method, "params": params}
+    )
+    writer.append_outbound_request(
+        method=method,
+        raw_request_text=request_text,
+        transport="https",
+        continuity_id=continuity_id,
+        connection_id="https-public",
+    )
+    request = Request(
+        PRODUCTION_HTTP_URL,
+        data=request_text.encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed public Deribit URL
+            body = response.read(MAX_HTTP_RESPONSE_BYTES + 1)
+    except HTTPError as exc:
+        body = exc.read(MAX_HTTP_RESPONSE_BYTES + 1)
+        if len(body) <= MAX_HTTP_RESPONSE_BYTES:
+            try:
+                raw_text = body.decode("utf-8", errors="strict")
+            except UnicodeError:
+                writer.append_lifecycle(
+                    "HTTP_ERROR_BODY_NOT_UTF8",
+                    details={
+                        "method": method,
+                        "status": exc.code,
+                        "body_bytes": len(body),
+                        "body_sha256": hashlib.sha256(body).hexdigest(),
+                    },
+                    continuity_id=continuity_id,
+                    connection_id="https-public",
+                )
+            else:
+                writer.append_market_message(
+                    raw_payload_text=raw_text,
+                    channel_or_method=method,
+                    transport="https",
+                    received_time=datetime.now(UTC),
+                    continuity_id=continuity_id,
+                    connection_id="https-public",
+                )
+        raise PublicIntegrationBlocked(f"Deribit public HTTP returned status {exc.code}") from exc
+    except (URLError, TimeoutError, OSError) as exc:
+        raise PublicIntegrationBlocked(
+            f"Deribit public HTTP unavailable: {type(exc).__name__}: {exc}"
+        ) from exc
+    if len(body) > MAX_HTTP_RESPONSE_BYTES:
+        writer.append_lifecycle(
+            "HTTP_RESPONSE_LIMIT_EXCEEDED",
+            details={"method": method, "response_limit_bytes": MAX_HTTP_RESPONSE_BYTES},
+            continuity_id=continuity_id,
+            connection_id="https-public",
+        )
+        raise PublicIntegrationBlocked(
+            "Deribit public HTTP response exceeded the 16 MiB response bound"
+        )
+    try:
+        raw_text = body.decode("utf-8", errors="strict")
+    except UnicodeError as exc:
+        writer.append_lifecycle(
+            "HTTP_RESPONSE_NOT_UTF8",
+            details={
+                "method": method,
+                "response_bytes": len(body),
+                "response_sha256": hashlib.sha256(body).hexdigest(),
+            },
+            continuity_id=continuity_id,
+            connection_id="https-public",
+        )
+        raise PublicIntegrationBlocked("Deribit public HTTP returned non-UTF-8 bytes") from exc
+    writer.append_market_message(
+        raw_payload_text=raw_text,
+        channel_or_method=method,
+        transport="https",
+        received_time=datetime.now(UTC),
+        continuity_id=continuity_id,
+        connection_id="https-public",
+    )
+    try:
+        parsed = json.loads(raw_text, parse_float=Decimal, parse_int=int)
+    except json.JSONDecodeError as exc:
+        raise PublicIntegrationBlocked("Deribit public HTTP returned invalid JSON") from exc
+    if isinstance(parsed, dict) and parsed.get("error"):
+        raise PublicIntegrationBlocked(f"Deribit public method rejected: {method}")
+    return raw_text, parsed
+
+
+def _select_option_ids(instruments: Any, index_result: Any, *, now: datetime) -> tuple[str, ...]:
+    if not isinstance(instruments, list) or not isinstance(index_result, dict):
+        raise PublicIntegrationBlocked("instrument/index discovery response shape is unavailable")
+    spot_value = index_result.get("index_price")
+    try:
+        spot = Decimal(str(spot_value))
+    except (InvalidOperation, TypeError) as exc:
+        raise PublicIntegrationBlocked("BTC USDC index observation is missing or invalid") from exc
+    if not spot.is_finite() or spot <= 0:
+        raise PublicIntegrationBlocked("BTC USDC index observation is nonpositive or nonfinite")
+    latest = now + timedelta(days=7)
+    candidates: list[tuple[datetime, Decimal, str, str]] = []
+    for item in instruments:
+        if not isinstance(item, dict):
+            continue
+        if (
+            item.get("kind") != "option"
+            or item.get("base_currency") != "BTC"
+            or item.get("quote_currency") != "USDC"
+            or item.get("settlement_currency") != "USDC"
+            or item.get("is_active") is not True
+            or not isinstance(item.get("instrument_name"), str)
+            or not is_allowlisted_instrument_id(item["instrument_name"])
+            or item["instrument_name"] == "BTC_USDC-PERPETUAL"
+            or item.get("option_type") not in {"call", "put"}
+            or isinstance(item.get("expiration_timestamp"), bool)
+            or not isinstance(item.get("expiration_timestamp"), int)
+        ):
+            continue
+        try:
+            expiry = utc_from_epoch_ms(item["expiration_timestamp"])
+        except (ValueError, OverflowError, OSError):
+            continue
+        if expiry <= now or expiry > latest:
+            continue
+        try:
+            strike = Decimal(str(item["strike"]))
+        except (KeyError, InvalidOperation):
+            continue
+        if not strike.is_finite() or strike <= 0:
+            continue
+        candidates.append(
+            (expiry, abs(strike - spot), item["option_type"], item["instrument_name"])
+        )
+    if not candidates:
+        raise PublicIntegrationBlocked(
+            "no BTC Linear USDC options were listed within the seven-day scope"
+        )
+    nearest_expiry = min(candidate[0] for candidate in candidates)
+    nearest_expiry_candidates = [item for item in candidates if item[0] == nearest_expiry]
+    selected: list[str] = []
+    for side in ("call", "put"):
+        side_candidates = [item for item in nearest_expiry_candidates if item[2] == side]
+        if side_candidates:
+            selected.append(min(side_candidates, key=lambda item: (item[1], item[3]))[3])
+    if not selected:
+        selected.append(min(nearest_expiry_candidates, key=lambda item: (item[1], item[3]))[3])
+    return tuple(selected[:MAX_OPTION_INSTRUMENTS])
+
+
+def _instrument_result(value: Any) -> Any:
+    return value.get("result") if isinstance(value, dict) else None
+
+
+def _channel_instrument(channel: str) -> str | None:
+    parts = channel.split(".")
+    if len(parts) >= 3 and parts[0] in {"book", "ticker", "trades", "perpetual"}:
+        return parts[1]
+    return None
+
+
+async def _receive_public_stream(
+    writer: CaptureSessionWriter,
+    *,
+    channels: tuple[str, ...],
+    option_ids: tuple[str, ...],
+    include_perpetual: bool,
+    deadline: float,
+) -> tuple[bool, bool, str | None]:
+    validate_public_channels(channels, option_ids, include_perpetual=include_perpetual)
+    allowed_channels = channels
+    subscription_confirmed = False
+    received_subscription_data = False
+    last_error: str | None = None
+    ever_connected = False
+    pending_gap_sequence: int | None = None
+    pending_gap_connection_id: str | None = None
+    for attempt in range(2):
+        if time.monotonic() >= deadline:
+            break
+        connection_id = f"ws-{attempt:03d}-{uuid.uuid4().hex[:8]}"
+        continuity_id = f"continuity-{attempt:03d}"
+        connected = False
+        if attempt > 0:
+            writer.append_lifecycle(
+                "RECONNECTING" if ever_connected else "CONNECT_RETRYING",
+                details={"attempt": attempt, "new_continuity_boundary": True},
+                continuity_id=continuity_id,
+                connection_id=connection_id,
+            )
+        writer.append_lifecycle(
+            "CONNECTING",
+            details={"endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY", "attempt": attempt},
+            continuity_id=continuity_id,
+            connection_id=connection_id,
+        )
+        try:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            async with websockets.connect(
+                PRODUCTION_WS_URL,
+                open_timeout=min(8.0, remaining),
+                close_timeout=2,
+                ping_interval=20,
+                ping_timeout=10,
+                max_size=MAX_HTTP_RESPONSE_BYTES,
+                max_queue=32,
+            ) as websocket:
+                connected = True
+                writer.append_lifecycle(
+                    "CONNECTED",
+                    details={"endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                )
+                if ever_connected:
+                    writer.append_lifecycle(
+                        "RECONNECTED",
+                        details={"attempt": attempt, "new_continuity_boundary": True},
+                        continuity_id=continuity_id,
+                        connection_id=connection_id,
+                    )
+                if pending_gap_sequence is not None:
+                    writer.append_lifecycle(
+                        "GAP_CLOSED",
+                        details={
+                            "gap_record_sequence": pending_gap_sequence,
+                            "gap_connection_id": pending_gap_connection_id,
+                            "resumed_connection_id": connection_id,
+                        },
+                        continuity_id=continuity_id,
+                        connection_id=connection_id,
+                    )
+                    pending_gap_sequence = None
+                    pending_gap_connection_id = None
+                ever_connected = True
+                request_text = build_public_ws_request(
+                    "public/subscribe",
+                    {"channels": list(channels)},
+                    allowed_channels=allowed_channels,
+                    request_id=1,
+                )
+                writer.append_outbound_request(
+                    method="public/subscribe",
+                    raw_request_text=request_text,
+                    transport="websocket",
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                )
+                writer.append_lifecycle(
+                    "SUBSCRIPTION_REQUESTED",
+                    details={"channels": list(channels)},
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                )
+                await websocket.send(request_text)
+                while time.monotonic() < deadline:
+                    remaining = deadline - time.monotonic()
+                    try:
+                        raw_text = await asyncio.wait_for(
+                            websocket.recv(), timeout=max(0.05, remaining)
+                        )
+                    except TimeoutError:
+                        break
+                    if not isinstance(raw_text, str):
+                        raise PublicIntegrationBlocked(
+                            "unexpected non-text Deribit WebSocket frame"
+                        )
+                    received_at = datetime.now(UTC)
+                    try:
+                        message = json.loads(raw_text, parse_float=Decimal, parse_int=int)
+                    except json.JSONDecodeError as exc:
+                        raise PublicIntegrationBlocked(
+                            "Deribit WebSocket frame is not valid JSON"
+                        ) from exc
+                    method = message.get("method") if isinstance(message, dict) else None
+                    if method == "subscription":
+                        params = message.get("params", {})
+                        channel = params.get("channel") if isinstance(params, dict) else None
+                        data = params.get("data") if isinstance(params, dict) else None
+                        if not isinstance(channel, str) or channel not in allowed_channels:
+                            raise PublicIntegrationBlocked(
+                                "venue sent an unrequested public channel"
+                            )
+                        instrument_id = None
+                        if isinstance(data, dict) and isinstance(data.get("instrument_name"), str):
+                            instrument_id = data["instrument_name"]
+                        channel_instrument_id = _channel_instrument(channel)
+                        if channel_instrument_id is not None:
+                            if instrument_id is not None and instrument_id != channel_instrument_id:
+                                raise PublicIntegrationBlocked(
+                                    "subscription payload instrument does not match its channel"
+                                )
+                            instrument_id = channel_instrument_id
+                        elif instrument_id is not None:
+                            raise PublicIntegrationBlocked(
+                                "instrument-bearing payload arrived on a non-instrument channel"
+                            )
+                        writer.append_market_message(
+                            raw_payload_text=raw_text,
+                            channel_or_method=channel,
+                            transport="websocket",
+                            received_time=received_at,
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                            instrument_id=instrument_id,
+                        )
+                        received_subscription_data = True
+                    elif isinstance(message, dict) and message.get("id") == 1:
+                        writer.append_market_message(
+                            raw_payload_text=raw_text,
+                            channel_or_method="public/subscribe",
+                            transport="websocket",
+                            received_time=received_at,
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                        )
+                        if message.get("error"):
+                            raise PublicIntegrationBlocked(
+                                "public/subscribe was rejected by Deribit"
+                            )
+                        result = message.get("result")
+                        if not isinstance(result, list) or set(result) != set(channels):
+                            raise PublicIntegrationBlocked(
+                                "subscription confirmation did not match requested channels"
+                            )
+                        subscription_confirmed = True
+                        writer.append_lifecycle(
+                            "SUBSCRIPTION_CONFIRMED",
+                            details={"channels": list(channels)},
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                        )
+                    elif isinstance(message, dict) and method in {"heartbeat", "test_request"}:
+                        writer.append_lifecycle(
+                            "HEARTBEAT",
+                            details={"method": method, "params": message.get("params", {})},
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                        )
+                        writer.append_market_message(
+                            raw_payload_text=raw_text,
+                            channel_or_method=f"heartbeat.{method}",
+                            transport="websocket",
+                            received_time=received_at,
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                        )
+                        heartbeat_params = message.get("params", {})
+                        asks_for_test = method == "test_request" or (
+                            method == "heartbeat"
+                            and isinstance(heartbeat_params, dict)
+                            and heartbeat_params.get("type") == "test_request"
+                        )
+                        if asks_for_test:
+                            heartbeat_request = build_public_ws_request(
+                                "public/test", {}, allowed_channels=allowed_channels, request_id=2
+                            )
+                            writer.append_outbound_request(
+                                method="public/test",
+                                raw_request_text=heartbeat_request,
+                                transport="websocket",
+                                continuity_id=continuity_id,
+                                connection_id=connection_id,
+                            )
+                            await websocket.send(heartbeat_request)
+                    elif isinstance(message, dict) and message.get("id") == 2:
+                        writer.append_market_message(
+                            raw_payload_text=raw_text,
+                            channel_or_method="public/test",
+                            transport="websocket",
+                            received_time=received_at,
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                        )
+                        if message.get("error"):
+                            raise PublicIntegrationBlocked(
+                                "Deribit public heartbeat test request failed"
+                            )
+                    else:
+                        raise PublicIntegrationBlocked(
+                            "unrecognized Deribit public WebSocket response"
+                        )
+                if time.monotonic() >= deadline:
+                    return subscription_confirmed, received_subscription_data, None
+                return subscription_confirmed, received_subscription_data, None
+        except (
+            OSError,
+            TimeoutError,
+            websockets.exceptions.WebSocketException,
+            PublicIntegrationBlocked,
+        ) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            writer.append_lifecycle(
+                "DISCONNECTED" if connected else "CONNECTION_FAILED",
+                details={"reason": last_error, "attempt": attempt},
+                continuity_id=continuity_id,
+                connection_id=connection_id,
+            )
+            gap_record = writer.append_lifecycle(
+                "GAP_DETECTED",
+                details={
+                    "affected_channels": list(channels),
+                    "reason": "WEBSOCKET_DISCONNECT_OR_FAILED_CONNECT",
+                    "connection_id": connection_id,
+                },
+                continuity_id=continuity_id,
+                connection_id=connection_id,
+                gap_class="GAP_UNKNOWN",
+            )
+            pending_gap_sequence = gap_record.record_sequence
+            pending_gap_connection_id = connection_id
+            if attempt == 1 or time.monotonic() >= deadline:
+                break
+    return subscription_confirmed, received_subscription_data, last_error
+
+
+async def capture_public_session(
+    *,
+    output_root: Path,
+    duration_seconds: int,
+) -> CaptureOutcome:
+    if isinstance(duration_seconds, bool) or not isinstance(duration_seconds, int):
+        raise ValueError("duration_seconds must be an integer")
+    if not 1 <= duration_seconds <= MAX_CAPTURE_SECONDS:
+        raise ValueError(f"duration_seconds must be between 1 and {MAX_CAPTURE_SECONDS}")
+    start_monotonic = time.monotonic()
+    deadline = start_monotonic + duration_seconds
+    session_id = _session_id()
+    continuity_id = "continuity-000"
+    source_methods = (
+        "public/get_instruments",
+        "public/get_index_price",
+        "public/get_instrument",
+        "public/subscribe",
+        "public/test",
+    )
+    writer = CaptureSessionWriter(
+        output_root,
+        session_id=session_id,
+        capture_config_hash=_config_hash(duration_seconds),
+        capture_software_commit=_commit_id(),
+        source_methods=source_methods,
+    )
+    result_status = "PASS"
+    error_text: str | None = None
+    try:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise CaptureDeadlineReached("capture deadline elapsed before public discovery")
+        _, index_response = _http_call(
+            writer,
+            method="public/get_index_price",
+            params={"index_name": "btc_usdc"},
+            timeout=min(8.0, remaining),
+            continuity_id=continuity_id,
+        )
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise CaptureDeadlineReached("capture deadline elapsed during public discovery")
+        _, options_response = _http_call(
+            writer,
+            method="public/get_instruments",
+            params={"currency": "USDC", "kind": "option", "expired": False},
+            timeout=min(8.0, remaining),
+            continuity_id=continuity_id,
+        )
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise CaptureDeadlineReached("capture deadline elapsed during public discovery")
+        selected_options = _select_option_ids(
+            _instrument_result(options_response),
+            _instrument_result(index_response),
+            now=datetime.now(UTC),
+        )
+        perpetual_available = False
+        try:
+            perpetual_timeout = min(5.0, deadline - time.monotonic())
+            if perpetual_timeout <= 0:
+                raise CaptureDeadlineReached("capture deadline elapsed before perpetual discovery")
+            _, perpetual_response = _http_call(
+                writer,
+                method="public/get_instrument",
+                params={"instrument_name": "BTC_USDC-PERPETUAL"},
+                timeout=perpetual_timeout,
+                continuity_id=continuity_id,
+            )
+            perpetual = _instrument_result(perpetual_response)
+            perpetual_available = (
+                isinstance(perpetual, dict)
+                and perpetual.get("instrument_name") == "BTC_USDC-PERPETUAL"
+                and perpetual.get("base_currency") == "BTC"
+                and perpetual.get("quote_currency") == "USDC"
+                and perpetual.get("settlement_currency") == "USDC"
+            )
+        except PublicIntegrationBlocked as exc:
+            writer.append_lifecycle(
+                "PERPETUAL_DISCOVERY_UNAVAILABLE",
+                details={"reason": str(exc)},
+                continuity_id=continuity_id,
+            )
+        channels = build_public_channels(selected_options, include_perpetual=perpetual_available)
+        validate_public_channels(channels, selected_options, include_perpetual=perpetual_available)
+        writer.set_instrument_ids(
+            selected_options + (("BTC_USDC-PERPETUAL",) if perpetual_available else ())
+        )
+        writer.set_source_channels(channels)
+        confirmed, got_data, ws_error = await _receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=selected_options,
+            include_perpetual=perpetual_available,
+            deadline=deadline,
+        )
+        if not confirmed or not got_data:
+            result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
+            error_text = (
+                ws_error or "no subscription confirmation or market-data notification was observed"
+            )
+            writer.append_lifecycle(
+                "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL",
+                details={"reason": error_text, "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
+                continuity_id="continuity-000",
+            )
+    except (PublicIntegrationBlocked, CaptureDeadlineReached, OSError, TimeoutError) as exc:
+        result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
+        error_text = f"{type(exc).__name__}: {exc}"
+        writer.append_lifecycle(
+            "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL",
+            details={"reason": error_text, "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
+            continuity_id=continuity_id,
+        )
+    except Exception as exc:
+        writer.append_lifecycle(
+            "CAPTURE_ERROR",
+            details={"exception_type": type(exc).__name__, "reason": str(exc)},
+            continuity_id=continuity_id,
+        )
+        raise
+    ended_at = writer.stop(continuity_id=continuity_id)
+    writer.seal(ended_at_utc=ended_at)
+    try:
+        normalized = normalize_session(writer.directory)
+    except NormalizationError as exc:
+        normalized = ()
+        result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
+        error_text = f"public response could not be normalized: {exc}"
+    if result_status == "PASS" and (
+        not normalized
+        or not any(item.payload.record_type == "option_book" for item in normalized)
+        or not any(item.payload.record_type == "option_ticker" for item in normalized)
+        or not any(item.payload.record_type == "index_price" for item in normalized)
+        or (
+            perpetual_available
+            and not any(
+                item.payload.record_type in {"future_perp_state", "funding"} for item in normalized
+            )
+        )
+    ):
+        result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
+        error_text = "capture missed one or more required bounded public-data classes"
+    elapsed = time.monotonic() - start_monotonic
+    return CaptureOutcome(
+        status=result_status,
+        session_directory=writer.directory,
+        session_id=session_id,
+        manifest_sha256=load_session_manifest(writer.directory).manifest_sha256,
+        normalized_record_count=len(normalized),
+        error=error_text,
+        elapsed_seconds=elapsed,
+    )
+
+
+def capture_public_session_sync(*, output_root: Path, duration_seconds: int) -> CaptureOutcome:
+    return asyncio.run(
+        capture_public_session(output_root=output_root, duration_seconds=duration_seconds)
+    )

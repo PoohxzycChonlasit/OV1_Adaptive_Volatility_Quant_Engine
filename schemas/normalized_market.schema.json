@@ -1,0 +1,1417 @@
+{
+  "$defs": {
+    "BookLevel": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Amount"
+        },
+        "amount_unit": {
+          "const": "BTC",
+          "default": "BTC",
+          "title": "Amount Unit",
+          "type": "string"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Price"
+        },
+        "price_unit": {
+          "const": "USDC_PER_BTC",
+          "default": "USDC_PER_BTC",
+          "title": "Price Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "price",
+        "amount"
+      ],
+      "title": "BookLevel",
+      "type": "object"
+    },
+    "NormalizedCaptureEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "connection_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Connection Id"
+        },
+        "continuity_id": {
+          "title": "Continuity Id",
+          "type": "string"
+        },
+        "details_json": {
+          "title": "Details Json",
+          "type": "string"
+        },
+        "gap_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "GAP_EXACT",
+                "GAP_UNKNOWN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gap Class"
+        },
+        "gap_first_missing_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gap First Missing Id"
+        },
+        "gap_last_missing_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gap Last Missing Id"
+        },
+        "instrument_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instrument Id"
+        },
+        "lifecycle_kind": {
+          "title": "Lifecycle Kind",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "capture_event",
+          "title": "Record Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_type",
+        "lifecycle_kind",
+        "continuity_id",
+        "details_json"
+      ],
+      "title": "NormalizedCaptureEvent",
+      "type": "object"
+    },
+    "NormalizedFunding": {
+      "additionalProperties": false,
+      "properties": {
+        "funding_value_unit": {
+          "const": "VENUE_REPORTED",
+          "default": "VENUE_REPORTED",
+          "title": "Funding Value Unit",
+          "type": "string"
+        },
+        "index_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Index Price"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "interest": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interest"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate"
+        },
+        "record_type": {
+          "const": "funding",
+          "title": "Record Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_type",
+        "instrument_id"
+      ],
+      "title": "NormalizedFunding",
+      "type": "object"
+    },
+    "NormalizedFuturePerpState": {
+      "additionalProperties": false,
+      "properties": {
+        "best_ask_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Ask Price"
+        },
+        "best_bid_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Bid Price"
+        },
+        "current_funding": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Funding"
+        },
+        "funding_8h": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Funding 8H"
+        },
+        "funding_interest": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Funding Interest"
+        },
+        "funding_value_unit": {
+          "const": "VENUE_REPORTED",
+          "default": "VENUE_REPORTED",
+          "title": "Funding Value Unit",
+          "type": "string"
+        },
+        "index_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Index Price"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "last_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Price"
+        },
+        "mark_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mark Price"
+        },
+        "price_unit": {
+          "const": "USDC_PER_BTC",
+          "default": "USDC_PER_BTC",
+          "title": "Price Unit",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "future_perp_state",
+          "title": "Record Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_type",
+        "instrument_id"
+      ],
+      "title": "NormalizedFuturePerpState",
+      "type": "object"
+    },
+    "NormalizedIndexPrice": {
+      "additionalProperties": false,
+      "properties": {
+        "index_name": {
+          "title": "Index Name",
+          "type": "string"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Price"
+        },
+        "price_unit": {
+          "const": "USDC_PER_BTC",
+          "default": "USDC_PER_BTC",
+          "title": "Price Unit",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "index_price",
+          "title": "Record Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_type",
+        "index_name",
+        "price"
+      ],
+      "title": "NormalizedIndexPrice",
+      "type": "object"
+    },
+    "NormalizedInstrument": {
+      "additionalProperties": false,
+      "properties": {
+        "base_currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Currency"
+        },
+        "contract_size": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Size"
+        },
+        "contract_size_unit": {
+          "const": "BTC_PER_CONTRACT",
+          "default": "BTC_PER_CONTRACT",
+          "title": "Contract Size Unit",
+          "type": "string"
+        },
+        "creation_time_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Creation Time Utc"
+        },
+        "expiration_time_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expiration Time Utc"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "min_trade_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Trade Amount"
+        },
+        "min_trade_amount_unit": {
+          "const": "BTC",
+          "default": "BTC",
+          "title": "Min Trade Amount Unit",
+          "type": "string"
+        },
+        "option_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Option Type"
+        },
+        "product_kind": {
+          "title": "Product Kind",
+          "type": "string"
+        },
+        "quote_currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote Currency"
+        },
+        "record_type": {
+          "const": "instrument",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "settlement_currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Settlement Currency"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        },
+        "strike": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strike"
+        },
+        "strike_unit": {
+          "const": "USDC_PER_BTC",
+          "default": "USDC_PER_BTC",
+          "title": "Strike Unit",
+          "type": "string"
+        },
+        "tick_size": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tick Size"
+        },
+        "tick_size_unit": {
+          "const": "USDC_PER_BTC",
+          "default": "USDC_PER_BTC",
+          "title": "Tick Size Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_type",
+        "instrument_id",
+        "product_kind"
+      ],
+      "title": "NormalizedInstrument",
+      "type": "object"
+    },
+    "NormalizedOptionBook": {
+      "additionalProperties": false,
+      "properties": {
+        "asks": {
+          "items": {
+            "$ref": "#/$defs/BookLevel"
+          },
+          "title": "Asks",
+          "type": "array"
+        },
+        "bids": {
+          "items": {
+            "$ref": "#/$defs/BookLevel"
+          },
+          "title": "Bids",
+          "type": "array"
+        },
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "prev_change_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prev Change Id"
+        },
+        "record_type": {
+          "const": "option_book",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "update_semantics": {
+          "const": "VENUE_REPORTED_LEVELS",
+          "default": "VENUE_REPORTED_LEVELS",
+          "title": "Update Semantics",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_type",
+        "instrument_id",
+        "bids",
+        "asks"
+      ],
+      "title": "NormalizedOptionBook",
+      "type": "object"
+    },
+    "NormalizedOptionTicker": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_unit": {
+          "const": "BTC",
+          "default": "BTC",
+          "title": "Amount Unit",
+          "type": "string"
+        },
+        "ask_iv": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ask Iv"
+        },
+        "best_ask_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Ask Amount"
+        },
+        "best_ask_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Ask Price"
+        },
+        "best_bid_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Bid Amount"
+        },
+        "best_bid_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Bid Price"
+        },
+        "bid_iv": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bid Iv"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delta"
+        },
+        "gamma": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gamma"
+        },
+        "implied_volatility_unit": {
+          "const": "VENUE_REPORTED",
+          "default": "VENUE_REPORTED",
+          "title": "Implied Volatility Unit",
+          "type": "string"
+        },
+        "index_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Index Price"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "last_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Price"
+        },
+        "mark_iv": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mark Iv"
+        },
+        "mark_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mark Price"
+        },
+        "price_unit": {
+          "const": "USDC_PER_BTC",
+          "default": "USDC_PER_BTC",
+          "title": "Price Unit",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "option_ticker",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "rho": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rho"
+        },
+        "theta": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Theta"
+        },
+        "underlying_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Underlying Price"
+        },
+        "vega": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vega"
+        }
+      },
+      "required": [
+        "record_type",
+        "instrument_id"
+      ],
+      "title": "NormalizedOptionTicker",
+      "type": "object"
+    },
+    "NormalizedTrade": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Amount"
+        },
+        "amount_unit": {
+          "const": "BTC",
+          "default": "BTC",
+          "title": "Amount Unit",
+          "type": "string"
+        },
+        "contracts": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contracts"
+        },
+        "contracts_unit": {
+          "const": "CONTRACTS",
+          "default": "CONTRACTS",
+          "title": "Contracts Unit",
+          "type": "string"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "implied_volatility": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Implied Volatility"
+        },
+        "implied_volatility_unit": {
+          "const": "VENUE_REPORTED",
+          "default": "VENUE_REPORTED",
+          "title": "Implied Volatility Unit",
+          "type": "string"
+        },
+        "index_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Index Price"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "item_index": {
+          "minimum": 0,
+          "title": "Item Index",
+          "type": "integer"
+        },
+        "mark_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mark Price"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Price"
+        },
+        "price_unit": {
+          "const": "USDC_PER_BTC",
+          "default": "USDC_PER_BTC",
+          "title": "Price Unit",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "trade",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "trade_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trade Id"
+        },
+        "trade_sequence": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trade Sequence"
+        }
+      },
+      "required": [
+        "record_type",
+        "instrument_id",
+        "price",
+        "amount",
+        "item_index"
+      ],
+      "title": "NormalizedTrade",
+      "type": "object"
+    },
+    "NormalizedVenueStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "details": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Details",
+          "type": "object"
+        },
+        "locked": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Locked"
+        },
+        "record_type": {
+          "const": "venue_status",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        }
+      },
+      "required": [
+        "record_type"
+      ],
+      "title": "NormalizedVenueStatus",
+      "type": "object"
+    },
+    "PayloadUnion": {
+      "discriminator": {
+        "mapping": {
+          "capture_event": "#/$defs/NormalizedCaptureEvent",
+          "funding": "#/$defs/NormalizedFunding",
+          "future_perp_state": "#/$defs/NormalizedFuturePerpState",
+          "index_price": "#/$defs/NormalizedIndexPrice",
+          "instrument": "#/$defs/NormalizedInstrument",
+          "option_book": "#/$defs/NormalizedOptionBook",
+          "option_ticker": "#/$defs/NormalizedOptionTicker",
+          "trade": "#/$defs/NormalizedTrade",
+          "venue_status": "#/$defs/NormalizedVenueStatus"
+        },
+        "propertyName": "record_type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NormalizedInstrument"
+        },
+        {
+          "$ref": "#/$defs/NormalizedOptionBook"
+        },
+        {
+          "$ref": "#/$defs/NormalizedOptionTicker"
+        },
+        {
+          "$ref": "#/$defs/NormalizedTrade"
+        },
+        {
+          "$ref": "#/$defs/NormalizedIndexPrice"
+        },
+        {
+          "$ref": "#/$defs/NormalizedFuturePerpState"
+        },
+        {
+          "$ref": "#/$defs/NormalizedFunding"
+        },
+        {
+          "$ref": "#/$defs/NormalizedVenueStatus"
+        },
+        {
+          "$ref": "#/$defs/NormalizedCaptureEvent"
+        }
+      ]
+    }
+  },
+  "$id": "https://ov1.local/schemas/normalized_market.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "available_to_strategy_time": {
+      "format": "date-time",
+      "title": "Available To Strategy Time",
+      "type": "string"
+    },
+    "capture_session_id": {
+      "minLength": 1,
+      "title": "Capture Session Id",
+      "type": "string"
+    },
+    "event_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Event Time"
+    },
+    "exchange_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Exchange Time"
+    },
+    "ingested_time": {
+      "format": "date-time",
+      "title": "Ingested Time",
+      "type": "string"
+    },
+    "instrument_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Instrument Id"
+    },
+    "item_index": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Item Index",
+      "type": "integer"
+    },
+    "normalized_schema_version": {
+      "const": "ov1.normalized_market.v1",
+      "default": "ov1.normalized_market.v1",
+      "title": "Normalized Schema Version",
+      "type": "string"
+    },
+    "normalizer_version": {
+      "const": "ov1.deribit_btc_usdc_normalizer.v1",
+      "default": "ov1.deribit_btc_usdc_normalizer.v1",
+      "title": "Normalizer Version",
+      "type": "string"
+    },
+    "payload": {
+      "$ref": "#/$defs/PayloadUnion"
+    },
+    "product_scope": {
+      "const": "BTC_LINEAR_USDC_OPTIONS",
+      "default": "BTC_LINEAR_USDC_OPTIONS",
+      "title": "Product Scope",
+      "type": "string"
+    },
+    "published_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published Time"
+    },
+    "raw_artifact_id": {
+      "minLength": 1,
+      "title": "Raw Artifact Id",
+      "type": "string"
+    },
+    "raw_artifact_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Raw Artifact Sha256",
+      "type": "string"
+    },
+    "raw_payload_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Raw Payload Sha256",
+      "type": "string"
+    },
+    "raw_record_sequence": {
+      "minimum": 1,
+      "title": "Raw Record Sequence",
+      "type": "integer"
+    },
+    "raw_record_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Raw Record Sha256",
+      "type": "string"
+    },
+    "received_time": {
+      "format": "date-time",
+      "title": "Received Time",
+      "type": "string"
+    },
+    "record_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "source_channel_or_method": {
+      "minLength": 1,
+      "title": "Source Channel Or Method",
+      "type": "string"
+    },
+    "venue": {
+      "const": "DERIBIT",
+      "default": "DERIBIT",
+      "title": "Venue",
+      "type": "string"
+    }
+  },
+  "required": [
+    "record_id",
+    "capture_session_id",
+    "source_channel_or_method",
+    "raw_artifact_id",
+    "raw_artifact_sha256",
+    "raw_record_sequence",
+    "raw_record_sha256",
+    "raw_payload_sha256",
+    "received_time",
+    "ingested_time",
+    "available_to_strategy_time",
+    "payload"
+  ],
+  "title": "OV1 Normalized Market",
+  "type": "object"
+}

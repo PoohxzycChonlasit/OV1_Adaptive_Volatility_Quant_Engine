@@ -103,11 +103,29 @@ def main() -> None:
     )
     promotion.add_argument("--ai-recommendation", default=None)
     promotion.add_argument("--owner-recommendation", default=None)
+
+    data = sub.add_parser("data", help="bounded public market-data capture and replay")
+    data_sub = data.add_subparsers(dest="data_cmd", required=True)
+    capture = data_sub.add_parser(
+        "capture", help="capture a bounded unauthenticated public session"
+    )
+    capture.add_argument("--duration-seconds", type=int, required=True)
+    capture.add_argument("--output-dir", required=True)
+    for command in ("validate", "normalize", "replay", "inspect"):
+        command_parser = data_sub.add_parser(command)
+        command_parser.add_argument("session_dir")
+        if command == "replay":
+            command_parser.add_argument("--decision-time", default=None)
+
     args = parser.parse_args()
     if args.cmd == "research":
         from ov1.research.cli import run_research_command
 
         raise SystemExit(run_research_command(args))
+    if args.cmd == "data":
+        from ov1.market.data_cli import run_data_command
+
+        raise SystemExit(run_data_command(args))
     settings = Settings.from_env()
     if args.cmd == "status":
         raise SystemExit(_status(settings))

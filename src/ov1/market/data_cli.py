@@ -1,0 +1,161 @@
+from __future__ import annotations
+
+import json
+from argparse import Namespace
+from datetime import UTC, datetime
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from ov1.market.data import records_available_at, require_utc
+from ov1.market.deribit.public_capture import MAX_CAPTURE_SECONDS, capture_public_session_sync
+from ov1.market.normalize import normalize_session, replay_session, verify_normalized_session
+from ov1.market.storage import load_session_manifest, verify_raw_session
+
+
+def _print(value: Any) -> None:
+    print(
+        json.dumps(
+            value,
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+            allow_nan=False,
+            default=_json_default,
+        )
+    )
+
+
+def _json_default(value: Any) -> str:
+    if isinstance(value, datetime):
+        if value.tzinfo is None or value.utcoffset() != UTC.utcoffset(value):
+            raise TypeError("only UTC datetime values can be written by the data CLI")
+        return value.astimezone(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise TypeError("nonfinite Decimal is not valid CLI output")
+        return format(value, "f")
+    if isinstance(value, Path):
+        return str(value)
+    raise TypeError(f"unsupported data CLI output type: {type(value).__name__}")
+
+
+def _manifest_summary(path: Path) -> dict[str, Any]:
+    manifest = load_session_manifest(path)
+    normalized = verify_normalized_session(path) if manifest.normalized_artifact_id else ()
+    return {
+        "capture_session_id": manifest.capture_session_id,
+        "sealed": manifest.sealed,
+        "manifest_sha256": manifest.manifest_sha256,
+        "raw_artifacts": [
+            {
+                "artifact_id": item.artifact_id,
+                "sha256": item.sha256,
+                "record_count": item.record_count,
+            }
+            for item in manifest.raw_artifacts
+        ],
+        "record_count": manifest.record_count,
+        "market_message_count": manifest.market_message_count,
+        "lifecycle_event_count": manifest.lifecycle_event_count,
+        "normalized_record_count": manifest.normalized_record_count,
+        "normalized_counts_by_type": manifest.normalized_counts_by_type,
+        "instrument_ids": manifest.instrument_ids,
+        "source_methods": manifest.source_methods,
+        "source_channels": manifest.source_channels,
+        "time_bounds": manifest.time_bounds,
+        "gap_count": manifest.gap_count,
+        "unknown_gap_count": manifest.unknown_gap_count,
+        "disconnect_count": manifest.disconnect_count,
+        "reconnect_count": manifest.reconnect_count,
+        "normalized_records_verified": len(normalized),
+    }
+
+
+def run_data_command(args: Namespace) -> int:
+    if args.data_cmd == "capture":
+        if not 1 <= args.duration_seconds <= MAX_CAPTURE_SECONDS:
+            _print(
+                {
+                    "result": "FAIL",
+                    "error": f"duration must be between 1 and {MAX_CAPTURE_SECONDS} seconds",
+                }
+            )
+            return 2
+        outcome = capture_public_session_sync(
+            output_root=Path(args.output_dir),
+            duration_seconds=args.duration_seconds,
+        )
+        _print(
+            {
+                "result": outcome.status,
+                "capture_session_id": outcome.session_id,
+                "session_directory": str(outcome.session_directory.resolve()),
+                "manifest_sha256": outcome.manifest_sha256,
+                "normalized_record_count": outcome.normalized_record_count,
+                "elapsed_seconds": round(outcome.elapsed_seconds, 3),
+                "error": outcome.error,
+                "live_trading_enabled": False,
+                "owner_live_authorized": False,
+                "authenticated": False,
+                "orders_placed": False,
+            }
+        )
+        return 0 if outcome.status == "PASS" else 3
+    session_path = Path(args.session_dir)
+    if args.data_cmd == "validate":
+        raw = verify_raw_session(session_path)
+        summary = _manifest_summary(session_path)
+        _print({"result": "PASS", "raw_record_count": len(raw.records), **summary})
+        return 0
+    if args.data_cmd == "normalize":
+        records = normalize_session(session_path)
+        market_count = sum(record.payload.record_type != "capture_event" for record in records)
+        _print(
+            {
+                "result": "PASS" if market_count else "PASS_NO_NORMALIZED_MARKET_RECORDS",
+                "normalized_record_count": len(records),
+                "normalized_counts_by_type": _count_types(records),
+                "session": _manifest_summary(session_path),
+            }
+        )
+        return 0
+    if args.data_cmd == "replay":
+        records = replay_session(session_path)
+        if args.decision_time is not None:
+            decision_time = require_utc(
+                datetime.fromisoformat(args.decision_time.replace("Z", "+00:00")), "decision_time"
+            )
+            records = records_available_at(records, decision_time)
+        _print(
+            {
+                "result": "PASS",
+                "record_count": len(records),
+                "record_ids": [record.record_id for record in records],
+                "session": _manifest_summary(session_path),
+            }
+        )
+        return 0
+    if args.data_cmd == "inspect":
+        raw = verify_raw_session(session_path)
+        _print(
+            {
+                "result": "PASS",
+                "session_state": "SEALED_NORMALIZED"
+                if (session_path / "session-manifest.json").exists()
+                else "SEALED_RAW_ONLY",
+                "raw_record_count": len(raw.records),
+                **_manifest_summary(session_path),
+            }
+        )
+        return 0
+    _print({"result": "FAIL", "error": "unknown data command"})
+    return 2
+
+
+def _count_types(records: tuple[Any, ...]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for record in records:
+        kind = record.payload.record_type
+        counts[kind] = counts.get(kind, 0) + 1
+    return dict(sorted(counts.items()))

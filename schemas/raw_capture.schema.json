@@ -1,0 +1,283 @@
+{
+  "$id": "https://ov1.local/schemas/raw_capture.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "available_to_strategy_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Available To Strategy Time"
+    },
+    "capture_config_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Capture Config Hash",
+      "type": "string"
+    },
+    "capture_session_id": {
+      "minLength": 1,
+      "title": "Capture Session Id",
+      "type": "string"
+    },
+    "capture_software_commit": {
+      "minLength": 1,
+      "title": "Capture Software Commit",
+      "type": "string"
+    },
+    "channel_or_method": {
+      "minLength": 1,
+      "title": "Channel Or Method",
+      "type": "string"
+    },
+    "connection_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Connection Id"
+    },
+    "continuity_id": {
+      "minLength": 1,
+      "title": "Continuity Id",
+      "type": "string"
+    },
+    "event_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Event Time"
+    },
+    "exchange_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Exchange Time"
+    },
+    "gap_class": {
+      "anyOf": [
+        {
+          "enum": [
+            "GAP_EXACT",
+            "GAP_UNKNOWN"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gap Class"
+    },
+    "gap_first_missing_id": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gap First Missing Id"
+    },
+    "gap_last_missing_id": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gap Last Missing Id"
+    },
+    "ingested_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ingested Time"
+    },
+    "instrument_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Instrument Id"
+    },
+    "lifecycle_kind": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lifecycle Kind"
+    },
+    "native_change_id": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Change Id"
+    },
+    "native_prev_change_id": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Prev Change Id"
+    },
+    "native_sequence_values": {
+      "default": [],
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "title": "Native Sequence Values",
+      "type": "array"
+    },
+    "published_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published Time"
+    },
+    "raw_payload_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Raw Payload Sha256",
+      "type": "string"
+    },
+    "raw_payload_text": {
+      "title": "Raw Payload Text",
+      "type": "string"
+    },
+    "raw_schema_version": {
+      "const": "ov1.raw_capture.v1",
+      "default": "ov1.raw_capture.v1",
+      "title": "Raw Schema Version",
+      "type": "string"
+    },
+    "received_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Received Time"
+    },
+    "record_sequence": {
+      "minimum": 1,
+      "title": "Record Sequence",
+      "type": "integer"
+    },
+    "record_type": {
+      "enum": [
+        "market_data",
+        "lifecycle"
+      ],
+      "title": "Record Type",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "DERIBIT_PUBLIC",
+        "OV1_LIFECYCLE"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "transport": {
+      "enum": [
+        "https",
+        "websocket",
+        "internal"
+      ],
+      "title": "Transport",
+      "type": "string"
+    }
+  },
+  "required": [
+    "record_type",
+    "capture_session_id",
+    "continuity_id",
+    "record_sequence",
+    "source",
+    "transport",
+    "channel_or_method",
+    "raw_payload_text",
+    "raw_payload_sha256",
+    "capture_software_commit",
+    "capture_config_hash"
+  ],
+  "title": "OV1 Raw Capture",
+  "type": "object"
+}
