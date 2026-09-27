@@ -32,6 +32,7 @@ from ov1.market.data import (
     require_utc,
     sha256_text,
     utc_from_epoch_ms,
+    validate_causal_order,
 )
 from ov1.market.storage import (
     CaptureIntegrityError,
@@ -192,7 +193,7 @@ def _make_record(
         raw_record_sha256=raw_record_hash,
         item_index=item_index,
     )
-    return NormalizedMarketRecord(
+    normalized = NormalizedMarketRecord(
         record_id=record_id,
         capture_session_id=raw.capture_session_id,
         source_channel_or_method=raw.channel_or_method,
@@ -211,6 +212,8 @@ def _make_record(
         available_to_strategy_time=raw.available_to_strategy_time or raw.event_time,
         payload=payload,
     )
+    object.__setattr__(normalized, "_causal_raw_records", session.records)
+    return normalized
 
 
 def _instrument_messages(
@@ -255,6 +258,7 @@ def _greeks(data: dict[str, Any]) -> dict[str, Decimal | None]:
 
 
 def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMarketRecord, ...]:
+    validate_causal_order(session.records)
     result: list[NormalizedMarketRecord] = []
     for raw in session.records:
         if raw.record_type != "market_data":
@@ -303,15 +307,19 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                 continue
             body = _dict(data)
             if body is None:
-                continue
+                raise NormalizationError("grouped order-book payload must be an object")
+            if "bids" not in body or "asks" not in body:
+                raise NormalizationError("grouped order-book payload requires bids and asks")
+            if not isinstance(body["bids"], list) or not isinstance(body["asks"], list):
+                raise NormalizationError("grouped order-book bids and asks must be lists")
             body_name = body.get("instrument_name")
             if isinstance(body_name, str) and body_name != raw.instrument_id:
                 raise NormalizationError("book payload instrument does not match its channel")
             book = NormalizedOptionBook(
                 record_type="option_book",
                 instrument_id=raw.instrument_id,
-                bids=_levels(body.get("bids", [])),
-                asks=_levels(body.get("asks", [])),
+                bids=_levels(body["bids"]),
+                asks=_levels(body["asks"]),
                 change_id=body.get("change_id")
                 if isinstance(body.get("change_id"), int)
                 and not isinstance(body.get("change_id"), bool)
@@ -570,10 +578,11 @@ def verify_normalized_session(directory: Path) -> tuple[NormalizedMarketRecord, 
             raise CaptureIntegrityError("normalized record references the wrong raw artifact")
     if dict(sorted(counts.items())) != manifest.normalized_counts_by_type:
         raise CaptureIntegrityError("normalized type counts do not match session manifest")
-    deterministic = normalized_bytes(normalize_verified_session(session))
+    replayed = normalize_verified_session(session)
+    deterministic = normalized_bytes(replayed)
     if deterministic != data:
         raise CaptureIntegrityError("normalization replay is not deterministic")
-    return tuple(records)
+    return replayed
 
 
 def _read_json_line(line: bytes) -> Any:
@@ -607,6 +616,7 @@ def materialize_dataset_identity(
     *,
     created_at_utc: datetime,
 ) -> MaterializedDataset:
+    verify_normalized_session(directory)
     manifest = load_session_manifest(directory)
     if manifest.normalized_artifact_id is None or manifest.normalized_artifact_sha256 is None:
         raise CaptureIntegrityError("dataset identity requires a finalized normalized session")

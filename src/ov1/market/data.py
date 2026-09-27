@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 RAW_SCHEMA_VERSION: Literal["ov1.raw_capture.v1"] = "ov1.raw_capture.v1"
 NORMALIZED_SCHEMA_VERSION: Literal["ov1.normalized_market.v1"] = "ov1.normalized_market.v1"
@@ -84,6 +84,16 @@ def validate_capture_request_params(
 
 class StrictDataModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+
+class CaptureIntegrityError(ValueError):
+    """A capture artifact or its causal claims failed integrity validation."""
+
+
+class CausalOrderViolation(CaptureIntegrityError):
+    """Observed market-data clocks cannot establish an unambiguous causal order."""
+
+    code = "CAUSAL_ORDER_VIOLATION"
 
 
 def require_utc(value: datetime, field_name: str) -> datetime:
@@ -224,6 +234,66 @@ class RawCaptureRecord(StrictDataModel):
         if self.instrument_id is not None and not is_allowlisted_instrument_id(self.instrument_id):
             raise ValueError("raw record instrument is outside the BTC Linear USDC scope")
         return self
+
+
+def validate_causal_transition(
+    previous: RawCaptureRecord | None, current: RawCaptureRecord
+) -> None:
+    """Check one market record against the prior record in the same continuity."""
+    if current.record_type != "market_data" or previous is None:
+        return
+    if previous.record_type != "market_data":
+        raise CausalOrderViolation("CAUSAL_ORDER_VIOLATION: prior record is not market data")
+    if previous.capture_session_id != current.capture_session_id:
+        raise CausalOrderViolation("CAUSAL_ORDER_VIOLATION: capture session changed")
+    if previous.continuity_id != current.continuity_id:
+        return
+    if current.record_sequence <= previous.record_sequence:
+        raise CausalOrderViolation(
+            "CAUSAL_ORDER_VIOLATION: market record sequence did not increase"
+        )
+    assert previous.received_time is not None and current.received_time is not None
+    assert previous.ingested_time is not None and current.ingested_time is not None
+    assert (
+        previous.available_to_strategy_time is not None
+        and current.available_to_strategy_time is not None
+    )
+    if current.received_time < previous.received_time:
+        raise CausalOrderViolation(
+            "CAUSAL_ORDER_VIOLATION: received_time regressed within a continuity"
+        )
+    if current.ingested_time < previous.ingested_time:
+        raise CausalOrderViolation(
+            "CAUSAL_ORDER_VIOLATION: ingested_time regressed within a continuity"
+        )
+    if current.available_to_strategy_time <= previous.available_to_strategy_time:
+        raise CausalOrderViolation(
+            "CAUSAL_ORDER_VIOLATION: available_to_strategy_time is not strictly increasing"
+        )
+
+
+def validate_causal_order(records: tuple[RawCaptureRecord, ...] | list[RawCaptureRecord]) -> None:
+    """Validate the full raw sequence, resetting clock comparisons by continuity."""
+    last_sequence = 0
+    session_id: str | None = None
+    previous_by_continuity: dict[str, RawCaptureRecord] = {}
+    for expected_sequence, record in enumerate(records, start=1):
+        if record.record_sequence != expected_sequence or record.record_sequence <= last_sequence:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: raw records are not in complete sequence order"
+            )
+        if session_id is None:
+            session_id = record.capture_session_id
+        elif record.capture_session_id != session_id:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: raw stream contains multiple capture sessions"
+            )
+        last_sequence = record.record_sequence
+        if record.record_type != "market_data":
+            continue
+        previous = previous_by_continuity.get(record.continuity_id)
+        validate_causal_transition(previous, record)
+        previous_by_continuity[record.continuity_id] = record
 
 
 class ArtifactRef(StrictDataModel):
@@ -531,6 +601,8 @@ type PayloadUnion = Annotated[
 
 
 class NormalizedMarketRecord(StrictDataModel):
+    _causal_raw_records: tuple[RawCaptureRecord, ...] | None = PrivateAttr(default=None)
+
     normalized_schema_version: Literal["ov1.normalized_market.v1"] = NORMALIZED_SCHEMA_VERSION
     normalizer_version: Literal["ov1.deribit_btc_usdc_normalizer.v1"] = NORMALIZER_VERSION
     record_id: str = Field(pattern=SHA256_PATTERN)
@@ -619,15 +691,71 @@ def records_available_at(
     decision_time: datetime,
 ) -> tuple[NormalizedMarketRecord, ...]:
     decision_time = require_utc(decision_time, "decision_time")
-    eligible = [record for record in records if record.available_to_strategy_time <= decision_time]
-    return tuple(
-        sorted(
-            eligible,
-            key=lambda record: (
-                record.available_to_strategy_time,
-                record.raw_record_sequence,
-                record.item_index,
-                record.record_id,
-            ),
+    if not records:
+        return ()
+
+    causal_streams: dict[str, tuple[RawCaptureRecord, ...]] = {}
+    for record in records:
+        raw_records = record._causal_raw_records
+        if raw_records is None:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: decision view lacks verified raw continuity context"
+            )
+        existing = causal_streams.get(record.capture_session_id)
+        if existing is not None and existing != raw_records:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: decision view mixes conflicting session contexts"
+            )
+        causal_streams[record.capture_session_id] = raw_records
+
+    raw_by_session_and_sequence: dict[tuple[str, int], RawCaptureRecord] = {}
+    for session_id, raw_records in causal_streams.items():
+        validate_causal_order(raw_records)
+        raw_by_session_and_sequence.update(
+            {(session_id, raw.record_sequence): raw for raw in raw_records}
         )
-    )
+
+    last_input_key_by_session: dict[str, tuple[int, int]] = {}
+    for record in records:
+        key = (record.raw_record_sequence, record.item_index)
+        previous_key = last_input_key_by_session.get(record.capture_session_id)
+        if previous_key is not None and key <= previous_key:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: normalized records are not in raw arrival order"
+            )
+        last_input_key_by_session[record.capture_session_id] = key
+        raw = raw_by_session_and_sequence.get(
+            (record.capture_session_id, record.raw_record_sequence)
+        )
+        if (
+            raw is None
+            or raw.capture_session_id != record.capture_session_id
+            or record.raw_record_sha256 != sha256_text(canonical_json(raw))
+        ):
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: normalized record does not match its verified raw record"
+            )
+        if record.raw_payload_sha256 != raw.raw_payload_sha256:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: normalized payload hash does not match raw evidence"
+            )
+        if (
+            record.received_time != (raw.received_time or raw.event_time)
+            or record.ingested_time != (raw.ingested_time or raw.event_time)
+            or record.available_to_strategy_time
+            != (raw.available_to_strategy_time or raw.event_time)
+        ):
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: normalized clock fields differ from raw evidence"
+            )
+        if record.payload.record_type == "capture_event":
+            if raw.record_type != "lifecycle" or record.payload.continuity_id != raw.continuity_id:
+                raise CausalOrderViolation(
+                    "CAUSAL_ORDER_VIOLATION: normalized capture event lost raw continuity"
+                )
+        elif raw.record_type != "market_data":
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: normalized market record references a lifecycle event"
+            )
+
+    return tuple(record for record in records if record.available_to_strategy_time <= decision_time)

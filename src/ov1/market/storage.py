@@ -15,21 +15,23 @@ from ov1.market.data import (
     PUBLIC_DERIBIT_METHOD_ALLOWLIST,
     ArtifactRef,
     CaptureManifest,
+    CausalOrderViolation,
     RawCaptureRecord,
     canonical_json,
     is_allowlisted_public_channel,
     sha256_text,
     utc_from_epoch_ms,
     validate_capture_request_params,
+    validate_causal_order,
+    validate_causal_transition,
+)
+from ov1.market.data import (
+    CaptureIntegrityError as CaptureIntegrityError,
 )
 
 _SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{8,80}$")
 _MAX_RECORD_BYTES = 24 * 1024 * 1024
 _MAX_SESSION_BYTES = 512 * 1024 * 1024
-
-
-class CaptureIntegrityError(ValueError):
-    pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,6 +179,8 @@ class CaptureSessionWriter:
         self._artifacts: list[dict[str, Any]] = []
         self._last_native_by_source: dict[tuple[str, str, str], int] = {}
         self._last_trade_sequence_by_source: dict[tuple[str, str, str], int] = {}
+        self._last_causal_record_by_continuity: dict[str, RawCaptureRecord] = {}
+        self._causal_invalid = False
         self._started_at = datetime.now(UTC)
         self._ended_at: datetime | None = None
         self._sealed = False
@@ -203,6 +207,10 @@ class CaptureSessionWriter:
         self._instrument_ids.update(instrument_ids)
 
     def _ensure_open(self) -> None:
+        if self._causal_invalid:
+            raise CausalOrderViolation(
+                "CAUSAL_ORDER_VIOLATION: refusing to continue or seal an invalid writer session"
+            )
         if self._sealed:
             raise CaptureIntegrityError("cannot append to a sealed session")
 
@@ -448,6 +456,13 @@ class CaptureSessionWriter:
             or record.record_sequence != self.next_sequence - 1
         ):
             raise CaptureIntegrityError("writer received a foreign or nonsequential record")
+        if record.record_type == "market_data":
+            previous = self._last_causal_record_by_continuity.get(record.continuity_id)
+            try:
+                validate_causal_transition(previous, record)
+            except CausalOrderViolation:
+                self._causal_invalid = True
+                raise
         data = (canonical_json(record) + "\n").encode("utf-8")
         if len(data) > _MAX_RECORD_BYTES:
             raise CaptureIntegrityError("raw capture record exceeds the 24 MiB safety bound")
@@ -470,6 +485,8 @@ class CaptureSessionWriter:
         self._current_size += len(data)
         self._total_bytes += len(data)
         self._current_records.append(record)
+        if record.record_type == "market_data":
+            self._last_causal_record_by_continuity[record.continuity_id] = record
 
     def _finish_chunk(self) -> None:
         if (
@@ -524,6 +541,7 @@ class CaptureSessionWriter:
         if not self._artifacts:
             raise CaptureIntegrityError("cannot seal a session without a durable raw artifact")
         all_records = _read_records_from_chunks(self.directory, self._artifacts)
+        validate_causal_order(all_records)
         market_records = [record for record in all_records if record.record_type == "market_data"]
         gaps = [record for record in all_records if record.lifecycle_kind == "GAP_DETECTED"]
         lifecycle = [record for record in all_records if record.record_type == "lifecycle"]
@@ -668,6 +686,7 @@ def verify_raw_session(directory: Path) -> VerifiedSession:
         )
     if any(record.capture_session_id != manifest.capture_session_id for record in records):
         raise CaptureIntegrityError("raw record belongs to a different session")
+    validate_causal_order(records)
     lifecycle_records = [record for record in records if record.record_type == "lifecycle"]
     lifecycle_kinds = [record.lifecycle_kind for record in lifecycle_records]
     for required_kind in ("SESSION_STARTED", "CAPTURE_STOPPED", "SESSION_SEAL_REQUESTED"):
