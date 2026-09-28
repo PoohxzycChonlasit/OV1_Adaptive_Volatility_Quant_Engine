@@ -1,0 +1,280 @@
+{
+  "task_id": "OV1-000E-CLOSURE-AND-OV1-000F-MINIMUM-EXECUTION-COST-FILL-HEDGE",
+  "verdict": "PASS",
+  "receipt_version": "1.0.0",
+  "mode": "CRITICAL_PATH_IMPLEMENTATION_RESEARCH_SIMULATION_ONLY",
+  "role": "PRIMARY_EXECUTION_ECONOMICS_QUANT_ENGINEER",
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000f-execution-cost-fill-hedge",
+  "starting_state": {
+    "requested_predecessor_branch": "task/ov1-000e-minimum-viable-qp",
+    "requested_predecessor_head": "fbb5741d2de7137bda62812c30a38b9b90fbf336",
+    "recorded_000e_closure_commit": "683ba46be4b091d5467856eb8da8721663f53ca0",
+    "main_fast_forwarded_to": "683ba46be4b091d5467856eb8da8721663f53ca0",
+    "implementation_base": "683ba46be4b091d5467856eb8da8721663f53ca0",
+    "implementation_head": "fd7ef3ff05b9a66c26e378447a46694621cc052f",
+    "initial_worktree": "CLEAN",
+    "running_repository_processes_at_final_check": "NONE_OBSERVED"
+  },
+  "dependency_closure": {
+    "task": "OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE",
+    "verdict": "PASS",
+    "provenance": "OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT",
+    "repository_generated_audit": false,
+    "remaining_p0": [],
+    "remaining_p1": [],
+    "nonblocking_p2_only": true,
+    "logical_status": "OV1-000E_VERIFIED_CLOSED",
+    "closure_receipt": "evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json",
+    "historical_r1_r2_receipts_modified": false
+  },
+  "inventory": {
+    "reusable": [
+      "Normalized ticker and option-book records with displayed price/amount levels",
+      "Exact causal replay authority and CausalDataIdentity from 000D",
+      "Versioned Deribit truth pack and public fee facts from 000B",
+      "Attested PhysicalDistribution and TerminalPortfolio payoff path from 000E",
+      "Perpetual state, current funding observations, and public preserved R1/R2 pilots"
+    ],
+    "missing_or_insufficient": [
+      "Observed trades and maker fill outcomes",
+      "Calibrated impact and adverse selection",
+      "Owner-effective account fee tier and daily USDC delivery-fee applicability",
+      "Perpetual displayed size and projected funding/basis costs",
+      "Matching-expiry future quote and native combo book",
+      "One-hour aligned P* returns in either preserved pilot"
+    ],
+    "minimum_architecture": "Deterministic replay-bound marketable option walk, named explicit cost vector, empirical maker/adverse-selection contracts that remain insufficient without evidence, and fixed synthetic delta-band hedge comparison."
+  },
+  "execution_contract": {
+    "buy_price": "Walk visible ask levels only",
+    "sell_price": "Walk visible bid levels only",
+    "mid": "Benchmark only; buy spread is ask-mid and sell spread is mid-bid",
+    "mark_last_model_value": "Never execution prices",
+    "entry_exit": "Separate quote/fill/cost inputs; no equal-spread assumption",
+    "depth": "Consume displayed quantities only; no hidden-depth extrapolation",
+    "fill_states": ["FULL_FILL", "PARTIAL_FILL", "NO_FILL", "INSUFFICIENT_DEPTH"],
+    "missing_cost_semantics": "None plus typed failure; unknown never becomes zero",
+    "cost_currency": "USDC",
+    "named_components": [
+      "fees",
+      "delivery_fee",
+      "spread",
+      "slippage",
+      "impact",
+      "funding",
+      "basis",
+      "nonfill",
+      "adverse_selection",
+      "hedge",
+      "model_risk_reserve"
+    ],
+    "slippage": "Visible book-walk VWAP versus touch; impact remains explicitly uncalibrated absent evidence",
+    "maker_fill": "No probability without qualifying observations; no ML fit",
+    "nonfill": "P(no fill) times explicit expected lost edge; unknown if either input lacks support",
+    "adverse_selection": "Signed post-fill drift diagnostic; no calibrated claim without hashed source observations"
+  },
+  "fee_model": {
+    "truth_pack_version": "OV1-DERIBIT-2026-09-26.3",
+    "scenario_rule": "MIN(underlying index * quantity * role rate, option premium * option cap)",
+    "scenario_timestamp": "UTC; marketable assessment must equal the authorized quote cutoff",
+    "owner_effective_tier": "ACCOUNT_FEE_TIER_UNVERIFIED",
+    "daily_delivery_fee": "DAILY_DELIVERY_FEE_UNRESOLVED",
+    "combo_fee": "COMBO_DATA_UNAVAILABLE",
+    "zero_default": false
+  },
+  "hedge_baseline": {
+    "actions": ["NO_HEDGE", "PARTIAL_HEDGE", "FULL_TARGET_HEDGE"],
+    "policy": "Explicit fixed delta band; synthetic inputs only; not an optimizer",
+    "candidate_fields": [
+      "instrument and matching expiry",
+      "side and quantity",
+      "delta before and after",
+      "execution fee, spread, visible slippage, and impact",
+      "perpetual funding or explicit future funding not-applicable state",
+      "basis and tracking error"
+    ],
+    "missing_market": "Typed unavailable costs; no zero-cost ranking"
+  },
+  "multi_leg_and_edge": {
+    "multi_leg": "Sum named components across each independently filled leg; preserve partial state and do not assume atomic/simultaneous fills",
+    "combo": "COMBO_DATA_UNAVAILABLE where no native combo evidence exists",
+    "pstar": "Requires exact attested 000E PhysicalDistribution and exact TerminalPortfolio types",
+    "entry_cashflow": "Derived from one-to-one side/quantity-matched visible-book VWAP fills",
+    "incomplete": "EXECUTION_ECONOMICS_INCOMPLETE with exact missing components",
+    "scenario_scope": "Explicitly labeled; promotion_eligible is always false"
+  },
+  "causal_and_adversarial_results": {
+    "data_authority": "Quote and hedge adapters require the exact authoritative replay view and bind output to CausalDataIdentity/prefix",
+    "wrong_replay_or_inspection_view": "REJECTED",
+    "future_quote_or_depth_outside_prefix": "REJECTED_BY_AUTHORIZED_REPLAY_VIEW",
+    "stale_quote": "REJECTED_WITH_STALE_QUOTE",
+    "direct_quote_constructor": "REJECTED",
+    "detached_or_copied_quote_authority": "REJECTED",
+    "mark_mid_last_as_fill": "NOT_SUPPORTED_BY_FILL_API",
+    "missing_fees_slippage_impact_funding_basis_adverse_or_model_reserve": "Remains explicit unknown/uncalibrated and blocks complete total/edge",
+    "quantity_beyond_depth": "PARTIAL_FILL or INSUFFICIENT_DEPTH; never promoted to full",
+    "fabricated_maker_probability": "NO probability from empty observations",
+    "future_hedge_basis": "Synthetic fixed-band test records UTC expiry and basis; perpetual funding is not applied to futures"
+  },
+  "synthetic_reference_results": {
+    "focused_tests": "16 passed",
+    "covered": [
+      "Buy-at-ask and sell-at-bid, spread versus mid, separate entry and exit",
+      "Full visible fill, multi-level walk, partial fill, empty depth, and minimum order",
+      "Versioned fee formula, owner-tier unknown, fee timestamp binding, and daily delivery uncertainty",
+      "Maker insufficiency, explicit synthetic bucket/non-fill formula, and signed post-fill drift",
+      "NO_HEDGE/PARTIAL_HEDGE/FULL_TARGET_HEDGE costs and delta changes",
+      "Perpetual funding with positive and negative rates",
+      "Matching-expiry synthetic future basis and expiry with funding not applicable",
+      "Multi-leg component aggregation without simultaneity and unavailable combo",
+      "Complete synthetic edge arithmetic and incomplete-cost fail-closed edge"
+    ]
+  },
+  "real_pilots": {
+    "report": "evidence/OV1-000F/OV1-000F_REAL_PILOT_REPORT.json",
+    "report_sha256": "52d32da8c4874e7d4360f897717499bc2b643d451795d1aeeb11490898255da6",
+    "execution_semantics": "HISTORICAL_DISPLAYED_BOOK_SIMULATION; NO_ORDERS_SENT",
+    "r1": {
+      "session": "20260927T131138Z-6e55c7eafa",
+      "verified_raw_records": 386,
+      "verified_normalized_records": 384,
+      "trades": 0,
+      "minimum_option_quantity_btc": "0.01",
+      "matching_expiry_future": "UNAVAILABLE",
+      "perpetual_sizes": "UNAVAILABLE",
+      "observed_funding_8h": "0.00001032",
+      "observed_mid_basis_usdc_per_btc": "24.07",
+      "pstar_1h": "INSUFFICIENT",
+      "real_executable_edge": "EXECUTION_ECONOMICS_INCOMPLETE"
+    },
+    "r2": {
+      "session": "20260927T183157Z-17c143071b",
+      "verified_raw_records": 314,
+      "verified_normalized_records": 312,
+      "trades": 0,
+      "minimum_option_quantity_btc": "0.01",
+      "matching_expiry_future": "UNAVAILABLE",
+      "perpetual_sizes": "UNAVAILABLE",
+      "observed_funding_8h": "0.00001203",
+      "observed_mid_basis_usdc_per_btc": "25.31",
+      "pstar_1h": "INSUFFICIENT",
+      "real_executable_edge": "EXECUTION_ECONOMICS_INCOMPLETE"
+    },
+    "maker_and_adverse_selection_calibration": "INSUFFICIENT",
+    "market_impact": "UNCALIBRATED",
+    "public_taker_fee": "Versioned scenario only; owner tier remains unknown",
+    "native_combo_book": "UNAVAILABLE"
+  },
+  "verification": {
+    "preflight": "PASS; live blocked and starter secrets blank",
+    "pytest": "270 passed",
+    "unittest": "181 passed",
+    "ruff": "check passed; format check passed for 175 files",
+    "mypy": "PASS; 89 source files",
+    "pip_check": "PASS; no broken requirements",
+    "schemas": "PASS; all 9 tracked Draft 2020-12 schemas checked; 3 generated market schemas regenerated and model validation passed",
+    "yaml": "PASS; 13 deterministic YAML documents loaded twice",
+    "pilot_validation": "PASS; both preserved raw and normalized sessions schema-validated",
+    "market_truth": "PASS; pack OV1-DERIBIT-2026-09-26.3, 55 current verified facts, 3 unresolved truth items",
+    "operational_status": "PASS; research mode, DERIBIT_ENV=test, live_permitted=false, private execution NOT_IMPLEMENTED, validated profit strategy NONE",
+    "report_json": "PASS; parsed and explicitly labeled displayed-book simulation only",
+    "receipt_schema": "PASS; validates against .ai/harness/evidence_receipt.schema.json and pilot report SHA-256 matches",
+    "manifest": "PASS; 294 entries, no missing/unexpected files or hash mismatches",
+    "git_diff_check": "PASS"
+  },
+  "commands": [
+    ".venv/Scripts/python.exe tools/ai_harness/preflight.py",
+    ".venv/Scripts/python.exe -m pytest",
+    ".venv/Scripts/python.exe -m unittest discover",
+    ".venv/Scripts/ruff.exe check .",
+    ".venv/Scripts/ruff.exe format --check .",
+    ".venv/Scripts/mypy.exe src tests",
+    ".venv/Scripts/python.exe -m pip check",
+    ".venv/Scripts/python.exe tools/market_data/generate_schemas.py",
+    ".venv/Scripts/python.exe -c \"Draft202012Validator.check_schema for all 9 schemas/*.schema.json\"",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-000D/public_pilot/20260927T131138Z-6e55c7eafa",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b",
+    ".venv/Scripts/python.exe tools/market_truth/deribit_truth_report.py",
+    ".venv/Scripts/ov1.exe status",
+    ".venv/Scripts/python.exe tools/execution/ov1_000f_pilot_report.py --output evidence/OV1-000F/OV1-000F_REAL_PILOT_REPORT.json",
+    ".venv/Scripts/python.exe -c \"validate evidence receipt schema and pilot report hash\"",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py verify --root .",
+    "git diff --cached --check"
+  ],
+  "artifacts": [
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "MANIFEST_SHA256.json",
+    "docs/engineering/OV1-000F_EXECUTION_ECONOMICS.md",
+    "evidence/OV1-000F/OV1-000F_REAL_PILOT_REPORT.json",
+    "evidence/OV1-000F/OV1-000F_IMPLEMENTATION_EVIDENCE_RECEIPT.json",
+    "src/ov1/execution/economics.py",
+    "src/ov1/hedge/baseline.py",
+    "tests/test_execution_economics.py",
+    "tests/test_hedge_baseline.py",
+    "tools/execution/ov1_000f_pilot_report.py"
+  ],
+  "claims": [
+    {
+      "claim": "OV1-000E closure was recorded as owner supplied and safely promoted before 000F work.",
+      "evidence": "evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json; commit 683ba46be4b091d5467856eb8da8721663f53ca0"
+    },
+    {
+      "claim": "Execution prices are replay-bound bid/ask visible-depth walks; unknown costs cannot become zero or pass a complete edge gate.",
+      "evidence": "src/ov1/execution/economics.py; tests/test_execution_economics.py; full pytest result"
+    },
+    {
+      "claim": "Real-pilot fill records are simulations from historical displayed books and are not venue executions.",
+      "evidence": "evidence/OV1-000F/OV1-000F_REAL_PILOT_REPORT.json execution_semantics and each fill evidence_scope"
+    },
+    {
+      "claim": "The 000F implementation and repository verification pass while the gate remains open for independent review.",
+      "evidence": "This receipt, PROJECT_STATUS.md, HANDOFF.md, implementation commit fd7ef3ff05b9a66c26e378447a46694621cc052f"
+    },
+    {
+      "claim": "No live/private/paper order authority or order was added or used.",
+      "evidence": "preflight output; ov1 status output; git change list; preserved public-only pilot report"
+    }
+  ],
+  "changed_files": [
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "MANIFEST_SHA256.json",
+    "docs/engineering/OV1-000F_EXECUTION_ECONOMICS.md",
+    "evidence/OV1-000F/OV1-000F_REAL_PILOT_REPORT.json",
+    "evidence/OV1-000F/OV1-000F_IMPLEMENTATION_EVIDENCE_RECEIPT.json",
+    "src/ov1/execution/economics.py",
+    "src/ov1/hedge/baseline.py",
+    "tests/test_execution_economics.py",
+    "tests/test_hedge_baseline.py",
+    "tools/execution/ov1_000f_pilot_report.py"
+  ],
+  "known_findings": {
+    "remaining_p0": [],
+    "remaining_p1": [],
+    "audit_gate": "OV1-000F independent audit 001 is pending; no independent closure is claimed",
+    "nonblocking_p2": [
+      "No trade or maker fill observations exist in either preserved pilot.",
+      "Owner-effective fee tier and daily delivery-fee scope remain unknown.",
+      "Impact, adverse selection, model-risk reserve, and maker calibration remain insufficient or uncalibrated.",
+      "Perpetual displayed size and projected funding/basis costs are unavailable; matching-expiry future and native combo books are unavailable.",
+      "Both one-hour physical P* pilot outputs are insufficient; no real executable edge or profitability is claimed."
+    ]
+  },
+  "safety": {
+    "live_trading": "BLOCKED",
+    "private_execution": "NOT_IMPLEMENTED",
+    "authenticated_private_calls": false,
+    "account_mutation": false,
+    "paper_orders_sent": false,
+    "real_orders_sent": false,
+    "owner_live_authorization": "NOT_PRESENT",
+    "strategy_tournament": "NOT_STARTED",
+    "bankroll_sizing": "NOT_STARTED"
+  },
+  "logical_status": "OV1-000F_MINIMUM_EXECUTION_COST_FILL_HEDGE_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001",
+  "next_task": "OV1-000F-INDEPENDENT-AUDIT-001",
+  "promotion_or_live_authority_granted": false,
+  "notes": "Receipt JSON is explicitly excluded from MANIFEST_SHA256.json by repository policy to avoid a self-referential hash. The implementation commit is fd7ef3ff05b9a66c26e378447a46694621cc052f. This repository does not claim to have generated an independent 000F audit."
+}
