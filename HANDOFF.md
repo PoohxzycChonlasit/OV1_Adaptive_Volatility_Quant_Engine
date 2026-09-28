@@ -2,11 +2,17 @@
 
 ## Task / verdict
 
+Current 000E task `OV1-000E-R1_PSTAR_CAUSAL_ORDER_AND_PROVENANCE_REPAIR`: implementation verification **PASS**. Exact project status is `OV1-000E_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001`; the repeat read-only gate `OV1-000E-INDEPENDENT-AUDIT-002` is pending. No independent closure is claimed. R1 implementation commit: `7b7eeb2` (`fix(quant): preserve causal order in physical forecasts`). Evidence, status, and manifest are recorded in the separate evidence commit at final HEAD.
+
+R1 removes timestamp sorting from P* causal pairing. It preserves each index observation's raw record sequence and verified session/continuity/connection identity, requires strictly forward sequence and positive elapsed time, and skips cross-continuity/connection or unknown-gap pairs. Pure synthetic return math now produces non-authoritative statistics; production `PhysicalDistribution` issuance is confined to the exact replay-gated estimator, and the payoff consumer checks the issuance attestation. The R1 receipt records both pre-change reproductions and the post-repair attacks.
+
+R1 verification passed: 248 pytest, 175 unittest, Ruff check and format (169 files), mypy (85 source files), pip check, preflight, 9 tracked Draft 2020-12 schemas, 3 generated market schemas, 13 deterministic YAML files loaded twice, and both preserved pilot validations. Both pilots remain insufficient for one-hour P*. Live remains OFF; private execution remains unimplemented; no credentials, private calls, account mutations, or orders were used. See `evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json`.
+
 Task `OV1-RUNTIME-VERTICAL-SLICE-001` implementation and bounded integration verification: **PASS**. Exact runtime status is `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST`. The 90-second public Deribit Test feed smoke passed, the one-command UI/API and controls were exercised, process state recovery passed, and shutdown was clean. The owner four-hour run is prepared but was not launched.
 
 Runtime implementation commit: `a253d9a` (`feat(runtime): add local no-order control center`), based on runtime plan commit `0c46ec84df31491774ddd4996a004e6139bff689`. Runtime evidence/status commit: `e18174b` (`evidence: record runtime smoke and owner run contract`). The branch is `task/ov1-000e-minimum-viable-qp`; `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`.
 
-The prior Q/P work remains research-only at exact status `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Its implementation commit is `33a4342abb549d3c81742764f4345e4ed86845b6`; exact replay issuer hardening is `301afaee7f32f82dc259855208e79c81f6e1bf54`. The independent 000E audit remains required before OV1-000F; no independent closure is claimed.
+The Q/P work remains research-only. Initial implementation commit is `33a4342abb549d3c81742764f4345e4ed86845b6`; exact replay issuer hardening is `301afaee7f32f82dc259855208e79c81f6e1bf54`; R1 P* repair is `7b7eeb2`. Repeat independent audit 002 is required before OV1-000F; no independent closure is claimed.
 
 OV1-000D remains `OV1-000D_VERIFIED_CLOSED` by the owner-supplied final read-only R6 audit: PASS, zero P0/P1, and no required repairs at audited HEAD `2ea81649150fabb284a9744b912ca800caa9ff31`. Its provenance is recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json`; this repository did not perform or generate that audit. OV1-000C remains closed by the owner-supplied repeat Independent Audit 003, recorded at `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`.
 
@@ -17,12 +23,12 @@ OV1-000D remains `OV1-000D_VERIFIED_CLOSED` by the owner-supplied final read-onl
 - The final integration smoke ran for 90.016 seconds with 12 public index samples, exercised start/pause/resume/stop/restart, restored process state, reached the UI/API, and shut down cleanly. Earlier attempts are retained as receipts. Details and verification are in `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` and the linked smoke receipt.
 - The owner 4-hour run contract is `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`. It is a manual owner action and has not been launched.
 
-## What changed in 000E
+## What changed in the initial 000E implementation
 
 - Added typed Black-76, bounded implied-volatility inversion, explicit forward/discount provenance, replay-gated option quote cleaning, a minimum arbitrage-checked call slice, bounded discrete Q, causal empirical P*, and terminal payoff valuation under P*.
 - Added deterministic mathematical, quote-classification, causal-prefix, Q/P separation, and payoff tests. Repaired the exact CRLF bytes of eight existing 000B observation snapshots so their stored source hashes verify on this checkout; `.gitattributes` preserves evidence bytes across checkouts and recognizes CRLF in whitespace checks.
 - Internal pre-audit reproduced a P1: a replay-shaped shim could accept another replay's minted view. The shared Q/P causal gate now requires the exact sealed `VerifiedReplaySession`; a regression rejects the shim before data processing. Additional tests cover low vega, dimensionless vertical-spread tolerance, invalid P identity type, and P-to-Q type rejection.
-- Full verification passed after repair: 229 pytest, 171 unittest, Ruff check/format, mypy (78 source/test files), pip check, preflight, 9 Draft 2020-12 schemas, 13 deterministic YAML files, Deribit truth validation, both preserved pilot validations, and manifest verification (267 entries). Live remains blocked and private execution is not implemented.
+- Initial implementation verification passed with 229 pytest, 171 unittest, Ruff check/format, mypy (78 source/test files), pip check, preflight, 9 Draft 2020-12 schemas, 13 deterministic YAML files, Deribit truth validation, both preserved pilot validations, and manifest verification (267 entries). R1 follow-up verification is summarized above and in its receipt.
 
 ## What did not change
 
@@ -30,7 +36,7 @@ No cost/fill/slippage model, hedge or portfolio optimizer, execution, bankroll s
 
 ## Exact next bounded task
 
-Owner: perform the manual four-hour no-order run using `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`, preserving the SQLite database and run receipt. After that, obtain `OV1-000E-INDEPENDENT-AUDIT-001`; only proceed to OV1-000F after independent 000E closure. Do not enable live trading, use private endpoints, or place orders.
+Next critical-path task: perform `OV1-000E-INDEPENDENT-AUDIT-002` as a read-only repeat audit of the R1 repair. The separate owner action is the manual four-hour no-order run using `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`, preserving the SQLite database and run receipt. Proceed to OV1-000F only after independent 000E closure. Do not enable live trading, use private endpoints, or place orders.
 
 ## OV1-000D R6 verified closure handoff (historical)
 

@@ -1,0 +1,169 @@
+{
+  "task_id": "OV1-000E-R1_PSTAR_CAUSAL_ORDER_AND_PROVENANCE_REPAIR",
+  "mode": "BOUNDED_P1_REPAIR",
+  "role": "PRIMARY_QUANT_CAUSAL_REPAIR_IMPLEMENTER",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000e-minimum-viable-qp",
+  "starting_head": "c1822510025390a63bf9b8da0f760e05ddc25358",
+  "implementation_commit": "7b7eeb2",
+  "evidence_commit": "evidence: record OV1-000E P-star causal repair",
+  "audit_source": {
+    "task": "OV1-000E-INDEPENDENT-AUDIT-001",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "p0": "NONE",
+    "findings": [
+      {
+        "id": "P1-1",
+        "title": "P* arrival-order violation",
+        "finding": "Global availability-timestamp sorting could make a later raw arrival the return start and an earlier raw arrival the end after an observed-clock backstep."
+      },
+      {
+        "id": "P1-2",
+        "title": "Lower-level P* provenance forgery",
+        "finding": "The lower-level arbitrary-return builder accepted caller-provided returns, a caller-constructed CausalDataIdentity, and its matching caller-selected cutoff to mint a production-looking PhysicalDistribution."
+      }
+    ]
+  },
+  "prechange_reproductions": {
+    "arrival_order": {
+      "result": "REPRODUCED",
+      "raw_index_observations": [
+        {"raw_sequence": 4, "available_utc": "2026-09-27T21:07:58.245538Z", "continuity": "continuity-001", "price": 100.0},
+        {"raw_sequence": 5, "available_utc": "2026-09-27T23:07:58.245538Z", "continuity": "continuity-001", "price": 102.0},
+        {"raw_sequence": 13, "available_utc": "2026-09-27T22:07:58.245538Z", "continuity": "continuity-002", "price": 101.0},
+        {"raw_sequence": 14, "available_utc": "2026-09-28T00:07:58.245538Z", "continuity": "continuity-002", "price": 103.0},
+        {"raw_sequence": 15, "available_utc": "2026-09-28T01:07:58.245538Z", "continuity": "continuity-002", "price": 104.0},
+        {"raw_sequence": 16, "available_utc": "2026-09-28T02:07:58.245538Z", "continuity": "continuity-002", "price": 105.0}
+      ],
+      "old_timestamp_order_near_backstep": [13, 5],
+      "bad_pair": {"start_raw_sequence": 13, "end_raw_sequence": 5, "start_price": 101.0, "end_price": 102.0, "log_return": 0.00985229644301164},
+      "old_public_estimator": "VALID; five returns, including the reverse-arrival pair"
+    },
+    "forged_provenance": {
+      "result": "REPRODUCED",
+      "attack": "On a verified replay prefix, supply arbitrary returns (0.1, 0.2, 0.3), caller-built exact CausalDataIdentity using replay session/source fields, forged prefix SHA-256 f*64, replay arrival sequence, caller-selected later cutoff, and cutoff_basis CALLER_FORGED.",
+      "old_builder_result": "VALID PhysicalDistribution; sample_count=3"
+    }
+  },
+  "design_invariants": [
+    "Raw arrival sequence defines causal order; timestamps are only used for horizon alignment.",
+    "Every return pair has end_raw_record_sequence > start_raw_record_sequence.",
+    "Clock backsteps never reorder observations or create reverse-sequence returns.",
+    "Unknown or unsupported continuity and gaps fail closed.",
+    "Caller-built causal metadata is descriptive and does not grant mint authority.",
+    "Pure return statistics accept synthetic returns but carry no production P* authority.",
+    "Production P* is minted only from exact verified replay-issued authority."
+  ],
+  "repair": {
+    "arrival_order": "Index prices are extracted in authoritative replay record order. Each point retains raw sequence, capture session, continuity, connection, strategy-availability timestamp, price, and record id. No global timestamp sort or timestamp deduplication occurs.",
+    "pairing": "Candidate endpoints must have strictly increasing raw sequence, valid UTC timestamps, positive elapsed time, and a timestamp interval aligned to the requested horizon within the configured tolerance. Equal timestamps are valid replay observations but cannot form a positive-duration return.",
+    "continuity_and_gaps": "Pairing stops at a session, continuity, or connection transition. A pair spanning a verified GAP_DETECTED/GAP_UNKNOWN sequence is skipped, including when the gap occurs within an otherwise identical continuity. No interpolation or timestamp repair is performed.",
+    "math_authority_split": "_summarize_physical_returns returns PhysicalReturnStatistics tagged NON_AUTHORITATIVE_RETURN_STATISTICS and has no causal identity field. The old _physical_distribution_from_returns builder was removed. PhysicalDistribution direct construction rejects. A lexical issuance boundary mints distributions only inside the exact replay-gated public estimator; an internal attestation registry and frozen object snapshot are checked by the production validator and payoff consumer.",
+    "public_estimator": "The estimator accepts an exact verified replay and authoritative replay-issued causal view, derives identity and cutoff from that view, and exposes no caller-selected training cutoff, identity, or return vector. Existing exact-replay, issuer, session, dataset, prefix, inspection, detached-row, replay-shim, and future-row protections remain in place.",
+    "training_cutoff": "Decision and training cutoff are derived from the authenticated view identity. Later caller cutoffs cannot be passed; future records are outside the authoritative prefix and are not used.",
+    "output_contract": "Valid replay-backed output retains model id/version, horizon, training and decision cutoff, causal/data identity, sample count, return and terminal-price samples, probabilities, moments, uncertainty, quantiles, expected absolute move, tail probabilities, and expected shortfall. Each sample additionally records its causal return-pair provenance.",
+    "synthetic_path": "Synthetic return tests continue through non-authoritative PhysicalReturnStatistics. Such statistics, direct/unregistered PhysicalDistribution instances, and Q outputs are rejected by production P* payoff validation."
+  },
+  "postchange_adversarial_results": {
+    "timestamp_sort_in_causal_path": "ABSENT",
+    "reverse_arrival_pair_count": 0,
+    "nonincreasing_pair_sequence_count": 0,
+    "nonpositive_elapsed_pair_count": 0,
+    "unknown_gap_crossing_pair_count": 0,
+    "continuity_or_connection_crossing_pair_count": 0,
+    "arbitrary_returns_minting_authoritative_pstar": "BLOCKED; no lower-level distribution builder; pure statistics have no identity and fail authority validation",
+    "caller_built_identity_bypass_count": 0,
+    "direct_distribution_constructor": "REJECTED",
+    "forged_or_mutated_distribution_validator": "REJECTED",
+    "public_estimator_later_cutoff_override": "REJECTED_BY_SIGNATURE",
+    "replay_shaped_shim_and_non_authoritative_views": "REJECTED by retained causal bridge guards and regressions",
+    "q_as_physical_payoff_input": "REJECTED",
+    "p_as_q_forward_state": "REJECTED"
+  },
+  "regressions": {
+    "clock_backstep": "Verified synthetic replay retained the clock-backstep record in later raw-sequence position. Result contained two eligible same-continuity pairs, zero reversed pairs, and no cross-reconnect pair.",
+    "equal_timestamp": "Equal-time records replayed successfully and remained legal. Zero-duration candidate was skipped; valid positive-duration returns produced a replay-bound forecast.",
+    "sequence_and_continuity": "Non-increasing input sequence and missing connection identity fail closed; a gap boundary inside one continuity prevents a cross-gap pair.",
+    "forged_identity": "Caller-built identity plus arbitrary returns yields only non-authoritative statistics; identity injection and direct production construction raise TypeError; production authority validation and payoff consumption reject the statistics.",
+    "public_causal_attacks": "Existing regressions retain replay-shaped shim, wrong replay/issuer, inspection-only view, detached records, future-row, wrong dataset/session, and cutoff checks.",
+    "q_surface_pricing_payoff": "Full suite covers Black-76, IV, forward/discount, quote cleaning, surface arbitrage, Q normalization/forward consistency, Q/P separation, and theoretical payoff. All passed."
+  },
+  "pilot_results": {
+    "R1": {"validation": "PASS", "raw_records": 386, "normalized_records": 384, "index_observations": 26, "observed_span_seconds": 26.961, "one_hour_pstar": "INSUFFICIENT_P_HISTORY"},
+    "R2": {"validation": "PASS", "raw_records": 314, "normalized_records": 312, "index_observations": 19, "observed_span_seconds": 17.011, "one_hour_pstar": "INSUFFICIENT_P_HISTORY"},
+    "real_pstar_claim": "NONE; neither short pilot supports a one-hour P* estimate"
+  },
+  "verification": {
+    "preflight": "PASS; live remains blocked, canonical context present, starter secrets blank",
+    "pytest": "PASS; 248 passed in 63.20 seconds",
+    "unittest_discover": "PASS; 175 tests in 44.655 seconds",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS; 169 files already formatted",
+    "mypy": "PASS; no issues in 85 source/test files",
+    "pip_check": "PASS; no broken requirements",
+    "tracked_draft_2020_12_schemas": "PASS; all 9 schema documents checked",
+    "generated_market_schemas": "PASS; all 3 generated schemas checked",
+    "deterministic_yaml": "PASS; all 13 YAML files loaded twice",
+    "pilot_R1_validation": "PASS; 386 raw / 384 normalized",
+    "pilot_R2_validation": "PASS; 314 raw / 312 normalized",
+    "focused_pstar_and_quant_regressions": "PASS in full pytest and unittest suites",
+    "git_diff_check": "PASS",
+    "manifest": "PASS; generated after all tracked changes were staged, 286 entries; verification found no missing/unexpected entries, missing files, hash mismatches, or untracked files; this receipt is excluded by repository policy"
+  },
+  "commands_run": [
+    "& .\\.venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    "& .\\.venv\\Scripts\\python.exe -m pytest",
+    "& .\\.venv\\Scripts\\python.exe -m unittest discover",
+    "& .\\.venv\\Scripts\\ruff.exe check .",
+    "& .\\.venv\\Scripts\\ruff.exe format --check .",
+    "& .\\.venv\\Scripts\\python.exe -m mypy src tests",
+    "& .\\.venv\\Scripts\\python.exe -m pip check",
+    "& .\\.venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py",
+    "& .\\.venv\\Scripts\\python.exe tools\\market_truth\\deribit_truth_report.py",
+    "Draft202012Validator.check_schema for all 9 tracked schemas",
+    "R1/R2 preserved pilot replay, quote/Q sufficiency, P* sufficiency, and clock/continuity regression checks",
+    "& .\\.venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    "& .\\.venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "git diff --check"
+  ],
+  "live_and_security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "credentials_added_or_used": false,
+    "private_api_calls": false,
+    "account_mutations": false,
+    "orders": false,
+    "live_private_or_order_authority_added": false
+  },
+  "changed_files": [
+    "src/ov1/quant/forecasting/physical.py",
+    "src/ov1/quant/valuation/payoff.py",
+    "tests/quant_fixtures.py",
+    "tests/test_payoff.py",
+    "tests/test_quant_causal_bridge.py",
+    "tests/test_quant_distributions.py",
+    "evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "remaining_findings": {
+    "p0": "NONE",
+    "p1": "NONE_KNOWN_AFTER_IMPLEMENTATION_REPAIR; repeat independent audit 002 remains required",
+    "p2": [
+      "Tracked pilots remain insufficient for a real Q cross-section and one-hour P*.",
+      "Discrete Q finite-support tail truncation remains deferred.",
+      "Bid/ask uncertainty propagation remains deferred.",
+      "Matching-expiry future pipeline and external forward evidence remain deferred.",
+      "Mean-tolerance metadata discrepancy and historical receipt test totals remain deferred."
+    ]
+  },
+  "status": "OV1-000E_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001",
+  "next_task": "OV1-000E-INDEPENDENT-AUDIT-002",
+  "independent_closure_claimed": false,
+  "OV1_000F_started": false,
+  "verdict": "PASS_IMPLEMENTATION_VERIFICATION_ONLY",
+  "git_policy": {"push": false, "history_rewrite": false, "main_modified": false, "worktree_clean_at_completion": true}
+}

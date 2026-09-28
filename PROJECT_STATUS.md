@@ -1,9 +1,9 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST`
+- **Status ID:** `OV1-000E_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001`
 - **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
-- **Current implementation receipt:** `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` (implementation verification; independent audit is pending)
+- **Current implementation receipts:** `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` (initial Q/P implementation) and `evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json` (causal P* repair; repeat independent audit is pending)
 - **Current runtime evidence:** `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` (bounded 90-second no-order smoke passed; owner 4-hour run not launched)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
@@ -20,8 +20,8 @@
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
 | Causal historical data pipeline | **OV1-000D_VERIFIED_CLOSED** | Owner-supplied independent R6 audit PASS at `2ea81649150fabb284a9744b912ca800caa9ff31`; recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json` |
-| Minimum surface/Q research stack | IMPLEMENTED; AWAITING INDEPENDENT AUDIT 001; one internal-pre-audit P1 was fixed; tracked pilots remain insufficient | `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json`; `evidence/OV1-000E/OV1-000E_INTERNAL_PRE_AUDIT.json` |
-| Physical P* empirical baseline | IMPLEMENTED; AWAITING INDEPENDENT AUDIT 001; tracked pilots are insufficient at the configured one-hour horizon | `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` |
+| Minimum surface/Q research stack | IMPLEMENTED; repeat independent audit 002 pending; tracked pilots remain insufficient | `evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json`; initial implementation and internal pre-audit receipts preserved |
+| Physical P* empirical baseline | R1 causal-order/provenance repair implemented; awaiting repeat independent audit 002; tracked pilots remain insufficient at one hour | `evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json` |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Risk authority contract only; loss inputs uncalibrated |
@@ -35,8 +35,8 @@
 
 ## Current critical path
 
-1. Owner-operated first 4-hour no-order run, following `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`; this run has not been launched.
-2. `OV1-000E-INDEPENDENT-AUDIT-001` — still required to close the minimum Q/P stack.
+1. `OV1-000E-INDEPENDENT-AUDIT-002` — repeat read-only verification of the R1 P* causal-order and provenance repairs.
+2. Owner-operated first 4-hour no-order run, following `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`; this separate runtime run has not been launched.
 3. `OV1-000F` cost/fill/hedge simulation, only after 000E closes.
 4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
@@ -50,11 +50,12 @@
 
 ## OV1-000E minimum viable Q/P implementation
 
-- Exact implementation status: `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Initial implementation commit `33a4342abb549d3c81742764f4345e4ed86845b6` is based on closed `main` commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`; internal hardening commit `301afaee7f32f82dc259855208e79c81f6e1bf54` seals the Q/P causal bridge to the exact verified replay type. The independent 000E audit remains pending and is not claimed here.
+- Exact current implementation status: `OV1-000E_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001`. R1 implementation commit `7b7eeb2` repairs both P1s from independent audit 001; repeat read-only audit `OV1-000E-INDEPENDENT-AUDIT-002` is pending. No independent closure is claimed. Initial implementation commit `33a4342abb549d3c81742764f4345e4ed86845b6` and causal bridge hardening commit `301afaee7f32f82dc259855208e79c81f6e1bf54` remain preserved.
 - The implementation adds typed Black-76 inputs/results, bounded bisection IV, explicit forward/discount provenance, replay-gated quote cleaning, a minimum call-price slice with static arbitrage checks, a bounded discrete Q projection, causal empirical P*, and theoretical terminal payoff summaries. Q remains labeled `RISK_NEUTRAL_MARKET_PRICING_DISTRIBUTION`; P* remains a separate empirical physical forecast. Outputs do not validate execution.
 - Synthetic vectors cover pricing/parity/IV including low-vega failure, clean and rejected quote classes, convex and arbitrage-invalid call slices, dimensionless slope tolerance, Q normalization/forward mean, empirical P* identity/cutoff, and call/put/multi-leg terminal payoffs. An adversarial replay-shaped shim that previously bypassed issuer checking is now rejected centrally before Q/P processing. Other replay attacks reject wrong issuers, inspection data, cross-session forward state, and inputs outside the issued prefix.
 - The tracked 000D pilots each expose one expiry and one strike (84,500), with one accepted call and one accepted put quote. Both therefore return `INSUFFICIENT_Q_CROSS_SECTION`. Their 26 and 19 index observations span 26.961 and 17.011 seconds; the configured one-hour P* horizon has no aligned return, so both return `INSUFFICIENT_P_HISTORY`.
-- Latest verification passed: 229 pytest tests, 171 unittest tests, Ruff check/format, mypy (78 source/test files), pip check, preflight, all 9 tracked Draft 2020-12 schemas, 13 deterministic YAML files, truth-pack validation, the 267-entry manifest, both preserved pilot validations, causal replay checks, and live/private-state checks. The internal pre-audit found and fixed one P1; no P0/P1 is known after repair. The independent audit remains pending. Exact commands and limitations are in the implementation receipt and `evidence/OV1-000E/OV1-000E_INTERNAL_PRE_AUDIT.json`.
+- R1 preserves raw replay order for P* pairing and records raw sequence, session, continuity, connection, timestamps, and prices for each return. Pairing requires increasing sequence and positive elapsed time, remains within one verified continuity/connection, and skips pairs spanning `GAP_DETECTED/GAP_UNKNOWN`. Synthetic return calculations now yield statistics without causal authority; only the exact replay-gated estimator can mint a production P* distribution. Payoff P* consumers check that mint attestation.
+- R1 verification passed: 248 pytest tests, 175 unittest tests, Ruff check/format (169 files), mypy (85 source files), pip check, preflight, all 9 tracked Draft 2020-12 schemas, 3 generated market schemas, 13 deterministic YAML files loaded twice, both preserved pilot validations, and live/private-state checks. Both pilots still return `INSUFFICIENT_P_HISTORY` at one hour. No P0/P1 is known after implementation repair; repeat independent audit 002 remains pending. Commands and limitations are in `evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json`.
 - No costs, fills, slippage, hedging, execution, bankroll sizing, strategy tournament, paper, shadow, or live authority were added. Live remains blocked; private execution remains unimplemented; validated profitable strategy remains none.
 
 ## OV1-000D verified closure (historical)
