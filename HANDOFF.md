@@ -1,11 +1,23 @@
 # Current Handoff
 
-## Current task: OV1-000F closure and OV1-000G bankroll/risk research
+## Current task: OV1-000G bankroll, treasury, and risk of ruin
 
-- Exact 000F status: `OV1-000F_VERIFIED_CLOSED`. The owner-supplied independent read-only Audit 003 PASS (zero P0/P1, no required repairs) was recorded at `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; this repository did not generate that audit. Audited HEAD: `411291171f70501594135722918db556ba045156`.
-- R2 policy and verification remain recorded in `evidence/OV1-000F/OV1-000F-R2_EVIDENCE_RECEIPT.json`; the original implementation and R1/R2 receipts remain unchanged. Audit 002's R1 receipt discrepancy remains explicitly preserved.
-- 000F remains research/simulation only. Preserved pilot economics are incomplete. Live is blocked, private execution is unimplemented, and the owner-operated four-hour no-order runtime run remains unlaunched.
-- Next task: `OV1-000G_BANKROLL_TREASURY_RISK_OF_RUIN_CALIBRATION`. Build research/reference contracts only; do not invent production fractions or thresholds and do not grant live authority.
+- Exact status: `OV1-000G_BANKROLL_TREASURY_RISK_OF_RUIN_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Implementation evidence: `evidence/OV1-000G/OV1-000G_IMPLEMENTATION_EVIDENCE_RECEIPT.json`; contract: `docs/research/OV1_000G_BANKROLL_TREASURY_RISK_CONTRACT.md`.
+- The base includes 000F closure commit `7066cfcf0bdab8a81863b94a517aba56935914ba`, safely fast-forwarded to `main`. The fresh branch is `task/ov1-000g-bankroll-risk-ruin`.
+- Bankroll and treasury amounts remain distinct and currency typed. Missing reserves or open-risk truth remain incomplete. 000F realistic-loss integration validates exact fill/cost binding and preserves synthetic evidence labels. Quantity uses exact downward BTC quantization; minimum infeasibility stays zero.
+- Kelly, fractional/robust sizing, final fractions, drawdown, CVaR, and risk-of-ruin outputs are research references only. No production fractions or thresholds are set. IID simulation is synthetic and cannot calibrate production risk. Real strategy returns, validated edge, locked-OOS results, and paper evidence remain insufficient.
+- Live is blocked, private execution is unimplemented, no account/order path was used, and no strategy tournament was started. The owner four-hour no-order runtime run remains separate and unlaunched.
+- Exact next task: `OV1-000G-INDEPENDENT-AUDIT-001`.
+
+## OV1-000G implementation handoff
+
+- The implementation adds typed bankroll snapshots, evidence-ID-checked risk-capital deductions, disjoint treasury cash buckets, exact USD organizational tier lookup, and realistic-loss formulas for long premium, defined-risk spreads, delta-hedged gamma, and validated 000F full fills.
+- The 000F adapter accepts exact minted `MarketableFill` / `CostBreakdown` instances only through the 000F aggregator. Missing cost components remain incomplete. Synthetic quote/cost vectors remain explicitly scenario-only; spread/slippage embedded in fill VWAP are not charged twice.
+- Quantity floors exact rational budgets to BTC lot steps and returns zero below the minimum. Kelly uses an explicit candidate grid and is advisory; fractional Kelly requires explicit `c`; robust sizing reports `ROBUST_SIZING_UNCALIBRATED`; final-fraction inputs carry source, evidence, applicability, and calibration metadata.
+- Drawdown requires an explicit risk-equity basis; schedules are synthetic, monotone non-increasing, and force zero on strategy/model/execution health failure. CVaR uses inverse-CDF VaR and a fractional upper-tail mean. Ruin paths require an explicit currency/threshold, apply dynamic sizing, tier caps, health, availability, cost/tail/liquidity shocks, and withdrawals, and report scenario metrics under a strict observation budget.
+- Full verification results and artifact hashes are in the 000G evidence receipt. No new persisted schema was required. Existing empirical risk policy values remain null. No real return history, locked-OOS winner, paper/shadow evidence, or complete real 000F economics supports production calibration.
+- Verification passed: 315 pytest tests, 181 unittest tests, focused 000G vectors, targeted 000D/000E/000F regressions, Ruff check and format (181 files), mypy (94 files), pip check, preflight, 11 tracked/repository Draft 2020-12 schemas, 3 generated schemas, 13 YAML files loaded twice, both preserved pilot sessions, market-truth report, 000F pilot report, and live-safety status. R1 and R2 pilot contract validation passed with 386/384 and 314/312 raw/normalized records. `git diff --check` passed.
+- Live remains blocked; no private account calls, transfers, paper sends, orders, strategy tournament, or long research job ran. Exact next bounded task is `OV1-000G-INDEPENDENT-AUDIT-001`.
 
 ## OV1-000E closure handoff (historical dependency)
 
