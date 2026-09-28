@@ -13,14 +13,12 @@ from ov1.execution.economics import (
     CostState,
     ExecutionEconomicsError,
     ExecutionFailureCode,
-    FeeAssessment,
     LiquidityRole,
     OrderSide,
     estimate_maker_fill_bucket,
     estimate_option_trading_fee,
     load_public_standard_option_fee_schedule,
     marketable_cost_breakdown,
-    not_applicable_cost,
     resolve_option_quote,
     unknown_cost,
     walk_marketable_order,
@@ -85,27 +83,17 @@ def pilot_report(label: str, directory: Path, fee_schedule: Any) -> dict[str, ob
         )
         buy = walk_marketable_order(quote, OrderSide.BUY, quantity)
         sell = walk_marketable_order(quote, OrderSide.SELL, quantity)
-        if buy.filled_quantity_btc > 0 and buy.vwap_usdc_per_btc is not None:
-            fee = estimate_option_trading_fee(
-                fee_schedule,
-                as_of_utc=quote.cutoff_utc,
-                side=OrderSide.BUY,
-                role=LiquidityRole.TAKER,
-                quantity_btc=buy.filled_quantity_btc,
-                execution_price=buy.vwap_usdc_per_btc,
-                underlying_index_price=quote.index_price,
-            )
-        else:
-            fee = FeeAssessment(
-                not_applicable_cost("NO_EXECUTED_QUANTITY", provenance=quote.source_record_id),
-                unknown_cost(
-                    "OWNER_EFFECTIVE_FEE_TIER_UNVERIFIED",
-                    ExecutionFailureCode.ACCOUNT_FEE_TIER_UNVERIFIED,
-                    provenance="VERSIONED_TRUTH_PACK",
-                ),
-                fee_schedule.version,
-                quote.cutoff_utc,
-            )
+        fee = estimate_option_trading_fee(
+            fee_schedule,
+            as_of_utc=quote.cutoff_utc,
+            side=OrderSide.BUY,
+            role=LiquidityRole.TAKER,
+            quantity_btc=buy.filled_quantity_btc,
+            execution_price=buy.vwap_usdc_per_btc or buy.touch_price_usdc_per_btc,
+            underlying_index_price=quote.index_price,
+            index_record_id=quote.index_record_id,
+            fill=buy,
+        )
         delivery = unknown_cost(
             "OWNER_DELIVERY_FEE_AND_DAILY_SCOPE_UNRESOLVED",
             ExecutionFailureCode.ACCOUNT_FEE_TIER_UNVERIFIED,
@@ -139,7 +127,9 @@ def pilot_report(label: str, directory: Path, fee_schedule: Any) -> dict[str, ob
                 "buy_marketable": _fill_report(buy),
                 "sell_marketable": _fill_report(sell),
                 "public_standard_taker_fee_scenario_usdc": _s(fee.scenario_component.amount_usdc),
+                "public_standard_taker_fee_formula_reference_usdc": _s(fee.scenario_amount_usdc),
                 "public_fee_schedule_version": fee.schedule_version,
+                "public_fee_schedule_effectivity": fee.effectivity_state,
                 "owner_fee_state": fee.account_effective_component.failure_code.value
                 if fee.account_effective_component.failure_code
                 else fee.account_effective_component.state.value,

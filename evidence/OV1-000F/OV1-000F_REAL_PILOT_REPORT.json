@@ -59,6 +59,7 @@
           "mid_usdc_per_btc_benchmark_only": "470.0",
           "min_trade_btc": "0.01",
           "missing_cost_components": [
+            "fees",
             "delivery_fee",
             "impact",
             "adverse_selection",
@@ -66,8 +67,10 @@
           ],
           "option_type": "call",
           "owner_fee_state": "ACCOUNT_FEE_TIER_UNVERIFIED",
+          "public_fee_schedule_effectivity": "UNVERIFIED",
           "public_fee_schedule_version": "OV1-DERIBIT-2026-09-26.3",
-          "public_standard_taker_fee_scenario_usdc": "0.25413294",
+          "public_standard_taker_fee_formula_reference_usdc": "0.25413294",
+          "public_standard_taker_fee_scenario_usdc": null,
           "quote_age_seconds": "0.258931",
           "quote_source": "OPTION_TICKER",
           "sell_marketable": {
@@ -110,6 +113,7 @@
           "mid_usdc_per_btc_benchmark_only": "257.5",
           "min_trade_btc": "0.01",
           "missing_cost_components": [
+            "fees",
             "delivery_fee",
             "impact",
             "adverse_selection",
@@ -117,8 +121,10 @@
           ],
           "option_type": "put",
           "owner_fee_state": "ACCOUNT_FEE_TIER_UNVERIFIED",
+          "public_fee_schedule_effectivity": "UNVERIFIED",
           "public_fee_schedule_version": "OV1-DERIBIT-2026-09-26.3",
-          "public_standard_taker_fee_scenario_usdc": "0.25413294",
+          "public_standard_taker_fee_formula_reference_usdc": "0.25413294",
+          "public_standard_taker_fee_scenario_usdc": null,
           "quote_age_seconds": "2.055687",
           "quote_source": "OPTION_BOOK",
           "sell_marketable": {
@@ -204,6 +210,7 @@
           "mid_usdc_per_btc_benchmark_only": "462.5",
           "min_trade_btc": "0.01",
           "missing_cost_components": [
+            "fees",
             "delivery_fee",
             "impact",
             "adverse_selection",
@@ -211,8 +218,10 @@
           ],
           "option_type": "call",
           "owner_fee_state": "ACCOUNT_FEE_TIER_UNVERIFIED",
+          "public_fee_schedule_effectivity": "UNVERIFIED",
           "public_fee_schedule_version": "OV1-DERIBIT-2026-09-26.3",
-          "public_standard_taker_fee_scenario_usdc": "0.25409532",
+          "public_standard_taker_fee_formula_reference_usdc": "0.25409532",
+          "public_standard_taker_fee_scenario_usdc": null,
           "quote_age_seconds": "0.773731",
           "quote_source": "OPTION_TICKER",
           "sell_marketable": {
@@ -255,6 +264,7 @@
           "mid_usdc_per_btc_benchmark_only": "265.0",
           "min_trade_btc": "0.01",
           "missing_cost_components": [
+            "fees",
             "delivery_fee",
             "impact",
             "adverse_selection",
@@ -262,8 +272,10 @@
           ],
           "option_type": "put",
           "owner_fee_state": "ACCOUNT_FEE_TIER_UNVERIFIED",
+          "public_fee_schedule_effectivity": "UNVERIFIED",
           "public_fee_schedule_version": "OV1-DERIBIT-2026-09-26.3",
-          "public_standard_taker_fee_scenario_usdc": "0.25409532",
+          "public_standard_taker_fee_formula_reference_usdc": "0.25409532",
+          "public_standard_taker_fee_scenario_usdc": null,
           "quote_age_seconds": "0.753772",
           "quote_source": "OPTION_BOOK",
           "sell_marketable": {
