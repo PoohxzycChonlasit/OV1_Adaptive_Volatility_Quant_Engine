@@ -1,5 +1,16 @@
 # Current Handoff
 
+## Current task: OV1-000F
+
+- Exact status: `OV1-000F_MINIMUM_EXECUTION_COST_FILL_HEDGE_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Next critical-path task: `OV1-000F-INDEPENDENT-AUDIT-001`. This is implementation evidence, not an independent closure; do not start 000G yet.
+- The owner-supplied 000E Audit 003 PASS was recorded as `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT`, committed as `683ba46be4b091d5467856eb8da8721663f53ca0`, fast-forwarded to `main`, and used as the base for fresh branch `task/ov1-000f-execution-cost-fill-hedge`. No rebase, reset, force update, or push was used.
+- 000F adds `src/ov1/execution/economics.py`, `src/ov1/hedge/baseline.py`, focused tests, `tools/execution/ov1_000f_pilot_report.py`, and `docs/engineering/OV1-000F_EXECUTION_ECONOMICS.md`. The stack is research-only and uses replay-bound bid/ask, visible depth, explicit USDC component states, public fee scenarios, and a fixed synthetic hedge baseline. Unknown economics cannot become zero or a complete edge.
+- The preserved pilots can support sampled option spread and 0.01 BTC visible-size walks, but have no trades, no maker calibration, no calibrated impact/adverse selection, no owner fee tier, no projected funding/basis, no native combo, and no matching-expiry future. Both one-hour P* outputs and real executable-edge results remain insufficient/incomplete.
+- Verification passed: pytest 270, unittest 181, Ruff check/format (175 files), mypy (89 source files), pip check, and preflight. All 9 tracked schemas validated, the 3 generated market schemas matched their models, 13 YAML documents loaded deterministically twice, both preserved pilots passed raw/normalized validation, and the Deribit truth report passed. Exact commands, hashes, manifest result, and failure states are in `evidence/OV1-000F/OV1-000F_IMPLEMENTATION_EVIDENCE_RECEIPT.json`.
+- No private call, account mutation, paper order, real order, live enablement, strategy tournament, or bankroll sizing was performed. Live remains blocked and private execution remains unimplemented.
+
+## OV1-000E closure handoff (historical dependency)
+
 ## Task / verdict
 
 The owner supplied final independent read-only audit `OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE`: **PASS**, zero P0, zero P1, no required repairs, and non-blocking P2 only. Exact logical status is `OV1-000E_VERIFIED_CLOSED`. Its result is recorded in `evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json`; this repository records the supplied result and does not claim to have generated the independent audit. R2 implementation commit: `df8e677` (`fix(quant): bind physical attestation to canonical snapshot`); audited HEAD: `fbb5741d2de7137bda62812c30a38b9b90fbf336`.
