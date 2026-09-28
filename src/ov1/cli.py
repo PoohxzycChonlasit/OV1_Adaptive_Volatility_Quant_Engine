@@ -4,7 +4,7 @@ import argparse
 import json
 
 from ov1.config.settings import Settings
-from ov1.quant.pricing.black76 import greeks, price
+from ov1.quant.pricing.black76 import Black76Inputs, greeks, price
 from ov1.quant.pricing.implied_vol import implied_vol_bisection
 from ov1.research.models import ResearchStage
 from ov1.runtime.guards import evaluate_live_gate
@@ -45,10 +45,11 @@ def _validate(settings: Settings) -> int:
 
 def _smoke() -> int:
     f, k, tau, vol = 100_000.0, 100_000.0, 7.0 / 365.0, 0.60
-    call = price("call", f, k, tau, vol)
-    put = price("put", f, k, tau, vol)
-    iv = implied_vol_bisection("call", call, f, k, tau).vol
-    g = greeks("call", f, k, tau, vol)
+    discount_factor = 1.0
+    call = price("call", f, k, tau, vol, discount_factor)
+    put = price("put", f, k, tau, vol, discount_factor)
+    iv = implied_vol_bisection("call", call, f, k, tau, discount_factor).vol
+    g = greeks(Black76Inputs(f, k, tau, vol, discount_factor, "call"))
     print(
         json.dumps(
             {

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.ai_harness.manifest import build_manifest, verify_manifest
+from tools.ai_harness.manifest import _write_manifest, build_manifest, verify_manifest
 
 
 def _git(root: Path, *args: str) -> None:
@@ -53,6 +53,12 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(scope, {".gitignore", "README.md", "evidence/PARENT_STATUS.txt"})
         self.assertEqual(build_manifest(self.root), build_manifest(self.root))
         self.assertEqual(verify_manifest(self.root)["result"], "PASS")
+
+    def test_generated_manifest_uses_lf_bytes_on_windows(self) -> None:
+        _write_manifest(self.root)
+        manifest_bytes = (self.root / "MANIFEST_SHA256.json").read_bytes()
+        self.assertNotIn(b"\r\n", manifest_bytes)
+        self.assertTrue(manifest_bytes.endswith(b"\n"))
 
     def test_verify_reports_missing_unexpected_mismatched_and_untracked_paths(self) -> None:
         (self.root / "src.py").write_text("source\n", encoding="utf-8")
