@@ -1,9 +1,9 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000G_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001`
+- **Status ID:** `OV1-000G_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`
 - **Last update:** 2026-09-29
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
-- **Current implementation and closure receipts:** prior 000E/000F records remain preserved; the historical 000G implementation receipt remains unchanged and classified `MATERIAL_DISCREPANCY`; R1 repair evidence is at `evidence/OV1-000G/OV1-000G-R1_EVIDENCE_RECEIPT.json`.
+- **Current implementation and closure receipts:** prior 000E/000F records remain preserved; the historical 000G implementation receipt remains unchanged; Audit-002 classified its R1 receipt as `MATERIAL_DISCREPANCY`; R2 repair evidence is at `evidence/OV1-000G/OV1-000G-R2_EVIDENCE_RECEIPT.json`.
 - **Current runtime evidence:** `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` (bounded 90-second no-order smoke passed; owner 4-hour run not launched)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
@@ -23,7 +23,7 @@
 | Minimum surface/Q research stack | **OV1-000E_VERIFIED_CLOSED**; tracked pilots remain insufficient | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json`; no P0/P1 |
 | Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs independently closed; tracked pilots remain insufficient at one hour | Owner-supplied Audit 003 PASS; P* remains research-only |
 | Cost/fill/hedge research model | **OV1-000F_VERIFIED_CLOSED**; tracked pilots remain incomplete | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; real pilot economics and executable edge remain incomplete |
-| Bankroll/treasury/risk-of-ruin research stack | `OV1-000G_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001` | `docs/research/OV1_000G_BANKROLL_TREASURY_RISK_CONTRACT.md` and `evidence/OV1-000G/OV1-000G-R1_EVIDENCE_RECEIPT.json`; all outputs research-only |
+| Bankroll/treasury/risk-of-ruin research stack | `OV1-000G_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT` | `docs/research/OV1_000G_BANKROLL_TREASURY_RISK_CONTRACT.md` and `evidence/OV1-000G/OV1-000G-R2_EVIDENCE_RECEIPT.json`; all outputs research-only |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Tracked strategy returns and complete real execution economics remain insufficient; empirical fractions and thresholds stay unset |
 | Hedge optimizer | NOT IMPLEMENTED | — |
@@ -36,7 +36,7 @@
 
 ## Current critical path
 
-1. `OV1-000G-INDEPENDENT-AUDIT-002` — repeat read-only audit of the bounded R1 authority repair.
+1. `OV1-000G-INDEPENDENT-AUDIT-003-CLOSURE` — final read-only audit of the R2 exact-type authority and decision cross-binding repair.
 2. Any later empirical bankroll calibration requires executable OOS and paper evidence; no strategy tournament is started by this task.
 3. Owner-operated first 4-hour no-order run, following `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`; this separate runtime run has not been launched.
 
@@ -70,12 +70,14 @@
 
 ## OV1-000G bankroll, treasury, and risk-of-ruin research stack
 
-- Exact status: `OV1-000G_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001`. The R1 repair receipt is `evidence/OV1-000G/OV1-000G-R1_EVIDENCE_RECEIPT.json`; the historical implementation receipt remains unchanged at `evidence/OV1-000G/OV1-000G_IMPLEMENTATION_EVIDENCE_RECEIPT.json`.
+- Exact status: `OV1-000G_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. The R2 repair receipt is `evidence/OV1-000G/OV1-000G-R2_EVIDENCE_RECEIPT.json`; R1 and the historical implementation receipt remain unchanged. Audit-002 classified the R1 receipt as `MATERIAL_DISCREPANCY`.
 - Risk-capital derivation cross-binds exact bankroll and treasury snapshots, verifies currency/NAV and venue-capital bounds, and captures deductions and source content in an issued snapshot. Missing amounts remain unknown. All current account-like inputs remain synthetic because no authenticated account-state issuer exists.
 - Replay quantity granularity binds a verified 000F quote to a causally prior normalized instrument record and versioned market-truth identity. Synthetic granularity yields only synthetic quantity. Caller labels and booleans cannot create calibration; the repository has no verified calibration issuer. Ruin outputs bind the full simulation and threshold specification, and decision production eligibility is a read-only false property.
 - Exact BTC quantity flooring, 000F fill-bound realistic-loss integration, advisory Kelly/fractional/robust references, drawdown/CVaR math, and bounded seeded IID/scenario path simulation remain research-only. No empirical risk percentage, Kelly fraction, drawdown threshold, reserve percentage, or ruin threshold was selected.
+- Authority serialization now accepts only exact registered 000G enum/dataclass types and captures canonical primitives. Decision construction checks quantity bindings for risk capital, realistic loss, final fraction, instrument, and granularity. Same-name spoof, mutation, equal-budget swap, cross-loss, cross-granularity, instrument, fake-calibration, and high-capital combined attacks are covered by regressions.
+- Implementation verification reports no known P0/P1; independent closure is still pending. Deferred P2s: real strategy calibration, block/bootstrap, portfolio covariance/Greek aggregation, production risk percentages and drawdown thresholds, owner 4-hour runtime, shock-unit redesign, percentile documentation, and post-ruin geometric-growth refinement.
 - Tracked real return history and complete 000F execution economics remain insufficient for real Kelly or ruin calibration. IID scenarios are explicitly reference-only and do not model clustering. Live remains blocked, private execution remains unimplemented, and no owner account or order path was used.
-- Exact next task: `OV1-000G-INDEPENDENT-AUDIT-002`. Owner four-hour no-order runtime run remains separate and unlaunched.
+- Exact next task: `OV1-000G-INDEPENDENT-AUDIT-003-CLOSURE`. Owner four-hour no-order runtime run remains separate and unlaunched.
 
 ## OV1-000D verified closure (historical)
 

@@ -2,8 +2,19 @@
 
 ## Current task: OV1-000G bankroll, treasury, and risk of ruin
 
-- Exact status: `OV1-000G_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001`. R1 repair receipt: `evidence/OV1-000G/OV1-000G-R1_EVIDENCE_RECEIPT.json`. The initial implementation receipt is preserved unchanged and classified as `MATERIAL_DISCREPANCY` for its five P1 authority findings.
-- The base includes 000F closure commit `7066cfcf0bdab8a81863b94a517aba56935914ba`, safely fast-forwarded to `main`. The fresh branch is `task/ov1-000g-bankroll-risk-ruin`.
+- Exact status: `OV1-000G_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. R2 repair receipt: `evidence/OV1-000G/OV1-000G-R2_EVIDENCE_RECEIPT.json`. Audit-002 classified the preserved R1 receipt as `MATERIAL_DISCREPANCY`; neither historical receipt was rewritten.
+- The task branch is `task/ov1-000g-bankroll-risk-ruin`, based on 000F closure commit `7066cfcf0bdab8a81863b94a517aba56935914ba`.
+- R2 closes the two Audit-002 findings in implementation: authority serialization accepts exact registered enum/dataclass types and fixed type tokens; decisions validate and compare the quantity's risk-capital, realistic-loss, final-fraction, instrument, and granularity identities. Equal numeric risk budgets do not replace identity equality.
+- Regressions cover same-module/name/qualname dataclass spoofing with a custom getter, same-name evidence/status/currency/source enum substitution, post-issuance mutation, copy/deepcopy/replace/pickle/direct construction, equal-budget risk/fraction swaps, equal-value loss/fraction/granularity swaps, instrument swaps, unissued granularity, fake calibration labels, and the high-capital combined attack. `production_eligible` remains structurally false.
+- Implementation commit: `f00deee3661bca7058c8b29f9b53aa8a3fa6e6cf` (`fix(risk): enforce exact attestation types and decision cross-binding`).
+- Final full verification: 344 pytest tests; 181 unittest tests; Ruff check and format (181 files); mypy (94 files); pip check; preflight; 11 tracked Draft 2020-12 schemas; 3 generated model schemas; 13 deterministic YAML files; both preserved pilot validations (386/384 and 314/312 raw/normalized); market-truth and 000F pilot reports; focused 000D/000E/000F/000G regressions; and live-safety status. Manifest verification passed for 301 entries. The task-branch push follows the evidence/status commit and clean-tree check; its remote SHA is reported in task closeout.
+- Live remains blocked; private execution is unimplemented; no credentials, private calls, transfers, account mutations, paper orders, or real orders were used. Real strategy calibration, block/bootstrap, portfolio covariance/Greek aggregation, production percentages/thresholds, owner 4-hour runtime, shock-unit redesign, percentile documentation, and post-ruin growth refinement remain P2.
+- Exact next task: `OV1-000G-INDEPENDENT-AUDIT-003-CLOSURE`. This is implementation verification, not independent closure.
+
+## OV1-000G R1 implementation handoff (historical)
+
+- Exact historical status: `OV1-000G_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001`. R1 repair receipt: `evidence/OV1-000G/OV1-000G-R1_EVIDENCE_RECEIPT.json`. The initial implementation receipt remains unchanged.
+- The base includes 000F closure commit `7066cfcf0bdab8a81863b94a517aba56935914ba`; the task branch remains `task/ov1-000g-bankroll-risk-ruin`.
 - Risk-capital derivation now cross-binds exact bankroll and treasury snapshots, checks their currency/NAV and venue-capital relationships, and attests detached inputs and deductions. All current account-like input pairs remain synthetic because no authenticated account-state issuer exists; unknown reserves remain incomplete.
 - Replay quantity granularity now comes from a verified 000F quote and causally prior normalized instrument truth. Synthetic granularity yields only synthetic quantity. Caller strings, hashes, and booleans cannot create calibration, and no verified calibration issuer exists. Ruin metrics bind their threshold and complete simulation specification. Research decision production eligibility is structurally false and authority validated.
 - 000F realistic-loss integration still validates exact fill/cost binding and preserves synthetic evidence labels. Quantity uses exact downward BTC quantization; minimum infeasibility stays zero.
@@ -11,7 +22,7 @@
 - Live is blocked, private execution is unimplemented, no account/order path was used, and no strategy tournament was started. The owner four-hour no-order runtime run remains separate and unlaunched.
 - Exact next task: `OV1-000G-INDEPENDENT-AUDIT-002`.
 
-## OV1-000G implementation handoff
+## OV1-000G initial implementation handoff (historical)
 
 - The implementation adds typed bankroll snapshots, cross-snapshot risk-capital derivation with immutable issuance binding, disjoint treasury cash buckets, exact USD organizational tier lookup, and realistic-loss formulas for long premium, defined-risk spreads, delta-hedged gamma, and validated 000F full fills.
 - The 000F adapter accepts exact minted `MarketableFill` / `CostBreakdown` instances only through the 000F aggregator. Missing cost components remain incomplete. Synthetic quote/cost vectors remain explicitly scenario-only; spread/slippage embedded in fill VWAP are not charged twice.
