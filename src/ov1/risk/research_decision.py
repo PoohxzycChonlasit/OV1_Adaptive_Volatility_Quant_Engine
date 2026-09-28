@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
@@ -14,6 +14,11 @@ from ov1.risk.bankroll import (
     QuantityResult,
     RealisticLoss,
     RiskCapitalResult,
+    _IssuedResearchValue,
+    _make_issuer,
+    _require_quantity,
+    _require_realistic_loss,
+    _require_risk_capital,
 )
 from ov1.risk.money_management import (
     DrawdownGovernorResult,
@@ -22,8 +27,9 @@ from ov1.risk.money_management import (
     KellyReference,
     RobustKellyReference,
     TailRiskResult,
+    _require_final_fraction,
 )
-from ov1.risk.ruin import RuinSimulationResult
+from ov1.risk.ruin import RuinSimulationResult, validate_ruin_simulation_result
 
 
 class BankrollDecisionState(StrEnum):
@@ -35,8 +41,8 @@ class BankrollDecisionState(StrEnum):
     ELIGIBLE_RESEARCH_QUANTITY = "ELIGIBLE_RESEARCH_QUANTITY"
 
 
-@dataclass(frozen=True, slots=True)
-class BankrollResearchDecision:
+@dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
+class BankrollResearchDecision(_IssuedResearchValue):
     state: BankrollDecisionState
     risk_capital: RiskCapitalResult
     capital_tier: CapitalTier | None
@@ -56,7 +62,27 @@ class BankrollResearchDecision:
     calibration_statuses: tuple[str, ...]
     reasons: tuple[str, ...]
     production_risk_evidence_sufficient: bool
-    production_eligible: Literal[False] = field(default=False, init=False)
+
+    @property
+    def production_eligible(self) -> Literal[False]:
+        return False
+
+    @property
+    def identity(self) -> str:
+        _require_bankroll_decision(self)
+        from ov1.risk.bankroll import _authority_digest
+
+        return _authority_digest(self)
+
+
+_mint_bankroll_decision, _require_bankroll_decision = _make_issuer(
+    BankrollResearchDecision, "bankroll research decision"
+)
+
+
+def validate_bankroll_research_decision(decision: object) -> BankrollResearchDecision:
+    """Require an intact exact decision issued by the research envelope factory."""
+    return _require_bankroll_decision(decision)
 
 
 def make_bankroll_research_decision(
@@ -91,6 +117,10 @@ def make_bankroll_research_decision(
         raise ValueError(
             "bankroll decision requires exact typed risk, capability, and evidence inputs"
         )
+    _require_risk_capital(risk_capital)
+    _require_realistic_loss(realistic_loss)
+    _require_final_fraction(final_fraction)
+    _require_quantity(quantity)
     if current_drawdown is not None and (
         type(current_drawdown) not in {float, int}
         or not math.isfinite(current_drawdown)
@@ -115,6 +145,8 @@ def make_bankroll_research_decision(
         raise ValueError("tail-risk input must be a typed estimator result")
     if ruin_simulation is not None and type(ruin_simulation) is not RuinSimulationResult:
         raise ValueError("ruin input must be a typed simulation result")
+    if ruin_simulation is not None:
+        validate_ruin_simulation_result(ruin_simulation)
     if (
         quantity.currency is not risk_capital.currency
         or quantity.currency is not realistic_loss.currency
@@ -192,24 +224,26 @@ def make_bankroll_research_decision(
         if ruin_simulation is not None
         else "REAL_RUIN_CALIBRATION_INSUFFICIENT",
     )
-    return BankrollResearchDecision(
-        state,
-        risk_capital,
-        capital_tier,
-        capability_state,
-        evidence_tier,
-        realistic_loss,
-        kelly_reference,
-        fractional_kelly_reference,
-        robust_sizing_reference,
-        final_fraction,
-        drawdown_governor,
-        tail_risk,
-        ruin_simulation,
-        quantity,
-        quantity.risk_budget,
-        current_drawdown,
-        calibration_statuses,
-        reasons,
-        production_risk_evidence_sufficient,
+    return _mint_bankroll_decision(
+        {
+            "state": state,
+            "risk_capital": risk_capital,
+            "capital_tier": capital_tier,
+            "capability_state": capability_state,
+            "evidence_tier": evidence_tier,
+            "realistic_loss": realistic_loss,
+            "kelly_reference": kelly_reference,
+            "fractional_kelly_reference": fractional_kelly_reference,
+            "robust_sizing_reference": robust_sizing_reference,
+            "final_fraction": final_fraction,
+            "drawdown_governor": drawdown_governor,
+            "tail_risk": tail_risk,
+            "ruin_simulation": ruin_simulation,
+            "quantity": quantity,
+            "dollar_risk_budget": quantity.risk_budget,
+            "current_drawdown": current_drawdown,
+            "calibration_statuses": calibration_statuses,
+            "reasons": reasons,
+            "production_risk_evidence_sufficient": production_risk_evidence_sufficient,
+        }
     )

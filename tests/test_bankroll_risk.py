@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import pickle
+from copy import copy, deepcopy
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
@@ -9,12 +12,17 @@ import pytest
 from ov1.domain.enums import CapabilityState, CapitalTier, EvidenceTier
 from ov1.execution.economics import (
     OrderSide,
+    resolve_option_quote,
+    synthetic_execution_quote,
     walk_marketable_order,
 )
+from ov1.market.data import BookLevel
 from ov1.quant.contracts import causal_identity
 from ov1.risk.bankroll import (
     BankrollSnapshot,
     Currency,
+    GranularityEvidenceState,
+    InstrumentQuantityGranularity,
     LossEvidenceState,
     LossStructure,
     OpenRiskState,
@@ -28,13 +36,18 @@ from ov1.risk.bankroll import (
     defined_risk_spread_loss,
     delta_hedged_gamma_loss,
     derive_risk_capital,
+    derive_synthetic_risk_capital,
     floor_quantity,
     long_premium_realistic_loss,
+    quantity_granularity_from_replay,
     realistic_loss_from_000f,
+    synthetic_quantity_granularity,
 )
 from ov1.risk.money_management import (
     DrawdownGovernorResult,
+    FinalFractionResult,
     FinalFractionState,
+    FractionEvidenceState,
     FractionInput,
     KellyState,
     compose_final_fraction,
@@ -47,17 +60,21 @@ from ov1.risk.money_management import (
 )
 from ov1.risk.research_decision import (
     BankrollDecisionState,
+    BankrollResearchDecision,
     make_bankroll_research_decision,
+    validate_bankroll_research_decision,
 )
 from ov1.risk.ruin import (
     EquityPathScenario,
     IIDScenarioPolicy,
     RiskPeriod,
+    RuinSimulationResult,
     RuinThreshold,
     RuinThresholdBasis,
     SimulationSource,
     sample_iid_reference_scenarios,
     simulate_risk_of_ruin,
+    validate_ruin_simulation_result,
 )
 from tests.test_execution_economics import _complete_costs, _final_replay, _quote
 
@@ -84,7 +101,7 @@ def _risk_capital(
         "ledger-5" if locked is not None else None,
     )
     parsed = tuple(None if value is None else D(value) for value in values)
-    return derive_risk_capital(
+    return derive_synthetic_risk_capital(
         RiskCapitalInputs(
             currency=Currency.USDC,
             venue_working_capital=parsed[0],
@@ -104,6 +121,90 @@ def _risk_capital(
             synthetic_scenario=synthetic,
         )
     )
+
+
+def _fraction(value: str) -> object:
+    names = (
+        "f_robust",
+        "f_tier",
+        "f_strategy",
+        "f_portfolio",
+        "f_liquidity",
+        "f_margin",
+        "m_evidence",
+        "m_uncertainty",
+        "m_drawdown",
+        "m_execution",
+    )
+    return compose_final_fraction(
+        tuple(
+            FractionInput(
+                name,
+                D(value) if name == "f_robust" else D("1"),
+                f"scenario:{name}",
+                "SYNTHETIC",
+                True,
+                False,
+            )
+            for name in names
+        ),
+        synthetic_scenario=True,
+    )
+
+
+def _granularity(step: str, minimum: str | None = None) -> InstrumentQuantityGranularity:
+    return synthetic_quantity_granularity(
+        instrument_id="BTC_USDC-28SEP26-84500-C",
+        quantity_step=D(step),
+        minimum_quantity=D(minimum or step),
+        scenario_id="bankroll-test-scenario",
+    )
+
+
+def _snapshot_pair(
+    *,
+    nav: str = "100",
+    venue_equity: str = "100",
+    working: str = "100",
+    hedge: str = "10",
+    fees: str | None = "5",
+    settlement: str | None = "5",
+    open_risk: str | None = "0",
+    locked: str | None = "10",
+) -> tuple[BankrollSnapshot, TreasurySnapshot]:
+    fee_amount = None if fees is None else D(fees)
+    settlement_amount = None if settlement is None else D(settlement)
+    bankroll = BankrollSnapshot(
+        Currency.USDC,
+        total_strategy_nav=D(nav),
+        active_trading_capital=D(venue_equity),
+        venue_equity=D(venue_equity),
+        hedge_reserve=D(hedge),
+        fee_reserve=fee_amount,
+        settlement_reserve=settlement_amount,
+        open_risk=None if open_risk is None else D(open_risk),
+        open_risk_state=(
+            OpenRiskState.UNKNOWN
+            if open_risk is None
+            else OpenRiskState.VERIFIED_ZERO
+            if D(open_risk) == 0
+            else OpenRiskState.EXPOSURE_PRESENT
+        ),
+        locked_requirements=None if locked is None else D(locked),
+    )
+    reserve_buffer = D(hedge) + (fee_amount or D(0)) + (settlement_amount or D(0))
+    treasury = TreasurySnapshot(
+        Currency.USDC,
+        D(nav),
+        D(0),
+        D(working),
+        max(D(0), D(working) - reserve_buffer),
+        D(hedge),
+        reserve_buffer - D(hedge),
+        D(0),
+        D(0),
+    )
+    return bankroll, treasury
 
 
 def _period(
@@ -176,6 +277,7 @@ def test_bankroll_snapshot_keeps_balances_distinct_and_checks_drawdown_basis() -
         {"hedge_reserve": D("-1")},
         {"fee_reserve": D("NaN")},
         {"withdrawable_profit": D("101"), "total_strategy_nav": D("100")},
+        {"venue_equity": D("101"), "total_strategy_nav": D("100")},
         {"high_water_mark": D("99"), "risk_relevant_equity": D("100")},
         {
             "high_water_mark": D("100"),
@@ -187,6 +289,120 @@ def test_bankroll_snapshot_keeps_balances_distinct_and_checks_drawdown_basis() -
 def test_bankroll_snapshot_rejects_invalid_accounting_state(kwargs: dict[str, object]) -> None:
     with pytest.raises(ValueError):
         cast(Any, BankrollSnapshot)(Currency.USDC, **kwargs)
+
+
+def test_snapshot_bound_risk_capital_cross_validates_nav_and_treasury() -> None:
+    bankroll, treasury = _snapshot_pair()
+    result = derive_risk_capital(bankroll, treasury)
+    assert result.state is RiskCapitalState.COMPLETE_RESEARCH_INPUT
+    assert result.amount == D("70")
+    assert result.evidence_state.value == "SYNTHETIC_REFERENCE"
+    assert result.input_snapshot.bankroll_snapshot_identity == bankroll.content_identity
+    assert result.input_snapshot.treasury_snapshot_identity == treasury.content_identity
+    assert result.identity == result.input_snapshot.identity
+
+    with pytest.raises(ValueError, match="NAV"):
+        derive_risk_capital(bankroll, replace(treasury, total_strategy_nav=D("99")))
+    with pytest.raises(ValueError, match="same currency"):
+        derive_risk_capital(
+            bankroll,
+            TreasurySnapshot(
+                Currency.USD, D("100"), D("0"), D("100"), D("80"), D("10"), D("10"), D("0"), D("0")
+            ),
+        )
+
+
+def test_unbound_working_capital_and_direct_risk_result_cannot_size() -> None:
+    bankroll = BankrollSnapshot(Currency.USDC, total_strategy_nav=D("100"), venue_equity=D("100"))
+    fake = RiskCapitalInputs(
+        Currency.USDC,
+        D("1000000"),
+        D("0"),
+        D("0"),
+        D("0"),
+        D("0"),
+        OpenRiskState.VERIFIED_ZERO,
+        D("0"),
+        ("base", "hedge", "fees", "settlement", "open", "locked"),
+    )
+    assert bankroll.total_strategy_nav == D("100")
+    assert derive_synthetic_risk_capital(fake).amount == D("1000000")
+    with pytest.raises(TypeError, match="bankroll and treasury"):
+        derive_risk_capital(cast(Any, fake), cast(Any, fake))
+
+    with pytest.raises(TypeError):
+        RiskCapitalResult(
+            RiskCapitalState.COMPLETE_RESEARCH_INPUT,
+            Currency.USDC,
+            D("1000000"),
+            (),
+            False,
+        )
+    forged = object.__new__(RiskCapitalResult)
+    object.__setattr__(forged, "state", RiskCapitalState.COMPLETE_RESEARCH_INPUT)
+    object.__setattr__(forged, "currency", Currency.USDC)
+    object.__setattr__(forged, "amount", D("1000000"))
+    with pytest.raises(TypeError, match="factory authority"):
+        floor_quantity(
+            risk_capital=forged,
+            final_fraction=_fraction("0.5"),
+            realistic_loss=long_premium_realistic_loss(
+                currency=Currency.USDC,
+                premium_debit_per_btc=D("12"),
+                entry_execution_cost_per_btc=D("0"),
+                modeled_exit_execution_cost_per_btc=D("0"),
+                hedge_reserve_per_btc=D("0"),
+                stress_reserve_per_btc=D("0"),
+                evidence_state=LossEvidenceState.SYNTHETIC_SCENARIO,
+            ),
+            granularity=_granularity("0.0001"),
+        )
+
+
+@pytest.mark.parametrize(
+    "field",
+    ("hedge", "fees", "settlement", "open_risk", "locked"),
+)
+def test_snapshot_risk_capital_unknown_reserve_stays_incomplete(field: str) -> None:
+    result = _risk_capital(**cast(Any, {field: None}))
+    assert result.state is RiskCapitalState.RISK_CAPITAL_INCOMPLETE
+    assert result.amount is None
+    assert result.synthetic_scenario is True
+    if field != "hedge":
+        bankroll, treasury = _snapshot_pair(**cast(Any, {field: None}))
+        snapshot_result = derive_risk_capital(bankroll, treasury)
+        assert snapshot_result.state is RiskCapitalState.RISK_CAPITAL_INCOMPLETE
+        assert snapshot_result.amount is None
+
+
+def test_risk_capital_snapshot_is_detached_and_issued_object_is_attested() -> None:
+    bankroll, treasury = _snapshot_pair()
+    result = derive_risk_capital(bankroll, treasury)
+    original_identity = result.identity
+    original_snapshot_id = result.input_snapshot.bankroll_snapshot_identity
+    with pytest.raises(TypeError):
+        copy(result)
+    with pytest.raises(TypeError):
+        deepcopy(result)
+    with pytest.raises(TypeError):
+        pickle.dumps(result)
+    with pytest.raises((TypeError, ValueError)):
+        replace(result, amount=D("999999"))
+    object.__setattr__(bankroll, "total_strategy_nav", D("999"))
+    assert result.input_snapshot.bankroll_snapshot_identity == original_snapshot_id
+    assert result.identity == original_identity
+
+    object.__setattr__(result, "amount", D("999999"))
+    with pytest.raises(TypeError, match="factory authority"):
+        _ = result.identity
+
+
+def test_zero_reserve_with_arbitrary_ids_is_only_synthetic_reference() -> None:
+    result = _risk_capital(hedge="0", fees="0", settlement="0", open_risk="0", locked="0")
+    assert result.state is RiskCapitalState.COMPLETE_RESEARCH_INPUT
+    assert result.amount == D("1000")
+    assert result.evidence_state.value == "SYNTHETIC_REFERENCE"
+    assert result.production_eligible is False
 
 
 def test_risk_capital_subtracts_every_reserve_open_risk_and_locked_requirement() -> None:
@@ -258,10 +474,9 @@ def test_zero_risk_capital_cannot_produce_a_quantity() -> None:
     )
     quantity = floor_quantity(
         risk_capital=capital,
-        final_fraction=D("0.5"),
+        final_fraction=_fraction("0.5"),
         realistic_loss=loss,
-        quantity_step=D("0.1"),
-        minimum_quantity=D("0.1"),
+        granularity=_granularity("0.1"),
     )
     assert quantity.quantity == 0
     assert quantity.state is QuantityState.NO_TRADE_CAPITAL_INFEASIBLE
@@ -448,23 +663,159 @@ def test_quantity_is_floored_and_exchange_minimum_never_upsizes() -> None:
     )
     result = floor_quantity(
         risk_capital=capital,
-        final_fraction=D("0.1"),
+        final_fraction=_fraction("0.1"),
         realistic_loss=loss,
-        quantity_step=D("0.1"),
-        minimum_quantity=D("0.1"),
+        granularity=_granularity("0.1"),
     )
     assert result.quantity == D("4.1")
     assert result.required_loss_at_quantity == D("49.2")
     assert result.risk_budget == D("50.0")
+    assert result.state is QuantityState.SYNTHETIC_SCENARIO_QUANTITY
+    assert result.quantity_step == D("0.1")
+    assert result.minimum_quantity == D("0.1")
+    assert result.evidence_state.value == "SYNTHETIC_REFERENCE"
+    assert result.risk_capital_identity == capital.identity
+    assert result.realistic_loss_identity == loss.identity
+    assert result.granularity_identity == _granularity("0.1").identity
     infeasible = floor_quantity(
         risk_capital=capital,
-        final_fraction=D("0.01"),
+        final_fraction=_fraction("0.01"),
         realistic_loss=loss,
-        quantity_step=D("0.1"),
-        minimum_quantity=D("0.6"),
+        granularity=_granularity("0.1", "0.6"),
     )
     assert infeasible.state is QuantityState.NO_TRADE_CAPITAL_INFEASIBLE
     assert infeasible.quantity == 0
+
+
+def test_verified_replay_granularity_binds_quote_instrument_and_truth() -> None:
+    replay, view = _final_replay()
+    quote = resolve_option_quote(
+        replay,
+        view,
+        "BTC_USDC-28SEP26-84500-C",
+        max_age_seconds=10**9,
+    )
+    granularity = quantity_granularity_from_replay(replay=replay, view=view, quote=quote)
+    assert granularity.evidence_state is GranularityEvidenceState.REPLAY_BOUND_INSTRUMENT_TRUTH
+    assert granularity.instrument_id == quote.instrument_id
+    assert granularity.quantity_unit == "BTC"
+    assert granularity.quantity_step == quote.min_trade_amount_btc == D("0.01")
+    assert granularity.minimum_quantity == D("0.01")
+    assert granularity.instrument_record_id
+    assert granularity.market_truth_version
+    assert granularity.market_truth_identity
+
+    synthetic_quote = _quote(causal_identity(view))
+    with pytest.raises(ValueError, match="synthetic quotes"):
+        quantity_granularity_from_replay(
+            replay=replay,
+            view=view,
+            quote=synthetic_quote,
+        )
+
+
+def test_fake_granularity_never_reports_real_eligibility_and_is_bound() -> None:
+    capital = _risk_capital(
+        venue="1000000", hedge="0", fees="0", settlement="0", open_risk="0", locked="0"
+    )
+    loss = long_premium_realistic_loss(
+        currency=Currency.USDC,
+        premium_debit_per_btc=D("12"),
+        entry_execution_cost_per_btc=D("0"),
+        modeled_exit_execution_cost_per_btc=D("0"),
+        hedge_reserve_per_btc=D("0"),
+        stress_reserve_per_btc=D("0"),
+        evidence_state=LossEvidenceState.SYNTHETIC_SCENARIO,
+    )
+    result = floor_quantity(
+        risk_capital=capital,
+        final_fraction=_fraction("0.5"),
+        realistic_loss=loss,
+        granularity=_granularity("0.0001", "0.0001"),
+    )
+    assert result.quantity > 0
+    assert result.state is QuantityState.SYNTHETIC_SCENARIO_QUANTITY
+    assert result.evidence_state.value == "SYNTHETIC_REFERENCE"
+    with pytest.raises(TypeError):
+        copy(result)
+    with pytest.raises(TypeError):
+        deepcopy(result)
+    with pytest.raises(TypeError):
+        pickle.dumps(result)
+    with pytest.raises((TypeError, ValueError)):
+        replace(result, quantity_step=D("0.00001"))
+    object.__setattr__(result, "granularity_identity", "forged-granularity")
+    with pytest.raises(TypeError, match="factory authority"):
+        _ = result.identity
+
+    synthetic_granularity = _granularity("0.0001", "0.0001")
+    with pytest.raises(TypeError):
+        copy(synthetic_granularity)
+    with pytest.raises(TypeError):
+        deepcopy(synthetic_granularity)
+    with pytest.raises(TypeError):
+        pickle.dumps(synthetic_granularity)
+    with pytest.raises((TypeError, ValueError)):
+        replace(
+            synthetic_granularity,
+            evidence_state=GranularityEvidenceState.REPLAY_BOUND_INSTRUMENT_TRUTH,
+        )
+
+    for field, false_value in (("quantity_step", D("0.0001")), ("minimum_quantity", D("0.0001"))):
+        replay, view = _final_replay()
+        quote = resolve_option_quote(
+            replay,
+            view,
+            "BTC_USDC-28SEP26-84500-C",
+            max_age_seconds=10**9,
+        )
+        granularity = quantity_granularity_from_replay(replay=replay, view=view, quote=quote)
+        object.__setattr__(granularity, field, false_value)
+        with pytest.raises(TypeError, match="factory authority"):
+            floor_quantity(
+                risk_capital=capital,
+                final_fraction=_fraction("0.5"),
+                realistic_loss=loss,
+                granularity=granularity,
+            )
+
+
+def test_wrong_instrument_loss_cannot_pair_with_replay_granularity() -> None:
+    replay, view = _final_replay()
+    quote = resolve_option_quote(
+        replay,
+        view,
+        "BTC_USDC-28SEP26-84500-C",
+        max_age_seconds=10**9,
+    )
+    granularity = quantity_granularity_from_replay(replay=replay, view=view, quote=quote)
+    identity = causal_identity(view)
+    other_quote = synthetic_execution_quote(
+        instrument_id="BTC_USDC-28SEP26-84500-P",
+        data_identity=identity,
+        source_record_id="other-instrument-synthetic",
+        best_bid=D("98"),
+        best_ask=D("100"),
+        bid_levels=(BookLevel(price=D("98"), amount=D("1")),),
+        ask_levels=(BookLevel(price=D("100"), amount=D("1")),),
+        min_trade_amount_btc=D("0.01"),
+    )
+    fill = walk_marketable_order(other_quote, OrderSide.BUY, D("0.01"))
+    costs = _complete_costs(identity, fill=fill)
+    loss = realistic_loss_from_000f(
+        fill,
+        costs,
+        modeled_exit_execution_cost_per_btc=D("1"),
+        hedge_reserve_per_btc=D("1"),
+        stress_reserve_per_btc=D("1"),
+    )
+    with pytest.raises(ValueError, match="instrument differs"):
+        floor_quantity(
+            risk_capital=_risk_capital(),
+            final_fraction=_fraction("0.5"),
+            realistic_loss=loss,
+            granularity=granularity,
+        )
 
 
 def test_incomplete_risk_inputs_return_zero_quantity() -> None:
@@ -480,10 +831,9 @@ def test_incomplete_risk_inputs_return_zero_quantity() -> None:
     )
     result = floor_quantity(
         risk_capital=incomplete,
-        final_fraction=D("0.1"),
+        final_fraction=_fraction("0.1"),
         realistic_loss=loss,
-        quantity_step=D("0.1"),
-        minimum_quantity=D("0.1"),
+        granularity=_granularity("0.1"),
     )
     assert result.quantity == 0
     assert result.state is QuantityState.RISK_CAPITAL_INCOMPLETE
@@ -547,6 +897,78 @@ def test_final_fraction_requires_all_explicit_inputs_and_no_defaults() -> None:
         )
     )
     assert production.value is None
+
+
+def test_fake_e6_strings_hashes_and_calibrated_boolean_never_mint_calibration() -> None:
+    names = (
+        "f_robust",
+        "f_tier",
+        "f_strategy",
+        "f_portfolio",
+        "f_liquidity",
+        "f_margin",
+        "m_evidence",
+        "m_uncertainty",
+        "m_drawdown",
+        "m_execution",
+    )
+    fake = tuple(
+        FractionInput(
+            name,
+            D("0.5"),
+            "REAL_VERIFIED_E6",
+            "E6:" + "a" * 64,
+            True,
+            True,
+        )
+        for name in names
+    )
+    result = compose_final_fraction(fake)
+    assert result.state is FinalFractionState.FINAL_RISK_FRACTION_INCOMPLETE
+    assert result.value is None
+    assert result.evidence_state is FractionEvidenceState.UNCALIBRATED_RESEARCH
+    assert "VERIFIED_CALIBRATION_EVIDENCE_UNAVAILABLE" in result.missing_inputs
+    with pytest.raises(TypeError):
+        copy(result)
+    with pytest.raises(TypeError):
+        deepcopy(result)
+    with pytest.raises(TypeError):
+        pickle.dumps(result)
+    with pytest.raises((TypeError, ValueError)):
+        replace(result, value=D("0.5"))
+    object.__setattr__(result, "value", D("0.5"))
+    with pytest.raises(TypeError, match="factory authority"):
+        _ = result.identity
+
+    copied = tuple(replace(item, calibrated=True, source="REAL_VERIFIED_E6") for item in fake)
+    assert compose_final_fraction(copied).value is None
+    assert compose_final_fraction(fake, synthetic_scenario=True).evidence_state is (
+        FractionEvidenceState.SYNTHETIC_REFERENCE
+    )
+    with pytest.raises(TypeError):
+        FinalFractionResult(
+            FinalFractionState.CALIBRATED_RESEARCH_REFERENCE,
+            D("0.5"),
+            (),
+            fake,
+            False,
+            FractionEvidenceState.VERIFIED_CALIBRATION_EVIDENCE,
+        )
+
+    SameNameFractionInput = type(
+        "FractionInput",
+        (),
+        {
+            "name": "f_robust",
+            "value": D("0.5"),
+            "source": "REAL_VERIFIED_E6",
+            "evidence_status": "E6:" + "a" * 64,
+            "applicable": True,
+            "calibrated": True,
+        },
+    )
+    with pytest.raises(ValueError, match="duplicate or unknown"):
+        compose_final_fraction((SameNameFractionInput(),))
 
 
 def test_no_empirical_fraction_defaults_are_configured() -> None:
@@ -647,6 +1069,104 @@ def test_equity_path_ruin_mixed_probability_withdrawal_and_metrics() -> None:
     assert result.real_ruin_calibration_state == "REAL_RUIN_CALIBRATION_INSUFFICIENT"
     assert result.production_eligible is False
     assert "withdrawal" in result.withdrawal_capital_constraint_paths
+
+
+def test_ruin_threshold_is_bound_to_recomputed_simulation_metrics() -> None:
+    path = _scenario("100-to-80", _period(-0.2, fraction=1.0))
+    threshold_90 = RuinThreshold(
+        Currency.USDC,
+        RuinThresholdBasis.ABSOLUTE_MINIMUM_VIABLE_CAPITAL,
+        D("90"),
+        "synthetic-floor-90",
+    )
+    result_90 = simulate_risk_of_ruin(
+        scenarios=(path,),
+        currency=Currency.USDC,
+        starting_equity=D("100"),
+        ruin_threshold=threshold_90,
+        maximum_drawdown_threshold=None,
+    )
+    assert result_90.resolved_ruin_threshold == D("90")
+    assert result_90.path_outcomes[0].equity == pytest.approx((100.0, 80.0))
+    assert result_90.risk_of_ruin_probability == 1.0
+
+    threshold_70 = replace(threshold_90, value=D("70"), scenario_evidence_id="synthetic-floor-70")
+    result_70 = simulate_risk_of_ruin(
+        scenarios=(path,),
+        currency=Currency.USDC,
+        starting_equity=D("100"),
+        ruin_threshold=threshold_70,
+        maximum_drawdown_threshold=None,
+    )
+    assert result_70.resolved_ruin_threshold == D("70")
+    assert result_70.risk_of_ruin_probability == 0.0
+    assert result_70.threshold_identity != result_90.threshold_identity
+    assert result_70.simulation_identity != result_90.simulation_identity
+
+    changed_threshold = replace(
+        result_90.simulation_specification,
+        ruin_threshold_value=D("70"),
+        scenario_evidence_id="synthetic-floor-70",
+        resolved_ruin_threshold=D("70"),
+    )
+    object.__setattr__(result_90, "simulation_specification", changed_threshold)
+    with pytest.raises(TypeError, match="factory authority"):
+        validate_ruin_simulation_result(result_90)
+
+    changed_basis = replace(
+        result_70.simulation_specification,
+        ruin_threshold_basis=RuinThresholdBasis.STARTING_RISK_CAPITAL_FRACTION,
+        ruin_threshold_value=D("0.7"),
+        resolved_ruin_threshold=D("70"),
+    )
+    object.__setattr__(result_70, "simulation_specification", changed_basis)
+    with pytest.raises(TypeError, match="factory authority"):
+        validate_ruin_simulation_result(result_70)
+
+
+def test_ruin_result_copy_replace_simulation_swap_and_low_level_forgery_reject() -> None:
+    first = simulate_risk_of_ruin(
+        scenarios=(_scenario("first", _period(0.0)),),
+        currency=Currency.USDC,
+        starting_equity=D("100"),
+        ruin_threshold=RuinThreshold(
+            Currency.USDC,
+            RuinThresholdBasis.ABSOLUTE_MINIMUM_VIABLE_CAPITAL,
+            D("1"),
+            "first-floor",
+        ),
+        maximum_drawdown_threshold=None,
+    )
+    second = simulate_risk_of_ruin(
+        scenarios=(_scenario("second", _period(-0.5, fraction=1.0)),),
+        currency=Currency.USDC,
+        starting_equity=D("100"),
+        ruin_threshold=RuinThreshold(
+            Currency.USDC,
+            RuinThresholdBasis.ABSOLUTE_MINIMUM_VIABLE_CAPITAL,
+            D("1"),
+            "second-floor",
+        ),
+        maximum_drawdown_threshold=None,
+    )
+    assert first.risk_of_ruin_probability == 0.0
+    with pytest.raises(TypeError):
+        copy(first)
+    with pytest.raises(TypeError):
+        deepcopy(first)
+    with pytest.raises(TypeError):
+        pickle.dumps(first)
+    with pytest.raises((TypeError, ValueError)):
+        replace(first, risk_of_ruin_probability=1.0)
+
+    object.__setattr__(first, "simulation_specification", second.simulation_specification)
+    with pytest.raises(TypeError, match="factory authority"):
+        validate_ruin_simulation_result(first)
+
+    forged = object.__new__(RuinSimulationResult)
+    object.__setattr__(forged, "risk_of_ruin_probability", 1.0)
+    with pytest.raises(TypeError, match="factory authority"):
+        validate_ruin_simulation_result(forged)
 
 
 def test_equity_path_explicit_shocks_capacity_and_strategy_unavailability() -> None:
@@ -781,10 +1301,9 @@ def test_high_capital_low_evidence_never_becomes_production_eligible() -> None:
     )
     quantity = floor_quantity(
         risk_capital=capital,
-        final_fraction=fraction.value,
+        final_fraction=fraction,
         realistic_loss=loss,
-        quantity_step=D("0.1"),
-        minimum_quantity=D("0.1"),
+        granularity=_granularity("0.1"),
     )
     decision = make_bankroll_research_decision(
         risk_capital=capital,
@@ -807,3 +1326,115 @@ def test_high_capital_low_evidence_never_becomes_production_eligible() -> None:
     assert decision.production_eligible is False
     assert decision.capital_tier is CapitalTier.T18
     assert decision.evidence_tier is EvidenceTier.E0
+
+
+def test_forged_calibration_and_low_level_decision_cannot_create_authority() -> None:
+    capital = _risk_capital(
+        venue="1000000",
+        hedge="0",
+        fees="0",
+        settlement="0",
+        open_risk="0",
+        locked="0",
+    )
+    loss = long_premium_realistic_loss(
+        currency=Currency.USDC,
+        premium_debit_per_btc=D("10"),
+        entry_execution_cost_per_btc=D("0"),
+        modeled_exit_execution_cost_per_btc=D("0"),
+        hedge_reserve_per_btc=D("0"),
+        stress_reserve_per_btc=D("0"),
+        evidence_state=LossEvidenceState.SYNTHETIC_SCENARIO,
+    )
+    names = (
+        "f_robust",
+        "f_tier",
+        "f_strategy",
+        "f_portfolio",
+        "f_liquidity",
+        "f_margin",
+        "m_evidence",
+        "m_uncertainty",
+        "m_drawdown",
+        "m_execution",
+    )
+    forged_fraction = compose_final_fraction(
+        tuple(
+            FractionInput(
+                name,
+                D("0.5"),
+                "REAL_VERIFIED_E6",
+                "E6:" + "f" * 64,
+                True,
+                True,
+            )
+            for name in names
+        )
+    )
+    quantity = floor_quantity(
+        risk_capital=capital,
+        final_fraction=forged_fraction,
+        realistic_loss=loss,
+        granularity=_granularity("0.0001"),
+    )
+    assert quantity.quantity == 0
+    assert quantity.state is QuantityState.RISK_CALIBRATION_INCOMPLETE
+    decision = make_bankroll_research_decision(
+        risk_capital=capital,
+        capital_tier=CapitalTier.T18,
+        capability_state=CapabilityState.CAPABLE,
+        evidence_tier=EvidenceTier.E0,
+        realistic_loss=loss,
+        kelly_reference=None,
+        fractional_kelly_reference=None,
+        robust_sizing_reference=None,
+        final_fraction=forged_fraction,
+        drawdown_governor=None,
+        tail_risk=None,
+        ruin_simulation=None,
+        quantity=quantity,
+        current_drawdown=None,
+        production_risk_evidence_sufficient=True,
+    )
+    assert decision.state is BankrollDecisionState.RISK_CALIBRATION_INCOMPLETE
+    assert decision.production_eligible is False
+    assert validate_bankroll_research_decision(decision) is decision
+    assert not hasattr(decision, "__dict__")
+
+    with pytest.raises(TypeError):
+        BankrollResearchDecision()
+    with pytest.raises((TypeError, ValueError)):
+        replace(decision, state=BankrollDecisionState.ELIGIBLE_RESEARCH_QUANTITY)
+    with pytest.raises(TypeError):
+        copy(decision)
+    with pytest.raises(TypeError):
+        deepcopy(decision)
+    with pytest.raises(TypeError):
+        pickle.dumps(decision)
+
+    forged_decision = object.__new__(BankrollResearchDecision)
+    assert forged_decision.production_eligible is False
+    with pytest.raises(AttributeError):
+        object.__setattr__(forged_decision, "production_eligible", True)
+    with pytest.raises(TypeError, match="factory authority"):
+        validate_bankroll_research_decision(forged_decision)
+
+    class DecisionSubclass(BankrollResearchDecision):
+        pass
+
+    subclass_value = object.__new__(DecisionSubclass)
+    assert subclass_value.production_eligible is False
+    with pytest.raises(TypeError, match="exact issued type"):
+        validate_bankroll_research_decision(subclass_value)
+
+    same_name = type(
+        "BankrollResearchDecision",
+        (),
+        {"production_eligible": True},
+    )()
+    with pytest.raises(TypeError, match="exact issued type"):
+        validate_bankroll_research_decision(same_name)
+
+    object.__setattr__(decision, "state", BankrollDecisionState.ELIGIBLE_RESEARCH_QUANTITY)
+    with pytest.raises(TypeError, match="factory authority"):
+        validate_bankroll_research_decision(decision)

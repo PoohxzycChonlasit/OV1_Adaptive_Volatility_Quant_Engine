@@ -1,6 +1,6 @@
 # OV1-000G Bankroll, Treasury, and Risk of Ruin Contract
 
-**Status:** research implementation; independent audit pending. No production risk calibration is claimed.
+**Status:** R1 authority repair implementation complete; repeat independent audit pending. No production risk calibration is claimed.
 
 ## Implementation objective and boundaries
 
@@ -22,7 +22,9 @@ The implementation uses Python contracts in `src/ov1/risk/`. Persisted JSON or Y
 
 `BankrollSnapshot` keeps total strategy NAV, active trading capital, venue equity, free collateral, locked option value and requirements, reserves, withdrawable profit, open risk, realized P&L, executable unrealized P&L, risk-relevant equity, high-water mark, and drawdown as separate optional values in one explicit currency. These views can overlap and are not summed implicitly. Known open risk must agree with its declared `OpenRiskState`.
 
-`RiskCapitalInputs` requires explicit provenance IDs for the venue working-capital amount and each of five deductions. IDs must be unique ledger-line identities, so a reserve line cannot be counted twice. Open risk must agree with `VERIFIED_ZERO`, `EXPOSURE_PRESENT`, or `UNKNOWN`. Any unknown amount returns `RISK_CAPITAL_INCOMPLETE`; an explicitly evidenced zero is allowed. The calculation is:
+The authoritative research derivation accepts one exact `BankrollSnapshot` and one exact `TreasurySnapshot`. They must use the same currency and matching NAV. Treasury venue working capital cannot exceed known NAV, venue equity, or active trading capital. Known hedge-reserve views must agree, and known fee plus settlement reserves must equal the treasury combined buffer. Venue equity is a subset of strategy NAV and cannot exceed it. Other snapshot fields remain separate views unless the contract explicitly establishes a subset relationship.
+
+Risk capital is derived as:
 
 ```text
 venue working capital
@@ -33,7 +35,7 @@ venue working capital
 - locked requirements
 ```
 
-Total NAV, owner net worth, and venue equity alone are never substitutes. Numeric representation bounds match the repository's risk authority limits and are computational safeguards, not financial calibration.
+Total NAV, owner net worth, and venue equity alone are never substitutes for the treasury venue working-capital amount. Any missing required reserve, open-risk amount/state, locked requirement, NAV, or venue equity returns `RISK_CAPITAL_INCOMPLETE`. Open risk must agree with `VERIFIED_ZERO`, `EXPOSURE_PRESENT`, or `UNKNOWN`; caller-supplied zero values are synthetic references and do not establish real account truth. The result binds detached content identities for both input snapshots, every deduction and provenance slot, derived amount, and status. Since no authenticated account-state issuer exists, even a consistent pair is labeled `SYNTHETIC_REFERENCE`. `RiskCapitalInputs` and `derive_synthetic_risk_capital` remain a visibly separate caller-supplied math-fixture path. Numeric representation bounds match the repository's risk authority limits and are computational safeguards, not financial calibration.
 
 ## Treasury buckets
 
@@ -51,11 +53,11 @@ The 000F adapter accepts exact minted `MarketableFill` and `CostBreakdown` types
 
 ## Quantity and fraction contracts
 
-`floor_quantity` uses exact rational comparisons over Decimal inputs and floors to the supplied BTC quantity step. It checks the minimum after flooring and returns zero when the exchange minimum exceeds budget. It never rounds quantity upward. Missing risk capital, final fraction, or loss returns zero quantity; zero post-deduction risk capital returns `NO_TRADE_CAPITAL_INFEASIBLE`.
+`floor_quantity` uses exact rational comparisons over Decimal inputs and floors to an issued `InstrumentQuantityGranularity` in BTC. Replay-bound granularity is minted only from a verified 000F quote and a causally prior normalized open BTC/USDC option record, with the applicable versioned market-truth facts checked. It binds instrument, quantity unit, amount, sequence, time, replay identity, and truth identity. Synthetic granularity is available only through an explicit scenario factory, and its quantity is always labeled `SYNTHETIC_SCENARIO_QUANTITY`. The result binds the issued risk-capital, loss, final-fraction, and granularity identities together with step, minimum, budget, and quantity. It checks the minimum after flooring and returns zero when the exchange minimum exceeds budget. It never rounds quantity upward. Missing risk capital, final fraction, or loss returns zero quantity; zero post-deduction risk capital returns `NO_TRADE_CAPITAL_INFEASIBLE`.
 
 Kelly maximizes sample mean `log(1 + fR)` over the caller's explicit nonnegative candidate grid, retains zero as the safe candidate, and rejects candidates with any nonpositive wealth factor. The grid can produce values above one for research analysis; Kelly results are advisory and do not set a final fraction. Fractional Kelly requires caller-supplied `c` in `[0, 1]` and remains `NOT_YET_CALIBRATED`. Robust Kelly is a small explicit stress-set calculation and always reports `ROBUST_SIZING_UNCALIBRATED`.
 
-Every final-fraction ceiling and multiplier is a `FractionInput` with value, source, evidence status, applicability, and calibration state. Missing or uncalibrated production inputs return `FINAL_RISK_FRACTION_INCOMPLETE`. Complete synthetic inputs produce a reference value only. No tier fraction, strategy fraction, multiplier, or production threshold is defaulted.
+Every final-fraction ceiling and multiplier is a `FractionInput` with value, source, evidence status, applicability, and calibration state. Caller strings, hashes, labels, and `calibrated=True` do not create calibration authority. There is no verified calibration issuer in the current repository, so any non-synthetic assembly returns `FINAL_RISK_FRACTION_INCOMPLETE`; explicit synthetic inputs produce a reference value only. No tier fraction, strategy fraction, multiplier, or production threshold is defaulted. Issued fraction results bind their exact input content and reject copy, replacement, serialization, or mutation as trusted output.
 
 ## Drawdown and tail risk
 
@@ -74,7 +76,7 @@ VaR uses the inverse empirical CDF at explicit alpha. Expected shortfall is the 
 
 Every `RuinThreshold` names its currency, basis, value, and scenario evidence ID. Supported bases are absolute minimum viable capital, strategy capability floor, and an explicit fraction of starting risk capital. No production threshold exists.
 
-Each bounded `EquityPathScenario` supplies every period's return per risk unit, requested fraction, withdrawal, strategy availability, health states, capital tier, and tail, execution-cost, and liquidity shocks. A scenario may supply all 18 explicit tier fraction caps. Withdrawals reduce equity after trading growth and never trigger a trade. The simulator reports ruin probability, interpolated ending-wealth percentiles, the maximum-drawdown sample, probability of exceeding an explicitly supplied drawdown threshold, recovery time, worst path, median geometric growth, lower-tail growth, and withdrawals that cross the viable-capital floor.
+Each bounded `EquityPathScenario` supplies every period's return per risk unit, requested fraction, withdrawal, strategy availability, health states, capital tier, and tail, execution-cost, and liquidity shocks. A scenario may supply all 18 explicit tier fraction caps. Withdrawals reduce equity after trading growth and never trigger a trade. Each issued simulation result binds a detached specification containing currency, starting wealth, complete path inputs, source, exact ruin-threshold basis/value/currency/evidence identity and resolved value, and any MDD threshold. The reported result is attested to that specification; changing the threshold or simulation requires a fresh computation. The simulator reports ruin probability, interpolated ending-wealth percentiles, the maximum-drawdown sample, probability of exceeding an explicitly supplied drawdown threshold, recovery time, worst path, median geometric growth, lower-tail growth, and withdrawals that cross the viable-capital floor.
 
 Seeded resampling is labeled `SYNTHETIC_IID_REFERENCE`; hand-authored paths are `SYNTHETIC_SCENARIO_REFERENCE`. Block bootstrap and real empirical simulation are not implemented. The result separately reports `REAL_EMPIRICAL_NOT_AVAILABLE` and `REAL_RUIN_CALIBRATION_INSUFFICIENT`. IID resampling does not model clustering or path dependence and cannot establish a production ruin probability.
 
@@ -83,4 +85,4 @@ Seeded resampling is labeled `SYNTHETIC_IID_REFERENCE`; hand-authored paths are 
 - Live trading remains off; owner live authorization is absent; private execution is unimplemented.
 - No account calls, transfers, orders, paper sends, owner runtime run, strategy tournament, or large simulation were performed.
 - No profitable strategy, locked-OOS winner, or paper/shadow validation exists.
-- The required next gate is `OV1-000G-INDEPENDENT-AUDIT-001`; production calibration requires later executable OOS and paper evidence.
+- Current 000G research decisions expose `production_eligible` as a read-only constant false and are accepted downstream only after exact-type issuance/content validation. No live or production sizing authority exists. The repair passed implementation verification and awaits repeat audit `OV1-000G-INDEPENDENT-AUDIT-002`; production calibration requires later executable OOS and paper evidence.

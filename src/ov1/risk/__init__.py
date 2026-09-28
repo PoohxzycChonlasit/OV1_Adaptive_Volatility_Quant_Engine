@@ -4,6 +4,8 @@ from ov1.risk.authority import RiskAssessment, evaluate_new_risk
 from ov1.risk.bankroll import (
     BankrollSnapshot,
     Currency,
+    GranularityEvidenceState,
+    InstrumentQuantityGranularity,
     OpenRiskState,
     QuantityResult,
     RealisticLoss,
@@ -14,9 +16,12 @@ from ov1.risk.bankroll import (
     defined_risk_spread_loss,
     delta_hedged_gamma_loss,
     derive_risk_capital,
+    derive_synthetic_risk_capital,
     floor_quantity,
     long_premium_realistic_loss,
+    quantity_granularity_from_replay,
     realistic_loss_from_000f,
+    synthetic_quantity_granularity,
 )
 from ov1.risk.money_management import (
     DrawdownGovernorResult,
@@ -33,17 +38,23 @@ from ov1.risk.money_management import (
     kelly_reference,
     robust_kelly_reference,
 )
-from ov1.risk.research_decision import BankrollResearchDecision, make_bankroll_research_decision
+from ov1.risk.research_decision import (
+    BankrollResearchDecision,
+    make_bankroll_research_decision,
+    validate_bankroll_research_decision,
+)
 from ov1.risk.ruin import (
     EquityPathScenario,
     IIDScenarioPolicy,
     RiskPeriod,
     RuinSimulationResult,
+    RuinSimulationSpecification,
     RuinThreshold,
     RuinThresholdBasis,
     SimulationSource,
     sample_iid_reference_scenarios,
     simulate_risk_of_ruin,
+    validate_ruin_simulation_result,
 )
 
 __all__ = [
@@ -53,6 +64,8 @@ __all__ = [
     "EquityPathScenario",
     "FinalFractionResult",
     "FractionInput",
+    "GranularityEvidenceState",
+    "InstrumentQuantityGranularity",
     "IIDScenarioPolicy",
     "KellyReference",
     "QuantityResult",
@@ -63,6 +76,7 @@ __all__ = [
     "RiskCapitalResult",
     "RiskPeriod",
     "RuinSimulationResult",
+    "RuinSimulationSpecification",
     "RuinThreshold",
     "RuinThresholdBasis",
     "RobustKellyReference",
@@ -75,6 +89,7 @@ __all__ = [
     "defined_risk_spread_loss",
     "delta_hedged_gamma_loss",
     "derive_risk_capital",
+    "derive_synthetic_risk_capital",
     "drawdown_governor",
     "drawdown_series",
     "empirical_var_cvar",
@@ -84,8 +99,12 @@ __all__ = [
     "kelly_reference",
     "long_premium_realistic_loss",
     "make_bankroll_research_decision",
+    "quantity_granularity_from_replay",
     "realistic_loss_from_000f",
     "robust_kelly_reference",
     "sample_iid_reference_scenarios",
     "simulate_risk_of_ruin",
+    "synthetic_quantity_granularity",
+    "validate_bankroll_research_decision",
+    "validate_ruin_simulation_result",
 ]

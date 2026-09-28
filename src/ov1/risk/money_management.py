@@ -9,7 +9,12 @@ from enum import StrEnum
 from fractions import Fraction
 from typing import Literal
 
-from ov1.risk.bankroll import Currency
+from ov1.risk.bankroll import (
+    Currency,
+    _authority_digest,
+    _IssuedResearchValue,
+    _make_issuer,
+)
 
 
 class KellyState(StrEnum):
@@ -22,6 +27,12 @@ class FinalFractionState(StrEnum):
     SYNTHETIC_SIZING_REFERENCE = "SYNTHETIC_SIZING_REFERENCE"
     CALIBRATED_RESEARCH_REFERENCE = "CALIBRATED_RESEARCH_REFERENCE"
     FINAL_RISK_FRACTION_INCOMPLETE = "FINAL_RISK_FRACTION_INCOMPLETE"
+
+
+class FractionEvidenceState(StrEnum):
+    SYNTHETIC_REFERENCE = "SYNTHETIC_REFERENCE"
+    UNCALIBRATED_RESEARCH = "UNCALIBRATED_RESEARCH"
+    VERIFIED_CALIBRATION_EVIDENCE = "VERIFIED_CALIBRATION_EVIDENCE"
 
 
 MAX_STATISTICAL_OBSERVATIONS = 1_000_000
@@ -195,14 +206,26 @@ MULTIPLIER_INPUTS = (
 REQUIRED_FRACTION_INPUTS = CEILING_INPUTS + MULTIPLIER_INPUTS
 
 
-@dataclass(frozen=True, slots=True)
-class FinalFractionResult:
+@dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
+class FinalFractionResult(_IssuedResearchValue):
     state: FinalFractionState
     value: Decimal | None
     missing_inputs: tuple[str, ...]
     inputs: tuple[FractionInput, ...]
     scenario_only: bool
-    production_eligible: Literal[False] = field(default=False, init=False)
+    evidence_state: FractionEvidenceState
+
+    @property
+    def production_eligible(self) -> Literal[False]:
+        return False
+
+    @property
+    def identity(self) -> str:
+        _require_final_fraction(self)
+        return _authority_digest(self)
+
+
+_mint_final_fraction, _require_final_fraction = _make_issuer(FinalFractionResult, "final fraction")
 
 
 def compose_final_fraction(
@@ -220,30 +243,51 @@ def compose_final_fraction(
         or (
             by_name[name].value is None
             or by_name[name].source is None
+            or not by_name[name].evidence_status.strip()
             or by_name[name].applicable is None
-            or by_name[name].calibrated is None
-            or (not synthetic_scenario and not by_name[name].calibrated)
         )
     )
+    if not synthetic_scenario:
+        untrusted = tuple(name for name in REQUIRED_FRACTION_INPUTS if name in by_name)
+        return _mint_final_fraction(
+            {
+                "state": FinalFractionState.FINAL_RISK_FRACTION_INCOMPLETE,
+                "value": None,
+                "missing_inputs": tuple(
+                    dict.fromkeys(
+                        missing + untrusted + ("VERIFIED_CALIBRATION_EVIDENCE_UNAVAILABLE",)
+                    )
+                ),
+                "inputs": inputs,
+                "scenario_only": False,
+                "evidence_state": FractionEvidenceState.UNCALIBRATED_RESEARCH,
+            }
+        )
     if missing:
-        return FinalFractionResult(
-            FinalFractionState.FINAL_RISK_FRACTION_INCOMPLETE,
-            None,
-            missing,
-            inputs,
-            synthetic_scenario,
+        return _mint_final_fraction(
+            {
+                "state": FinalFractionState.FINAL_RISK_FRACTION_INCOMPLETE,
+                "value": None,
+                "missing_inputs": missing,
+                "inputs": inputs,
+                "scenario_only": True,
+                "evidence_state": FractionEvidenceState.SYNTHETIC_REFERENCE,
+            }
         )
     ceilings = [by_name[name].value for name in CEILING_INPUTS if by_name[name].applicable is True]
     multipliers = [
         by_name[name].value for name in MULTIPLIER_INPUTS if by_name[name].applicable is True
     ]
     if not ceilings:
-        return FinalFractionResult(
-            FinalFractionState.FINAL_RISK_FRACTION_INCOMPLETE,
-            None,
-            ("at_least_one_applicable_ceiling_required",),
-            inputs,
-            synthetic_scenario,
+        return _mint_final_fraction(
+            {
+                "state": FinalFractionState.FINAL_RISK_FRACTION_INCOMPLETE,
+                "value": None,
+                "missing_inputs": ("at_least_one_applicable_ceiling_required",),
+                "inputs": inputs,
+                "scenario_only": True,
+                "evidence_state": FractionEvidenceState.SYNTHETIC_REFERENCE,
+            }
         )
     if any(value is None for value in ceilings + multipliers):
         raise ArithmeticError("complete fraction inputs must carry every value")
@@ -251,14 +295,15 @@ def compose_final_fraction(
         Fraction(min(value for value in ceilings if value is not None))
         * math.prod(Fraction(multiplier) for multiplier in multipliers if multiplier is not None)
     )
-    return FinalFractionResult(
-        FinalFractionState.SYNTHETIC_SIZING_REFERENCE
-        if synthetic_scenario
-        else FinalFractionState.CALIBRATED_RESEARCH_REFERENCE,
-        value,
-        (),
-        inputs,
-        synthetic_scenario,
+    return _mint_final_fraction(
+        {
+            "state": FinalFractionState.SYNTHETIC_SIZING_REFERENCE,
+            "value": value,
+            "missing_inputs": (),
+            "inputs": inputs,
+            "scenario_only": True,
+            "evidence_state": FractionEvidenceState.SYNTHETIC_REFERENCE,
+        }
     )
 
 

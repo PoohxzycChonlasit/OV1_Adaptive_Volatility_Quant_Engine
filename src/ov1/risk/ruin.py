@@ -8,10 +8,16 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
-from typing import Literal
+from typing import Literal, cast
 
 from ov1.domain.enums import CapitalTier
-from ov1.risk.bankroll import Currency, _finite_decimal
+from ov1.risk.bankroll import (
+    Currency,
+    _authority_digest,
+    _finite_decimal,
+    _IssuedResearchValue,
+    _make_issuer,
+)
 from ov1.risk.money_management import drawdown_governor
 
 MAX_PATH_OBSERVATIONS = 1_000_000
@@ -55,6 +61,10 @@ class RuinThreshold:
         if self.basis is RuinThresholdBasis.STARTING_RISK_CAPITAL_FRACTION:
             return _decimal_from_fraction(Fraction(starting_equity) * Fraction(self.value))
         return self.value
+
+    @property
+    def identity(self) -> str:
+        return _authority_digest(self)
 
 
 def _decimal_from_fraction(value: Fraction) -> Decimal:
@@ -253,7 +263,39 @@ class WorstPath:
 
 
 @dataclass(frozen=True, slots=True)
-class RuinSimulationResult:
+class RuinSimulationSpecification:
+    """Detached identity of every input that determines the reported path metrics."""
+
+    currency: Currency
+    starting_equity: Decimal
+    scenario_inputs: tuple[tuple[object, ...], ...]
+    ruin_threshold_basis: RuinThresholdBasis
+    ruin_threshold_value: Decimal
+    ruin_threshold_currency: Currency
+    scenario_evidence_id: str
+    resolved_ruin_threshold: Decimal
+    maximum_drawdown_threshold: float | None
+    simulation_source: SimulationSource
+
+    @property
+    def threshold_identity(self) -> str:
+        return _authority_digest(
+            (
+                self.ruin_threshold_basis,
+                self.ruin_threshold_value,
+                self.ruin_threshold_currency,
+                self.scenario_evidence_id,
+                self.resolved_ruin_threshold,
+            )
+        )
+
+    @property
+    def identity(self) -> str:
+        return _authority_digest(self)
+
+
+@dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
+class RuinSimulationResult(_IssuedResearchValue):
     currency: Currency
     source: SimulationSource
     risk_of_ruin_probability: float
@@ -267,14 +309,39 @@ class RuinSimulationResult:
     lower_tail_geometric_growth: float
     path_outcomes: tuple[PathOutcome, ...]
     withdrawal_capital_constraint_paths: tuple[str, ...]
-    resolved_ruin_threshold: Decimal
+    simulation_specification: RuinSimulationSpecification
     real_data_availability: Literal["REAL_EMPIRICAL_NOT_AVAILABLE"] = field(
         default="REAL_EMPIRICAL_NOT_AVAILABLE", init=False
     )
     real_ruin_calibration_state: Literal["REAL_RUIN_CALIBRATION_INSUFFICIENT"] = field(
         default="REAL_RUIN_CALIBRATION_INSUFFICIENT", init=False
     )
-    production_eligible: Literal[False] = field(default=False, init=False)
+
+    @property
+    def resolved_ruin_threshold(self) -> Decimal:
+        return self.simulation_specification.resolved_ruin_threshold
+
+    @property
+    def threshold_identity(self) -> str:
+        return self.simulation_specification.threshold_identity
+
+    @property
+    def simulation_identity(self) -> str:
+        return self.simulation_specification.identity
+
+    @property
+    def production_eligible(self) -> Literal[False]:
+        return False
+
+
+_mint_ruin_result, _require_ruin_result = _make_issuer(
+    RuinSimulationResult, "ruin simulation result"
+)
+
+
+def validate_ruin_simulation_result(result: object) -> RuinSimulationResult:
+    """Reject unissued, copied, altered, or cross-specification simulation outputs."""
+    return _require_ruin_result(result)
 
 
 def _percentile(values: tuple[float, ...], quantile: float) -> float:
@@ -375,6 +442,76 @@ def _simulate_one(
     )
 
 
+def _scenario_snapshot(scenario: EquityPathScenario) -> tuple[object, ...]:
+    if type(scenario) is not EquityPathScenario:
+        raise TypeError("simulation requires exact EquityPathScenario values")
+    periods: list[tuple[object, ...]] = []
+    for period in scenario.periods:
+        if type(period) is not RiskPeriod:
+            raise TypeError("scenario contains a noncanonical RiskPeriod")
+        periods.append(
+            (
+                period.return_per_risk_unit,
+                period.requested_fraction,
+                period.withdrawal,
+                period.strategy_available,
+                period.model_healthy,
+                period.execution_healthy,
+                period.capital_tier.value,
+                period.tail_loss_shock,
+                period.execution_cost_shock,
+                period.liquidity_capacity_multiplier,
+            )
+        )
+    caps = (
+        None
+        if scenario.tier_fraction_caps is None
+        else tuple((tier.value, cap) for tier, cap in scenario.tier_fraction_caps)
+    )
+    return (
+        scenario.scenario_id,
+        scenario.currency.value,
+        tuple(periods),
+        scenario.drawdown_schedule,
+        caps,
+        scenario.source.value,
+    )
+
+
+def _scenario_from_snapshot(snapshot: tuple[object, ...]) -> EquityPathScenario:
+    scenario_id, currency, periods, schedule, caps, source = snapshot
+    detached_periods = tuple(
+        RiskPeriod(
+            cast(float, row[0]),
+            cast(float, row[1]),
+            cast(float, row[2]),
+            cast(bool, row[3]),
+            cast(bool, row[4]),
+            cast(bool, row[5]),
+            CapitalTier(cast(str, row[6])),
+            cast(float, row[7]),
+            cast(float, row[8]),
+            cast(float, row[9]),
+        )
+        for row in cast(tuple[tuple[object, ...], ...], periods)
+    )
+    detached_caps = (
+        None
+        if caps is None
+        else tuple(
+            (CapitalTier(tier), value) for tier, value in cast(tuple[tuple[str, float], ...], caps)
+        )
+    )
+    return EquityPathScenario(
+        cast(str, scenario_id),
+        Currency(cast(str, currency)),
+        detached_periods,
+        cast(tuple[tuple[float, float], ...], schedule),
+        detached_caps,
+        SimulationSource(cast(str, source)),
+    )
+
+
 def simulate_risk_of_ruin(
     *,
     scenarios: tuple[EquityPathScenario, ...],
@@ -392,7 +529,9 @@ def simulate_risk_of_ruin(
         raise ValueError("ruin simulation requires explicit nonempty scenario paths")
     if len({scenario.scenario_id for scenario in scenarios}) != len(scenarios):
         raise ValueError("scenario IDs must be unique")
-    observations = sum(len(scenario.periods) for scenario in scenarios)
+    scenario_snapshots = tuple(_scenario_snapshot(scenario) for scenario in scenarios)
+    detached_scenarios = tuple(_scenario_from_snapshot(item) for item in scenario_snapshots)
+    observations = sum(len(scenario.periods) for scenario in detached_scenarios)
     if observations > MAX_PATH_OBSERVATIONS:
         raise ValueError("equity simulation exceeds the bounded observation budget")
     _finite_decimal(starting_equity, "starting equity")
@@ -400,9 +539,15 @@ def simulate_risk_of_ruin(
         raise ValueError("starting equity must be positive")
     if type(ruin_threshold) is not RuinThreshold:
         raise ValueError("ruin threshold must be explicit and typed")
-    if type(currency) is not Currency or ruin_threshold.currency is not currency:
+    threshold_spec = RuinThreshold(
+        Currency(object.__getattribute__(ruin_threshold, "currency").value),
+        RuinThresholdBasis(object.__getattribute__(ruin_threshold, "basis").value),
+        object.__getattribute__(ruin_threshold, "value"),
+        object.__getattribute__(ruin_threshold, "scenario_evidence_id"),
+    )
+    if type(currency) is not Currency or threshold_spec.currency is not currency:
         raise ValueError("starting equity and ruin threshold require the same explicit currency")
-    if any(scenario.currency is not currency for scenario in scenarios):
+    if any(scenario.currency is not currency for scenario in detached_scenarios):
         raise ValueError("all equity paths must use the starting-equity currency")
     if maximum_drawdown_threshold is not None and (
         type(maximum_drawdown_threshold) not in {int, float}
@@ -410,13 +555,13 @@ def simulate_risk_of_ruin(
         or not 0 <= maximum_drawdown_threshold <= 1
     ):
         raise ValueError("maximum drawdown threshold must be explicit within [0, 1]")
-    threshold = ruin_threshold.resolve(starting_equity)
+    threshold = threshold_spec.resolve(starting_equity)
     start_float = float(starting_equity)
     threshold_float = float(threshold)
     if not math.isfinite(start_float) or not math.isfinite(threshold_float):
         raise ValueError("currency values are outside the finite simulation domain")
     outcomes = tuple(
-        _simulate_one(scenario, start_float, threshold_float) for scenario in scenarios
+        _simulate_one(scenario, start_float, threshold_float) for scenario in detached_scenarios
     )
     endings = tuple(outcome.equity[-1] for outcome in outcomes)
     growths = tuple(outcome.geometric_growth for outcome in outcomes)
@@ -429,28 +574,52 @@ def simulate_risk_of_ruin(
         else None
     )
     worst = min(outcomes, key=lambda outcome: (outcome.equity[-1], outcome.scenario_id))
-    return RuinSimulationResult(
-        currency,
-        (
-            SimulationSource.SYNTHETIC_IID_REFERENCE
-            if all(
-                scenario.source is SimulationSource.SYNTHETIC_IID_REFERENCE
-                for scenario in scenarios
-            )
-            else SimulationSource.SYNTHETIC_SCENARIO_REFERENCE
+    source = (
+        SimulationSource.SYNTHETIC_IID_REFERENCE
+        if all(
+            scenario.source is SimulationSource.SYNTHETIC_IID_REFERENCE
+            for scenario in detached_scenarios
+        )
+        else SimulationSource.SYNTHETIC_SCENARIO_REFERENCE
+    )
+    specification = RuinSimulationSpecification(
+        currency=currency,
+        starting_equity=starting_equity,
+        scenario_inputs=scenario_snapshots,
+        ruin_threshold_basis=threshold_spec.basis,
+        ruin_threshold_value=threshold_spec.value,
+        ruin_threshold_currency=threshold_spec.currency,
+        scenario_evidence_id=threshold_spec.scenario_evidence_id,
+        resolved_ruin_threshold=threshold,
+        maximum_drawdown_threshold=(
+            None if maximum_drawdown_threshold is None else float(maximum_drawdown_threshold)
         ),
-        ruin_probability,
-        tuple(
-            (quantile, _percentile(endings, quantile)) for quantile in (0.05, 0.25, 0.5, 0.75, 0.95)
-        ),
-        drawdowns,
-        probability_mdd,
-        maximum_drawdown_threshold,
-        tuple((outcome.scenario_id, outcome.time_to_recovery_periods) for outcome in outcomes),
-        WorstPath(worst.scenario_id, worst.equity),
-        _percentile(growths, 0.5),
-        _percentile(growths, 0.05),
-        outcomes,
-        tuple(outcome.scenario_id for outcome in outcomes if outcome.withdrawal_capital_constraint),
-        threshold,
+        simulation_source=source,
+    )
+    return _mint_ruin_result(
+        {
+            "currency": currency,
+            "source": source,
+            "risk_of_ruin_probability": ruin_probability,
+            "ending_wealth_percentiles": tuple(
+                (quantile, _percentile(endings, quantile))
+                for quantile in (0.05, 0.25, 0.5, 0.75, 0.95)
+            ),
+            "maximum_drawdown_distribution": drawdowns,
+            "probability_maximum_drawdown_exceeds": probability_mdd,
+            "maximum_drawdown_threshold": maximum_drawdown_threshold,
+            "time_to_recovery_periods": tuple(
+                (outcome.scenario_id, outcome.time_to_recovery_periods) for outcome in outcomes
+            ),
+            "worst_path": WorstPath(worst.scenario_id, worst.equity),
+            "median_geometric_growth": _percentile(growths, 0.5),
+            "lower_tail_geometric_growth": _percentile(growths, 0.05),
+            "path_outcomes": outcomes,
+            "withdrawal_capital_constraint_paths": tuple(
+                outcome.scenario_id for outcome in outcomes if outcome.withdrawal_capital_constraint
+            ),
+            "simulation_specification": specification,
+            "real_data_availability": "REAL_EMPIRICAL_NOT_AVAILABLE",
+            "real_ruin_calibration_state": "REAL_RUIN_CALIBRATION_INSUFFICIENT",
+        }
     )
