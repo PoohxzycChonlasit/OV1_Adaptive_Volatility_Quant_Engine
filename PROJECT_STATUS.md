@@ -1,8 +1,9 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000D_VERIFIED_CLOSED`
+- **Status ID:** `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`
 - **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
+- **Current implementation receipt:** `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` (implementation verification; independent audit is pending)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
 - **Validated profitable strategy:** NONE
@@ -18,8 +19,8 @@
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
 | Causal historical data pipeline | **OV1-000D_VERIFIED_CLOSED** | Owner-supplied independent R6 audit PASS at `2ea81649150fabb284a9744b912ca800caa9ff31`; recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json` |
-| Executable surface/Q | NOT IMPLEMENTED | — |
-| Physical P forecast | BASELINES ONLY / NOT VALIDATED | EWMA helper only |
+| Minimum surface/Q research stack | IMPLEMENTED; AWAITING INDEPENDENT AUDIT 001; tracked pilots are insufficient | `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` |
+| Physical P* empirical baseline | IMPLEMENTED; AWAITING INDEPENDENT AUDIT 001; tracked pilots are insufficient at the configured one-hour horizon | `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Risk authority contract only; loss inputs uncalibrated |
@@ -32,14 +33,23 @@
 
 ## Current critical path
 
-1. `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK` — executable surface/Q and physical P baseline contract.
-2. `OV1-000F` cost/fill/hedge simulation, only after its prerequisites are closed.
+1. `OV1-000E-INDEPENDENT-AUDIT-001` — read-only verification of the implemented minimum Q/P stack.
+2. `OV1-000F` cost/fill/hedge simulation, only after 000E closes.
 3. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
-## OV1-000D verified closure
+## OV1-000E minimum viable Q/P implementation
+
+- Exact implementation status: `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Implementation commit `33a4342abb549d3c81742764f4345e4ed86845b6` is based on closed `main` commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`. The required next task is `OV1-000E-INDEPENDENT-AUDIT-001`; no independent 000E audit is claimed here.
+- The implementation adds typed Black-76 inputs/results, bounded bisection IV, explicit forward/discount provenance, replay-gated quote cleaning, a minimum call-price slice with static arbitrage checks, a bounded discrete Q projection, causal empirical P*, and theoretical terminal payoff summaries. Q remains labeled `RISK_NEUTRAL_MARKET_PRICING_DISTRIBUTION`; P* remains a separate empirical physical forecast. Outputs do not validate execution.
+- Synthetic vectors cover pricing/parity/IV, clean and rejected quote classes, convex and arbitrage-invalid call slices, Q normalization/forward mean, empirical P* repeatability/cutoff, and call/put/multi-leg terminal payoffs. Replay attacks reject wrong issuers, inspection data, cross-session forward state, and inputs outside the issued prefix.
+- The tracked 000D pilots each expose one expiry and one strike (84,500), with one accepted call and one accepted put quote. Both therefore return `INSUFFICIENT_Q_CROSS_SECTION`. Their 26 and 19 index observations span 26.961 and 17.011 seconds; the configured one-hour P* horizon has no aligned return, so both return `INSUFFICIENT_P_HISTORY`.
+- Verification passed: 225 pytest tests, 167 unittest tests, Ruff check/format, mypy (78 source/test files), pip check, preflight, all 9 tracked Draft 2020-12 schemas, 13 deterministic YAML files, truth-pack validation, the 267-entry manifest, causal pilot replay checks, and live/private-state checks. Exact commands, benchmarks, limitations, and changed files are in the implementation receipt.
+- No costs, fills, slippage, hedging, execution, bankroll sizing, strategy tournament, paper, shadow, or live authority were added. Live remains blocked; private execution remains unimplemented; validated profitable strategy remains none.
+
+## OV1-000D verified closure (historical)
 
 - Exact status: `OV1-000D_VERIFIED_CLOSED`. The owner supplied final read-only audit `OV1-000D-INDEPENDENT-AUDIT-R6-CLOSURE`, PASS with no P0, no P1, and no required repairs, against HEAD `2ea81649150fabb284a9744b912ca800caa9ff31`. Its provenance and result are recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json`; this repository did not perform or generate the independent audit.
-- Next critical-path task: `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK`. The checked-in R6 implementation receipt remains preserved at `evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json`.
+- At 000D closure, the next critical-path task was `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK`. The checked-in R6 implementation receipt remains preserved at `evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json`.
 - The R5 final audit reproduced a subclass equality/hash collision that transferred sequence-300 authority to replay A at sequence 100. R6 makes `VerifiedReplaySession` runtime non-subclassable, checks the exact class before verification/registration, and checks exact replay type before every backend state lookup.
 - Base replay instances retain `object` identity equality/hash behavior. Regressions reject a custom equality/hash subclass, `types.new_class`, non-exact construction, and non-exact receivers; two legitimate base instances over the tracked R2 pilot remain isolated at 100 and 300 and reject one another’s views.
 - R5 backend encapsulation, detached outputs, copy/deepcopy/deserialization isolation, sequential progression, exact views, inspection separation, future-cutoff closure, causal clock, continuity/book, and dataset authority remain covered. Both preserved pilots replay identically at sequences 1, 2, 100, 300, and final; no new public pilot ran.

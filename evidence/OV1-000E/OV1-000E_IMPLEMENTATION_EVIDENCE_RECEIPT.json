@@ -1,0 +1,304 @@
+{
+  "task_id": "OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK",
+  "mode": "FASTEST_SAFE_CRITICAL_PATH_IMPLEMENTATION",
+  "role": "PRIMARY_QUANT_IMPLEMENTER_WITH_REPOSITORY_CUSTODY",
+  "verdict": "PASS",
+  "status": "OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "next_task": "OV1-000E-INDEPENDENT-AUDIT-001",
+  "starting_repository_state": {
+    "task_declared_expected_branch": "task/ov1-000d-causal-data",
+    "task_declared_expected_head": "2ea81649150fabb284a9744b912ca800caa9ff31",
+    "owner_supplied_000d_audit": "OV1-000D-INDEPENDENT-AUDIT-R6-CLOSURE",
+    "starting_work_for_000e_branch_base": "00aebbd8798715ceb1270ad3ece8d92f28a101a1",
+    "starting_000e_branch": "task/ov1-000e-minimum-viable-qp",
+    "starting_000e_branch_head": "547207f70e0d6c2965135665aac383e5d2dc5b91",
+    "starting_worktree": "CLEAN"
+  },
+  "owner_supplied_000d_closure": {
+    "gate": "OV1-000D",
+    "audited_head": "2ea81649150fabb284a9744b912ca800caa9ff31",
+    "audit_task": "OV1-000D-INDEPENDENT-AUDIT-R6-CLOSURE",
+    "audit_source": "OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT",
+    "verdict": "PASS",
+    "remaining_p0": "NONE",
+    "remaining_p1": "NONE",
+    "logical_status": "OV1-000D_VERIFIED_CLOSED",
+    "closure_commit": "00aebbd8798715ceb1270ad3ece8d92f28a101a1",
+    "closure_record": "evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json",
+    "main_fast_forward": "PASS; main now equals the 000D closure commit",
+    "independent_audit_claimed_by_this_implementation": false
+  },
+  "git": {
+    "main_head": "00aebbd8798715ceb1270ad3ece8d92f28a101a1",
+    "branch": "task/ov1-000e-minimum-viable-qp",
+    "implementation_commit": "33a4342abb549d3c81742764f4345e4ed86845b6",
+    "implementation_commit_message": "feat(quant): implement minimum viable QP stack",
+    "implementation_parent": "547207f70e0d6c2965135665aac383e5d2dc5b91",
+    "merge_base_with_main": "00aebbd8798715ceb1270ad3ece8d92f28a101a1",
+    "branch_ahead_of_main_after_implementation": 2,
+    "branch_behind_main": 0,
+    "push_performed": false,
+    "rebase_or_history_rewrite_performed": false,
+    "main_modified_after_closure": false,
+    "expected_evidence_commit": "evidence: record OV1-000E implementation verification"
+  },
+  "contracts_and_methods": {
+    "shared_tolerances": {
+      "source": "src/ov1/quant/contracts.py:QuantTolerances",
+      "price_absolute": 1e-8,
+      "probability_and_dimensionless_slope_absolute": 1e-10,
+      "minimum_tenor_years": 1e-10,
+      "minimum_vega": 1e-10,
+      "iv_bounds_decimal_annualized": [1e-6, 5.0],
+      "iv_max_iterations": 256,
+      "minimum_q_strikes": 3,
+      "minimum_physical_returns": 3,
+      "quote_max_age_seconds": 60.0,
+      "low_weight_spread_threshold": 0.25,
+      "maximum_relative_spread": 1.0,
+      "low_weight_quote_weight": 0.25,
+      "physical_alignment_tolerance_seconds": 1.0
+    },
+    "black76": {
+      "model_id": "ov1.black76.forward_option.v1",
+      "inputs": "forward and strike in USDC_PER_BTC; tenor in 365_DAY_YEARS; volatility decimal annualized; explicit dimensionless discount factor; call or put",
+      "outputs": "price and required forward Greeks",
+      "boundaries": "finite inputs; positive forward/strike/discount; nonnegative tenor/volatility; expiry and zero-volatility return discounted intrinsic"
+    },
+    "implied_volatility": {
+      "solver_id": "ov1.iv.bisection.v1",
+      "method": "bounded bisection",
+      "bounds": [1e-6, 5.0],
+      "price_tolerance": 1e-8,
+      "maximum_iterations": 256,
+      "typed_failures": ["INVALID_INPUT", "TENOR_TOO_SMALL", "PRICE_BELOW_INTRINSIC", "PRICE_ABOVE_UPPER_BOUND", "NO_FINITE_VOL_AT_UPPER_BOUND", "LOW_VEGA", "NO_BRACKET", "NO_CONVERGENCE"]
+    },
+    "forward_discount": {
+      "contract_id": "ov1.forward_discount_state.v1",
+      "sources": ["MATURITY_MATCHED_FUTURE", "EXTERNAL_MARKET_INPUT", "INDEX_SPOT_PROXY_ASSUMPTION"],
+      "discount_sources": ["EXTERNAL_ZERO_RATE", "EXTERNAL_DISCOUNT_FACTOR", "FLAT_DISCOUNT_ASSUMPTION"],
+      "validation": "source evidence, source time, freshness, exact expiry, replay identity, and explicit assumptions are checked; no implicit spot=forward or D=1"
+    },
+    "quote_cleaner": {
+      "contract_id": "ov1.causal_option_quote_cleaner.v1",
+      "classifications": ["VALID", "VALID_LOW_WEIGHT", "INVALID"],
+      "mid_semantics": "analytics-only; bid, ask, mark, last, index, and underlying are retained separately",
+      "checks": ["instrument and expiry", "option side and positive strike", "freshness", "two-sided bid/ask", "positive sizes", "crossed market", "relative spread", "finite arithmetic"]
+    },
+    "surface": {
+      "model_id": "ov1.minimum_call_slice.v1",
+      "method": "one-expiry call-price nodes with explicit linear support representation and no silent repair",
+      "diagnostics": ["bounds", "monotonicity", "vertical-spread slope lower bound", "convexity", "support and quote counts", "calendar total-variance check when multiple expiries are supplied"],
+      "uncertainty": "bid/ask retained; midpoint uncertainty not propagated"
+    },
+    "risk_neutral_q": {
+      "model_id": "ov1.discrete_risk_neutral_q.v1",
+      "label": "RISK_NEUTRAL_MARKET_PRICING_DISTRIBUTION",
+      "method": "discrete probability masses from call-price slope changes with explicit zero and terminal-upper-support boundaries",
+      "checks": ["nonnegative masses", "normalization", "mean-forward consistency", "arbitrage", "support and tail truncation"],
+      "execution_validated": false
+    },
+    "physical_p": {
+      "model_id": "ov1.physical.empirical_horizon_returns.v1",
+      "method": "empirical nonoverlapping horizon-aligned log returns from authorized BTC-USDC index records",
+      "label": "PHYSICAL_EMPIRICAL_FORECAST_P_STAR",
+      "metadata": ["horizon", "decision cutoff", "training cutoff", "dataset identity", "model ID", "sample count", "uncertainty"],
+      "causality": "training cutoff must equal the verified causal-prefix cutoff"
+    },
+    "terminal_payoff": {
+      "model_id": "ov1.payoff.terminal_options.v1",
+      "supports": ["call", "put", "signed contract quantity", "BTC-per-contract multiplier", "common UTC expiry", "explicit USDC terminal cash"],
+      "result_label": "THEORETICAL_TERMINAL_PAYOFF",
+      "execution_validated": false,
+      "entry_cost_included": false
+    }
+  },
+  "synthetic_reference_results": {
+    "black76": "PASS; analytic vector call(F=100,K=100,tau=1,vol=0.2,D=0.95)=7.5672890826; put-call parity and monotonicity pass; expiry/zero-vol and nonfinite/domain checks pass",
+    "iv": "PASS; price-to-IV-to-price round trip recovers 0.65 within configured tolerance; intrinsic, upper bounds, near-expiry, finite-vol limit, no-bracket, no-convergence, and failure codes covered",
+    "quote_matrix": "PASS; valid and low-weight quotes retain distinct bid/ask/mid/mark/last/index/underlying; missing, crossed, zero-size, negative-strike, stale, wide, wrong-expiry, wrong-type, and instrument-mismatch cases reject with typed codes",
+    "surface_q": "PASS; controlled support (0,50,90,110,150,200), probabilities (0.02,0.08,0.20,0.30,0.25,0.15), forward 122.5 and D 0.98 produces nonnegative normalized Q with mean 122.5; monotonicity, vertical-spread, convexity, and tail-bound violations reject",
+    "physical_p": "PASS; deterministic four-return sample has equal 0.25 probabilities, stable moments, standard-error metadata, and bound dataset identity; a training cutoff later than its prefix identity rejects",
+    "payoff": "PASS; long call, long put, straddle, signed multi-leg quantity, multiplier, terminal cash, and expiry-domain cases covered"
+  },
+  "tracked_real_data_demonstration": {
+    "source_scope": "Only the two preserved OV1-000D pilots were consumed; no new public pilot ran",
+    "forward_discount_assumptions": "The pilot feasibility bridge explicitly used its latest verified BTC-USDC index as INDEX_SPOT_PROXY_ASSUMPTION and D=1 as FLAT_DISCOUNT_ASSUMPTION",
+    "r1": {
+      "session_id": "20260927T131138Z-6e55c7eafa",
+      "normalized_records": 384,
+      "option_ticker_records": 44,
+      "accepted_fresh_two_sided_quotes": {"call": 1, "put": 1},
+      "available_strikes": [84500.0],
+      "available_expiries_utc": ["2026-09-28T08:00:00+00:00"],
+      "btc_usdc_index_points": 26,
+      "index_availability_span_seconds": 26.961,
+      "q_result": "INSUFFICIENT_Q_CROSS_SECTION; one strike is below the configured three-strike minimum",
+      "p_result_at_3600_seconds": "NO_HORIZON_ALIGNED_RETURNS; INSUFFICIENT_P_HISTORY"
+    },
+    "r2": {
+      "session_id": "20260927T183157Z-17c143071b",
+      "normalized_records": 312,
+      "option_ticker_records": 30,
+      "accepted_fresh_two_sided_quotes": {"call": 1, "put": 1},
+      "available_strikes": [84500.0],
+      "available_expiries_utc": ["2026-09-28T08:00:00+00:00"],
+      "btc_usdc_index_points": 19,
+      "index_availability_span_seconds": 17.011,
+      "q_result": "INSUFFICIENT_Q_CROSS_SECTION; one strike is below the configured three-strike minimum",
+      "p_result_at_3600_seconds": "NO_HORIZON_ALIGNED_RETURNS; INSUFFICIENT_P_HISTORY"
+    },
+    "real_q_validated": false,
+    "real_p_validated": false,
+    "no_trades_or_wing_prices_fabricated": true
+  },
+  "causal_attacks": {
+    "wrong_replay_issuer": "REJECTED",
+    "inspection_only_view": "REJECTED",
+    "detached_normalized_rows": "REJECTED",
+    "post_prefix_quote_and_future_records": "EXCLUDED BY REPLAY-ISSUED PREFIX; quote availability is checked against prefix cutoff",
+    "cross_capture_forward_discount_state": "REJECTED AS FORWARD_DISCOUNT_IDENTITY_MISMATCH",
+    "external_forward_timestamp_after_cutoff": "REJECTED",
+    "physical_training_cutoff_after_identity": "REJECTED AS TRAINING_CUTOFF_VIOLATION",
+    "view_cutoff_when_last_raw_event_has_no_market_time": "derived only from the maximum availability time inside the already-authorized immutable prefix"
+  },
+  "q_p_semantic_separation": {
+    "q_label": "RISK_NEUTRAL_MARKET_PRICING_DISTRIBUTION",
+    "p_label": "PHYSICAL_EMPIRICAL_FORECAST_P_STAR",
+    "q_passed_as_physical_payoff_input": "REJECTED BY EXACT TYPE CHECK",
+    "mark_price_as_executable_entry": "NOT REPRESENTED; mark and midpoint have separate fields and analytics-only labels",
+    "payoff_as_executable_edge": "NOT REPRESENTED; output is THEORETICAL_TERMINAL_PAYOFF and execution_validated=false",
+    "strategy_or_profit_claim": false
+  },
+  "performance_measurements": {
+    "environment": "Owner workstation, Windows checkout, local .venv Python; single-shot rough timings, not a capacity guarantee",
+    "pricing_iv_batch": "500 deterministic Black-76 price/IV round trips: 181.795 ms",
+    "r1": {"one_surface_slice_ms": 133.932, "one_q_refresh_ms": 245.190, "one_p_refresh_ms": 44.717},
+    "r2": {"one_surface_slice_ms": 108.984, "one_q_refresh_ms": 162.939, "one_p_refresh_ms": 34.002},
+    "p_refresh_outcome": "typed insufficiency at 3600-second horizon; no training or optimization job launched",
+    "heavy_concurrency": 1
+  },
+  "verification": {
+    "pytest": {"result": "PASS", "passed": 225},
+    "unittest_discover": {"result": "PASS", "tests": 167},
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS; 159 files already formatted",
+    "mypy": "PASS; no issues found in 78 source/test files",
+    "pip_check": "PASS; no broken requirements found",
+    "preflight": "PASS; live remains blocked, canonical context present, starter secrets blank",
+    "draft_2020_12_schemas": {"result": "PASS", "tracked_schema_documents": 9, "generated_market_schemas_checked": 3},
+    "deterministic_yaml": {"result": "PASS", "files_loaded_twice": 13},
+    "deribit_truth_pack": {"result": "PASS", "truth_pack_version": "OV1-DERIBIT-2026-09-26.3", "source_count": 41, "facts": 88, "observations": 8, "unresolved_items": 3},
+    "manifest": {"result": "PASS", "entries": 267, "sha256_before_receipt": "22be0ac08449b199f0e9a8e16ba47317bb34d3ec89cdd84a4b04c5e0c76cc8f7", "receipt_json_excluded_by_repository_policy": true},
+    "git_diff_check": "PASS",
+    "dataset_identity_and_000d_replay_regressions": "PASS in full pytest suite and direct R1/R2 bridge replay"
+  },
+  "evidence_integrity_repair": {
+    "reason": "Full pytest initially found 33 OV1-000B truth-pack setup errors: eight observation JSON worktree files had LF bytes while the recorded snapshot hashes resolve exactly to CRLF bytes.",
+    "repair": "Restored only CRLF line endings after verifying the expected truth-pack SHA-256 for each reconstructed file; payload content was unchanged. Added evidence/** whitespace=cr-at-eol while preserving evidence bytes with evidence/** -text.",
+    "files": [
+      "evidence/OV1-000B/public_observations/prod_btc_usdc_futures_discovery.json",
+      "evidence/OV1-000B/public_observations/prod_btc_usdc_index.json",
+      "evidence/OV1-000B/public_observations/prod_btc_usdc_options_discovery.json",
+      "evidence/OV1-000B/public_observations/prod_get_time.json",
+      "evidence/OV1-000B/public_observations/prod_matching_expiry_future_metadata.json",
+      "evidence/OV1-000B/public_observations/prod_primary_option_metadata.json",
+      "evidence/OV1-000B/public_observations/prod_primary_option_order_book.json",
+      "evidence/OV1-000B/public_observations/prod_status.json"
+    ],
+    "verification_after_repair": "tests/test_deribit_truth.py: 33 passed; full pytest: 225 passed; truth-pack report: PASS"
+  },
+  "security_and_live_state": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "credentials_added_or_used": false,
+    "private_api_calls": false,
+    "account_mutations": false,
+    "orders": false,
+    "paper_shadow_live_authority_added": false,
+    "validated_profitable_strategy": "NONE"
+  },
+  "changed_files": [
+    ".gitattributes",
+    "MANIFEST_SHA256.json",
+    "evidence/OV1-000B/public_observations/prod_btc_usdc_futures_discovery.json",
+    "evidence/OV1-000B/public_observations/prod_btc_usdc_index.json",
+    "evidence/OV1-000B/public_observations/prod_btc_usdc_options_discovery.json",
+    "evidence/OV1-000B/public_observations/prod_get_time.json",
+    "evidence/OV1-000B/public_observations/prod_matching_expiry_future_metadata.json",
+    "evidence/OV1-000B/public_observations/prod_primary_option_metadata.json",
+    "evidence/OV1-000B/public_observations/prod_primary_option_order_book.json",
+    "evidence/OV1-000B/public_observations/prod_status.json",
+    "src/ov1/cli.py",
+    "src/ov1/quant/contracts.py",
+    "src/ov1/quant/forecasting/physical.py",
+    "src/ov1/quant/pricing/black76.py",
+    "src/ov1/quant/pricing/implied_vol.py",
+    "src/ov1/quant/surface.py",
+    "src/ov1/quant/valuation/payoff.py",
+    "tests/test_black76.py",
+    "tests/test_implied_vol.py",
+    "tests/test_manifest.py",
+    "tests/test_option_quote_cleaning.py",
+    "tests/test_payoff.py",
+    "tests/test_quant_causal_bridge.py",
+    "tests/test_quant_distributions.py",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json"
+  ],
+  "p0": "NONE",
+  "p1": "NONE KNOWN AFTER IMPLEMENTATION VERIFICATION; independent audit pending",
+  "nonblocking_p2": [
+    "Both tracked pilots have only one same-expiry strike, so no real-data Q distribution is supported.",
+    "Both pilot index samples are under 27 seconds; no one-hour aligned sample supports P*.",
+    "The discrete Q tail uses an explicit finite terminal upper support and reports the bounded-support assumption.",
+    "Bid/ask uncertainty is retained but not propagated into the surface/Q distribution.",
+    "SVI, advanced physical models/tails, cost/fill/slippage, hedging, execution, and strategy promotion remain later scope."
+  ],
+  "commands": [
+    "& .\\.venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    "& .\\.venv\\Scripts\\python.exe -m pytest",
+    "& .\\.venv\\Scripts\\python.exe -m unittest discover",
+    "& .\\.venv\\Scripts\\ruff.exe check .",
+    "& .\\.venv\\Scripts\\ruff.exe format --check .",
+    "& .\\.venv\\Scripts\\python.exe -m mypy src tests",
+    "& .\\.venv\\Scripts\\python.exe -m pip check",
+    "& .\\.venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py",
+    "& .\\.venv\\Scripts\\python.exe tools\\market_truth\\deribit_truth_report.py",
+    "& .\\.venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "& .\\.venv\\Scripts\\python.exe -m ov1.cli status",
+    "git diff HEAD --check",
+    "Direct deterministic R1/R2 verified replay through quote cleaning, surface/Q sufficiency, and one-hour P* sufficiency",
+    "PowerShell inline Python: Draft202012Validator.check_schema for all schemas/*.json; 9 tracked Draft 2020-12 schema documents",
+    "PowerShell inline Python benchmark: 500 pricing/IV round trips and one R1/R2 surface, Q, and P refresh each"
+  ],
+  "artifacts": [
+    "evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json",
+    "evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "src/ov1/quant/contracts.py",
+    "src/ov1/quant/pricing/black76.py",
+    "src/ov1/quant/pricing/implied_vol.py",
+    "src/ov1/quant/surface.py",
+    "src/ov1/quant/forecasting/physical.py",
+    "src/ov1/quant/valuation/payoff.py",
+    "tests/test_option_quote_cleaning.py",
+    "tests/test_quant_distributions.py",
+    "tests/test_quant_causal_bridge.py"
+  ],
+  "claims": [
+    {"claim": "OV1-000D closure is recorded with owner-supplied independent-audit provenance.", "evidence": "evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json; closure commit 00aebbd8798715ceb1270ad3ece8d92f28a101a1"},
+    {"claim": "The minimum Q/P implementation passes full repository verification but still awaits an independent 000E audit.", "evidence": "225 pytest, 167 unittest, Ruff, mypy, pip, preflight, schema/YAML, truth-pack, manifest, and runtime checks recorded in this receipt"},
+    {"claim": "Tracked pilots do not support a real Q cross-section or configured one-hour P* estimate; outputs fail closed with typed insufficiency codes.", "evidence": "tests/test_quant_causal_bridge.py; R1/R2 replay results in tracked_real_data_demonstration"},
+    {"claim": "Q and P* remain semantically separate, and terminal payoff values are theoretical and non-executable.", "evidence": "tests/test_quant_distributions.py; tests/test_payoff.py; q_p_semantic_separation"},
+    {"claim": "Live/private execution remains blocked and no execution capability was added.", "evidence": "tools/ai_harness/preflight.py PASS; ov1 status output; security_and_live_state"},
+    {"claim": "The source snapshot byte repair changed only line endings and restored every recorded SHA-256.", "evidence": "eight OV1-000B observation files listed in evidence_integrity_repair; truth-pack report PASS; full pytest 225 passed"}
+  ]
+}

@@ -2,11 +2,27 @@
 
 ## Task / verdict
 
-OV1-000D is `OV1-000D_VERIFIED_CLOSED` based on the owner-supplied final read-only R6 audit: PASS, zero P0, zero P1, and no required repairs at audited HEAD `2ea81649150fabb284a9744b912ca800caa9ff31`. Provenance is recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json`; the repository did not perform or generate that independent audit. The R6 implementation receipt remains at `evidence/OV1-000D/OV1-000D-R6_EVIDENCE_RECEIPT.json`. OV1-000C remains `OV1-000C_VERIFIED_CLOSED` by the owner-supplied repeat Independent Audit 003; its closure receipt is `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json` and its audited head was `615cddbbd0ef52941e5101338fe57ac97d8d6a44`.
+Task `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK` implementation verification: **PASS**. Exact status: `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. This is not independent gate closure. The next bounded task is `OV1-000E-INDEPENDENT-AUDIT-001`.
 
-Next bounded task: `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK`. Do not enable live trading, use private endpoints, or place orders.
+Implementation commit: `33a4342abb549d3c81742764f4345e4ed86845b6` (`feat(quant): implement minimum viable QP stack`). Evidence/status commit will carry `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` and this handoff. `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`; the implementation branch is `task/ov1-000e-minimum-viable-qp`.
 
-## OV1-000D R6 verified closure handoff
+OV1-000D remains `OV1-000D_VERIFIED_CLOSED` by the owner-supplied final read-only R6 audit: PASS, zero P0/P1, and no required repairs at audited HEAD `2ea81649150fabb284a9744b912ca800caa9ff31`. Its provenance is recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json`; this repository did not perform or generate that audit. OV1-000C remains closed by the owner-supplied repeat Independent Audit 003, recorded at `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`.
+
+## What changed in 000E
+
+- Added typed Black-76, bounded implied-volatility inversion, explicit forward/discount provenance, replay-gated option quote cleaning, a minimum arbitrage-checked call slice, bounded discrete Q, causal empirical P*, and terminal payoff valuation under P*.
+- Added deterministic mathematical, quote-classification, causal-prefix, Q/P separation, and payoff tests. Repaired the exact CRLF bytes of eight existing 000B observation snapshots so their stored source hashes verify on this checkout; `.gitattributes` preserves evidence bytes across checkouts and recognizes CRLF in whitespace checks.
+- Full verification passed: 225 pytest, 167 unittest, Ruff check/format, mypy (78 source/test files), pip check, preflight, 9 Draft 2020-12 schemas, 13 deterministic YAML files, Deribit truth validation, and manifest verification (267 entries). Live remains blocked and private execution is not implemented.
+
+## What did not change
+
+No cost/fill/slippage model, hedge or portfolio optimizer, execution, bankroll sizing, strategy tournament, paper/shadow/live authority, private API path, credential, account mutation, or order was added. Tracked pilot data remains too short for Q cross-section and one-hour P*; both results remain typed insufficiency outcomes. No profitability or promotion claim is made.
+
+## Exact next bounded task
+
+`OV1-000E-INDEPENDENT-AUDIT-001` — perform the narrow read-only independent gate review against the implementation commit and receipt. Do not begin OV1-000F before that audit closes OV1-000E. Do not enable live trading, use private endpoints, or place orders.
+
+## OV1-000D R6 verified closure handoff (historical)
 
 - The owner supplied independent read-only audit `OV1-000D-INDEPENDENT-AUDIT-R6-CLOSURE`; its PASS result, audited HEAD, zero P0/P1, and no required repairs are recorded with explicit `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT` provenance. This repository records the result and does not claim to have generated the audit.
 - The final R5 audit reproduced hidden replay-state aliasing through a normal subclass overriding `__eq__` and `__hash__`: replay A at sequence 100 reported 300 and accepted replay B’s sequence-300 view.
