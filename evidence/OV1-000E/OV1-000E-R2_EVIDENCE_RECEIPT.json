@@ -1,0 +1,189 @@
+{
+  "task_id": "OV1-000E-R2_EXACT_NESTED_ATTESTATION_BINDING_REPAIR",
+  "mode": "MINIMAL_P1_ATTESTATION_REPAIR",
+  "role": "PRIMARY_QUANT_AUTHORITY_REPAIR_IMPLEMENTER",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-000e-minimum-viable-qp",
+  "starting_state": {
+    "head": "3edfd76a755696a549ebdc0f52b16e3b48c1b99b",
+    "worktree": "CLEAN",
+    "main_head_after_implementation": "00aebbd8798715ceb1270ad3ece8d92f28a101a1",
+    "running_repository_processes": "NONE_OBSERVED_OTHER_THAN_THE_CHECKING_SHELL"
+  },
+  "previous_audit": {
+    "task": "OV1-000E-INDEPENDENT-AUDIT-002",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "remaining_finding": "P1 nested PhysicalDistribution attestation type spoof and validate-then-reread"
+  },
+  "prechange_reproduction": {
+    "result": "REPRODUCED",
+    "attack_class": "ORDINARY_CALLER_CREATED_DATACLASS_WITH_CHANGING_GETTER",
+    "canonical_type": {
+      "runtime_type": "ov1.quant.forecasting.physical.PhysicalReturnPair",
+      "module": "ov1.quant.forecasting.physical",
+      "qualname": "PhysicalReturnPair"
+    },
+    "fake_type": {
+      "runtime_type_identity": "DISTINCT_FROM_CANONICAL",
+      "module": "ov1.quant.forecasting.physical",
+      "qualname": "PhysicalReturnPair",
+      "field_shape": "MATCHED_CANONICAL"
+    },
+    "field_reads": {
+      "start_raw_record_sequence": 4,
+      "first_validation_read_end_raw_record_sequence": 5,
+      "later_consumer_read_end_raw_record_sequence": 4,
+      "post_consumption_pair": {
+        "start_raw_record_sequence": 4,
+        "end_raw_record_sequence": 4
+      }
+    },
+    "prechange_validator": "ACCEPTED",
+    "prechange_payoff": "THEORETICAL_TERMINAL_PAYOFF_RETURNED",
+    "subsequent_validator": "REJECTED_AFTER_GETTER_STATE_CHANGED",
+    "process_memory_or_debugger_techniques": "NOT_USED"
+  },
+  "root_cause": [
+    "Nested dataclass authority was represented by a qualified-name string, allowing a distinct caller-defined type to imitate PhysicalReturnPair.",
+    "The payoff validated the issued distribution and then reread authority-bearing values from the raw distribution, permitting validation-time and consumption-time answers to differ."
+  ],
+  "repair": {
+    "exact_nested_type_binding": {
+      "whitelist": [
+        "ov1.quant.contracts.CausalDataIdentity",
+        "ov1.quant.forecasting.physical.PhysicalReturnPair"
+      ],
+      "rule": "Exact runtime type identity is required before nested fields are read; unexpected dataclasses and compatible field shapes fail closed.",
+      "qualname_or_module_name_grants_authority": false
+    },
+    "canonical_snapshot": {
+      "container": "_PhysicalDistributionSnapshot",
+      "format": "Ordered tuple of (fixed top-level field name, canonical value) entries across all 40 PhysicalDistribution fields.",
+      "identity_format": "Six captured primitive fields in fixed order; UTC timestamp canonicalized to built-in UTC datetime.",
+      "return_pair_format": "Twelve captured primitive fields in fixed order: session, continuity, connection, raw start/end sequence, start/end UTC timestamp, start/end price, log return, start/end record ID.",
+      "collections": "Exact tuples containing only canonical nested tuples and immutable primitives.",
+      "caller_object_references_preserved": false,
+      "snapshot_schema_drift_guard": "Explicit ordered field list is checked against the canonical PhysicalDistribution declaration."
+    },
+    "single_capture_rule": "Read every top-level slot once and each exact nested identity/pair field once into locals; validate and construct the detached snapshot from those captured values.",
+    "validator_return_contract": "require_authoritative_physical_distribution compares the captured snapshot with a separate private issuance attestation, then returns that captured snapshot wrapper. It does not expose the registered attestation wrapper.",
+    "payoff_consumption": "The payoff reads scenarios, probabilities, identity, training cutoff, and horizon only from the validator-returned snapshot. It does not reread the raw PhysicalDistribution after validation.",
+    "pair_checks_at_validation": [
+      "strictly increasing raw sequence",
+      "strictly increasing UTC time",
+      "finite positive endpoint prices and finite log return consistent with the captured prices",
+      "nonempty session, continuity, connection, and source record IDs",
+      "pair session, sequence, timestamps, and return samples consistent with the captured causal identity and distribution",
+      "sample count and scenario-array lengths agree",
+      "terminal prices are positive and probabilities are normalized"
+    ]
+  },
+  "postchange_adversarial_results": {
+    "same_module_qualname_field_shape_fake_pair": "REJECTED_BEFORE_CUSTOM_GETTER_READ",
+    "same_module_qualname_fake_causal_identity": "REJECTED_BEFORE_CUSTOM_GETTER_READ",
+    "changing_getter_validator_bypass_count": 0,
+    "changing_getter_payoff_bypass_count": 0,
+    "theoretical_payoff_from_spoofed_pair": "NOT_PRODUCED",
+    "raw_distribution_object_setattr_after_validation": "SUCCEEDED_ON_RAW_OBJECT; DETACHED_SNAPSHOT_UNCHANGED",
+    "raw_nested_pair_object_setattr_after_validation": "SUCCEEDED_ON_RAW_PAIR; DETACHED_SNAPSHOT_UNCHANGED",
+    "payoff_during_postvalidation_raw_mutation": "MATCHED_PREMUTATION_SNAPSHOT_RESULT",
+    "returned_snapshot_wrapper_object_setattr": "CHANGED_ONLY_CALLER_WRAPPER; REGISTERED_ATTESTATION_AND_NEXT_VALIDATION_UNCHANGED",
+    "every_top_level_distribution_field_tamper": "REJECTED_AND_RESTORED_IN_REGRESSION_LOOP",
+    "every_nested_return_pair_field_tamper": "REJECTED_AND_RESTORED_IN_REGRESSION_LOOP",
+    "cross_distribution_full_content_replacement": "REJECTED_FOR_TARGET_DISTRIBUTION",
+    "snapshot_passed_as_raw_payoff_distribution": "REJECTED",
+    "invalid_pair_sequence_at_validation": "REJECTED",
+    "copy_deepcopy_replace_pickle": "NO_CLONE_ACQUIRED_AUTHORITY",
+    "direct_constructor_and_object_new": "REJECTED_BY_EXISTING_REGRESSIONS",
+    "synthetic_statistics_authority_upgrade": "REJECTED_BY_EXISTING_REGRESSIONS",
+    "ordinary_caller_can_make_payoff_consume_content_different_from_validated_content": "NO"
+  },
+  "regressions": {
+    "R1_causal_order_gap_cutoff_and_replay_guards": "PASS_IN_FULL_SUITES",
+    "Q_surface_pricing_and_terminal_payoff": "PASS_IN_FULL_SUITES",
+    "cross_prefix_and_cross_replay": "PASS_IN_FULL_SUITES",
+    "real_pilot_insufficiency": "PASS"
+  },
+  "pilot_results": {
+    "R1": {
+      "raw_records": 386,
+      "normalized_records": 384,
+      "one_hour_pstar": "INSUFFICIENT_P_HISTORY",
+      "aligned_returns": 0
+    },
+    "R2": {
+      "raw_records": 314,
+      "normalized_records": 312,
+      "one_hour_pstar": "INSUFFICIENT_P_HISTORY",
+      "aligned_returns": 0
+    },
+    "real_production_pstar_claim": "NONE"
+  },
+  "verification": {
+    "preflight": "PASS; live trading remains blocked, canonical context present, starter secrets blank",
+    "pytest": "PASS; 254 passed",
+    "unittest_discover": "PASS; 181 tests",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS; 169 files already formatted",
+    "mypy": "PASS; no issues in 85 source/test files",
+    "pip_check": "PASS; no broken requirements",
+    "tracked_draft_2020_12_schemas": "PASS; all 9 checked",
+    "market_data_model_schemas": "PASS; 3 schemas current against canonical models",
+    "deterministic_yaml": "PASS; all 13 tracked YAML files loaded twice",
+    "deribit_truth_report": "PASS; no report files written",
+    "pilot_validation_and_one_hour_pstar": "PASS; both preserved pilots validated and remained insufficient",
+    "git_diff_check": "PASS",
+    "manifest": "PASS; generated and verified with 286 indexed entries; no missing or unexpected entries, missing files, hash mismatches, or untracked files; R2 receipt excluded by repository policy"
+  },
+  "live_and_security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "credentials_added_or_used": false,
+    "private_api_calls": false,
+    "account_mutations": false,
+    "orders": false,
+    "execution_or_live_authority_added": false
+  },
+  "files_changed": [
+    "src/ov1/quant/forecasting/physical.py",
+    "src/ov1/quant/valuation/payoff.py",
+    "tests/test_payoff.py",
+    "tests/test_quant_causal_bridge.py",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000E/OV1-000E-R2_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "preserved_receipts": {
+    "R1_path": "evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json",
+    "R1_sha256_before_and_after_R2_code_commit": "0b706b1bb49746e4bc6fcd6edc268bb517e3bee9ab3c739abb825bb90150c5013",
+    "R1_rewritten": false
+  },
+  "git": {
+    "implementation_commit": "df8e6779b401d4a0040b1416232a93b357afa99e",
+    "evidence_commit_message": "evidence: record OV1-000E nested attestation repair",
+    "final_head": "RECORDED_IN_FINAL_TASK_REPORT_AFTER_EVIDENCE_COMMIT",
+    "push": false,
+    "history_rewrite": false,
+    "main_unchanged": true,
+    "final_worktree_clean": true
+  },
+  "remaining_findings": {
+    "p0": "NONE",
+    "p1": "NONE_KNOWN_AFTER_IMPLEMENTATION_VERIFICATION; independent closure audit is still required",
+    "p2": [
+      "Both tracked pilots remain insufficient for a real one-hour P* and Q cross-section.",
+      "Discrete Q finite-support tail truncation remains deferred.",
+      "Bid/ask uncertainty propagation remains deferred.",
+      "Matching-expiry future pipeline and external forward evidence remain deferred.",
+      "Mean-tolerance metadata discrepancy and historical receipt test totals remain deferred."
+    ]
+  },
+  "status": "OV1-000E_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT",
+  "next_task": "OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE",
+  "independent_closure_claimed": false,
+  "OV1_000F_started": false,
+  "verdict": "PASS_IMPLEMENTATION_VERIFICATION_ONLY"
+}

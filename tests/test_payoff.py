@@ -252,6 +252,11 @@ class PayoffTests(unittest.TestCase):
         snapshot_a = require_authoritative_physical_distribution(distribution_a)
         snapshot_b = require_authoritative_physical_distribution(distribution_b)
         self.assertNotEqual(snapshot_a.data_identity, snapshot_b.data_identity)
+        object.__setattr__(snapshot_a, "content", snapshot_b.content)
+        self.assertEqual(
+            require_authoritative_physical_distribution(distribution_a).data_identity,
+            result_a.data_identity,
+        )
         expiry = snapshot_a.training_cutoff_utc + timedelta(seconds=snapshot_a.horizon_seconds)
         portfolio = TerminalPortfolio(
             legs=(OptionLeg("call", 100.0, 1, 1.0, expiry),),
