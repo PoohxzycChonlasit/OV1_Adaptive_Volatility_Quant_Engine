@@ -1,0 +1,270 @@
+{
+  "receipt_version": "1.0.0",
+  "task_id": "OV1-000G-R1_BANKROLL_AUTHORITY_AND_SIMULATION_BINDING_REPAIR",
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "gate": "OV1-000G",
+  "starting_state": {
+    "branch": "task/ov1-000g-bankroll-risk-ruin",
+    "head": "b07bf3c85cf0d91d91d90f9b7ca516ab7dd405e2",
+    "worktree": "clean",
+    "current_head_after_implementation_commit": "77e7186420f33ee6ebd9de4dcc212ffe088145ef"
+  },
+  "audit_basis": {
+    "previous_audit": "OV1-000G-INDEPENDENT-AUDIT-001",
+    "previous_verdict": "PASS_WITH_BLOCKERS",
+    "p1_finding_groups": [
+      "risk capital not bound to authoritative bankroll/account state",
+      "caller strings and calibrated booleans minted apparent fraction calibration",
+      "caller-provided quantity granularity minted eligible research size",
+      "ruin threshold could be rebound without recomputing metrics",
+      "decision production marker could be forged through low-level object mutation"
+    ],
+    "original_implementation_receipt_classification": "MATERIAL_DISCREPANCY",
+    "original_implementation_receipt_unchanged": true
+  },
+  "pre_change_reproductions": {
+    "unbound_capital_base": {
+      "bankroll_nav_usdc": "100",
+      "caller_working_capital_usdc": "1000000",
+      "derived_risk_capital_usdc": "1000000",
+      "quantity_btc": "41666.6666",
+      "quantity_state": "ELIGIBLE_RESEARCH_QUANTITY"
+    },
+    "direct_risk_capital_result": {
+      "caller_constructed_large_result_accepted_by_sizing": true,
+      "quantity_btc": "41666.6666"
+    },
+    "fake_fraction_calibration": {
+      "caller_labels": "REAL_VERIFIED_E6 plus SHA-shaped evidence labels and calibrated=True",
+      "result_state": "CALIBRATED_RESEARCH_REFERENCE",
+      "numeric_fraction": "0.03125"
+    },
+    "fake_granularity": {
+      "caller_step_btc": "0.0001",
+      "caller_minimum_btc": "0.0001",
+      "quantity_btc": "41666.6666",
+      "quantity_state": "ELIGIBLE_RESEARCH_QUANTITY"
+    },
+    "ruin_threshold_rebind": {
+      "simulation_threshold": "90",
+      "path_minimum": "80",
+      "rebound_threshold": "70",
+      "reported_ruin_probability_before_and_after_rebind": 1.0
+    },
+    "decision_marker_forgery": {
+      "method": "object.__new__ plus object.__setattr__",
+      "forged_production_eligible": true
+    }
+  },
+  "authority_invariants": [
+    "Risk capital derives from one validated bankroll/treasury snapshot pair.",
+    "No caller-supplied unbound capital base can grant real-like sizing authority.",
+    "Issued risk capital binds detached exact source content, deductions, state, and result.",
+    "Direct or altered risk capital is rejected by downstream quantity sizing.",
+    "Unknown reserves remain unknown and return RISK_CAPITAL_INCOMPLETE.",
+    "Caller-supplied zeros and IDs remain synthetic and cannot establish account truth.",
+    "Caller strings, hashes, and booleans cannot create calibration evidence.",
+    "The repository exposes no production-calibrated risk-input issuer.",
+    "Replay granularity binds verified instrument truth; synthetic granularity yields synthetic output only.",
+    "Quantity results bind risk capital, loss, final fraction, instrument, and granularity identities.",
+    "Ruin results bind the threshold and all simulation inputs used for their metrics.",
+    "Changing a threshold or simulation specification requires recomputation.",
+    "BankrollResearchDecision.production_eligible is a read-only constant false and issued decisions are validated.",
+    "No live, account, order, or production sizing authority was introduced."
+  ],
+  "repairs": {
+    "bankroll_conservation": {
+      "status": "PASS",
+      "enforced_subset_relationships": [
+        "venue equity cannot exceed total strategy NAV",
+        "treasury venue working capital cannot exceed known bankroll NAV, venue equity, or active trading capital",
+        "treasury disjoint off-venue reserve, venue working capital, and withdrawable cash cannot exceed NAV",
+        "treasury strategy allocation, hedge reserve, and fee/settlement buffer cannot exceed venue working capital",
+        "treasury withdrawable cash plus profit-lock earmark cannot exceed NAV"
+      ],
+      "preserved_overlapping_views": "Other BankrollSnapshot views remain distinct and are not summed without a canonical subset rule."
+    },
+    "risk_capital": {
+      "status": "PASS",
+      "derivation": "exact BankrollSnapshot plus exact TreasurySnapshot; same currency and NAV; working capital bounded by known NAV/venue/active capital; overlapping hedge and fee/settlement views checked; deductions counted once",
+      "formula": "venue working capital - hedge reserve - fee reserve - settlement/operational reserve - open risk - locked requirements",
+      "snapshot_binding": "detached immutable snapshot contains currency, synthetic evidence state, bankroll and treasury content identities, capital base, deductions/provenance slots, open-risk state, status, and amount",
+      "construction_authority": "exact internal issuer and content attestation; public direct construction and changed/replaced/copied/serialized values reject",
+      "owner_account_state": "UNAVAILABLE; no authenticated account-state source or factory exists",
+      "synthetic_zero": "allowed only as an explicitly synthetic reference"
+    },
+    "fraction_calibration": {
+      "status": "PASS",
+      "closed_evidence_states": ["SYNTHETIC_REFERENCE", "UNCALIBRATED_RESEARCH", "VERIFIED_CALIBRATION_EVIDENCE"],
+      "current_verified_calibration_factory": "NONE",
+      "non_synthetic_assembly": "FINAL_RISK_FRACTION_INCOMPLETE with VERIFIED_CALIBRATION_EVIDENCE_UNAVAILABLE",
+      "synthetic_assembly": "explicit deterministic arithmetic remains available and labels the result synthetic",
+      "issued_result": "exact immutable issued fraction result bound to all input content"
+    },
+    "instrument_granularity": {
+      "status": "PASS",
+      "replay_source": "exact minted 000F quote and causally prior normalized open BTC/USDC option instrument record",
+      "bound_fields": ["instrument", "BTC quantity unit", "minimum/step", "record ID/sequence/time", "replay identity", "market-truth version and identity", "effective instrument state"],
+      "truth_pack_version": "OV1-DERIBIT-2026-09-26.3",
+      "synthetic_path": "explicit synthetic factory; output remains SYNTHETIC_SCENARIO_QUANTITY"
+    },
+    "quantity_provenance": {
+      "status": "PASS",
+      "bound_identities": ["risk capital", "realistic loss", "final fraction", "instrument", "quantity granularity"],
+      "math": "exact rational downward floor; minimum infeasibility remains quantity zero"
+    },
+    "ruin_simulation": {
+      "status": "PASS",
+      "specification_binds": ["currency", "starting wealth", "all path inputs", "source", "threshold basis/value/currency/evidence ID/resolved value", "MDD threshold"],
+      "result_authority": "issued content-attested result; direct construction, mutation, copy, deepcopy, pickle, and replacement cannot preserve trusted validation",
+      "threshold_property": "resolved threshold derives from immutable simulation specification"
+    },
+    "decision_authority": {
+      "status": "PASS",
+      "production_eligible": "read-only property returning false; not an instance field",
+      "validator": "exact canonical issued type plus issuance-content validation",
+      "low_level_forgery": "object.__new__ result still reports false; setting production_eligible raises AttributeError; validator rejects it"
+    }
+  },
+  "post_change_adversarial_results": {
+    "cross_snapshot_capital_attack": "REJECTED; NAV/venue/treasury inconsistencies reject, and all valid pairs remain synthetic references",
+    "direct_or_altered_risk_capital": "REJECTED by downstream issued-object validation",
+    "unknown_reserves": "RISK_CAPITAL_INCOMPLETE for missing hedge, fee, settlement, open risk, or locked requirement",
+    "fake_calibration_and_high_capital": "quantity 0; RISK_CALIBRATION_INCOMPLETE; decision production_eligible false",
+    "fake_step_or_minimum": "caller values can issue only synthetic granularity and synthetic quantity; altered replay granularity fails attestation",
+    "wrong_instrument": "REJECTED when loss instrument differs from replay-bound granularity",
+    "quantity_result_tampering": "copy/deepcopy/pickle/replace rejected; changed provenance fails validation",
+    "ruin_threshold_90_to_70": "stale metrics fail validation after threshold value/evidence or basis change; fresh simulation at 70 reports ruin probability 0.0 for the 100-to-80 path",
+    "ruin_simulation_swap": "REJECTED by result content attestation",
+    "decision_low_level_and_type_forgery": "direct construction/copy/deepcopy/pickle/replace reject; __new__/__setattr__ cannot create true eligibility; subclass and same-name types fail exact validation",
+    "aggregate_bypass_count": 0
+  },
+  "verification": {
+    "preflight": "PASS; live remains blocked, canonical context present, starter secrets blank",
+    "pytest": "PASS; 332 tests",
+    "unittest": "PASS; 181 tests",
+    "focused_000g": "PASS; bankroll risk and drawdown module",
+    "focused_000d": "PASS; market-data capture and causal bridge regressions",
+    "focused_000e": "PASS; payoff, distributions, implied volatility, and Black-76 regressions",
+    "focused_000f": "PASS; execution economics and hedge baseline regressions",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS; 181 files already formatted",
+    "mypy": "PASS; 94 source/test files",
+    "pip_check": "PASS; no broken requirements",
+    "tracked_schemas": "PASS; all 11 tracked Draft 2020-12 schemas pass meta-schema validation",
+    "generated_model_schemas": "PASS; 3 Pydantic-generated market schemas match current models",
+    "deterministic_yaml": "PASS; 13 YAML files each loaded twice identically",
+    "preserved_pilot_r1": "PASS; 386 raw / 384 normalized records",
+    "preserved_pilot_r2": "PASS; 314 raw / 312 normalized records",
+    "market_truth": "PASS; 55 current verified facts, 3 unresolved facts, 4 contradictions retained; 13 YAML files",
+    "000f_pilot_report": "PASS; reports_written=false; zero trades, insufficient P* and incomplete execution economics remain",
+    "live_status": "PASS; research mode, Deribit test, live_permitted=false, private execution NOT_IMPLEMENTED, validated profitable strategy NONE",
+    "starter_environment_template": "PASS; OV1_LIVE_TRADING_ENABLED=false, OV1_OWNER_LIVE_AUTHORIZED=false, DERIBIT_ENV=test",
+    "git_diff_check": "PASS",
+    "manifest": "PASS; 301 entries; zero missing, unexpected, or mismatched files; zero untracked files"
+  },
+  "security_and_live_safety": {
+    "live_trading_enabled": false,
+    "owner_live_authorized": false,
+    "deribit_environment": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "validated_profitable_strategy": "NONE",
+    "credentials_added_or_used": false,
+    "private_calls": false,
+    "account_mutations_or_transfers": false,
+    "paper_or_live_orders": false,
+    "strategy_tournament_started": false,
+    "owner_long_run_started": false
+  },
+  "p0": [],
+  "p1": [],
+  "p2": [
+    "Real strategy returns, locked-OOS winner, and complete real 000F economics remain unavailable; production Kelly, fraction, drawdown, and ruin calibration stay unset.",
+    "Block/bootstrap or cluster-aware path simulation is not implemented; IID scenarios remain synthetic references.",
+    "Portfolio Greek/covariance aggregation and production risk percentages/thresholds remain deferred.",
+    "Owner four-hour no-order runtime run remains separate, unlaunched, and outside this task."
+  ],
+  "changed_files": [
+    "src/ov1/risk/__init__.py",
+    "src/ov1/risk/bankroll.py",
+    "src/ov1/risk/money_management.py",
+    "src/ov1/risk/research_decision.py",
+    "src/ov1/risk/ruin.py",
+    "tests/test_bankroll_risk.py",
+    "docs/research/OV1_000G_BANKROLL_TREASURY_RISK_CONTRACT.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "evidence/OV1-000G/OV1-000G-R1_EVIDENCE_RECEIPT.json"
+  ],
+  "commits": {
+    "implementation": {
+      "sha": "77e7186420f33ee6ebd9de4dcc212ffe088145ef",
+      "subject": "fix(risk): bind bankroll authority and ruin simulation identity"
+    },
+    "evidence_commit_subject": "evidence: record OV1-000G R1 authority repair",
+    "evidence_commit_identity_note": "Its exact SHA is available from git log; it cannot be embedded in its own content without changing that SHA."
+  },
+  "manifest": {
+    "result": "PASS",
+    "entry_count": 301,
+    "missing": 0,
+    "unexpected": 0,
+    "hash_mismatches": 0,
+    "untracked": 0,
+    "receipt_excluded_by_documented_policy": true
+  },
+  "logical_status": "OV1-000G_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001",
+  "next_task": "OV1-000G-INDEPENDENT-AUDIT-002",
+  "verdict": "PASS",
+  "claims": [
+    {
+      "claim": "The five P1 finding groups from independent audit 001 were repaired with snapshot binding, explicit synthetic-only paths, verified replay granularity, simulation identity binding, and structurally false decision eligibility.",
+      "evidence": "post_change_adversarial_results; tests/test_bankroll_risk.py; implementation commit 77e7186420f33ee6ebd9de4dcc212ffe088145ef"
+    },
+    {
+      "claim": "All implementation verification passed and the task is awaiting repeat independent audit 002, not verified gate closure.",
+      "evidence": "verification, logical_status, next_task; the independent audit has not been performed by this repository"
+    },
+    {
+      "claim": "No live, private, account, transfer, paper-order, or real-order action occurred or was enabled.",
+      "evidence": "security_and_live_safety; tools/ai_harness/preflight.py; ov1 status"
+    }
+  ],
+  "commands": [
+    ".venv/Scripts/python.exe tools/ai_harness/preflight.py",
+    ".venv/Scripts/python.exe -m pytest",
+    ".venv/Scripts/python.exe -m unittest discover",
+    ".venv/Scripts/ruff.exe check .",
+    ".venv/Scripts/ruff.exe format --check .",
+    ".venv/Scripts/mypy.exe src tests",
+    ".venv/Scripts/python.exe -m pip check",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py",
+    "Draft202012Validator.check_schema on all 11 tracked JSON schemas",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-000D/public_pilot/20260927T131138Z-6e55c7eafa",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b",
+    ".venv/Scripts/python.exe -m pytest tests/test_market_data_capture.py tests/test_quant_causal_bridge.py -q",
+    ".venv/Scripts/python.exe -m pytest tests/test_payoff.py tests/test_quant_distributions.py tests/test_implied_vol.py tests/test_black76.py -q",
+    ".venv/Scripts/python.exe -m pytest tests/test_execution_economics.py tests/test_hedge_baseline.py -q",
+    ".venv/Scripts/python.exe -m pytest tests/test_bankroll_risk.py tests/test_drawdown.py -q",
+    ".venv/Scripts/python.exe tools/market_truth/deribit_truth_report.py",
+    ".venv/Scripts/python.exe tools/execution/ov1_000f_pilot_report.py",
+    ".venv/Scripts/ov1.exe status",
+    "git diff --check",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py generate --root .",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py verify --root ."
+  ],
+  "artifacts": [
+    "src/ov1/risk/__init__.py",
+    "src/ov1/risk/bankroll.py",
+    "src/ov1/risk/money_management.py",
+    "src/ov1/risk/research_decision.py",
+    "src/ov1/risk/ruin.py",
+    "tests/test_bankroll_risk.py",
+    "docs/research/OV1_000G_BANKROLL_TREASURY_RISK_CONTRACT.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "evidence/OV1-000G/OV1-000G-R1_EVIDENCE_RECEIPT.json"
+  ]
+}
