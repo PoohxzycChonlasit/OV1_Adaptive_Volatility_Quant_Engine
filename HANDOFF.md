@@ -4,7 +4,7 @@
 
 Task `OV1-RUNTIME-VERTICAL-SLICE-001` implementation and bounded integration verification: **PASS**. Exact runtime status is `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST`. The 90-second public Deribit Test feed smoke passed, the one-command UI/API and controls were exercised, process state recovery passed, and shutdown was clean. The owner four-hour run is prepared but was not launched.
 
-Runtime implementation commit: `a253d9a` (`feat(runtime): add local no-order control center`), based on runtime plan commit `0c46ec84df31491774ddd4996a004e6139bff689`. The runtime evidence/status commit will follow. The branch is `task/ov1-000e-minimum-viable-qp`; `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`.
+Runtime implementation commit: `a253d9a` (`feat(runtime): add local no-order control center`), based on runtime plan commit `0c46ec84df31491774ddd4996a004e6139bff689`. Runtime evidence/status commit: `e18174b` (`evidence: record runtime smoke and owner run contract`). The branch is `task/ov1-000e-minimum-viable-qp`; `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`.
 
 The prior Q/P work remains research-only at exact status `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Its implementation commit is `33a4342abb549d3c81742764f4345e4ed86845b6`; exact replay issuer hardening is `301afaee7f32f82dc259855208e79c81f6e1bf54`. The independent 000E audit remains required before OV1-000F; no independent closure is claimed.
 
