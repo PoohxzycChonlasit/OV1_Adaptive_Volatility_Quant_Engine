@@ -36,7 +36,7 @@ No runtime heartbeat, uptime, polling freshness, poll recovery, gap count, last-
 
 ## Reusable components
 
-- `Settings` provides environment defaults and live-safety flags; runtime startup will reject non-test environment selection, live flags, and configured private credentials without printing credential values.
+- The no-order runtime settings reader reads only non-secret process settings and does not open .env or read credential variables. Runtime startup rejects non-test environment selection, enabled live flags, and any public endpoint outside the Deribit Test HTTP URL.
 - `DeribitPublicHTTP` provides allowlisted unauthenticated `public/get_index_price` requests.
 - `configs/base.yaml` and `configs/research.yaml` can be hashed into a visible active-config version.
 - Existing market-capture validation and pilot evidence remain available for offline/data-contract checks; the owner runtime does not reinterpret those pilots as current feed data.

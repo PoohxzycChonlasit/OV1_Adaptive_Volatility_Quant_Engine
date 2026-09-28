@@ -1,0 +1,18 @@
+{
+  "database_path": "data\\evidence\\runtime\\smoke\\20260928T015322Z-263bee42\\runtime.sqlite3",
+  "deribit_env": "test",
+  "duration_seconds": 90,
+  "elapsed_seconds": 13.844,
+  "failure": "RuntimeError: runtime left safe running state during sustained smoke",
+  "finished_at_utc": "2026-09-28T01:53:36.562Z",
+  "live_trading_enabled": false,
+  "log_path": "data\\evidence\\runtime\\smoke\\20260928T015322Z-263bee42\\runtime.log",
+  "mode": "BOUNDED_NO_ORDER_SMOKE",
+  "orders_placed": false,
+  "owner_4h_test_launched": false,
+  "owner_live_authorized": false,
+  "private_execution": "NOT_IMPLEMENTED",
+  "result": "FAIL",
+  "started_at_utc": "2026-09-28T01:53:22.724Z",
+  "task_id": "OV1-RUNTIME-VERTICAL-SLICE-001"
+}

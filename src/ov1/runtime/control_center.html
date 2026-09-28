@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OV1 Local Control Center</title>
+    <style>
+      :root { color-scheme: dark; font: 16px/1.45 system-ui, sans-serif; }
+      body { background: #10151d; color: #e6edf5; margin: 0; }
+      main { max-width: 1040px; margin: 32px auto; padding: 0 20px 40px; }
+      h1 { margin-bottom: 4px; } .muted { color: #9aabba; }
+      .banner, section { background: #192330; border: 1px solid #2c3b4c; border-radius: 10px; padding: 18px; margin-top: 18px; }
+      .banner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+      .item { border-bottom: 1px solid #2c3b4c; padding: 9px 0; overflow-wrap: anywhere; }
+      .label { display: block; color: #9aabba; font-size: 13px; }
+      .value { font-variant-numeric: tabular-nums; }
+      .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+      button { border: 0; border-radius: 6px; padding: 10px 16px; background: #3178c6; color: white; cursor: pointer; font: inherit; }
+      button:hover { background: #438de0; } button.danger { background: #a83c46; }
+      button:disabled { opacity: .45; cursor: not-allowed; }
+      #errors { white-space: pre-wrap; } .pill { border-radius: 99px; padding: 4px 12px; background: #28533f; }
+      .pill.bad { background: #74323a; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>OV1 Local Control Center</h1>
+      <div class="muted">Single-machine public-data runtime · no orders · research only</div>
+      <div class="banner">
+        <div><span class="label">Runtime state</span><strong id="state">Loading…</strong></div>
+        <span id="mode" class="pill">NO_ORDER</span>
+      </div>
+      <section aria-label="Runtime controls">
+        <div class="controls">
+          <button data-action="start">Start</button>
+          <button data-action="pause">Pause</button>
+          <button data-action="resume">Resume</button>
+          <button data-action="stop">Stop</button>
+          <button data-action="restart">Restart</button>
+          <button data-action="emergency-stop" class="danger">Emergency stop</button>
+        </div>
+        <p id="message" class="muted" role="status"></p>
+      </section>
+      <section>
+        <h2>Runtime</h2>
+        <div class="grid">
+          <div class="item"><span class="label">Heartbeat (UTC)</span><span id="heartbeat" class="value">—</span></div>
+          <div class="item"><span class="label">Uptime</span><span id="uptime" class="value">—</span></div>
+          <div class="item"><span class="label">Started (UTC)</span><span id="started" class="value">—</span></div>
+          <div class="item"><span class="label">Restart count</span><span id="restarts" class="value">—</span></div>
+          <div class="item"><span class="label">Active config version</span><span id="config" class="value">—</span></div>
+          <div class="item"><span class="label">Execution authority</span><span class="value">NO_ORDER · live disabled · private execution not implemented</span></div>
+        </div>
+      </section>
+      <section>
+        <h2>Market data</h2>
+        <div class="grid">
+          <div class="item"><span class="label">Market-data source and status</span><span id="market-status" class="value">—</span></div>
+          <div class="item"><span class="label">Age since local receipt</span><span id="market-age" class="value">—</span></div>
+          <div class="item"><span class="label">BTC/USDC index observation</span><span id="index-price" class="value">—</span></div>
+          <div class="item"><span class="label">Samples received</span><span id="samples" class="value">—</span></div>
+          <div class="item"><span class="label">Observed data gaps</span><span id="gaps" class="value">—</span></div>
+          <div class="item"><span class="label">Reconnect count</span><span id="reconnects" class="value">—</span></div>
+          <div class="item"><span class="label">Public poll errors</span><span id="poll-errors" class="value">—</span></div>
+        </div>
+      </section>
+      <section>
+        <h2>Research safety gate</h2>
+        <div class="grid">
+          <div class="item"><span class="label">Last evaluation (UTC)</span><span id="evaluation-time" class="value">—</span></div>
+          <div class="item"><span class="label">Evaluator</span><span id="evaluation-source" class="value">—</span></div>
+          <div class="item"><span class="label">Last decision</span><span id="decision" class="value">—</span></div>
+          <div class="item"><span class="label">No-trade reason</span><span id="reason" class="value">—</span></div>
+          <div class="item"><span class="label">Execution validated</span><span id="execution" class="value">—</span></div>
+        </div>
+        <p class="muted">The runtime safety gate does not run a trading strategy or Q/P model and cannot create orders.</p>
+      </section>
+      <section>
+        <h2>Errors and warnings</h2>
+        <div id="errors" class="muted">Loading…</div>
+      </section>
+    </main>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const show = (id, value) => { byId(id).textContent = value ?? "—"; };
+      const ageText = (value) => value == null ? "NOT_AVAILABLE" : Math.floor(value) + " s";
+      const duration = (value) => {
+        const seconds = Math.max(0, Math.floor(value || 0));
+        return Math.floor(seconds / 3600) + "h " + Math.floor(seconds % 3600 / 60) + "m " + (seconds % 60) + "s";
+      };
+      async function refresh() {
+        try {
+          const [statusResponse, errorsResponse] = await Promise.all([
+            fetch("/api/status", { cache: "no-store" }),
+            fetch("/api/errors", { cache: "no-store" })
+          ]);
+          if (!statusResponse.ok || !errorsResponse.ok) throw new Error("Local API request failed");
+          const s = await statusResponse.json();
+          const e = await errorsResponse.json();
+          show("state", s.state);
+          show("mode", s.mode);
+          byId("mode").className = "pill " + (s.state === "DEGRADED" ? "bad" : "");
+          show("heartbeat", s.last_heartbeat_utc);
+          show("uptime", duration(s.uptime_seconds));
+          show("started", s.started_at_utc);
+          show("restarts", s.restart_count);
+          show("config", s.active_config_version);
+          show("market-status", s.market_data_source + " · " + s.market_data_status);
+          show("market-age", ageText(s.market_data_age_seconds));
+          show("index-price", s.market_data_index_price);
+          show("samples", s.market_data_sample_count);
+          show("gaps", s.gap_count);
+          show("reconnects", s.reconnect_count_basis);
+          show("poll-errors", s.poll_error_count + " total · " + s.consecutive_poll_errors + " consecutive");
+          show("evaluation-time", s.model_evaluation.occurred_at_utc);
+          show("evaluation-source", s.model_evaluation.source);
+          show("decision", s.model_evaluation.decision);
+          show("reason", s.model_evaluation.no_trade_reason);
+          show("execution", s.model_evaluation.execution_validated);
+          byId("errors").textContent = e.errors_and_warnings.length
+            ? e.errors_and_warnings.map((x) => x.occurred_at_utc + " [" + x.level + "] " + x.kind + ": " + x.message).join("\n")
+            : "No recorded errors or warnings.";
+          for (const button of document.querySelectorAll("button[data-action]")) {
+            button.disabled = s.emergency_stop_latched && button.dataset.action !== "stop";
+          }
+        } catch (error) {
+          show("state", "API UNAVAILABLE");
+          show("message", String(error));
+        }
+      }
+      document.querySelectorAll("button[data-action]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const action = button.dataset.action;
+          if (action === "emergency-stop" && !window.confirm("Latch emergency stop and block future runtime starts?")) return;
+          show("message", action + " requested…");
+          try {
+            const response = await fetch("/api/control/" + action, { method: "POST" });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Control request failed");
+            show("message", action + " completed.");
+          } catch (error) {
+            show("message", String(error));
+          }
+          await refresh();
+        });
+      });
+      refresh();
+      window.setInterval(refresh, 2000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "database_path": "data\\evidence\\runtime\\smoke\\20260928T014604Z-62a45904\\runtime.sqlite3",
+  "deribit_env": "test",
+  "finished_at_utc": "2026-09-28T01:46:18.232Z",
+  "live_trading_enabled": false,
+  "log_path": "data\\evidence\\runtime\\smoke\\20260928T014604Z-62a45904\\runtime.log",
+  "mode": "BOUNDED_NO_ORDER_SMOKE",
+  "one_command_process": {
+    "api_reachable": "PASS",
+    "clean_shutdown": true,
+    "launch_url": "http://127.0.0.1:59783/",
+    "market_data_age_seconds": 0.141849,
+    "market_data_sample_count": 2,
+    "one_command_entrypoint": "PASS",
+    "process_restart_state_restoration": "PASS",
+    "public_feed": "PASS",
+    "research_only_no_trade": "PASS",
+    "restored_index_price": "83813.18",
+    "restored_restart_count": 2,
+    "start_pause_resume_stop_restart": "PASS",
+    "web_ui_reachable": "PASS"
+  },
+  "orders_placed": false,
+  "owner_4h_test_launched": false,
+  "owner_live_authorized": false,
+  "private_execution": "NOT_IMPLEMENTED",
+  "result": "PASS",
+  "smoke_data_mode": "LIVE_PUBLIC_TEST_HTTP",
+  "started_at_utc": "2026-09-28T01:46:04.316Z",
+  "task_id": "OV1-RUNTIME-VERTICAL-SLICE-001",
+  "timeout_seconds": 120
+}
