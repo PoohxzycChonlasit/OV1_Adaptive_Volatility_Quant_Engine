@@ -1,9 +1,10 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`
+- **Status ID:** `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST`
 - **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Current implementation receipt:** `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` (implementation verification; independent audit is pending)
+- **Current runtime evidence:** `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` (bounded 90-second no-order smoke passed; owner 4-hour run not launched)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
 - **Validated profitable strategy:** NONE
@@ -30,13 +31,22 @@
 | Shadow validation | NOT STARTED | — |
 | Tiny-live eligibility | BLOCKED | — |
 | Scaled production | BLOCKED | — |
+| Owner local no-order runtime | `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST` | Runtime smoke receipt and unlaunched owner run contract in `evidence/OV1-RUNTIME/` |
 
 ## Current critical path
 
-1. `OV1-RUNTIME-VERTICAL-SLICE-001` — owner-directed, local-only, no-order runtime work; 000E outputs remain research-only.
+1. Owner-operated first 4-hour no-order run, following `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`; this run has not been launched.
 2. `OV1-000E-INDEPENDENT-AUDIT-001` — still required to close the minimum Q/P stack.
 3. `OV1-000F` cost/fill/hedge simulation, only after 000E closes.
 4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
+
+## OV1 owner runtime vertical slice
+
+- Exact runtime status: `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST`. The Windows launch command is `.\run.bat`; it starts the no-order supervisor and local control API on `http://127.0.0.1:8765/` by default. The local Web Control Center provides status, start, pause, resume, stop, restart, and latched emergency stop.
+- The supervisor accepts only Deribit Test public BTC/USDC index polling, binds the control API to loopback, persists runtime state and event history in SQLite, and starts stopped after process recovery. The no-order settings loader does not open `.env` or read credential variables. No private, order, account, or live path was added.
+- The research safety gate reports `NO_TRADE`; it does not run Q/P or a strategy model. Q/P remain research-only, the 000E independent audit is pending, and executable cost/fill/hedge validation is absent.
+- Final bounded smoke: 90.016 seconds, 12 public test index samples, two process restarts counted, status/API/UI reachable, controls exercised, state restored, and clean shutdown. Final receipt: `evidence/OV1-RUNTIME/OV1-RUNTIME-SMOKE-20260928T015415Z-fbe197d7.json`. Earlier smoke attempts and their failure receipts are preserved alongside it.
+- The owner 4-hour run contract is prepared at `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`, but no 4-hour run has been launched or validated.
 
 ## OV1-000E minimum viable Q/P implementation
 

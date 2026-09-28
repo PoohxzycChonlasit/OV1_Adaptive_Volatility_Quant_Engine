@@ -1,0 +1,116 @@
+{
+  "task_id": "OV1-RUNTIME-VERTICAL-SLICE-001",
+  "mode": "BOUNDED_LOCAL_NO_ORDER_RUNTIME_IMPLEMENTATION_AND_VERIFICATION",
+  "role": "PRIMARY_RUNTIME_IMPLEMENTER_WITH_REPOSITORY_CUSTODY",
+  "verdict": "PASS",
+  "status": "OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "objective": "Provide a single-command local no-order runtime with a loopback Web Control Center, public Deribit Test BTC/USDC index polling, persistent runtime operations state, bounded smoke evidence, and an unlaunched owner four-hour run contract.",
+  "scope": {
+    "included": [
+      "Checked runtime lifecycle, persistent emergency-stop latch, SQLite snapshots/events, heartbeat and public-feed freshness telemetry",
+      "Loopback-only status/control API and packaged Web Control Center",
+      "Safe process-settings reader that does not load .env or inspect credential variables",
+      "One-command Windows and shell launchers",
+      "A 90-second public-test-feed integration smoke through run.bat, including controls and process restart recovery",
+      "Owner four-hour no-order run contract, evidence receipt, status, handoff, and repository manifest"
+    ],
+    "excluded": [
+      "Q/P strategy evaluation and strategy model invocation",
+      "Paper order simulation, private/account APIs, order entry, and live trading",
+      "Owner four-hour endurance execution",
+      "OV1-000E independent audit or gate closure"
+    ]
+  },
+  "gate_dependencies": {
+    "ov1_000e_exact_status": "OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001",
+    "ov1_000e_independent_audit": "PENDING",
+    "ov1_000e_independent_closure_claimed": false,
+    "strategy_authority": "NONE",
+    "live": "BLOCKED",
+    "private_order_execution": "NOT_IMPLEMENTED"
+  },
+  "git": {
+    "branch": "task/ov1-000e-minimum-viable-qp",
+    "base_head_before_runtime": "0c46ec84df31491774ddd4996a004e6139bff689",
+    "implementation_commit": "a253d9a",
+    "implementation_commit_message": "feat(runtime): add local no-order control center",
+    "main_head": "00aebbd8798715ceb1270ad3ece8d92f28a101a1",
+    "main_modified": false,
+    "push_performed": false,
+    "history_rewritten": false
+  },
+  "runtime_contract": {
+    "launch": "run.bat",
+    "local_url_default": "http://127.0.0.1:8765/",
+    "control_api_bind": "127.0.0.1 only",
+    "market_source": "Deribit Test public/get_index_price for BTC/USDC",
+    "poll_interval_seconds": 10,
+    "request_timeout_seconds": 5,
+    "stale_after_seconds": 60,
+    "heartbeat_interval_seconds": 10,
+    "durable_store": "data/evidence/runtime/runtime.sqlite3",
+    "restart_recovery": "Restores persisted telemetry, increments process restart count, then performs a fresh public read; does not resume a previously active lifecycle state.",
+    "reconnect_count": "NOT_APPLICABLE_HTTP_POLLING_HAS_NO_PERSISTENT_CONNECTION",
+    "safety_decision": "NO_TRADE",
+    "safety_reason": "Research-only runtime; Q/P independent audit pending, pilot evidence insufficient, and executable cost/fill/hedge validation absent.",
+    "credential_handling": "Runtime settings path does not load .env and does not read credential variables; credential fields remain blank.",
+    "public_source_only": true,
+    "private_api_calls": false,
+    "orders_placed": false,
+    "paper_execution_implemented": false,
+    "owner_live_authorized": false,
+    "live_trading_enabled": false
+  },
+  "final_smoke": {
+    "receipt": "evidence/OV1-RUNTIME/OV1-RUNTIME-SMOKE-20260928T015415Z-fbe197d7.json",
+    "result": "PASS",
+    "data_mode": "LIVE_PUBLIC_TEST_HTTP",
+    "started_at_utc": "2026-09-28T01:54:15.199Z",
+    "finished_at_utc": "2026-09-28T01:55:45.785Z",
+    "elapsed_seconds": 90.594,
+    "sustained_run_seconds": 90.016,
+    "sustained_public_samples": 12,
+    "process_restart_state_restoration": "PASS",
+    "restored_process_restart_count": 2,
+    "start_pause_resume_stop_restart": "PASS",
+    "web_ui_and_api": "PASS",
+    "clean_shutdown": true,
+    "no_trade": true,
+    "owner_4h_test_launched": false
+  },
+  "preserved_smoke_attempts": [
+    "evidence/OV1-RUNTIME/OV1-RUNTIME-SMOKE-20260928T013301Z-5c90cd89.json",
+    "evidence/OV1-RUNTIME/OV1-RUNTIME-SMOKE-20260928T013701Z-00cc38ee.json",
+    "evidence/OV1-RUNTIME/OV1-RUNTIME-SMOKE-20260928T014604Z-62a45904.json",
+    "evidence/OV1-RUNTIME/OV1-RUNTIME-SMOKE-20260928T015322Z-263bee42.json"
+  ],
+  "verification": {
+    "preflight": "PASS; live blocked, canonical context present, starter secrets blank",
+    "pytest": "PASS; 244 passed",
+    "unittest": "PASS; 171 passed",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS; 168 files formatted",
+    "mypy": "PASS; src, tests, and runtime smoke tool; 85 source files",
+    "pip_check": "PASS; no broken requirements",
+    "deribit_truth_pack": "PASS; OV1-DERIBIT-2026-09-26.3, 41 sources, 88 facts, 8 observations, 3 unresolved, 13 YAML files",
+    "ov1_000d_r1_pilot": "PASS; 386 raw and 384 normalized records; preserved pilot",
+    "ov1_000d_r2_pilot": "PASS; 314 raw and 312 normalized records; preserved pilot",
+    "tracked_json_schemas": "PASS; all 9 Draft 2020-12 schemas covered by repository validation suite",
+    "repository_manifest": "PASS; 285 expected entries and no untracked files at verification",
+    "diff_whitespace_check": "PASS"
+  },
+  "artifacts": {
+    "implementation_plan": "evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_PLAN.md",
+    "owner_run_contract": "evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md",
+    "smoke_runner": "tools/runtime/smoke_runtime.py",
+    "project_status": "PROJECT_STATUS.md",
+    "handoff": "HANDOFF.md",
+    "manifest": "MANIFEST_SHA256.json"
+  },
+  "owner_action": "Manually launch and supervise the four-hour contract. Codex did not launch, schedule, or claim the endurance run.",
+  "known_open_gates": [
+    "Owner four-hour no-order runtime run not yet performed",
+    "OV1-000E independent audit remains required before OV1-000F"
+  ]
+}

@@ -2,11 +2,20 @@
 
 ## Task / verdict
 
-Task `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK` implementation verification and narrow internal pre-audit: **PASS AFTER REPAIR**. Exact 000E status remains `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`; no independent 000E closure is claimed. Under the owner-directed overnight queue, the next task is `OV1-RUNTIME-VERTICAL-SLICE-001`, limited to local no-order operation while 000E outputs remain research-only. `OV1-000E-INDEPENDENT-AUDIT-001` remains required before OV1-000F.
+Task `OV1-RUNTIME-VERTICAL-SLICE-001` implementation and bounded integration verification: **PASS**. Exact runtime status is `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST`. The 90-second public Deribit Test feed smoke passed, the one-command UI/API and controls were exercised, process state recovery passed, and shutdown was clean. The owner four-hour run is prepared but was not launched.
 
-Implementation commit: `33a4342abb549d3c81742764f4345e4ed86845b6` (`feat(quant): implement minimum viable QP stack`). Internal hardening commit: `301afaee7f32f82dc259855208e79c81f6e1bf54` (`fix(quant): require exact verified replay issuer`). Current code head is `301afaee7f32f82dc259855208e79c81f6e1bf54` on `task/ov1-000e-minimum-viable-qp`; `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`.
+Runtime implementation commit: `a253d9a` (`feat(runtime): add local no-order control center`), based on runtime plan commit `0c46ec84df31491774ddd4996a004e6139bff689`. The runtime evidence/status commit will follow. The branch is `task/ov1-000e-minimum-viable-qp`; `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`.
+
+The prior Q/P work remains research-only at exact status `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Its implementation commit is `33a4342abb549d3c81742764f4345e4ed86845b6`; exact replay issuer hardening is `301afaee7f32f82dc259855208e79c81f6e1bf54`. The independent 000E audit remains required before OV1-000F; no independent closure is claimed.
 
 OV1-000D remains `OV1-000D_VERIFIED_CLOSED` by the owner-supplied final read-only R6 audit: PASS, zero P0/P1, and no required repairs at audited HEAD `2ea81649150fabb284a9744b912ca800caa9ff31`. Its provenance is recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json`; this repository did not perform or generate that audit. OV1-000C remains closed by the owner-supplied repeat Independent Audit 003, recorded at `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`.
+
+## What changed in the runtime slice
+
+- Added `run.bat` / `run.sh`, the loopback Web Control Center, a checked local lifecycle supervisor, SQLite operational persistence, bounded public Deribit Test BTC/USDC index polling, and status/health/error endpoints. The runtime settings reader does not load `.env` or read credential variables.
+- The durable safety decision is `NO_TRADE`. The runtime does not invoke Q/P, implement paper execution, or add private/account/order/live capability. Live remains blocked and private execution remains unimplemented.
+- The final integration smoke ran for 90.016 seconds with 12 public index samples, exercised start/pause/resume/stop/restart, restored process state, reached the UI/API, and shut down cleanly. Earlier attempts are retained as receipts. Details and verification are in `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` and the linked smoke receipt.
+- The owner 4-hour run contract is `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`. It is a manual owner action and has not been launched.
 
 ## What changed in 000E
 
@@ -21,7 +30,7 @@ No cost/fill/slippage model, hedge or portfolio optimizer, execution, bankroll s
 
 ## Exact next bounded task
 
-`OV1-RUNTIME-VERTICAL-SLICE-001` — inspect and build the smallest local no-order owner runtime as directed by the overnight task. Keep all 000E outputs research-only. The 000E independent audit remains pending and is required before OV1-000F. Do not enable live trading, use private endpoints, or place orders.
+Owner: perform the manual four-hour no-order run using `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`, preserving the SQLite database and run receipt. After that, obtain `OV1-000E-INDEPENDENT-AUDIT-001`; only proceed to OV1-000F after independent 000E closure. Do not enable live trading, use private endpoints, or place orders.
 
 ## OV1-000D R6 verified closure handoff (historical)
 
