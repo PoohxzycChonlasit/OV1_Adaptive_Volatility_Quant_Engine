@@ -1,9 +1,9 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000E_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`
+- **Status ID:** `OV1-000E_VERIFIED_CLOSED`
 - **Last update:** 2026-09-28
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
-- **Current implementation receipts:** `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` (initial Q/P implementation), `evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json` (causal P* repair; preserved unchanged), and `evidence/OV1-000E/OV1-000E-R2_EVIDENCE_RECEIPT.json` (nested attestation repair; final independent closure audit pending)
+- **Current implementation and closure receipts:** `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` (initial Q/P implementation), `evidence/OV1-000E/OV1-000E-R1_EVIDENCE_RECEIPT.json` and `evidence/OV1-000E/OV1-000E-R2_EVIDENCE_RECEIPT.json` (implementation receipts preserved unchanged), and `evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json` (owner-supplied final independent audit result; the repository did not generate that audit)
 - **Current runtime evidence:** `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` (bounded 90-second no-order smoke passed; owner 4-hour run not launched)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
@@ -20,9 +20,9 @@
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
 | Causal historical data pipeline | **OV1-000D_VERIFIED_CLOSED** | Owner-supplied independent R6 audit PASS at `2ea81649150fabb284a9744b912ca800caa9ff31`; recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json` |
-| Minimum surface/Q research stack | IMPLEMENTED; final independent closure audit 003 pending; tracked pilots remain insufficient | `evidence/OV1-000E/OV1-000E-R2_EVIDENCE_RECEIPT.json`; prior implementation and R1 receipts preserved |
-| Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs implemented; awaiting final independent closure audit 003; tracked pilots remain insufficient at one hour | `evidence/OV1-000E/OV1-000E-R2_EVIDENCE_RECEIPT.json` |
-| Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
+| Minimum surface/Q research stack | **OV1-000E_VERIFIED_CLOSED**; tracked pilots remain insufficient | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json`; no P0/P1 |
+| Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs independently closed; tracked pilots remain insufficient at one hour | Owner-supplied Audit 003 PASS; P* remains research-only |
+| Cost/fill/hedge research model | NOT IMPLEMENTED | Next bounded task: `OV1-000F_MINIMUM_EXECUTION_COST_FILL_HEDGE_STACK`; no live/private execution |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Risk authority contract only; loss inputs uncalibrated |
 | Hedge optimizer | NOT IMPLEMENTED | — |
@@ -35,29 +35,28 @@
 
 ## Current critical path
 
-1. `OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE` — final read-only verification of the R1 causal-order/provenance and R2 exact nested-attestation repairs.
+1. `OV1-000F_MINIMUM_EXECUTION_COST_FILL_HEDGE_STACK` — deterministic, replay-bound cost/fill/hedge research implementation; no order sending.
 2. Owner-operated first 4-hour no-order run, following `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`; this separate runtime run has not been launched.
-3. `OV1-000F` cost/fill/hedge simulation, only after 000E closes.
-4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
+3. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
 ## OV1 owner runtime vertical slice
 
 - Exact runtime status: `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST`. The Windows launch command is `.\run.bat`; it starts the no-order supervisor and local control API on `http://127.0.0.1:8765/` by default. The local Web Control Center provides status, start, pause, resume, stop, restart, and latched emergency stop.
 - The supervisor accepts only Deribit Test public BTC/USDC index polling, binds the control API to loopback, persists runtime state and event history in SQLite, and starts stopped after process recovery. The no-order settings loader does not open `.env` or read credential variables. No private, order, account, or live path was added.
-- The research safety gate reports `NO_TRADE`; it does not run Q/P or a strategy model. Q/P remain research-only, the 000E independent audit is pending, and executable cost/fill/hedge validation is absent.
+- The research safety gate reports `NO_TRADE`; it does not run Q/P or a strategy model. Q/P remain research-only, 000E is independently closed, and executable cost/fill/hedge validation is absent pending 000F.
 - Final bounded smoke: 90.016 seconds, 12 public test index samples, two process restarts counted, status/API/UI reachable, controls exercised, state restored, and clean shutdown. Final receipt: `evidence/OV1-RUNTIME/OV1-RUNTIME-SMOKE-20260928T015415Z-fbe197d7.json`. Earlier smoke attempts and their failure receipts are preserved alongside it.
 - The owner 4-hour run contract is prepared at `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`, but no 4-hour run has been launched or validated.
 
 ## OV1-000E minimum viable Q/P implementation
 
-- Exact current implementation status: `OV1-000E_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. R2 implementation commit `df8e677` repairs the nested-type and validate-then-reread P1 from independent audit 002. Final read-only audit `OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE` is pending; no independent closure is claimed. Initial implementation commit `33a4342abb549d3c81742764f4345e4ed86845b6`, causal bridge hardening commit `301afaee7f32f82dc259855208e79c81f6e1bf54`, and R1 repair commit `7b7eeb2` remain preserved.
+- Exact status: `OV1-000E_VERIFIED_CLOSED`. The owner supplied final independent read-only audit `OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE`, PASS with no P0/P1 and no required repairs at `fbb5741d2de7137bda62812c30a38b9b90fbf336`. Its source provenance and bounded P2 list are recorded in `evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json`; this repository records the supplied result and does not claim to have generated the independent audit. R2 implementation commit `df8e677` repairs the nested-type and validate-then-reread P1 from independent audit 002. Initial implementation commit `33a4342abb549d3c81742764f4345e4ed86845b6`, causal bridge hardening commit `301afaee7f32f82dc259855208e79c81f6e1bf54`, and R1 repair commit `7b7eeb2` remain preserved.
 - The implementation adds typed Black-76 inputs/results, bounded bisection IV, explicit forward/discount provenance, replay-gated quote cleaning, a minimum call-price slice with static arbitrage checks, a bounded discrete Q projection, causal empirical P*, and theoretical terminal payoff summaries. Q remains labeled `RISK_NEUTRAL_MARKET_PRICING_DISTRIBUTION`; P* remains a separate empirical physical forecast. Outputs do not validate execution.
 - Synthetic vectors cover pricing/parity/IV including low-vega failure, clean and rejected quote classes, convex and arbitrage-invalid call slices, dimensionless slope tolerance, Q normalization/forward mean, empirical P* identity/cutoff, and call/put/multi-leg terminal payoffs. An adversarial replay-shaped shim that previously bypassed issuer checking is now rejected centrally before Q/P processing. Other replay attacks reject wrong issuers, inspection data, cross-session forward state, and inputs outside the issued prefix.
 - The tracked 000D pilots each expose one expiry and one strike (84,500), with one accepted call and one accepted put quote. Both therefore return `INSUFFICIENT_Q_CROSS_SECTION`. Their 26 and 19 index observations span 26.961 and 17.011 seconds; the configured one-hour P* horizon has no aligned return, so both return `INSUFFICIENT_P_HISTORY`.
 - R1 preserves raw replay order for P* pairing and records raw sequence, session, continuity, connection, timestamps, and prices for each return. R2 adds the start/end source record IDs to the pair contract. Pairing requires increasing sequence and positive elapsed time, remains within one verified continuity/connection, and skips pairs spanning `GAP_DETECTED/GAP_UNKNOWN`. Synthetic return calculations yield statistics without causal authority; only the exact replay-gated estimator can mint a production P* distribution.
 - R2 replaces qualname-based nested dataclass freezing with exact `CausalDataIdentity` and `PhysicalReturnPair` runtime type checks and an explicit 40-field distribution snapshot schema. Every top-level slot and each nested authority field is captured once into tuples and immutable primitives; record IDs are included. The validator compares captured content to a separate issuance attestation and returns the detached captured snapshot. The payoff consumer uses that snapshot for scenarios, probabilities, identity, cutoff, and horizon. Pair ordering, elapsed time, finite prices/returns, causal identity, sample alignment, and probability normalization are checked at validation.
-- R2 verification passed: 254 pytest tests, 181 unittest tests, Ruff check/format (169 files), mypy (85 source/test files), pip check, preflight, all 9 tracked Draft 2020-12 schemas, 3 generated market schemas, 13 deterministic YAML files loaded twice, both preserved pilot validations, and live/private-state checks. Both pilots still return `INSUFFICIENT_P_HISTORY` at one hour. No P0/P1 is known after implementation repair; final independent closure audit 003 remains pending. Commands and limitations are in `evidence/OV1-000E/OV1-000E-R2_EVIDENCE_RECEIPT.json`.
-- No costs, fills, slippage, hedging, execution, bankroll sizing, strategy tournament, paper, shadow, or live authority were added. Live remains blocked; private execution remains unimplemented; validated profitable strategy remains none.
+- R2 implementation verification passed: 254 pytest tests, 181 unittest tests, Ruff check/format (169 files), mypy (85 source/test files), pip check, preflight, all 9 tracked Draft 2020-12 schemas, 3 generated market schemas, 13 deterministic YAML files loaded twice, both preserved pilot validations, and live/private-state checks. The final independent closure audit reported PASS, no P0/P1, and non-blocking P2 only. Both pilots still return `INSUFFICIENT_P_HISTORY` at one hour and `INSUFFICIENT_Q_CROSS_SECTION`; no real P*/Q or profitability claim is made. The audit receipt records a minor `final_head` placeholder in the R2 implementation receipt; Git independently confirmed the audited HEAD. See `evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json` and the unchanged R2 implementation receipt.
+- No costs, fills, slippage, hedging, execution, bankroll sizing, strategy tournament, paper, shadow, or live authority were added in the 000E implementation or closure record. Live remains blocked; private execution remains unimplemented; validated profitable strategy remains none. The next bounded task is 000F research simulation.
 
 ## OV1-000D verified closure (historical)
 

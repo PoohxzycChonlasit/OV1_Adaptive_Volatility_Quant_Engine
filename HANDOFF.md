@@ -2,7 +2,7 @@
 
 ## Task / verdict
 
-Current 000E task `OV1-000E-R2_EXACT_NESTED_ATTESTATION_BINDING_REPAIR`: implementation verification **PASS**. Exact project status is `OV1-000E_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`; final read-only gate `OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE` is pending. No independent closure is claimed. R2 implementation commit: `df8e677` (`fix(quant): bind physical attestation to canonical snapshot`). Evidence, status, handoff, and manifest are recorded in the separate evidence commit at final HEAD. R1 receipt remains unchanged.
+The owner supplied final independent read-only audit `OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE`: **PASS**, zero P0, zero P1, no required repairs, and non-blocking P2 only. Exact logical status is `OV1-000E_VERIFIED_CLOSED`. Its result is recorded in `evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json`; this repository records the supplied result and does not claim to have generated the independent audit. R2 implementation commit: `df8e677` (`fix(quant): bind physical attestation to canonical snapshot`); audited HEAD: `fbb5741d2de7137bda62812c30a38b9b90fbf336`.
 
 R2 closes the nested attestation P1 by checking exact runtime types for `CausalDataIdentity` and `PhysicalReturnPair`, capturing all authority-bearing values once into an explicit detached tuple snapshot, and returning that captured snapshot from validation. It retains the registry attestation in a separate wrapper. Payoff now consumes snapshot scenarios, probabilities, identity, cutoff, and horizon without rereading the source distribution. Pair invariants and all distribution/pair content are bound to the issuance snapshot.
 
@@ -14,7 +14,7 @@ Task `OV1-RUNTIME-VERTICAL-SLICE-001` implementation and bounded integration ver
 
 Runtime implementation commit: `a253d9a` (`feat(runtime): add local no-order control center`), based on runtime plan commit `0c46ec84df31491774ddd4996a004e6139bff689`. Runtime evidence/status commit: `e18174b` (`evidence: record runtime smoke and owner run contract`). The branch is `task/ov1-000e-minimum-viable-qp`; `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`.
 
-The Q/P work remains research-only. Initial implementation commit is `33a4342abb549d3c81742764f4345e4ed86845b6`; exact replay issuer hardening is `301afaee7f32f82dc259855208e79c81f6e1bf54`; R1 P* repair is `7b7eeb2`; R2 attestation repair is `df8e677`. Final independent audit 003 is required before OV1-000F; no independent closure is claimed.
+The Q/P work remains research-only. Initial implementation commit is `33a4342abb549d3c81742764f4345e4ed86845b6`; exact replay issuer hardening is `301afaee7f32f82dc259855208e79c81f6e1bf54`; R1 P* repair is `7b7eeb2`; R2 attestation repair is `df8e677`. The owner-supplied Audit 003 closed 000E; the R1/R2 implementation receipts remain unchanged.
 
 OV1-000D remains `OV1-000D_VERIFIED_CLOSED` by the owner-supplied final read-only R6 audit: PASS, zero P0/P1, and no required repairs at audited HEAD `2ea81649150fabb284a9744b912ca800caa9ff31`. Its provenance is recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json`; this repository did not perform or generate that audit. OV1-000C remains closed by the owner-supplied repeat Independent Audit 003, recorded at `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`.
 
@@ -38,7 +38,7 @@ No cost/fill/slippage model, hedge or portfolio optimizer, execution, bankroll s
 
 ## Exact next bounded task
 
-Next critical-path task: perform `OV1-000E-INDEPENDENT-AUDIT-003-CLOSURE` as a final read-only audit of the R1 and R2 repairs. The separate owner action is the manual four-hour no-order run using `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`, preserving the SQLite database and run receipt. Proceed to OV1-000F only after independent 000E closure. Do not enable live trading, use private endpoints, or place orders.
+Next critical-path task: `OV1-000F_MINIMUM_EXECUTION_COST_FILL_HEDGE_STACK`, beginning with a fresh task branch after safe fast-forward promotion. Keep the separate owner action—the manual four-hour no-order run using `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`—unlaunched unless the owner starts it. Do not enable live trading, use private endpoints, or place orders.
 
 ## OV1-000D R6 verified closure handoff (historical)
 
