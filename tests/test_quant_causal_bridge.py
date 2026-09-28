@@ -12,13 +12,15 @@ from ov1.market.normalize import (
     VerifiedReplaySession,
     _VerifiedReplaySessionAPI,
 )
-from ov1.quant.contracts import causal_identity
+from ov1.quant.contracts import CausalDataIdentity, causal_identity
 from ov1.quant.forecasting.physical import (
     PhysicalFailureCode,
+    _physical_distribution_from_returns,
     estimate_physical_distribution,
 )
 from ov1.quant.surface import (
     DiscountSource,
+    ForwardDiscountState,
     ForwardSource,
     QFailureCode,
     clean_option_quotes,
@@ -135,6 +137,19 @@ class QuantCausalBridgeTests(unittest.TestCase):
         with self.assertRaises(ReplayCursorValidationError):
             estimate_physical_distribution(second_replay, view, horizon_seconds=3600)
 
+        class ReplayShim:
+            def require_authoritative_view(
+                self, candidate: AuthoritativeCausalView
+            ) -> AuthoritativeCausalView:
+                return candidate
+
+        with self.assertRaises(ReplayCursorValidationError):
+            clean_option_quotes(
+                cast(_VerifiedReplaySessionAPI, ReplayShim()),
+                view,
+                expiry_utc=instrument.expiration_time_utc,
+            )
+
         inspection = replay.inspect_through()
         with self.assertRaises(ReplayCursorValidationError):
             clean_option_quotes(
@@ -214,6 +229,34 @@ class QuantCausalBridgeTests(unittest.TestCase):
             terminal_upper_support=100_000.0,
         )
         self.assertIn(QFailureCode.FORWARD_DISCOUNT_IDENTITY_MISMATCH, result.failure_codes)
+        self.assertIsNone(result.distribution)
+
+    def test_physical_distribution_cannot_masquerade_as_q_forward_state(self) -> None:
+        replay, view = _replay_to_end(PILOT_R2)
+        identity = causal_identity(view)
+        physical = _physical_distribution_from_returns(
+            (-0.01, 0.0, 0.01),
+            starting_reference_price=84_500.0,
+            horizon_seconds=3600,
+            training_cutoff_utc=identity.observed_cutoff_utc,
+            data_identity=CausalDataIdentity(
+                identity.capture_session_id,
+                identity.verified_source_identity,
+                identity.prefix_sha256,
+                identity.arrival_sequence,
+                identity.observed_cutoff_utc,
+                identity.cutoff_basis,
+            ),
+        )
+
+        result = estimate_q_distribution(
+            replay,
+            view,
+            forward_discount=cast(ForwardDiscountState, physical),
+            terminal_upper_support=100_000.0,
+        )
+
+        self.assertIn(QFailureCode.INVALID_FORWARD_DISCOUNT_PROVENANCE, result.failure_codes)
         self.assertIsNone(result.distribution)
 
     def test_early_prefix_contains_no_records_from_later_arrivals(self) -> None:

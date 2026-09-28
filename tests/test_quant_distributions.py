@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import unittest
 from datetime import UTC, datetime, timedelta
+from typing import cast
 
 from ov1.quant.contracts import CausalDataIdentity
 from ov1.quant.forecasting.physical import (
@@ -96,6 +97,25 @@ class QuantDistributionTests(unittest.TestCase):
         self.assertFalse(valid)
         self.assertIn("CALL_VERTICAL_SPREAD_LOWER_BOUND", violations)
 
+    def test_vertical_spread_slope_uses_dimensionless_tolerance(self) -> None:
+        tolerance = 1e-10
+        within_tolerance = (
+            CallPriceNode(101.0, 10.0, ("c101",)),
+            CallPriceNode(111.0, 5.0 - 5.0 * tolerance, ("c111",)),
+            CallPriceNode(121.0, 0.0, ("c121",)),
+        )
+        outside_tolerance = (
+            CallPriceNode(101.0, 10.0, ("c101",)),
+            CallPriceNode(111.0, 5.0 - 2.0e-9, ("c111",)),
+            CallPriceNode(121.0, 0.0, ("c121",)),
+        )
+
+        valid, within_violations = _validate_call_nodes(within_tolerance, 100.0, 0.5)
+        self.assertTrue(valid, within_violations)
+        valid, outside_violations = _validate_call_nodes(outside_tolerance, 100.0, 0.5)
+        self.assertFalse(valid)
+        self.assertIn("CALL_VERTICAL_SPREAD_LOWER_BOUND", outside_violations)
+
     def test_q_projection_rejects_arbitrage_and_unbounded_tail_claims(self) -> None:
         broken = (
             CallPriceNode(50.0, 60.0, ("c50",)),
@@ -174,6 +194,18 @@ class QuantDistributionTests(unittest.TestCase):
                 data_identity=identity,
             )
         self.assertEqual(raised.exception.code, PhysicalFailureCode.TRAINING_CUTOFF_VIOLATION)
+
+    def test_physical_projection_classifies_invalid_dataset_identity_type(self) -> None:
+        cutoff = datetime(2026, 1, 1, tzinfo=UTC)
+        with self.assertRaises(PhysicalProjectionError) as raised:
+            _physical_distribution_from_returns(
+                (0.01, -0.02, 0.03),
+                starting_reference_price=100.0,
+                horizon_seconds=60,
+                training_cutoff_utc=cutoff,
+                data_identity=cast(CausalDataIdentity, object()),
+            )
+        self.assertEqual(raised.exception.code, PhysicalFailureCode.DATASET_IDENTITY_MISMATCH)
 
     def test_q_distribution_cannot_enter_physical_payoff_summary(self) -> None:
         support = (0.0, 50.0, 90.0, 110.0, 150.0, 200.0)

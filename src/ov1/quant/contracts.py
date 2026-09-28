@@ -10,6 +10,7 @@ from ov1.market.data import NormalizedMarketRecord
 from ov1.market.normalize import (
     AuthoritativeCausalView,
     ReplayCursorValidationError,
+    VerifiedReplaySession,
     _VerifiedReplaySessionAPI,
 )
 
@@ -81,6 +82,8 @@ def require_causal_view(
 ) -> tuple[AuthoritativeCausalView, tuple[NormalizedMarketRecord, ...]]:
     """Validate replay issuer authority and reject records beyond the view cutoff."""
 
+    if type(replay) is not VerifiedReplaySession:
+        raise ReplayCursorValidationError("replay issuer is not an exact VerifiedReplaySession")
     if type(view) is not AuthoritativeCausalView:
         raise ReplayCursorValidationError("view is not a minted AuthoritativeCausalView")
     validated = replay.require_authoritative_view(view)

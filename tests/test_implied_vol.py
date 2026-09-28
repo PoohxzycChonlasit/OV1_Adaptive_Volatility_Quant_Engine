@@ -48,6 +48,26 @@ class ImpliedVolTests(unittest.TestCase):
         self.assertEqual(result.vol, 0.0)
         self.assertEqual(result.boundary, "zero_vol_intrinsic")
 
+    def test_solver_classifies_a_low_vega_price_solution(self) -> None:
+        forward = 1.0
+        strike = 10**-0.7
+        tau_years = 10**-2.5
+        market_price = price("call", forward, strike, tau_years, 5.0, 1.0)
+
+        result = implied_vol_bisection(
+            "call",
+            market_price,
+            forward,
+            strike,
+            tau_years,
+            1.0,
+            price_tolerance=1e-10,
+        )
+
+        self.assertFalse(result.converged)
+        self.assertIsNone(result.vol)
+        self.assertEqual(result.failure_code, IVFailureCode.LOW_VEGA)
+
 
 if __name__ == "__main__":
     unittest.main()
