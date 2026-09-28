@@ -339,7 +339,8 @@ class QuantCausalBridgeTests(unittest.TestCase):
         self.assertEqual(result.aligned_return_count, 3)
         self.assertIsNotNone(result.distribution)
         assert result.distribution is not None
-        distribution = require_authoritative_physical_distribution(result.distribution)
+        issued_distribution = result.distribution
+        distribution = require_authoritative_physical_distribution(issued_distribution)
         self.assertEqual(distribution.sample_count, len(distribution.return_pairs))
         self.assertEqual(distribution.data_identity, causal_identity(view))
         self.assertEqual(
@@ -355,7 +356,7 @@ class QuantCausalBridgeTests(unittest.TestCase):
         )
         with self.assertRaises(TypeError):
             replace(
-                distribution,
+                issued_distribution,
                 training_cutoff_utc=distribution.training_cutoff_utc + timedelta(seconds=1),
             )
         with self.assertRaises(TypeError):

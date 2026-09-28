@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from collections.abc import Callable
-from dataclasses import dataclass, fields, is_dataclass
-from datetime import datetime, timedelta
+from dataclasses import dataclass, fields
+from datetime import UTC, datetime, timedelta, timezone
 from enum import StrEnum
 from math import ceil, exp, isfinite, log, sqrt
 from threading import RLock
-from typing import Literal, Protocol
+from typing import Literal, Protocol, cast
 from weakref import WeakKeyDictionary
 
 from ov1.market.data import NormalizedCaptureEvent, NormalizedIndexPrice
@@ -57,6 +57,8 @@ class PhysicalReturnPair:
     start_price: float
     end_price: float
     log_return: float
+    start_record_id: str
+    end_record_id: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,6 +146,58 @@ class PhysicalDistribution:
 
     def __init__(self, *_args: object, **_kwargs: object) -> None:
         raise TypeError("production P* distributions are minted by verified replay estimation")
+
+
+@dataclass(frozen=True, slots=True)
+class _PhysicalDistributionSnapshot:
+    """Detached, recursively immutable values captured from one issued P* object."""
+
+    content: tuple[tuple[str, object], ...]
+
+    def _value(self, name: str) -> object:
+        for field_name, value in self.content:
+            if field_name == name:
+                return value
+        raise AttributeError(name)
+
+    @property
+    def data_identity(self) -> CausalDataIdentity:
+        values = self._value("data_identity")
+        assert type(values) is tuple
+        return CausalDataIdentity(
+            capture_session_id=values[0],
+            verified_source_identity=values[1],
+            prefix_sha256=values[2],
+            arrival_sequence=values[3],
+            observed_cutoff_utc=values[4],
+            cutoff_basis=values[5],
+        )
+
+    @property
+    def return_pairs(self) -> tuple[PhysicalReturnPair, ...]:
+        values = self._value("return_pairs")
+        assert type(values) is tuple
+        return tuple(PhysicalReturnPair(*pair) for pair in values)
+
+    @property
+    def sample_count(self) -> int:
+        return cast(int, self._value("sample_count"))
+
+    @property
+    def training_cutoff_utc(self) -> datetime:
+        return cast(datetime, self._value("training_cutoff_utc"))
+
+    @property
+    def horizon_seconds(self) -> int:
+        return cast(int, self._value("horizon_seconds"))
+
+    @property
+    def terminal_prices(self) -> tuple[float, ...]:
+        return cast(tuple[float, ...], self._value("terminal_prices"))
+
+    @property
+    def probabilities(self) -> tuple[float, ...]:
+        return cast(tuple[float, ...], self._value("probabilities"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -380,6 +434,8 @@ def _nonoverlapping_horizon_pairs(
                     start_price=start.price,
                     end_price=end.price,
                     log_return=log(end.price) - log(start.price),
+                    start_record_id=start.record_id,
+                    end_record_id=end.record_id,
                 )
             )
             start_index = end_index
@@ -390,43 +446,283 @@ def _nonoverlapping_horizon_pairs(
 
 def _make_physical_api() -> tuple[
     _PhysicalEstimator,
-    Callable[[PhysicalDistribution], PhysicalDistribution],
+    Callable[[PhysicalDistribution], _PhysicalDistributionSnapshot],
 ]:
     """Keep distribution issuance and its registry inside this lexical authority boundary."""
 
-    issued: WeakKeyDictionary[PhysicalDistribution, tuple[object, ...]] = WeakKeyDictionary()
+    issued: WeakKeyDictionary[PhysicalDistribution, _PhysicalDistributionSnapshot] = (
+        WeakKeyDictionary()
+    )
     lock = RLock()
 
-    def freeze(value: object) -> object:
-        if isinstance(value, datetime):
-            return ("datetime", value.isoformat())
-        if isinstance(value, tuple):
-            return ("tuple", tuple(freeze(item) for item in value))
-        if is_dataclass(value) and not isinstance(value, type):
-            return (
-                type(value).__qualname__,
-                tuple((field.name, freeze(getattr(value, field.name))) for field in fields(value)),
-            )
-        if value is None or type(value) in (bool, float, int, str):
-            return value
-        raise TypeError("P* authority snapshot contains an unsupported value")
+    distribution_fields = (
+        "estimator",
+        "model_id",
+        "data_identity",
+        "dataset_identity",
+        "decision_cutoff_utc",
+        "training_cutoff_utc",
+        "horizon_seconds",
+        "horizon_unit",
+        "starting_reference_price",
+        "return_pairs",
+        "terminal_price_unit",
+        "sample_count",
+        "log_returns",
+        "terminal_prices",
+        "probabilities",
+        "mean_log_return",
+        "variance_log_return",
+        "sample_std_log_return",
+        "standard_error_mean_log_return",
+        "sample_skewness_log_return",
+        "sample_excess_kurtosis_log_return",
+        "mean_terminal_price",
+        "variance_terminal_price",
+        "median_terminal_price",
+        "expected_absolute_move",
+        "probability_up",
+        "probability_down",
+        "q05_log_return",
+        "q50_log_return",
+        "q95_log_return",
+        "q05_terminal_price",
+        "q50_terminal_price",
+        "q95_terminal_price",
+        "expected_shortfall_05_log_return",
+        "expected_shortfall_95_log_return",
+        "expected_shortfall_05_terminal_price",
+        "expected_shortfall_95_terminal_price",
+        "uncertainty_method",
+        "distribution_label",
+        "validity",
+    )
+    if distribution_fields != tuple(field.name for field in fields(PhysicalDistribution)):
+        raise RuntimeError("P* canonical snapshot schema must track PhysicalDistribution fields")
+    identity_fields = (
+        "capture_session_id",
+        "verified_source_identity",
+        "prefix_sha256",
+        "arrival_sequence",
+        "observed_cutoff_utc",
+        "cutoff_basis",
+    )
+    pair_fields = (
+        "capture_session_id",
+        "continuity_id",
+        "connection_id",
+        "start_raw_record_sequence",
+        "end_raw_record_sequence",
+        "start_available_utc",
+        "end_available_utc",
+        "start_price",
+        "end_price",
+        "log_return",
+        "start_record_id",
+        "end_record_id",
+    )
+    float_tuple_fields = {"log_returns", "terminal_prices", "probabilities"}
 
-    def snapshot(distribution: PhysicalDistribution) -> tuple[object, ...]:
-        return tuple(
-            (field.name, freeze(getattr(distribution, field.name)))
-            for field in fields(distribution)
+    def canonical_utc(value: object, *, field_name: str) -> datetime:
+        if type(value) is not datetime or type(value.tzinfo) is not timezone:
+            raise TypeError(f"P* {field_name} must be an exact UTC datetime")
+        offset = value.utcoffset()
+        if offset != timedelta(0):
+            raise TypeError(f"P* {field_name} must be UTC")
+        return value.astimezone(UTC)
+
+    def canonical_identity(value: object) -> tuple[object, ...]:
+        if type(value) is not CausalDataIdentity:
+            raise TypeError("P* data identity must use the exact canonical CausalDataIdentity type")
+        raw = tuple(object.__getattribute__(value, name) for name in identity_fields)
+        session, source, digest, sequence, cutoff, basis = raw
+        if (
+            type(session) is not str
+            or not session.strip()
+            or type(source) is not str
+            or not source.strip()
+            or type(digest) is not str
+            or len(digest) != 64
+            or any(character not in "0123456789abcdef" for character in digest)
+            or type(sequence) is not int
+            or sequence < 1
+            or type(basis) is not str
+            or basis not in ("VIEW_OBSERVED_TIME", "MAX_AVAILABLE_IN_AUTHORIZED_PREFIX")
+        ):
+            raise TypeError("P* data identity contains invalid canonical values")
+        return (
+            session,
+            source,
+            digest,
+            sequence,
+            canonical_utc(cutoff, field_name="identity cutoff"),
+            basis,
         )
+
+    def canonical_pair(value: object) -> tuple[object, ...]:
+        if type(value) is not PhysicalReturnPair:
+            raise TypeError("P* return pairs must use the exact canonical PhysicalReturnPair type")
+        raw = tuple(object.__getattribute__(value, name) for name in pair_fields)
+        (
+            session,
+            continuity,
+            connection,
+            start_sequence,
+            end_sequence,
+            start_time,
+            end_time,
+            start_price,
+            end_price,
+            log_return,
+            start_record_id,
+            end_record_id,
+        ) = raw
+        if any(
+            type(item) is not str or not item.strip()
+            for item in (session, continuity, connection, start_record_id, end_record_id)
+        ):
+            raise TypeError(
+                "P* return pair identity and source record IDs must be nonempty strings"
+            )
+        if (
+            type(start_sequence) is not int
+            or type(end_sequence) is not int
+            or start_sequence < 1
+            or end_sequence <= start_sequence
+        ):
+            raise TypeError("P* return pair raw sequences must be strictly increasing")
+        start_time = canonical_utc(start_time, field_name="pair start time")
+        end_time = canonical_utc(end_time, field_name="pair end time")
+        if end_time <= start_time:
+            raise TypeError("P* return pair elapsed time must be positive")
+        if any(
+            type(item) is not float or not isfinite(item)
+            for item in (start_price, end_price, log_return)
+        ):
+            raise TypeError("P* return pair prices and return must be finite exact floats")
+        if start_price <= 0.0 or end_price <= 0.0:
+            raise TypeError("P* return pair prices must be positive")
+        if log_return != log(end_price) - log(start_price):
+            raise TypeError("P* return pair log return does not match its captured prices")
+        return (
+            session,
+            continuity,
+            connection,
+            start_sequence,
+            end_sequence,
+            start_time,
+            end_time,
+            start_price,
+            end_price,
+            log_return,
+            start_record_id,
+            end_record_id,
+        )
+
+    def canonical_value(name: str, value: object) -> object:
+        if name == "data_identity":
+            return canonical_identity(value)
+        if name == "return_pairs":
+            if type(value) is not tuple:
+                raise TypeError("P* return pairs must be an exact tuple")
+            return tuple(canonical_pair(pair) for pair in value)
+        if name in ("decision_cutoff_utc", "training_cutoff_utc"):
+            return canonical_utc(value, field_name=name)
+        if name in float_tuple_fields:
+            if type(value) is not tuple or any(
+                type(item) is not float or not isfinite(item) for item in value
+            ):
+                raise TypeError(f"P* {name} must be an exact tuple of finite floats")
+            return tuple(value)
+        if value is None:
+            if name != "sample_excess_kurtosis_log_return":
+                raise TypeError(f"P* {name} cannot be null")
+            return None
+        if type(value) is float:
+            if not isfinite(value):
+                raise TypeError(f"P* {name} must be finite")
+            return value
+        if type(value) is int:
+            if value < 0:
+                raise TypeError(f"P* {name} cannot be negative")
+            return value
+        if type(value) is str:
+            if not value:
+                raise TypeError(f"P* {name} cannot be empty")
+            return value
+        raise TypeError(f"P* {name} has an unsupported canonical value type")
+
+    def snapshot(distribution: PhysicalDistribution) -> _PhysicalDistributionSnapshot:
+        # Read every top-level slot exactly once before inspecting any nested value.
+        raw_content = tuple(
+            (name, object.__getattribute__(distribution, name)) for name in distribution_fields
+        )
+        content = tuple((name, canonical_value(name, value)) for name, value in raw_content)
+        result = _PhysicalDistributionSnapshot(content)
+        values = dict(content)
+        identity = cast(tuple[object, ...], values["data_identity"])
+        pairs = cast(tuple[tuple[object, ...], ...], values["return_pairs"])
+        sample_count = cast(int, values["sample_count"])
+        horizon = cast(int, values["horizon_seconds"])
+        returns = cast(tuple[float, ...], values["log_returns"])
+        terminal_prices = cast(tuple[float, ...], values["terminal_prices"])
+        probabilities = cast(tuple[float, ...], values["probabilities"])
+        identity_session = cast(str, identity[0])
+        identity_sequence = cast(int, identity[3])
+        identity_cutoff = cast(datetime, identity[4])
+        if (
+            values["estimator"] != "empirical_nonoverlapping_horizon_log_returns"
+            or values["model_id"] != PHYSICAL_MODEL_ID
+            or values["horizon_unit"] != "SECONDS"
+            or values["terminal_price_unit"] != "USDC_PER_BTC"
+            or values["distribution_label"] != "PHYSICAL_EMPIRICAL_FORECAST_P_STAR"
+            or values["validity"] != "VALID"
+            or type(sample_count) is not int
+            or sample_count < QUANT_TOLERANCES.minimum_physical_returns
+            or type(horizon) is not int
+            or horizon <= 0
+            or len(pairs) != sample_count
+            or len(returns) != sample_count
+            or len(terminal_prices) != sample_count
+            or len(probabilities) != sample_count
+        ):
+            raise TypeError("P* distribution snapshot has inconsistent canonical shape")
+        if (
+            values["dataset_identity"] != f"{identity[0]}:{identity[1]}:{identity[2]}"
+            or values["decision_cutoff_utc"] != identity_cutoff
+            or values["training_cutoff_utc"] != identity_cutoff
+            or any(pair[0] != identity_session for pair in pairs)
+            or any(
+                cast(int, pair[3]) >= cast(int, pair[4]) or cast(int, pair[4]) > identity_sequence
+                for pair in pairs
+            )
+            or any(
+                cast(datetime, pair[5]) >= cast(datetime, pair[6])
+                or cast(datetime, pair[6]) > identity_cutoff
+                for pair in pairs
+            )
+            or tuple(pair[9] for pair in pairs) != returns
+            or any(price <= 0.0 for price in terminal_prices)
+            or any(weight < 0.0 for weight in probabilities)
+            or abs(sum(probabilities) - 1.0) > QUANT_TOLERANCES.probability_absolute
+        ):
+            raise TypeError("P* distribution snapshot violates causal or pair invariants")
+        return result
 
     def require_authoritative(
         distribution: PhysicalDistribution,
-    ) -> PhysicalDistribution:
+    ) -> _PhysicalDistributionSnapshot:
+        """Return the attested detached snapshot; consumers must not re-read the source object."""
         if type(distribution) is not PhysicalDistribution:
             raise TypeError("P* consumers require an exact replay-issued PhysicalDistribution")
         with lock:
             attestation = issued.get(distribution)
-        if attestation is None or snapshot(distribution) != attestation:
+        if attestation is None:
             raise TypeError("P* distribution lacks intact verified replay mint authority")
-        return distribution
+        observed = snapshot(distribution)
+        if observed != attestation:
+            raise TypeError("P* distribution lacks intact verified replay mint authority")
+        return observed
 
     def mint(
         statistics: PhysicalReturnStatistics,

@@ -141,17 +141,15 @@ def summarize_terminal_payoff_under_physical(
 ) -> PhysicalPayoffSummary:
     if type(distribution) is not PhysicalDistribution:
         raise TypeError("payoff summaries require a PhysicalDistribution P* object")
-    require_authoritative_physical_distribution(distribution)
-    expected_expiry = distribution.training_cutoff_utc + timedelta(
-        seconds=distribution.horizon_seconds
-    )
+    validated = require_authoritative_physical_distribution(distribution)
+    expected_expiry = validated.training_cutoff_utc + timedelta(seconds=validated.horizon_seconds)
     if (
         abs((portfolio.expiry_utc - expected_expiry).total_seconds())
         > QUANT_TOLERANCES.physical_alignment_tolerance_seconds
     ):
         raise PayoffDomainError("portfolio expiry must match the P* forecast horizon")
-    scenarios = distribution.terminal_prices
-    weights = distribution.probabilities
+    scenarios = validated.terminal_prices
+    weights = validated.probabilities
     if len(scenarios) != len(weights) or not scenarios:
         raise PayoffDomainError("physical scenario prices and probabilities are inconsistent")
     if (
@@ -190,9 +188,9 @@ def summarize_terminal_payoff_under_physical(
         q95_terminal_payoff_usdc=q95,
         expected_shortfall_05_terminal_payoff_usdc=_weighted_mean(lower),
         expected_shortfall_95_terminal_payoff_usdc=_weighted_mean(upper),
-        data_identity=distribution.data_identity,
-        training_cutoff_utc=distribution.training_cutoff_utc,
-        horizon_seconds=distribution.horizon_seconds,
+        data_identity=validated.data_identity,
+        training_cutoff_utc=validated.training_cutoff_utc,
+        horizon_seconds=validated.horizon_seconds,
         scenario_count=len(scenarios),
     )
 
