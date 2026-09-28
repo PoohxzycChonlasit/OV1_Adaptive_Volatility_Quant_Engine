@@ -2,13 +2,11 @@
 
 ## Current task: OV1-000F
 
-- Exact status: `OV1-000F_MINIMUM_EXECUTION_COST_FILL_HEDGE_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Next critical-path task: `OV1-000F-INDEPENDENT-AUDIT-001`. This is implementation evidence, not an independent closure; do not start 000G yet.
-- The owner-supplied 000E Audit 003 PASS was recorded as `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT`, committed as `683ba46be4b091d5467856eb8da8721663f53ca0`, fast-forwarded to `main`, and used as the base for fresh branch `task/ov1-000f-execution-cost-fill-hedge`. No rebase, reset, force update, or push was used.
-- The 000F implementation commit is `fd7ef3ff05b9a66c26e378447a46694621cc052f` (`feat(execution): implement minimum execution economics stack`). The implementation evidence receipt is `evidence/OV1-000F/OV1-000F_IMPLEMENTATION_EVIDENCE_RECEIPT.json`; its schema and pilot-report hash validate. A separate evidence/status commit records the final receipt and manifest.
-- 000F adds `src/ov1/execution/economics.py`, `src/ov1/hedge/baseline.py`, focused tests, `tools/execution/ov1_000f_pilot_report.py`, and `docs/engineering/OV1-000F_EXECUTION_ECONOMICS.md`. The stack is research-only and uses replay-bound bid/ask, visible depth, explicit USDC component states, public fee scenarios, and a fixed synthetic hedge baseline. Unknown economics cannot become zero or a complete edge.
-- The preserved pilots can support sampled option spread and 0.01 BTC visible-size walks, but have no trades, no maker calibration, no calibrated impact/adverse selection, no owner fee tier, no projected funding/basis, no native combo, and no matching-expiry future. Both one-hour P* outputs and real executable-edge results remain insufficient/incomplete.
-- Verification passed: pytest 270, unittest 181, Ruff check/format (175 files), mypy (89 source files), pip check, and preflight. All 9 tracked schemas validated, the 3 generated market schemas matched their models, 13 YAML documents loaded deterministically twice, both preserved pilots passed raw/normalized validation, and the Deribit truth report passed. Exact commands, hashes, manifest result, and failure states are in `evidence/OV1-000F/OV1-000F_IMPLEMENTATION_EVIDENCE_RECEIPT.json`.
-- No private call, account mutation, paper order, real order, live enablement, strategy tournament, or bankroll sizing was performed. Live remains blocked and private execution remains unimplemented.
+- Exact status: `OV1-000F_R1_REPAIR_COMPLETE_AWAITING_REPEAT_AUDIT_001`. Next critical-path task: `OV1-000F-INDEPENDENT-AUDIT-002`. R1 implementation verification is not independent closure; do not start 000G yet.
+- The owner-supplied 000E Audit 003 PASS remains recorded as `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT`, committed as `683ba46be4b091d5467856eb8da8721663f53ca0`, and used as the base for `task/ov1-000f-execution-cost-fill-hedge`. The original 000F implementation commit is `fd7ef3ff05b9a66c26e378447a46694621cc052f`; its historical receipt is preserved unchanged.
+- R1 recursively snapshots quote and causal identity content, binds fills and costs by canonical identity, binds public fee scenarios to the exact fill and canonical Deribit truth source, preserves unknown fee effectivity, blocks fake-hash calibration, bounds probabilities, and uses actual VWAP cashflow with spread/slippage marked embedded. Typed modes and source provenance remain distinct; aggregate costs preserve weakest evidence and per-leg fill bindings.
+- The repair, adversarial results, verification commands, pilot outcomes, discrepancy in the historical receipt reported by the independent audit, and final commit IDs are recorded in `evidence/OV1-000F/OV1-000F-R1_EVIDENCE_RECEIPT.json`. See `docs/engineering/OV1-000F_EXECUTION_ECONOMICS.md` for the current economics contract.
+- Both preserved pilots remain displayed-book simulations with insufficient one-hour P*, no maker/adverse-selection calibration, no owner-effective fee tier, no matching-expiry future or combo book, and incomplete real executable economics. Live remains blocked; private execution remains unimplemented; no paper or real orders were sent.
 
 ## OV1-000E closure handoff (historical dependency)
 
@@ -50,7 +48,7 @@ No cost/fill/slippage model, hedge or portfolio optimizer, execution, bankroll s
 
 ## Exact next bounded task
 
-Next critical-path task: `OV1-000F_MINIMUM_EXECUTION_COST_FILL_HEDGE_STACK`, beginning with a fresh task branch after safe fast-forward promotion. Keep the separate owner action—the manual four-hour no-order run using `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`—unlaunched unless the owner starts it. Do not enable live trading, use private endpoints, or place orders.
+Next critical-path task: `OV1-000F-INDEPENDENT-AUDIT-002`, a final narrow read-only repeat review of the R1 repair against its evidence receipt. Keep the separate owner action—the manual four-hour no-order run using `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`—unlaunched unless the owner starts it. Do not start 000G before independent closure, enable live trading, use private endpoints, or place orders.
 
 ## OV1-000D R6 verified closure handoff (historical)
 
