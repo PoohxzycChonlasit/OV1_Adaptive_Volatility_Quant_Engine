@@ -1,0 +1,275 @@
+{
+  "task_id": "OV1-000F-R2_COMPONENT_ROLE_AND_NOT_APPLICABILITY_AUTHORITY_CLOSURE",
+  "receipt_version": "1.0.0",
+  "mode": "BOUNDED_P1_POLICY_AUTHORITY_REPAIR_IMPLEMENTATION_VERIFICATION",
+  "verdict": "PASS",
+  "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+  "starting_state": {
+    "branch": "task/ov1-000f-execution-cost-fill-hedge",
+    "expected_head": "cb77d5408efdf6e20ae9ee19b30729842a7b7d84",
+    "verified_head": "cb77d5408efdf6e20ae9ee19b30729842a7b7d84",
+    "worktree": "CLEAN",
+    "running_repository_processes": "NONE_OBSERVED_OTHER_THAN_CURRENT_PWSH",
+    "working_directory": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine"
+  },
+  "audit_source": {
+    "task_id": "OV1-000F-INDEPENDENT-AUDIT-002",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "p0": [],
+    "remaining_p1": "ONE_GROUPED_COMPONENT_ROLE_APPLICABILITY_AND_EDGE_ELIGIBILITY_FINDING",
+    "r1_receipt_classification": "MATERIAL_DISCREPANCY",
+    "historical_r1_receipt_preserved_unchanged": true
+  },
+  "pre_change_reproductions": {
+    "baseline_case": {
+      "causal_pstar_and_fill_binding": "Exact final causal replay P* fixture; synthetic quote; BUY 1 BTC; visible-depth VWAP 101 USDC/BTC.",
+      "complete_reference_vector_additive_total_usdc": "59",
+      "complete_reference_vector_impact_amount_usdc": "5"
+    },
+    "attack_a_not_applicable_forgery": {
+      "forged_component": "IMPACT amount=0 state=NOT_APPLICABLE with caller provenance",
+      "original_component": "IMPACT was UNKNOWN/UNCALIBRATED in the supplied finding",
+      "assembly_result": "ACCEPTED_BEFORE_R2",
+      "missing_components": [],
+      "total_usdc": "54",
+      "evidence_state": "SYNTHETIC_SCENARIO",
+      "edge_result": "EXECUTABLE_EDGE_ESTIMATE",
+      "edge_usdc": "-153.3165656565656718"
+    },
+    "attack_b_role_forgery": {
+      "forged_component": "IMPACT amount=null state=INSUFFICIENT role=DIAGNOSTIC_ONLY",
+      "assembly_result": "ACCEPTED_BEFORE_R2",
+      "missing_components": [],
+      "total_usdc": "54",
+      "evidence_state": "INSUFFICIENT",
+      "edge_result": "EXECUTABLE_EDGE_ESTIMATE",
+      "edge_usdc": "-153.3165656565656718"
+    }
+  },
+  "root_cause": "Named CostComponent values exposed caller-controlled accounting roles and NOT_APPLICABLE states. Completeness trusted those fields, and edge eligibility did not reject an insufficient aggregate evidence state.",
+  "repair_design": {
+    "objective": "Make canonical component identity, accounting role, applicability, and edge result eligibility derive from one deterministic, versioned policy.",
+    "scope": [
+      "src/ov1/execution/economics.py",
+      "tests/test_execution_economics.py",
+      "docs/engineering/OV1-000F_EXECUTION_ECONOMICS.md",
+      "PROJECT_STATUS.md",
+      "HANDOFF.md",
+      "evidence/OV1-000F/OV1-000F-R2_EVIDENCE_RECEIPT.json",
+      "MANIFEST_SHA256.json"
+    ],
+    "out_of_scope": [
+      "src/ov1/hedge/baseline.py",
+      "execution mathematics and actual VWAP cashflow basis",
+      "real calibration, live trading, private endpoints, account changes, or orders",
+      "OV1-000G"
+    ],
+    "failure_modes_addressed": [
+      "caller-selected diagnostic/additive/embedded role",
+      "caller-asserted NOT_APPLICABLE",
+      "numeric zero mistaken for non-applicability",
+      "unknown applicability omitted from completeness",
+      "synthetic arithmetic mislabeled as real executable evidence",
+      "multi-leg aggregate policy weaker than bound leg policy",
+      "future-only hedge incorrectly charged perpetual funding"
+    ]
+  },
+  "policy": {
+    "version": "OV1_EXECUTION_COST_POLICY_V1",
+    "accounting_basis": "ACTUAL_EXECUTED_CASHFLOW",
+    "supported_execution_mode": "MARKETABLE_VISIBLE_DEPTH",
+    "component_kind_domain": [
+      "TRADING_FEE",
+      "DELIVERY_FEE",
+      "SPREAD",
+      "SLIPPAGE",
+      "IMPACT",
+      "FUNDING",
+      "BASIS",
+      "NON_FILL",
+      "ADVERSE_SELECTION",
+      "HEDGE",
+      "MODEL_RISK_RESERVE"
+    ],
+    "typed_execution_context": {
+      "fields": ["accounting_basis", "has_hedge_action", "hedge_instrument"],
+      "hedge_instrument_domain": ["PERPETUAL", "FUTURE"],
+      "fill_states": "Derived from exact bound MarketableFill values, never supplied as caller assertions."
+    },
+    "applicability_matrix": {
+      "TRADING_FEE": "APPLICABLE_REQUIRED; ADDITIVE_TO_EXECUTABLE_EDGE",
+      "DELIVERY_FEE": "APPLICABLE_REQUIRED; ADDITIVE_TO_EXECUTABLE_EDGE",
+      "SPREAD": "EMBEDDED_APPLICABLE; EMBEDDED_IN_EXECUTION_CASHFLOW",
+      "SLIPPAGE": "EMBEDDED_APPLICABLE; EMBEDDED_IN_EXECUTION_CASHFLOW",
+      "IMPACT": "APPLICABLE_REQUIRED; ADDITIVE_TO_EXECUTABLE_EDGE",
+      "FUNDING": "PERPETUAL hedge: APPLICABLE_REQUIRED/additive; FUTURE-only or no hedge: PROVEN_NOT_APPLICABLE; hedge instrument unknown: APPLICABILITY_UNKNOWN",
+      "BASIS": "No hedge: PROVEN_NOT_APPLICABLE; hedge action: APPLICABLE_REQUIRED/additive",
+      "NON_FILL": "All exact bound marketable fills full: PROVEN_NOT_APPLICABLE; absent/partial/no-fill context: APPLICABILITY_UNKNOWN",
+      "ADVERSE_SELECTION": "APPLICABLE_REQUIRED; marketable mode alone does not prove zero",
+      "HEDGE": "No hedge action: PROVEN_NOT_APPLICABLE for hedge transaction cost; hedge action: APPLICABLE_REQUIRED/additive",
+      "MODEL_RISK_RESERVE": "APPLICABLE_REQUIRED; ADDITIVE_TO_EXECUTABLE_EDGE"
+    },
+    "not_applicable_proof": "Only policy-derived states are stamped. The canonical component, rule, version, accounting basis, hedge context, and bound fill states are included in the stamped component provenance. Caller zero or NOT_APPLICABLE content is not proof.",
+    "assembly": "The vector slot determines canonical kind; any supplied kind or role must match. Assembly resolves and stamps role/applicability, rejects unsupported states, binds policy version/context/fill digests, and canonicalizes proven non-applicability.",
+    "completeness": "Required and embedded components with unknown amounts are missing. APPLICABILITY_UNKNOWN remains incomplete even if a numeric assertion is supplied; numeric assertion is rejected. Only policy-proven non-applicability contributes a stamped zero.",
+    "edge_eligibility": "Unknown, uncalibrated, insufficient, or otherwise ineligible aggregate evidence, any missing required economics, partial entry fill, or invalid authority yields EXECUTION_ECONOMICS_INCOMPLETE. Complete explicit/synthetic arithmetic yields SCENARIO_EDGE_ESTIMATE with promotion_eligible=false. EXECUTABLE_EDGE_ESTIMATE is reserved for complete eligible replay-backed evidence.",
+    "multi_leg": "Each leg policy is revalidated; the aggregate policy is derived across the bound fills and typed hedge context. Edge estimation rejects aggregate hedge-context or component-applicability weakening."
+  },
+  "adversarial_results": {
+    "impact_not_applicable_zero": "REJECTED",
+    "impact_diagnostic_only": "REJECTED",
+    "model_risk_not_applicable": "REJECTED",
+    "model_risk_diagnostic_only": "REJECTED",
+    "fee_embedded_role": "REJECTED",
+    "spread_additive_role": "REJECTED",
+    "slippage_additive_role": "REJECTED",
+    "funding_or_basis_not_applicable_without_policy": "REJECTED",
+    "unknown_fee_or_delivery_fee": "REMAINS_INCOMPLETE",
+    "unknown_perpetual_funding_or_basis": "REMAINS_INCOMPLETE",
+    "future_only_perpetual_funding": "POLICY_PROVEN_NOT_APPLICABLE",
+    "hedge_action_without_typed_instrument_funding": "APPLICABILITY_UNKNOWN_AND_INCOMPLETE",
+    "numeric_zero_for_required_fee": "REMAINS_APPLICABLE_REQUIRED",
+    "full_fill_nonfill": "POLICY_PROVEN_NOT_APPLICABLE_FROM_EXACT_BOUND_FILL_STATE",
+    "partial_or_missing_fill_nonfill": "APPLICABILITY_UNKNOWN_AND_INCOMPLETE",
+    "synthetic_complete_cost_vector": "SCENARIO_EDGE_ESTIMATE; NOT_PROMOTION_ELIGIBLE",
+    "insufficient_aggregate": "EXECUTION_ECONOMICS_INCOMPLETE; NO_REAL_EXECUTABLE_EDGE",
+    "multi_leg_context_weakening": "REJECTED",
+    "copy_replace_pickle_object_new_forgery": "REJECTED_OR_LACKS_MINTED_VECTOR_AUTHORITY"
+  },
+  "economics_preserved": {
+    "entry_cashflow": "Side-aware bound visible-depth VWAP remains the cashflow basis.",
+    "spread_role": "EMBEDDED_IN_EXECUTION_CASHFLOW",
+    "slippage_role": "EMBEDDED_IN_EXECUTION_CASHFLOW",
+    "spread_slippage_double_count": false,
+    "hedge_baseline_changed": false,
+    "live_or_order_authority_granted": false
+  },
+  "real_pilots": {
+    "scope": "PRESERVED_DISPLAYED_BOOK_SIMULATIONS_ONLY; NO ORDERS",
+    "R1": {
+      "raw_records": 386,
+      "normalized_records": 384,
+      "observed_trades": 0,
+      "pstar_1h": "INSUFFICIENT",
+      "maker_calibration": "INSUFFICIENT_FILL_CALIBRATION_DATA",
+      "adverse_selection": "INSUFFICIENT_ADVERSE_SELECTION_DATA",
+      "real_executable_edge": "EXECUTION_ECONOMICS_INCOMPLETE"
+    },
+    "R2": {
+      "raw_records": 314,
+      "normalized_records": 312,
+      "observed_trades": 0,
+      "pstar_1h": "INSUFFICIENT",
+      "maker_calibration": "INSUFFICIENT_FILL_CALIBRATION_DATA",
+      "adverse_selection": "INSUFFICIENT_ADVERSE_SELECTION_DATA",
+      "real_executable_edge": "EXECUTION_ECONOMICS_INCOMPLETE"
+    },
+    "shared_unknowns": [
+      "owner-effective fee tier unknown",
+      "fee schedule effectivity unverified",
+      "daily delivery-fee scope unresolved",
+      "matching-expiry future unavailable",
+      "native combo unavailable",
+      "no real maker/adverse calibration",
+      "one-hour P* insufficient"
+    ]
+  },
+  "prior_r1_regressions": {
+    "result": "PASS",
+    "full_pytest_including_r1_and_r2_regressions": "280 passed",
+    "full_unittest_discovery": "181 passed",
+    "original_implementation_receipt_unchanged": true,
+    "r1_receipt_unchanged": true
+  },
+  "verification": {
+    "preflight": "PASS; live trading false and starter secret fields blank",
+    "pytest": "280 passed",
+    "unittest": "181 passed",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS; 175 files already formatted",
+    "mypy": "PASS; 89 source files",
+    "pip_check": "PASS; no broken requirements",
+    "tracked_schemas": "PASS; all 9 Draft 2020-12 schemas",
+    "generated_market_schemas": "PASS; 3 schemas checked by data-contract validator",
+    "yaml": "PASS; 13 deterministic YAML files loaded twice",
+    "pilot_r1_data_contract": "PASS; 386 raw and 384 normalized records",
+    "pilot_r2_data_contract": "PASS; 314 raw and 312 normalized records",
+    "market_truth": "PASS; OV1-DERIBIT-2026-09-26.3; 55 current verified facts; 3 unresolved items",
+    "pilot_economics": "PASS; both report zero trades, insufficient one-hour P*, and EXECUTION_ECONOMICS_INCOMPLETE",
+    "live_safety_status": "PASS; research mode; live_permitted=false; private execution NOT_IMPLEMENTED; validated profitable strategy NONE",
+    "git_diff_check": "PASS"
+  },
+  "commands": [
+    ".venv/Scripts/python.exe tools/ai_harness/preflight.py",
+    ".venv/Scripts/python.exe -m pytest",
+    ".venv/Scripts/python.exe -m unittest discover",
+    ".venv/Scripts/ruff.exe check .",
+    ".venv/Scripts/ruff.exe format --check .",
+    ".venv/Scripts/mypy.exe src tests",
+    ".venv/Scripts/python.exe -m pip check",
+    ".venv/Scripts/python.exe -c Draft202012Validator.check_schema for every schemas/*.schema.json",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-000D/public_pilot/20260927T131138Z-6e55c7eafa",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b",
+    ".venv/Scripts/python.exe tools/market_truth/deribit_truth_report.py",
+    ".venv/Scripts/python.exe tools/execution/ov1_000f_pilot_report.py (stdout summarized; no report file rewritten)",
+    ".venv/Scripts/ov1.exe status",
+    "git diff --check",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py generate --root .",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py verify --root .",
+    "git diff --cached --check"
+  ],
+  "manifest": {
+    "result": "PASS; 294 entries; no missing entries/files, unexpected entries, hash mismatches, or untracked non-receipt files",
+    "sha256": "db82240f3cd4fb88fb8412596204121c3ce4a9268fe771c87d0644cc993af287",
+    "receipt_exclusion": "Receipt JSON is excluded by repository manifest policy."
+  },
+  "changed_files": [
+    "src/ov1/execution/economics.py",
+    "tests/test_execution_economics.py",
+    "docs/engineering/OV1-000F_EXECUTION_ECONOMICS.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000F/OV1-000F-R2_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "commits": {
+    "implementation": {
+      "hash": "6dd390ce207cacc6880c7772c5e0cc721ba36135",
+      "subject": "fix(execution): seal cost component policy authority"
+    },
+    "evidence_status": {
+      "subject": "evidence: record OV1-000F R2 policy repair",
+      "hash": "SELF_REFERENTIAL_FINAL_HEAD",
+      "hash_note": "This receipt is part of the evidence/status commit. Its commit hash is reported as final repository HEAD after commit and cannot be embedded without changing that hash."
+    }
+  },
+  "findings": {
+    "remaining_p0": [],
+    "remaining_p1_known_by_implementation_verification": [],
+    "independent_closure_audit": "PENDING; implementation verification is not independent closure",
+    "nonblocking_p2": [
+      "Owner fee tier and fee schedule effectivity remain unknown.",
+      "Daily delivery-fee scope and combo fee remain unresolved/unavailable.",
+      "Market impact, adverse-selection calibration, and model-risk reserve remain uncalibrated or unspecified.",
+      "Perpetual funding and basis projections remain incomplete where a hedge action requires them; matching-expiry future and native combo books remain unavailable in the preserved pilots.",
+      "Both preserved one-hour P* outputs remain insufficient; no real executable edge or profitability is claimed.",
+      "The owner-operated four-hour no-order runtime run remains unlaunched."
+    ]
+  },
+  "safety": {
+    "live_trading": "BLOCKED",
+    "private_execution": "NOT_IMPLEMENTED",
+    "authenticated_private_calls": false,
+    "account_mutation": false,
+    "paper_orders_sent": false,
+    "real_orders_sent": false,
+    "owner_live_authorization": "NOT_PRESENT",
+    "strategy_tournament": "NOT_STARTED",
+    "bankroll_sizing": "NOT_STARTED",
+    "promotion_or_live_authority_granted": false
+  },
+  "logical_status": "OV1-000F_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT",
+  "next_task": "OV1-000F-INDEPENDENT-AUDIT-003-CLOSURE",
+  "notes": "This receipt records bounded implementation verification, not independent closure. Audit 002's MATERIAL_DISCREPANCY classification of the R1 receipt is preserved. The original implementation and R1 receipts were not rewritten. No 000G work was started."
+}
