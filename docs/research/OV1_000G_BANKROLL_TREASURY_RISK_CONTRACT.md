@@ -1,6 +1,6 @@
 # OV1-000G Bankroll, Treasury, and Risk of Ruin Contract
 
-**Status:** R1 authority repair implementation complete; repeat independent audit pending. No production risk calibration is claimed.
+**Status:** R2 exact-type authority and decision cross-binding repair implementation complete; final independent closure audit pending. No production risk calibration is claimed.
 
 ## Implementation objective and boundaries
 
@@ -17,6 +17,14 @@ Verification uses the repository `.venv`: focused vectors, full pytest/unittest,
 OV1-000G adds typed accounting snapshots, research sizing math, and a bounded equity-path simulator. It consumes no private account data and sends no orders. The existing Deribit pilots have no strategy trades, 000E P* history is insufficient, and preserved 000F pilot economics remain incomplete. Real return history, Kelly calibration, ruin calibration, production drawdown limits, and production risk fractions are unset.
 
 The implementation uses Python contracts in `src/ov1/risk/`. Persisted JSON or YAML contracts were not added, so no new JSON Schema is claimed. Canonical capital-tier boundaries continue to come from `configs/bankroll_tiers.yaml`; empirical values in `configs/risk_policy.yaml` remain null.
+
+## R2 exact authority and decision binding
+
+Authority digests use a closed registry of exact runtime enum and dataclass types. Canonical type tokens are fixed in code; module, name, qualified name, matching fields, and caller properties never grant authority. Dataclass fields are read directly once per capture and recursively converted to immutable tuples and primitive values. Only exact registered enums are reduced to their canonical string values. Issuer validation recaptures this content and rejects nested enum or dataclass substitution after issuance.
+
+Each issued quantity binds risk-capital, realistic-loss, final-fraction, instrument, and granularity identities. Decision construction requires issued risk capital, loss, fraction, quantity, and granularity, validates each issuer, then compares all five quantity bindings to the supplied decision inputs. Equal dollar budgets do not substitute for matching identities. The decision retains the validated granularity in its attested output; `production_eligible` remains structurally false.
+
+Adversarial regressions cover same-name dataclass and enum substitutions, custom getters, post-issuance mutation, equal-budget cross-binding, equal-value loss/fraction/granularity changes, instrument swaps, fake calibration labels, and high-capital synthetic sizing. Implementation verification is not independent closure; the next gate is `OV1-000G-INDEPENDENT-AUDIT-003-CLOSURE`.
 
 ## Bankroll and risk capital
 
@@ -85,4 +93,4 @@ Seeded resampling is labeled `SYNTHETIC_IID_REFERENCE`; hand-authored paths are 
 - Live trading remains off; owner live authorization is absent; private execution is unimplemented.
 - No account calls, transfers, orders, paper sends, owner runtime run, strategy tournament, or large simulation were performed.
 - No profitable strategy, locked-OOS winner, or paper/shadow validation exists.
-- Current 000G research decisions expose `production_eligible` as a read-only constant false and are accepted downstream only after exact-type issuance/content validation. No live or production sizing authority exists. The repair passed implementation verification and awaits repeat audit `OV1-000G-INDEPENDENT-AUDIT-002`; production calibration requires later executable OOS and paper evidence.
+- Current 000G research decisions expose `production_eligible` as a read-only constant false and are accepted downstream only after exact-type issuance/content validation. No live or production sizing authority exists. The R2 repair awaits final closure audit `OV1-000G-INDEPENDENT-AUDIT-003-CLOSURE`; production calibration requires later executable OOS and paper evidence.

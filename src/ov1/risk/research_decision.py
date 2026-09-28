@@ -11,11 +11,14 @@ from typing import Literal
 
 from ov1.domain.enums import CapabilityState, CapitalTier, EvidenceTier
 from ov1.risk.bankroll import (
+    InstrumentQuantityGranularity,
     QuantityResult,
     RealisticLoss,
     RiskCapitalResult,
+    _authority_digest,
     _IssuedResearchValue,
     _make_issuer,
+    _require_granularity,
     _require_quantity,
     _require_realistic_loss,
     _require_risk_capital,
@@ -57,6 +60,7 @@ class BankrollResearchDecision(_IssuedResearchValue):
     tail_risk: TailRiskResult | None
     ruin_simulation: RuinSimulationResult | None
     quantity: QuantityResult
+    granularity: InstrumentQuantityGranularity
     dollar_risk_budget: Decimal | None
     current_drawdown: float | None
     calibration_statuses: tuple[str, ...]
@@ -100,6 +104,7 @@ def make_bankroll_research_decision(
     tail_risk: TailRiskResult | None,
     ruin_simulation: RuinSimulationResult | None,
     quantity: QuantityResult,
+    granularity: InstrumentQuantityGranularity,
     current_drawdown: float | None,
     production_risk_evidence_sufficient: bool,
 ) -> BankrollResearchDecision:
@@ -109,6 +114,7 @@ def make_bankroll_research_decision(
         or type(realistic_loss) is not RealisticLoss
         or type(final_fraction) is not FinalFractionResult
         or type(quantity) is not QuantityResult
+        or type(granularity) is not InstrumentQuantityGranularity
         or type(capability_state) is not CapabilityState
         or type(evidence_tier) is not EvidenceTier
         or (capital_tier is not None and type(capital_tier) is not CapitalTier)
@@ -121,6 +127,22 @@ def make_bankroll_research_decision(
     _require_realistic_loss(realistic_loss)
     _require_final_fraction(final_fraction)
     _require_quantity(quantity)
+    _require_granularity(granularity)
+    expected_instrument_identity = _authority_digest(
+        (granularity.instrument_id, realistic_loss.instrument_id)
+    )
+    expected_identities = (
+        ("risk-capital", quantity.risk_capital_identity, risk_capital.identity),
+        ("realistic-loss", quantity.realistic_loss_identity, realistic_loss.identity),
+        ("final-fraction", quantity.final_fraction_identity, final_fraction.identity),
+        ("instrument", quantity.instrument_identity, expected_instrument_identity),
+        ("granularity", quantity.granularity_identity, granularity.identity),
+    )
+    for label, quantity_identity, supplied_identity in expected_identities:
+        if quantity_identity != supplied_identity:
+            raise ValueError(
+                f"quantity {label} identity does not match the supplied decision input"
+            )
     if current_drawdown is not None and (
         type(current_drawdown) not in {float, int}
         or not math.isfinite(current_drawdown)
@@ -240,6 +262,7 @@ def make_bankroll_research_decision(
             "tail_risk": tail_risk,
             "ruin_simulation": ruin_simulation,
             "quantity": quantity,
+            "granularity": granularity,
             "dollar_risk_budget": quantity.risk_budget,
             "current_drawdown": current_drawdown,
             "calibration_statuses": calibration_statuses,

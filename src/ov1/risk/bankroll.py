@@ -7,9 +7,11 @@ import json
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field, fields
+from datetime import datetime
 from decimal import ROUND_CEILING, Decimal, localcontext
 from enum import StrEnum
 from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 from threading import RLock
 from typing import Any, Literal, cast
@@ -78,33 +80,121 @@ class AuthorityEvidenceState(StrEnum):
     REPLAY_BOUND_RESEARCH_REFERENCE = "REPLAY_BOUND_RESEARCH_REFERENCE"
 
 
+@lru_cache(maxsize=1)
+def _authority_type_registry() -> tuple[tuple[type[Any], str, str], ...]:
+    """Closed registry for runtime types permitted in risk authority snapshots."""
+    from ov1.domain.enums import CapabilityState, CapitalTier, EvidenceTier
+    from ov1.quant.contracts import CausalDataIdentity
+    from ov1.risk.money_management import (
+        DrawdownGovernorResult,
+        FinalFractionResult,
+        FinalFractionState,
+        FractionalKellyReference,
+        FractionEvidenceState,
+        FractionInput,
+        KellyReference,
+        KellyState,
+        RobustKellyReference,
+        TailRiskResult,
+    )
+    from ov1.risk.research_decision import BankrollDecisionState, BankrollResearchDecision
+    from ov1.risk.ruin import (
+        EquityPathScenario,
+        PathOutcome,
+        RiskPeriod,
+        RuinSimulationResult,
+        RuinSimulationSpecification,
+        RuinThreshold,
+        RuinThresholdBasis,
+        SimulationSource,
+        WorstPath,
+    )
+
+    return (
+        (Currency, "currency", "enum"),
+        (LossStructure, "loss-structure", "enum"),
+        (LossEvidenceState, "loss-evidence-state", "enum"),
+        (RiskCapitalState, "risk-capital-state", "enum"),
+        (OpenRiskState, "open-risk-state", "enum"),
+        (QuantityState, "quantity-state", "enum"),
+        (AuthorityEvidenceState, "authority-evidence-state", "enum"),
+        (GranularityEvidenceState, "granularity-evidence-state", "enum"),
+        (KellyState, "kelly-state", "enum"),
+        (FinalFractionState, "final-fraction-state", "enum"),
+        (FractionEvidenceState, "fraction-evidence-state", "enum"),
+        (RuinThresholdBasis, "ruin-threshold-basis", "enum"),
+        (SimulationSource, "simulation-source", "enum"),
+        (BankrollDecisionState, "bankroll-decision-state", "enum"),
+        (CapitalTier, "capital-tier", "enum"),
+        (CapabilityState, "capability-state", "enum"),
+        (EvidenceTier, "evidence-tier", "enum"),
+        (BankrollSnapshot, "bankroll-snapshot", "dataclass"),
+        (TreasurySnapshot, "treasury-snapshot", "dataclass"),
+        (RiskCapitalInputSnapshot, "risk-capital-input-snapshot", "dataclass"),
+        (RiskCapitalResult, "risk-capital-result", "dataclass"),
+        (RealisticLoss, "realistic-loss", "dataclass"),
+        (InstrumentQuantityGranularity, "instrument-quantity-granularity", "dataclass"),
+        (QuantityResult, "quantity-result", "dataclass"),
+        (FractionInput, "fraction-input", "dataclass"),
+        (FinalFractionResult, "final-fraction-result", "dataclass"),
+        (KellyReference, "kelly-reference", "dataclass"),
+        (FractionalKellyReference, "fractional-kelly-reference", "dataclass"),
+        (RobustKellyReference, "robust-kelly-reference", "dataclass"),
+        (DrawdownGovernorResult, "drawdown-governor-result", "dataclass"),
+        (TailRiskResult, "tail-risk-result", "dataclass"),
+        (BankrollResearchDecision, "bankroll-research-decision", "dataclass"),
+        (RuinThreshold, "ruin-threshold", "dataclass"),
+        (RiskPeriod, "risk-period", "dataclass"),
+        (EquityPathScenario, "equity-path-scenario", "dataclass"),
+        (PathOutcome, "path-outcome", "dataclass"),
+        (WorstPath, "worst-path", "dataclass"),
+        (RuinSimulationSpecification, "ruin-simulation-specification", "dataclass"),
+        (RuinSimulationResult, "ruin-simulation-result", "dataclass"),
+        (CausalDataIdentity, "causal-data-identity", "dataclass"),
+    )
+
+
+def _registered_authority_type(value: object, kind: str) -> str | None:
+    for canonical_type, token, registered_kind in _authority_type_registry():
+        if registered_kind == kind and type(value) is canonical_type:
+            return token
+    return None
+
+
 def _authority_value(value: object) -> object:
-    if type(value) in {type(None), bool, int, str, Decimal, float}:
-        if type(value) is float and not math.isfinite(value):
+    value_type = type(value)
+    if (
+        value_type is type(None)
+        or value_type is bool
+        or value_type is int
+        or value_type is str
+        or value_type is Decimal
+        or value_type is float
+    ):
+        if value_type is float and not math.isfinite(cast(float, value)):
             raise TypeError("authority content must be finite")
         return value
-    if isinstance(value, StrEnum):
-        if type(value) is StrEnum:
-            raise TypeError("authority enums require an exact runtime type")
-        return ("enum", type(value).__qualname__, value.value)
-    if type(value) is tuple:
-        return tuple(_authority_value(item) for item in value)
-    if type(value) is list:
-        return tuple(_authority_value(item) for item in value)
-    if type(value) is dict:
-        return tuple(sorted((str(key), _authority_value(item)) for key, item in value.items()))
-    if type(value).__module__ == "datetime" and type(value).__name__ == "datetime":
-        return ("datetime", cast(Any, value).isoformat())
-    if hasattr(type(value), "__dataclass_fields__"):
-        return (
-            "dataclass",
-            type(value).__qualname__,
-            tuple(
-                (item.name, _authority_value(object.__getattribute__(value, item.name)))
-                for item in fields(cast(Any, value))
-            ),
-        )
-    raise TypeError(f"unsupported authority content: {type(value).__name__}")
+    if value_type is tuple:
+        return tuple(_authority_value(item) for item in cast(tuple[object, ...], value))
+    if value_type is datetime:
+        return ("datetime", datetime.isoformat(cast(datetime, value)))
+
+    enum_token = _registered_authority_type(value, "enum")
+    if enum_token is not None:
+        enum_value = object.__getattribute__(value, "_value_")
+        if type(enum_value) is not str:
+            raise TypeError("canonical authority enum values must be strings")
+        return ("enum", enum_token, enum_value)
+
+    dataclass_token = _registered_authority_type(value, "dataclass")
+    if dataclass_token is not None:
+        captured_fields: list[tuple[str, object]] = []
+        for item in fields(cast(Any, type(value))):
+            field_value = object.__getattribute__(value, item.name)
+            captured_fields.append((item.name, _authority_value(field_value)))
+        return ("dataclass", dataclass_token, tuple(captured_fields))
+
+    raise TypeError(f"unsupported authority content: {value_type.__name__}")
 
 
 def _authority_digest(content: object) -> str:
@@ -414,6 +504,7 @@ class RiskCapitalResult(_IssuedResearchValue):
 
     @property
     def synthetic_scenario(self) -> bool:
+        _require_risk_capital(self)
         return self.evidence_state is AuthorityEvidenceState.SYNTHETIC_REFERENCE
 
     @property
