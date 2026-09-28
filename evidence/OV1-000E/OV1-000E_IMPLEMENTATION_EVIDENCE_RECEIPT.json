@@ -5,7 +5,7 @@
   "verdict": "PASS",
   "status": "OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001",
   "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
-  "next_task": "OV1-000E-INDEPENDENT-AUDIT-001",
+  "next_task": "OV1-RUNTIME-VERTICAL-SLICE-001 under the owner-directed no-order carve-out; OV1-000E-INDEPENDENT-AUDIT-001 remains pending before OV1-000F.",
   "starting_repository_state": {
     "task_declared_expected_branch": "task/ov1-000d-causal-data",
     "task_declared_expected_head": "2ea81649150fabb284a9744b912ca800caa9ff31",
@@ -41,16 +41,24 @@
     "push_performed": false,
     "rebase_or_history_rewrite_performed": false,
     "main_modified_after_closure": false,
-    "expected_evidence_commit": "evidence: record OV1-000E implementation verification"
+    "expected_evidence_commit": "evidence: record OV1-000E implementation verification",
+    "latest_code_commit": "301afaee7f32f82dc259855208e79c81f6e1bf54",
+    "latest_code_commit_message": "fix(quant): require exact verified replay issuer",
+    "verified_head": "301afaee7f32f82dc259855208e79c81f6e1bf54",
+    "branch_ahead_of_main_after_hardening": 4,
+    "history_rewritten": false
   },
   "contracts_and_methods": {
     "shared_tolerances": {
       "source": "src/ov1/quant/contracts.py:QuantTolerances",
-      "price_absolute": 1e-8,
+      "price_absolute": 1e-08,
       "probability_and_dimensionless_slope_absolute": 1e-10,
       "minimum_tenor_years": 1e-10,
       "minimum_vega": 1e-10,
-      "iv_bounds_decimal_annualized": [1e-6, 5.0],
+      "iv_bounds_decimal_annualized": [
+        1e-06,
+        5.0
+      ],
       "iv_max_iterations": 256,
       "minimum_q_strikes": 3,
       "minimum_physical_returns": 3,
@@ -69,46 +77,107 @@
     "implied_volatility": {
       "solver_id": "ov1.iv.bisection.v1",
       "method": "bounded bisection",
-      "bounds": [1e-6, 5.0],
-      "price_tolerance": 1e-8,
+      "bounds": [
+        1e-06,
+        5.0
+      ],
+      "price_tolerance": 1e-08,
       "maximum_iterations": 256,
-      "typed_failures": ["INVALID_INPUT", "TENOR_TOO_SMALL", "PRICE_BELOW_INTRINSIC", "PRICE_ABOVE_UPPER_BOUND", "NO_FINITE_VOL_AT_UPPER_BOUND", "LOW_VEGA", "NO_BRACKET", "NO_CONVERGENCE"]
+      "typed_failures": [
+        "INVALID_INPUT",
+        "TENOR_TOO_SMALL",
+        "PRICE_BELOW_INTRINSIC",
+        "PRICE_ABOVE_UPPER_BOUND",
+        "NO_FINITE_VOL_AT_UPPER_BOUND",
+        "LOW_VEGA",
+        "NO_BRACKET",
+        "NO_CONVERGENCE"
+      ]
     },
     "forward_discount": {
       "contract_id": "ov1.forward_discount_state.v1",
-      "sources": ["MATURITY_MATCHED_FUTURE", "EXTERNAL_MARKET_INPUT", "INDEX_SPOT_PROXY_ASSUMPTION"],
-      "discount_sources": ["EXTERNAL_ZERO_RATE", "EXTERNAL_DISCOUNT_FACTOR", "FLAT_DISCOUNT_ASSUMPTION"],
+      "sources": [
+        "MATURITY_MATCHED_FUTURE",
+        "EXTERNAL_MARKET_INPUT",
+        "INDEX_SPOT_PROXY_ASSUMPTION"
+      ],
+      "discount_sources": [
+        "EXTERNAL_ZERO_RATE",
+        "EXTERNAL_DISCOUNT_FACTOR",
+        "FLAT_DISCOUNT_ASSUMPTION"
+      ],
       "validation": "source evidence, source time, freshness, exact expiry, replay identity, and explicit assumptions are checked; no implicit spot=forward or D=1"
     },
     "quote_cleaner": {
       "contract_id": "ov1.causal_option_quote_cleaner.v1",
-      "classifications": ["VALID", "VALID_LOW_WEIGHT", "INVALID"],
+      "classifications": [
+        "VALID",
+        "VALID_LOW_WEIGHT",
+        "INVALID"
+      ],
       "mid_semantics": "analytics-only; bid, ask, mark, last, index, and underlying are retained separately",
-      "checks": ["instrument and expiry", "option side and positive strike", "freshness", "two-sided bid/ask", "positive sizes", "crossed market", "relative spread", "finite arithmetic"]
+      "checks": [
+        "instrument and expiry",
+        "option side and positive strike",
+        "freshness",
+        "two-sided bid/ask",
+        "positive sizes",
+        "crossed market",
+        "relative spread",
+        "finite arithmetic"
+      ]
     },
     "surface": {
       "model_id": "ov1.minimum_call_slice.v1",
       "method": "one-expiry call-price nodes with explicit linear support representation and no silent repair",
-      "diagnostics": ["bounds", "monotonicity", "vertical-spread slope lower bound", "convexity", "support and quote counts", "calendar total-variance check when multiple expiries are supplied"],
+      "diagnostics": [
+        "bounds",
+        "monotonicity",
+        "vertical-spread slope lower bound",
+        "convexity",
+        "support and quote counts",
+        "calendar total-variance check when multiple expiries are supplied"
+      ],
       "uncertainty": "bid/ask retained; midpoint uncertainty not propagated"
     },
     "risk_neutral_q": {
       "model_id": "ov1.discrete_risk_neutral_q.v1",
       "label": "RISK_NEUTRAL_MARKET_PRICING_DISTRIBUTION",
       "method": "discrete probability masses from call-price slope changes with explicit zero and terminal-upper-support boundaries",
-      "checks": ["nonnegative masses", "normalization", "mean-forward consistency", "arbitrage", "support and tail truncation"],
+      "checks": [
+        "nonnegative masses",
+        "normalization",
+        "mean-forward consistency",
+        "arbitrage",
+        "support and tail truncation"
+      ],
       "execution_validated": false
     },
     "physical_p": {
       "model_id": "ov1.physical.empirical_horizon_returns.v1",
       "method": "empirical nonoverlapping horizon-aligned log returns from authorized BTC-USDC index records",
       "label": "PHYSICAL_EMPIRICAL_FORECAST_P_STAR",
-      "metadata": ["horizon", "decision cutoff", "training cutoff", "dataset identity", "model ID", "sample count", "uncertainty"],
+      "metadata": [
+        "horizon",
+        "decision cutoff",
+        "training cutoff",
+        "dataset identity",
+        "model ID",
+        "sample count",
+        "uncertainty"
+      ],
       "causality": "training cutoff must equal the verified causal-prefix cutoff"
     },
     "terminal_payoff": {
       "model_id": "ov1.payoff.terminal_options.v1",
-      "supports": ["call", "put", "signed contract quantity", "BTC-per-contract multiplier", "common UTC expiry", "explicit USDC terminal cash"],
+      "supports": [
+        "call",
+        "put",
+        "signed contract quantity",
+        "BTC-per-contract multiplier",
+        "common UTC expiry",
+        "explicit USDC terminal cash"
+      ],
       "result_label": "THEORETICAL_TERMINAL_PAYOFF",
       "execution_validated": false,
       "entry_cost_included": false
@@ -129,9 +198,16 @@
       "session_id": "20260927T131138Z-6e55c7eafa",
       "normalized_records": 384,
       "option_ticker_records": 44,
-      "accepted_fresh_two_sided_quotes": {"call": 1, "put": 1},
-      "available_strikes": [84500.0],
-      "available_expiries_utc": ["2026-09-28T08:00:00+00:00"],
+      "accepted_fresh_two_sided_quotes": {
+        "call": 1,
+        "put": 1
+      },
+      "available_strikes": [
+        84500.0
+      ],
+      "available_expiries_utc": [
+        "2026-09-28T08:00:00+00:00"
+      ],
       "btc_usdc_index_points": 26,
       "index_availability_span_seconds": 26.961,
       "q_result": "INSUFFICIENT_Q_CROSS_SECTION; one strike is below the configured three-strike minimum",
@@ -141,9 +217,16 @@
       "session_id": "20260927T183157Z-17c143071b",
       "normalized_records": 312,
       "option_ticker_records": 30,
-      "accepted_fresh_two_sided_quotes": {"call": 1, "put": 1},
-      "available_strikes": [84500.0],
-      "available_expiries_utc": ["2026-09-28T08:00:00+00:00"],
+      "accepted_fresh_two_sided_quotes": {
+        "call": 1,
+        "put": 1
+      },
+      "available_strikes": [
+        84500.0
+      ],
+      "available_expiries_utc": [
+        "2026-09-28T08:00:00+00:00"
+      ],
       "btc_usdc_index_points": 19,
       "index_availability_span_seconds": 17.011,
       "q_result": "INSUFFICIENT_Q_CROSS_SECTION; one strike is below the configured three-strike minimum",
@@ -174,25 +257,92 @@
   "performance_measurements": {
     "environment": "Owner workstation, Windows checkout, local .venv Python; single-shot rough timings, not a capacity guarantee",
     "pricing_iv_batch": "500 deterministic Black-76 price/IV round trips: 181.795 ms",
-    "r1": {"one_surface_slice_ms": 133.932, "one_q_refresh_ms": 245.190, "one_p_refresh_ms": 44.717},
-    "r2": {"one_surface_slice_ms": 108.984, "one_q_refresh_ms": 162.939, "one_p_refresh_ms": 34.002},
+    "r1": {
+      "one_surface_slice_ms": 133.932,
+      "one_q_refresh_ms": 245.19,
+      "one_p_refresh_ms": 44.717
+    },
+    "r2": {
+      "one_surface_slice_ms": 108.984,
+      "one_q_refresh_ms": 162.939,
+      "one_p_refresh_ms": 34.002
+    },
     "p_refresh_outcome": "typed insufficiency at 3600-second horizon; no training or optimization job launched",
     "heavy_concurrency": 1
   },
   "verification": {
-    "pytest": {"result": "PASS", "passed": 225},
-    "unittest_discover": {"result": "PASS", "tests": 167},
+    "pytest": {
+      "result": "PASS",
+      "passed": 229
+    },
+    "unittest_discover": {
+      "result": "PASS",
+      "tests": 171
+    },
     "ruff_check": "PASS",
     "ruff_format_check": "PASS; 159 files already formatted",
-    "mypy": "PASS; no issues found in 78 source/test files",
+    "mypy": "PASS; no issues found in 78 source/test files, including the sealed replay type gate and regressions",
     "pip_check": "PASS; no broken requirements found",
     "preflight": "PASS; live remains blocked, canonical context present, starter secrets blank",
-    "draft_2020_12_schemas": {"result": "PASS", "tracked_schema_documents": 9, "generated_market_schemas_checked": 3},
-    "deterministic_yaml": {"result": "PASS", "files_loaded_twice": 13},
-    "deribit_truth_pack": {"result": "PASS", "truth_pack_version": "OV1-DERIBIT-2026-09-26.3", "source_count": 41, "facts": 88, "observations": 8, "unresolved_items": 3},
-    "manifest": {"result": "PASS", "entries": 267, "sha256_before_receipt": "22be0ac08449b199f0e9a8e16ba47317bb34d3ec89cdd84a4b04c5e0c76cc8f7", "receipt_json_excluded_by_repository_policy": true},
+    "draft_2020_12_schemas": {
+      "result": "PASS",
+      "tracked_schema_documents": 9,
+      "generated_market_schemas_checked": 3
+    },
+    "deterministic_yaml": {
+      "result": "PASS",
+      "files_loaded_twice": 13
+    },
+    "deribit_truth_pack": {
+      "result": "PASS",
+      "truth_pack_version": "OV1-DERIBIT-2026-09-26.3",
+      "source_count": 41,
+      "facts": 88,
+      "observations": 8,
+      "unresolved_items": 3
+    },
+    "manifest": {
+      "result": "PASS",
+      "entries": 267,
+      "sha256_before_receipt": "22be0ac08449b199f0e9a8e16ba47317bb34d3ec89cdd84a4b04c5e0c76cc8f7",
+      "receipt_json_excluded_by_repository_policy": true
+    },
     "git_diff_check": "PASS",
-    "dataset_identity_and_000d_replay_regressions": "PASS in full pytest suite and direct R1/R2 bridge replay"
+    "dataset_identity_and_000d_replay_regressions": "PASS in full pytest suite and direct R1/R2 bridge replay",
+    "focused_quant_causal_boundary": {
+      "result": "PASS",
+      "tests": 33,
+      "includes": [
+        "low-vega failure classification",
+        "dimensionless vertical-spread slope tolerance",
+        "invalid P identity type classification",
+        "P-to-Q type rejection",
+        "fake replay-shim rejection",
+        "prefix/issuer/cutoff attacks"
+      ]
+    },
+    "pilot_R1_validation": {
+      "result": "PASS",
+      "raw_records": 386,
+      "normalized_records": 384
+    },
+    "pilot_R2_validation": {
+      "result": "PASS",
+      "raw_records": 314,
+      "normalized_records": 312
+    },
+    "quant_causal_shim_attack": {
+      "before_repair": "ACCEPTED; fake replay shim returned the supplied R2 full-prefix view and quote cleaning produced 2 quotes",
+      "after_repair": "REJECTED_AS_REPLAY_CURSOR_VALIDATION_ERROR",
+      "repair_commit": "301afaee7f32f82dc259855208e79c81f6e1bf54"
+    },
+    "internal_pre_audit": {
+      "result": "PASS_AFTER_REPAIR",
+      "independent": false,
+      "receipt": "evidence/OV1-000E/OV1-000E_INTERNAL_PRE_AUDIT.json",
+      "p0_remaining": "NONE",
+      "p1_remaining": "NONE_KNOWN; independent audit pending"
+    }
   },
   "evidence_integrity_repair": {
     "reason": "Full pytest initially found 33 OV1-000B truth-pack setup errors: eight observation JSON worktree files had LF bytes while the recorded snapshot hashes resolve exactly to CRLF bytes.",
@@ -223,7 +373,9 @@
   },
   "changed_files": [
     ".gitattributes",
+    "HANDOFF.md",
     "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
     "evidence/OV1-000B/public_observations/prod_btc_usdc_futures_discovery.json",
     "evidence/OV1-000B/public_observations/prod_btc_usdc_index.json",
     "evidence/OV1-000B/public_observations/prod_btc_usdc_options_discovery.json",
@@ -232,6 +384,8 @@
     "evidence/OV1-000B/public_observations/prod_primary_option_metadata.json",
     "evidence/OV1-000B/public_observations/prod_primary_option_order_book.json",
     "evidence/OV1-000B/public_observations/prod_status.json",
+    "evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-000E/OV1-000E_INTERNAL_PRE_AUDIT.json",
     "src/ov1/cli.py",
     "src/ov1/quant/contracts.py",
     "src/ov1/quant/forecasting/physical.py",
@@ -245,13 +399,10 @@
     "tests/test_option_quote_cleaning.py",
     "tests/test_payoff.py",
     "tests/test_quant_causal_bridge.py",
-    "tests/test_quant_distributions.py",
-    "PROJECT_STATUS.md",
-    "HANDOFF.md",
-    "evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json"
+    "tests/test_quant_distributions.py"
   ],
   "p0": "NONE",
-  "p1": "NONE KNOWN AFTER IMPLEMENTATION VERIFICATION; independent audit pending",
+  "p1": "ONE P1 FOUND AND FIXED during internal adversarial review: a replay-shaped shim bypassed issuer validation. No P0/P1 is known after repair; independent OV1-000E audit remains pending.",
   "nonblocking_p2": [
     "Both tracked pilots have only one same-expiry strike, so no real-data Q distribution is supported.",
     "Both pilot index samples are under 27 seconds; no one-hour aligned sample supports P*.",
@@ -294,11 +445,48 @@
     "tests/test_quant_causal_bridge.py"
   ],
   "claims": [
-    {"claim": "OV1-000D closure is recorded with owner-supplied independent-audit provenance.", "evidence": "evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json; closure commit 00aebbd8798715ceb1270ad3ece8d92f28a101a1"},
-    {"claim": "The minimum Q/P implementation passes full repository verification but still awaits an independent 000E audit.", "evidence": "225 pytest, 167 unittest, Ruff, mypy, pip, preflight, schema/YAML, truth-pack, manifest, and runtime checks recorded in this receipt"},
-    {"claim": "Tracked pilots do not support a real Q cross-section or configured one-hour P* estimate; outputs fail closed with typed insufficiency codes.", "evidence": "tests/test_quant_causal_bridge.py; R1/R2 replay results in tracked_real_data_demonstration"},
-    {"claim": "Q and P* remain semantically separate, and terminal payoff values are theoretical and non-executable.", "evidence": "tests/test_quant_distributions.py; tests/test_payoff.py; q_p_semantic_separation"},
-    {"claim": "Live/private execution remains blocked and no execution capability was added.", "evidence": "tools/ai_harness/preflight.py PASS; ov1 status output; security_and_live_state"},
-    {"claim": "The source snapshot byte repair changed only line endings and restored every recorded SHA-256.", "evidence": "eight OV1-000B observation files listed in evidence_integrity_repair; truth-pack report PASS; full pytest 225 passed"}
-  ]
+    {
+      "claim": "OV1-000D closure is recorded with owner-supplied independent-audit provenance.",
+      "evidence": "evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json; closure commit 00aebbd8798715ceb1270ad3ece8d92f28a101a1"
+    },
+    {
+      "claim": "The minimum Q/P implementation passes full repository verification but still awaits an independent 000E audit.",
+      "evidence": "225 pytest, 167 unittest, Ruff, mypy, pip, preflight, schema/YAML, truth-pack, manifest, and runtime checks recorded in this receipt"
+    },
+    {
+      "claim": "Tracked pilots do not support a real Q cross-section or configured one-hour P* estimate; outputs fail closed with typed insufficiency codes.",
+      "evidence": "tests/test_quant_causal_bridge.py; R1/R2 replay results in tracked_real_data_demonstration"
+    },
+    {
+      "claim": "Q and P* remain semantically separate, and terminal payoff values are theoretical and non-executable.",
+      "evidence": "tests/test_quant_distributions.py; tests/test_payoff.py; q_p_semantic_separation"
+    },
+    {
+      "claim": "Live/private execution remains blocked and no execution capability was added.",
+      "evidence": "tools/ai_harness/preflight.py PASS; ov1 status output; security_and_live_state"
+    },
+    {
+      "claim": "The source snapshot byte repair changed only line endings and restored every recorded SHA-256.",
+      "evidence": "eight OV1-000B observation files listed in evidence_integrity_repair; truth-pack report PASS; full pytest 225 passed"
+    }
+  ],
+  "verification_addendum": {
+    "commands_run_after_repair": [
+      "& .\\.venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+      "& .\\.venv\\Scripts\\python.exe -m pytest",
+      "& .\\.venv\\Scripts\\python.exe -m unittest discover",
+      "& .\\.venv\\Scripts\\ruff.exe check .",
+      "& .\\.venv\\Scripts\\ruff.exe format --check .",
+      "& .\\.venv\\Scripts\\python.exe -m mypy src tests",
+      "& .\\.venv\\Scripts\\python.exe -m pip check",
+      "Draft202012Validator.check_schema over all 9 schemas/*.json",
+      "& .\\.venv\\Scripts\\python.exe tools\\market_truth\\deribit_truth_report.py",
+      "& .\\.venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot\\20260927T131138Z-6e55c7eafa",
+      "& .\\.venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+      "& .\\.venv\\Scripts\\python.exe -m ov1.cli status",
+      "& .\\.venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+      "git diff --cached --check"
+    ],
+    "owner_machine_processes": "No repository test/type/lint process remained after completion."
+  }
 }

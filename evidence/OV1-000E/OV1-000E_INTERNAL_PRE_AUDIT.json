@@ -1,0 +1,79 @@
+{
+  "task_id": "OV1-000E_INTERNAL_PRE_AUDIT",
+  "mode": "NARROW_INTERNAL_ADVERSARIAL_REVIEW",
+  "independent": false,
+  "audited_head": "301afaee7f32f82dc259855208e79c81f6e1bf54",
+  "status": "PASS_AFTER_P1_REPAIR; INDEPENDENT_AUDIT_001_STILL_PENDING",
+  "scope": [
+    "causal replay authority from OV1-000D into Q/P",
+    "Q/P type separation and labels",
+    "call-slice static arbitrage and tolerances",
+    "bounded IV numerical failures",
+    "P training cutoff and data identity",
+    "typed Q/P insufficiency",
+    "theoretical payoff versus executable economics"
+  ],
+  "findings": [
+    {
+      "id": "INTERNAL-P1-001",
+      "severity": "P1",
+      "state": "FIXED_AND_REGRESSION_TESTED",
+      "reproduction_before_repair": "A replay-shaped shim implementing require_authoritative_view(candidate) -> candidate passed a real R2 minted prefix into clean_option_quotes and returned two accepted quotes.",
+      "root_cause": "require_causal_view trusted the replay Protocol method without requiring the exact sealed VerifiedReplaySession runtime type.",
+      "repair": "require_causal_view now checks type(replay) is VerifiedReplaySession before validating a view; all production Q/P entry points share this guard.",
+      "regression": "tests/test_quant_causal_bridge.py rejects a replay shim. Post-repair direct reproduction raises ReplayCursorValidationError before quote processing.",
+      "commit": "301afaee7f32f82dc259855208e79c81f6e1bf54"
+    }
+  ],
+  "attack_results": {
+    "fake_replay_shim": "REJECTED_AFTER_REPAIR",
+    "wrong_replay_issuer": "REJECTED",
+    "inspection_only_view": "REJECTED",
+    "detached_normalized_rows": "REJECTED",
+    "future_rows_outside_replay_prefix": "EXCLUDED",
+    "surface_quote_after_cutoff": "EXCLUDED_BY_MINTED_PREFIX",
+    "physical_training_cutoff_after_prefix": "REJECTED_AS_TRAINING_CUTOFF_VIOLATION",
+    "wrong_capture_forward_discount_state": "REJECTED_AS_FORWARD_DISCOUNT_IDENTITY_MISMATCH",
+    "external_forward_after_cutoff": "REJECTED",
+    "Q_as_physical_payoff_input": "REJECTED_BY_EXACT_TYPE_CHECK",
+    "P_as_Q_forward_discount_input": "REJECTED_AS_INVALID_FORWARD_DISCOUNT_PROVENANCE",
+    "vertical_spread_lower_bound": "CHECKED_WITH_DIMENSIONLESS_SLOPE_TOLERANCE",
+    "call_monotonicity_and_convexity": "ARBITRAGE_VIOLATIONS_REJECTED",
+    "invalid_Q_support_and_normalization": "REJECTED",
+    "real_R1_R2_Q": "INSUFFICIENT_Q_CROSS_SECTION",
+    "real_R1_R2_one_hour_P": "INSUFFICIENT_P_HISTORY"
+  },
+  "verification": {
+    "focused_quant_causal_and_boundary_tests": "33 PASSED",
+    "pytest": "229 PASSED",
+    "unittest_discover": "171 PASSED",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS; 159 files",
+    "mypy": "PASS; 78 source/test files",
+    "pip_check": "PASS",
+    "preflight": "PASS; live blocked and starter secrets blank",
+    "draft_2020_12_schemas": "PASS; 9 tracked schemas",
+    "deterministic_yaml": "PASS; 13 files",
+    "pilot_R1": "PASS; 386 raw and 384 normalized records",
+    "pilot_R2": "PASS; 314 raw and 312 normalized records",
+    "deribit_truth_pack": "PASS; OV1-DERIBIT-2026-09-26.3",
+    "manifest": "PASS; 267 entries",
+    "git_diff_check": "PASS"
+  },
+  "p0_remaining": "NONE",
+  "p1_remaining": "NONE_KNOWN_AFTER_REPAIR; OWNER-SUPPLIED INDEPENDENT AUDIT STILL REQUIRED",
+  "nonblocking_p2": [
+    "The tracked pilot samples remain insufficient for real Q cross-section or one-hour P*.",
+    "Discrete Q uses explicit finite upper support and documents tail truncation.",
+    "Bid/ask uncertainty is retained but not propagated into Q.",
+    "Advanced surfaces, physical models, and executable cost/fill/hedge models remain out of scope."
+  ],
+  "live_state": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "orders_or_private_API_calls": false
+  },
+  "next_task": "OV1-RUNTIME-VERTICAL-SLICE-001 under the owner-directed no-order carve-out; OV1-000E-INDEPENDENT-AUDIT-001 remains pending before OV1-000F."
+}

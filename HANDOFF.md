@@ -2,9 +2,9 @@
 
 ## Task / verdict
 
-Task `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK` implementation verification: **PASS**. Exact status: `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. This is not independent gate closure. The next bounded task is `OV1-000E-INDEPENDENT-AUDIT-001`.
+Task `OV1-000E_MINIMUM_VIABLE_EXECUTABLE_QP_STACK` implementation verification and narrow internal pre-audit: **PASS AFTER REPAIR**. Exact 000E status remains `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`; no independent 000E closure is claimed. Under the owner-directed overnight queue, the next task is `OV1-RUNTIME-VERTICAL-SLICE-001`, limited to local no-order operation while 000E outputs remain research-only. `OV1-000E-INDEPENDENT-AUDIT-001` remains required before OV1-000F.
 
-Implementation commit: `33a4342abb549d3c81742764f4345e4ed86845b6` (`feat(quant): implement minimum viable QP stack`). Evidence/status commit will carry `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` and this handoff. `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`; the implementation branch is `task/ov1-000e-minimum-viable-qp`.
+Implementation commit: `33a4342abb549d3c81742764f4345e4ed86845b6` (`feat(quant): implement minimum viable QP stack`). Internal hardening commit: `301afaee7f32f82dc259855208e79c81f6e1bf54` (`fix(quant): require exact verified replay issuer`). Current code head is `301afaee7f32f82dc259855208e79c81f6e1bf54` on `task/ov1-000e-minimum-viable-qp`; `main` remains at the 000D closure commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`.
 
 OV1-000D remains `OV1-000D_VERIFIED_CLOSED` by the owner-supplied final read-only R6 audit: PASS, zero P0/P1, and no required repairs at audited HEAD `2ea81649150fabb284a9744b912ca800caa9ff31`. Its provenance is recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json`; this repository did not perform or generate that audit. OV1-000C remains closed by the owner-supplied repeat Independent Audit 003, recorded at `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`.
 
@@ -12,7 +12,8 @@ OV1-000D remains `OV1-000D_VERIFIED_CLOSED` by the owner-supplied final read-onl
 
 - Added typed Black-76, bounded implied-volatility inversion, explicit forward/discount provenance, replay-gated option quote cleaning, a minimum arbitrage-checked call slice, bounded discrete Q, causal empirical P*, and terminal payoff valuation under P*.
 - Added deterministic mathematical, quote-classification, causal-prefix, Q/P separation, and payoff tests. Repaired the exact CRLF bytes of eight existing 000B observation snapshots so their stored source hashes verify on this checkout; `.gitattributes` preserves evidence bytes across checkouts and recognizes CRLF in whitespace checks.
-- Full verification passed: 225 pytest, 167 unittest, Ruff check/format, mypy (78 source/test files), pip check, preflight, 9 Draft 2020-12 schemas, 13 deterministic YAML files, Deribit truth validation, and manifest verification (267 entries). Live remains blocked and private execution is not implemented.
+- Internal pre-audit reproduced a P1: a replay-shaped shim could accept another replay's minted view. The shared Q/P causal gate now requires the exact sealed `VerifiedReplaySession`; a regression rejects the shim before data processing. Additional tests cover low vega, dimensionless vertical-spread tolerance, invalid P identity type, and P-to-Q type rejection.
+- Full verification passed after repair: 229 pytest, 171 unittest, Ruff check/format, mypy (78 source/test files), pip check, preflight, 9 Draft 2020-12 schemas, 13 deterministic YAML files, Deribit truth validation, both preserved pilot validations, and manifest verification (267 entries). Live remains blocked and private execution is not implemented.
 
 ## What did not change
 
@@ -20,7 +21,7 @@ No cost/fill/slippage model, hedge or portfolio optimizer, execution, bankroll s
 
 ## Exact next bounded task
 
-`OV1-000E-INDEPENDENT-AUDIT-001` — perform the narrow read-only independent gate review against the implementation commit and receipt. Do not begin OV1-000F before that audit closes OV1-000E. Do not enable live trading, use private endpoints, or place orders.
+`OV1-RUNTIME-VERTICAL-SLICE-001` — inspect and build the smallest local no-order owner runtime as directed by the overnight task. Keep all 000E outputs research-only. The 000E independent audit remains pending and is required before OV1-000F. Do not enable live trading, use private endpoints, or place orders.
 
 ## OV1-000D R6 verified closure handoff (historical)
 

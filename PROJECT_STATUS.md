@@ -19,7 +19,7 @@
 | Versioned Deribit truth pack | **OV1-000B_VERIFIED_CLOSED** | Owner-supplied Audit 003 result: `evidence/OV1-000B/OV1-000B-AUDIT-003_CLOSURE_RECEIPT.json`; three external unknowns remain explicitly blocked |
 | Research governance and trial ledger | **OV1-000C_VERIFIED_CLOSED** | `evidence/OV1-000C/OV1-000C-AUDIT-003-REPEAT_CLOSURE_RECEIPT.json`; owner-supplied independent audit result |
 | Causal historical data pipeline | **OV1-000D_VERIFIED_CLOSED** | Owner-supplied independent R6 audit PASS at `2ea81649150fabb284a9744b912ca800caa9ff31`; recorded in `evidence/OV1-000D/OV1-000D-R6_CLOSURE_RECEIPT.json` |
-| Minimum surface/Q research stack | IMPLEMENTED; AWAITING INDEPENDENT AUDIT 001; tracked pilots are insufficient | `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` |
+| Minimum surface/Q research stack | IMPLEMENTED; AWAITING INDEPENDENT AUDIT 001; one internal-pre-audit P1 was fixed; tracked pilots remain insufficient | `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json`; `evidence/OV1-000E/OV1-000E_INTERNAL_PRE_AUDIT.json` |
 | Physical P* empirical baseline | IMPLEMENTED; AWAITING INDEPENDENT AUDIT 001; tracked pilots are insufficient at the configured one-hour horizon | `evidence/OV1-000E/OV1-000E_IMPLEMENTATION_EVIDENCE_RECEIPT.json` |
 | Cost/fill model | NOT IMPLEMENTED | Fill provenance contract only; no simulator |
 | Strategy tournament | NOT STARTED | — |
@@ -33,17 +33,18 @@
 
 ## Current critical path
 
-1. `OV1-000E-INDEPENDENT-AUDIT-001` — read-only verification of the implemented minimum Q/P stack.
-2. `OV1-000F` cost/fill/hedge simulation, only after 000E closes.
-3. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
+1. `OV1-RUNTIME-VERTICAL-SLICE-001` — owner-directed, local-only, no-order runtime work; 000E outputs remain research-only.
+2. `OV1-000E-INDEPENDENT-AUDIT-001` — still required to close the minimum Q/P stack.
+3. `OV1-000F` cost/fill/hedge simulation, only after 000E closes.
+4. `OV1-000G` bankroll/treasury/risk-of-ruin calibration, only after its prerequisites are closed.
 
 ## OV1-000E minimum viable Q/P implementation
 
-- Exact implementation status: `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Implementation commit `33a4342abb549d3c81742764f4345e4ed86845b6` is based on closed `main` commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`. The required next task is `OV1-000E-INDEPENDENT-AUDIT-001`; no independent 000E audit is claimed here.
+- Exact implementation status: `OV1-000E_MINIMUM_VIABLE_QP_STACK_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Initial implementation commit `33a4342abb549d3c81742764f4345e4ed86845b6` is based on closed `main` commit `00aebbd8798715ceb1270ad3ece8d92f28a101a1`; internal hardening commit `301afaee7f32f82dc259855208e79c81f6e1bf54` seals the Q/P causal bridge to the exact verified replay type. The independent 000E audit remains pending and is not claimed here.
 - The implementation adds typed Black-76 inputs/results, bounded bisection IV, explicit forward/discount provenance, replay-gated quote cleaning, a minimum call-price slice with static arbitrage checks, a bounded discrete Q projection, causal empirical P*, and theoretical terminal payoff summaries. Q remains labeled `RISK_NEUTRAL_MARKET_PRICING_DISTRIBUTION`; P* remains a separate empirical physical forecast. Outputs do not validate execution.
-- Synthetic vectors cover pricing/parity/IV, clean and rejected quote classes, convex and arbitrage-invalid call slices, Q normalization/forward mean, empirical P* repeatability/cutoff, and call/put/multi-leg terminal payoffs. Replay attacks reject wrong issuers, inspection data, cross-session forward state, and inputs outside the issued prefix.
+- Synthetic vectors cover pricing/parity/IV including low-vega failure, clean and rejected quote classes, convex and arbitrage-invalid call slices, dimensionless slope tolerance, Q normalization/forward mean, empirical P* identity/cutoff, and call/put/multi-leg terminal payoffs. An adversarial replay-shaped shim that previously bypassed issuer checking is now rejected centrally before Q/P processing. Other replay attacks reject wrong issuers, inspection data, cross-session forward state, and inputs outside the issued prefix.
 - The tracked 000D pilots each expose one expiry and one strike (84,500), with one accepted call and one accepted put quote. Both therefore return `INSUFFICIENT_Q_CROSS_SECTION`. Their 26 and 19 index observations span 26.961 and 17.011 seconds; the configured one-hour P* horizon has no aligned return, so both return `INSUFFICIENT_P_HISTORY`.
-- Verification passed: 225 pytest tests, 167 unittest tests, Ruff check/format, mypy (78 source/test files), pip check, preflight, all 9 tracked Draft 2020-12 schemas, 13 deterministic YAML files, truth-pack validation, the 267-entry manifest, causal pilot replay checks, and live/private-state checks. Exact commands, benchmarks, limitations, and changed files are in the implementation receipt.
+- Latest verification passed: 229 pytest tests, 171 unittest tests, Ruff check/format, mypy (78 source/test files), pip check, preflight, all 9 tracked Draft 2020-12 schemas, 13 deterministic YAML files, truth-pack validation, the 267-entry manifest, both preserved pilot validations, causal replay checks, and live/private-state checks. The internal pre-audit found and fixed one P1; no P0/P1 is known after repair. The independent audit remains pending. Exact commands and limitations are in the implementation receipt and `evidence/OV1-000E/OV1-000E_INTERNAL_PRE_AUDIT.json`.
 - No costs, fills, slippage, hedging, execution, bankroll sizing, strategy tournament, paper, shadow, or live authority were added. Live remains blocked; private execution remains unimplemented; validated profitable strategy remains none.
 
 ## OV1-000D verified closure (historical)
