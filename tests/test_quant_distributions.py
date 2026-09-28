@@ -3,15 +3,14 @@ from __future__ import annotations
 import math
 import unittest
 from datetime import UTC, datetime, timedelta
-from typing import cast
 
-from ov1.quant.contracts import CausalDataIdentity
 from ov1.quant.forecasting.physical import (
-    PhysicalFailureCode,
-    PhysicalProjectionError,
-    _nonoverlapping_horizon_returns,
-    _physical_distribution_from_returns,
+    PhysicalDistribution,
+    PhysicalReturnStatistics,
+    _nonoverlapping_horizon_pairs,
     _PricePoint,
+    _summarize_physical_returns,
+    require_authoritative_physical_distribution,
 )
 from ov1.quant.surface import (
     CallPriceNode,
@@ -146,66 +145,117 @@ class QuantDistributionTests(unittest.TestCase):
         start = datetime(2026, 1, 1, tzinfo=UTC)
         prices = (100.0, 110.0, 100.0, 120.0, 100.0)
         points = tuple(
-            _PricePoint(start + timedelta(seconds=60 * index), price, str(index))
+            _PricePoint(
+                capture_session_id="synthetic-session",
+                continuity_id="continuity-001",
+                connection_id="connection-001",
+                raw_record_sequence=10 + index,
+                available_utc=start + timedelta(seconds=60 * index),
+                price=price,
+                record_id=str(index),
+            )
             for index, price in enumerate(prices)
         )
-        returns = _nonoverlapping_horizon_returns(
+        pairs = _nonoverlapping_horizon_pairs(
             points, horizon_seconds=60, alignment_tolerance_seconds=0.0
         )
-        self.assertEqual(len(returns), 4)
+        returns = tuple(pair.log_return for pair in pairs)
+        self.assertEqual(len(pairs), 4)
         self.assertAlmostEqual(returns[0], math.log(1.1))
         self.assertAlmostEqual(returns[1], math.log(100.0 / 110.0))
-
-        training_cutoff = start + timedelta(minutes=4)
-        identity = CausalDataIdentity(
-            "synthetic", "a" * 64, "b" * 64, 5, training_cutoff, "SYNTHETIC_FIXTURE"
+        self.assertTrue(
+            all(pair.end_raw_record_sequence > pair.start_raw_record_sequence for pair in pairs)
         )
-        p_distribution = _physical_distribution_from_returns(
+        statistics = _summarize_physical_returns(
             returns,
             starting_reference_price=100.0,
             horizon_seconds=60,
-            training_cutoff_utc=training_cutoff,
-            data_identity=identity,
         )
-        self.assertEqual(p_distribution.probabilities, (0.25, 0.25, 0.25, 0.25))
-        self.assertEqual(p_distribution.data_identity, identity)
+        self.assertIs(type(statistics), PhysicalReturnStatistics)
+        self.assertEqual(statistics.result_scope, "NON_AUTHORITATIVE_RETURN_STATISTICS")
+        self.assertEqual(statistics.probabilities, (0.25, 0.25, 0.25, 0.25))
         self.assertEqual(
-            p_distribution.standard_error_mean_log_return,
-            p_distribution.sample_std_log_return / math.sqrt(4),
+            statistics.standard_error_mean_log_return,
+            statistics.sample_std_log_return / math.sqrt(4),
         )
-        self.assertTrue(math.isfinite(p_distribution.sample_skewness_log_return))
-        self.assertIsNotNone(p_distribution.sample_excess_kurtosis_log_return)
-        self.assertEqual(
-            p_distribution.dataset_identity,
-            f"{identity.capture_session_id}:{identity.verified_source_identity}:{identity.prefix_sha256}",
-        )
+        self.assertTrue(math.isfinite(statistics.sample_skewness_log_return))
+        self.assertIsNotNone(statistics.sample_excess_kurtosis_log_return)
+        self.assertFalse(hasattr(statistics, "data_identity"))
 
-    def test_physical_training_cutoff_cannot_exceed_bound_prefix(self) -> None:
+    def test_physical_pairing_fails_closed_on_nonforward_sequence_or_unknown_continuity(
+        self,
+    ) -> None:
         start = datetime(2026, 1, 1, tzinfo=UTC)
-        identity = CausalDataIdentity(
-            "synthetic", "a" * 64, "b" * 64, 5, start, "SYNTHETIC_FIXTURE"
+        points = (
+            _PricePoint("session", "continuity", "connection", 11, start, 100.0, "start"),
+            _PricePoint(
+                "session",
+                "continuity",
+                "connection",
+                10,
+                start + timedelta(seconds=60),
+                101.0,
+                "end",
+            ),
         )
-        with self.assertRaises(PhysicalProjectionError) as raised:
-            _physical_distribution_from_returns(
-                (0.01, -0.02, 0.03),
-                starting_reference_price=100.0,
-                horizon_seconds=60,
-                training_cutoff_utc=start + timedelta(seconds=1),
-                data_identity=identity,
+        with self.assertRaisesRegex(ValueError, "strictly increasing raw sequence"):
+            _nonoverlapping_horizon_pairs(
+                points, horizon_seconds=60, alignment_tolerance_seconds=0.0
             )
-        self.assertEqual(raised.exception.code, PhysicalFailureCode.TRAINING_CUTOFF_VIOLATION)
+        unsupported = (_PricePoint("session", "continuity", "", 1, start, 100.0, "unknown"),)
+        with self.assertRaisesRegex(ValueError, "verified identity"):
+            _nonoverlapping_horizon_pairs(
+                unsupported, horizon_seconds=60, alignment_tolerance_seconds=0.0
+            )
 
-    def test_physical_projection_classifies_invalid_dataset_identity_type(self) -> None:
-        cutoff = datetime(2026, 1, 1, tzinfo=UTC)
-        with self.assertRaises(PhysicalProjectionError) as raised:
-            _physical_distribution_from_returns(
-                (0.01, -0.02, 0.03),
-                starting_reference_price=100.0,
-                horizon_seconds=60,
-                training_cutoff_utc=cutoff,
-                data_identity=cast(CausalDataIdentity, object()),
+    def test_physical_pairing_does_not_cross_unknown_gap_within_continuity(self) -> None:
+        start = datetime(2026, 1, 1, tzinfo=UTC)
+        points = tuple(
+            _PricePoint(
+                "session",
+                "continuity",
+                "connection",
+                sequence,
+                start + timedelta(seconds=60 * index),
+                100.0 + index,
+                str(index),
             )
-        self.assertEqual(raised.exception.code, PhysicalFailureCode.DATASET_IDENTITY_MISMATCH)
+            for index, sequence in enumerate((10, 12, 13))
+        )
+        pairs = _nonoverlapping_horizon_pairs(
+            points,
+            horizon_seconds=60,
+            alignment_tolerance_seconds=0.0,
+            unknown_gap_sequences=(11,),
+        )
+        self.assertEqual(len(pairs), 1)
+        self.assertEqual(
+            (pairs[0].start_raw_record_sequence, pairs[0].end_raw_record_sequence), (12, 13)
+        )
+
+    def test_synthetic_physical_statistics_cannot_mint_or_satisfy_production_pstar(self) -> None:
+        statistics = _summarize_physical_returns(
+            (0.01, -0.02, 0.03), starting_reference_price=100.0, horizon_seconds=60
+        )
+        with self.assertRaises(TypeError):
+            PhysicalDistribution()
+        with self.assertRaises(TypeError):
+            require_authoritative_physical_distribution(statistics)  # type: ignore[arg-type]
+
+        forged = object.__new__(PhysicalDistribution)
+        with self.assertRaises(TypeError):
+            require_authoritative_physical_distribution(forged)
+        expiry = datetime(2026, 1, 1, 1, tzinfo=UTC)
+        portfolio = TerminalPortfolio(
+            legs=(OptionLeg("call", 100.0, 1, 1.0, expiry),),
+            expiry_utc=expiry,
+            terminal_cash_adjustment_usdc=0.0,
+        )
+        with self.assertRaises(TypeError):
+            summarize_terminal_payoff_under_physical(
+                portfolio,
+                statistics,  # type: ignore[arg-type]
+            )
 
     def test_q_distribution_cannot_enter_physical_payoff_summary(self) -> None:
         support = (0.0, 50.0, 90.0, 110.0, 150.0, 200.0)

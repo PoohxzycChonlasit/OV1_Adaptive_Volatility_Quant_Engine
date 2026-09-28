@@ -3,9 +3,11 @@ from __future__ import annotations
 import unittest
 from datetime import UTC, datetime, timedelta
 from math import exp
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from ov1.quant.contracts import CausalDataIdentity
-from ov1.quant.forecasting.physical import _physical_distribution_from_returns
+from ov1.quant.contracts import causal_identity
+from ov1.quant.forecasting.physical import estimate_physical_distribution
 from ov1.quant.valuation.payoff import (
     OptionLeg,
     TerminalPortfolio,
@@ -15,6 +17,7 @@ from ov1.quant.valuation.payoff import (
     summarize_terminal_payoff_under_physical,
     terminal_payoff,
 )
+from tests.quant_fixtures import verified_index_replay
 
 
 class PayoffTests(unittest.TestCase):
@@ -40,18 +43,23 @@ class PayoffTests(unittest.TestCase):
         self.assertAlmostEqual(terminal_payoff(portfolio, 120), 7.0)
 
     def test_p_physical_payoff_summary_is_theoretical_and_typed(self) -> None:
-        cutoff = datetime(2026, 1, 1, tzinfo=UTC)
+        start = datetime(2026, 9, 27, 13, 0, tzinfo=UTC)
+        observations = (
+            (start, 100.0, "continuity-001", "ws-payoff"),
+            (start + timedelta(hours=1), 100.0 * exp(-0.1), "continuity-001", "ws-payoff"),
+            (start + timedelta(hours=2), 100.0 * exp(-0.1), "continuity-001", "ws-payoff"),
+            (start + timedelta(hours=3), 100.0, "continuity-001", "ws-payoff"),
+        )
+        with TemporaryDirectory(prefix="ov1-payoff-pstar-") as temporary:
+            replay, view = verified_index_replay(
+                Path(temporary), "fixture-payoff-pstar", observations
+            )
+            p_result = estimate_physical_distribution(replay, view, horizon_seconds=3600)
+        self.assertIsNotNone(p_result.distribution)
+        assert p_result.distribution is not None
+        p_distribution = p_result.distribution
+        cutoff = causal_identity(view).observed_cutoff_utc
         expiry = cutoff + timedelta(hours=1)
-        identity = CausalDataIdentity(
-            "synthetic", "a" * 64, "b" * 64, 10, cutoff, "SYNTHETIC_FIXTURE"
-        )
-        p_distribution = _physical_distribution_from_returns(
-            (-0.1, 0.0, 0.1),
-            starting_reference_price=100.0,
-            horizon_seconds=3600,
-            training_cutoff_utc=cutoff,
-            data_identity=identity,
-        )
         portfolio = TerminalPortfolio(
             legs=(OptionLeg("call", 100, 1, 1.0, expiry),),
             expiry_utc=expiry,
@@ -61,7 +69,7 @@ class PayoffTests(unittest.TestCase):
         self.assertAlmostEqual(summary.expected_terminal_payoff_usdc, 100 * (exp(0.1) - 1) / 3)
         self.assertFalse(summary.execution_validated)
         self.assertEqual(summary.result_label, "THEORETICAL_TERMINAL_PAYOFF")
-        self.assertEqual(summary.data_identity, identity)
+        self.assertEqual(summary.data_identity, p_distribution.data_identity)
         with self.assertRaises(ValueError):
             summarize_terminal_payoff_under_physical(
                 TerminalPortfolio(

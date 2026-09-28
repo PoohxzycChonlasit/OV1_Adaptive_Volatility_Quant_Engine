@@ -9,7 +9,10 @@ from math import isfinite, sqrt
 from typing import Literal
 
 from ov1.quant.contracts import QUANT_TOLERANCES, CausalDataIdentity
-from ov1.quant.forecasting.physical import PhysicalDistribution
+from ov1.quant.forecasting.physical import (
+    PhysicalDistribution,
+    require_authoritative_physical_distribution,
+)
 
 OptionType = Literal["call", "put"]
 PAYOFF_MODEL_ID: Literal["ov1.payoff.terminal_options.v1"] = "ov1.payoff.terminal_options.v1"
@@ -138,6 +141,7 @@ def summarize_terminal_payoff_under_physical(
 ) -> PhysicalPayoffSummary:
     if type(distribution) is not PhysicalDistribution:
         raise TypeError("payoff summaries require a PhysicalDistribution P* object")
+    require_authoritative_physical_distribution(distribution)
     expected_expiry = distribution.training_cutoff_utc + timedelta(
         seconds=distribution.horizon_seconds
     )

@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from bisect import bisect_right
+from collections.abc import Callable
+from dataclasses import dataclass, fields, is_dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
 from math import ceil, exp, isfinite, log, sqrt
-from typing import Literal
+from threading import RLock
+from typing import Literal, Protocol
+from weakref import WeakKeyDictionary
 
-from ov1.market.data import NormalizedIndexPrice
+from ov1.market.data import NormalizedCaptureEvent, NormalizedIndexPrice
 from ov1.market.normalize import AuthoritativeCausalView, _VerifiedReplaySessionAPI
 from ov1.quant.contracts import (
     QUANT_TOLERANCES,
@@ -40,6 +44,60 @@ class PhysicalProjectionError(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class PhysicalReturnPair:
+    """One non-overlapping return pair derived from a verified causal prefix."""
+
+    capture_session_id: str
+    continuity_id: str
+    connection_id: str
+    start_raw_record_sequence: int
+    end_raw_record_sequence: int
+    start_available_utc: datetime
+    end_available_utc: datetime
+    start_price: float
+    end_price: float
+    log_return: float
+
+
+@dataclass(frozen=True, slots=True)
+class PhysicalReturnStatistics:
+    """Pure return statistics with no causal identity or production authority."""
+
+    result_scope: Literal["NON_AUTHORITATIVE_RETURN_STATISTICS"] = (
+        "NON_AUTHORITATIVE_RETURN_STATISTICS"
+    )
+    horizon_seconds: int = 0
+    starting_reference_price: float = 0.0
+    sample_count: int = 0
+    log_returns: tuple[float, ...] = ()
+    terminal_prices: tuple[float, ...] = ()
+    probabilities: tuple[float, ...] = ()
+    mean_log_return: float = 0.0
+    variance_log_return: float = 0.0
+    sample_std_log_return: float = 0.0
+    standard_error_mean_log_return: float = 0.0
+    sample_skewness_log_return: float = 0.0
+    sample_excess_kurtosis_log_return: float | None = None
+    mean_terminal_price: float = 0.0
+    variance_terminal_price: float = 0.0
+    median_terminal_price: float = 0.0
+    expected_absolute_move: float = 0.0
+    probability_up: float = 0.0
+    probability_down: float = 0.0
+    q05_log_return: float = 0.0
+    q50_log_return: float = 0.0
+    q95_log_return: float = 0.0
+    q05_terminal_price: float = 0.0
+    q50_terminal_price: float = 0.0
+    q95_terminal_price: float = 0.0
+    expected_shortfall_05_log_return: float = 0.0
+    expected_shortfall_95_log_return: float = 0.0
+    expected_shortfall_05_terminal_price: float = 0.0
+    expected_shortfall_95_terminal_price: float = 0.0
+    uncertainty_method: str = "SAMPLE_STANDARD_ERROR_OF_MEAN_LOG_RETURN"
+
+
+@dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
 class PhysicalDistribution:
     estimator: Literal["empirical_nonoverlapping_horizon_log_returns"]
     model_id: Literal["ov1.physical.empirical_horizon_returns.v1"]
@@ -50,6 +108,7 @@ class PhysicalDistribution:
     horizon_seconds: int
     horizon_unit: Literal["SECONDS"]
     starting_reference_price: float
+    return_pairs: tuple[PhysicalReturnPair, ...]
     terminal_price_unit: Literal["USDC_PER_BTC"]
     sample_count: int
     log_returns: tuple[float, ...]
@@ -83,6 +142,9 @@ class PhysicalDistribution:
     )
     validity: Literal["VALID"] = "VALID"
 
+    def __init__(self, *_args: object, **_kwargs: object) -> None:
+        raise TypeError("production P* distributions are minted by verified replay estimation")
+
 
 @dataclass(frozen=True, slots=True)
 class PhysicalEstimationResult:
@@ -95,224 +157,51 @@ class PhysicalEstimationResult:
     horizon_seconds: int
     model_id: Literal["ov1.physical.empirical_horizon_returns.v1"] = PHYSICAL_MODEL_ID
     validity: Literal["VALID", "INSUFFICIENT", "INVALID"] = "INVALID"
+    return_pairs: tuple[PhysicalReturnPair, ...] = ()
+
+
+class _PhysicalEstimator(Protocol):
+    def __call__(
+        self,
+        replay: _VerifiedReplaySessionAPI,
+        view: AuthoritativeCausalView,
+        *,
+        horizon_seconds: int,
+        index_name: str = "btc_usdc",
+    ) -> PhysicalEstimationResult: ...
 
 
 @dataclass(frozen=True, slots=True)
 class _PricePoint:
+    capture_session_id: str
+    continuity_id: str
+    connection_id: str
+    raw_record_sequence: int
     available_utc: datetime
     price: float
     record_id: str
 
 
-def estimate_physical_distribution(
-    replay: _VerifiedReplaySessionAPI,
-    view: AuthoritativeCausalView,
-    *,
-    horizon_seconds: int,
-    index_name: str = "btc_usdc",
-) -> PhysicalEstimationResult:
-    """Build empirical P* only from index observations inside a verified causal prefix."""
+def _summarize_physical_returns(
+    returns: tuple[float, ...], *, starting_reference_price: float, horizon_seconds: int
+) -> PhysicalReturnStatistics:
+    """Compute return statistics only; this result carries no P* authority."""
 
-    validated, records = require_causal_view(replay, view)
-    identity = causal_identity(validated)
-    cutoff = identity.observed_cutoff_utc
     if type(horizon_seconds) is not int or horizon_seconds <= 0:
-        return PhysicalEstimationResult(
-            None,
-            (PhysicalFailureCode.INVALID_PRICE_HISTORY,),
-            0,
-            0,
-            identity,
-            cutoff,
-            horizon_seconds,
-        )
-
-    points: list[_PricePoint] = []
-    for record in records:
-        payload = record.payload
-        if not isinstance(payload, NormalizedIndexPrice) or payload.index_name != index_name:
-            continue
-        value = float(payload.price)
-        if not isfinite(value) or value <= 0.0:
-            return PhysicalEstimationResult(
-                None,
-                (PhysicalFailureCode.INVALID_PRICE_HISTORY,),
-                len(points),
-                0,
-                identity,
-                cutoff,
-                horizon_seconds,
-            )
-        points.append(_PricePoint(record.available_to_strategy_time, value, record.record_id))
-
-    if not points:
-        return PhysicalEstimationResult(
-            None,
-            (PhysicalFailureCode.NO_INDEX_PRICE_HISTORY,),
-            0,
-            0,
-            identity,
-            cutoff,
-            horizon_seconds,
-            validity="INSUFFICIENT",
-        )
-
-    points.sort(key=lambda point: (point.available_utc, point.record_id))
-    deduplicated: list[_PricePoint] = []
-    for point in points:
-        if deduplicated and point.available_utc == deduplicated[-1].available_utc:
-            if point.price != deduplicated[-1].price:
-                return PhysicalEstimationResult(
-                    None,
-                    (PhysicalFailureCode.DUPLICATE_TIMESTAMP_CONFLICT,),
-                    len(points),
-                    0,
-                    identity,
-                    cutoff,
-                    horizon_seconds,
-                )
-            continue
-        deduplicated.append(point)
-
-    returns = _nonoverlapping_horizon_returns(
-        tuple(deduplicated),
-        horizon_seconds=horizon_seconds,
-        alignment_tolerance_seconds=QUANT_TOLERANCES.physical_alignment_tolerance_seconds,
-    )
-    if not returns:
-        return PhysicalEstimationResult(
-            None,
-            (
-                PhysicalFailureCode.NO_HORIZON_ALIGNED_RETURNS,
-                PhysicalFailureCode.INSUFFICIENT_P_HISTORY,
-            ),
-            len(deduplicated),
-            0,
-            identity,
-            cutoff,
-            horizon_seconds,
-            validity="INSUFFICIENT",
-        )
+        raise ValueError("physical forecast horizon must be a positive integer")
     if len(returns) < QUANT_TOLERANCES.minimum_physical_returns:
-        return PhysicalEstimationResult(
-            None,
-            (PhysicalFailureCode.INSUFFICIENT_P_HISTORY,),
-            len(deduplicated),
-            len(returns),
-            identity,
-            cutoff,
-            horizon_seconds,
-            validity="INSUFFICIENT",
-        )
-
-    try:
-        distribution = _physical_distribution_from_returns(
-            returns,
-            starting_reference_price=deduplicated[-1].price,
-            horizon_seconds=horizon_seconds,
-            training_cutoff_utc=cutoff,
-            data_identity=identity,
-        )
-    except PhysicalProjectionError as exc:
-        return PhysicalEstimationResult(
-            None,
-            (exc.code,),
-            len(deduplicated),
-            len(returns),
-            identity,
-            cutoff,
-            horizon_seconds,
-        )
-    except (OverflowError, ValueError):
-        return PhysicalEstimationResult(
-            None,
-            (PhysicalFailureCode.INVALID_PRICE_HISTORY,),
-            len(deduplicated),
-            len(returns),
-            identity,
-            cutoff,
-            horizon_seconds,
-        )
-    return PhysicalEstimationResult(
-        distribution,
-        (),
-        len(deduplicated),
-        len(returns),
-        identity,
-        cutoff,
-        horizon_seconds,
-        validity="VALID",
-    )
-
-
-def _nonoverlapping_horizon_returns(
-    points: tuple[_PricePoint, ...], *, horizon_seconds: int, alignment_tolerance_seconds: float
-) -> tuple[float, ...]:
-    if horizon_seconds <= 0 or alignment_tolerance_seconds < 0.0:
-        raise ValueError("horizon must be positive and alignment tolerance nonnegative")
-    horizon = timedelta(seconds=horizon_seconds)
-    result: list[float] = []
-    start_index = 0
-    while start_index < len(points) - 1:
-        start = points[start_index]
-        target = start.available_utc + horizon
-        candidates: list[tuple[float, int]] = []
-        for end_index in range(start_index + 1, len(points)):
-            delta = (points[end_index].available_utc - target).total_seconds()
-            if delta > alignment_tolerance_seconds:
-                break
-            if abs(delta) <= alignment_tolerance_seconds:
-                candidates.append((abs(delta), end_index))
-        if candidates:
-            _, end_index = min(candidates)
-            result.append(log(points[end_index].price / start.price))
-            start_index = end_index
-        else:
-            start_index += 1
-    return tuple(result)
-
-
-def _physical_distribution_from_returns(
-    returns: tuple[float, ...],
-    *,
-    starting_reference_price: float,
-    horizon_seconds: int,
-    training_cutoff_utc: datetime,
-    data_identity: CausalDataIdentity,
-) -> PhysicalDistribution:
-    if type(data_identity) is not CausalDataIdentity:
-        raise PhysicalProjectionError(
-            PhysicalFailureCode.DATASET_IDENTITY_MISMATCH,
-            "P* requires an OV1 causal dataset identity",
-        )
-    cutoff_offset = training_cutoff_utc.utcoffset()
-    if (
-        training_cutoff_utc.tzinfo is None
-        or cutoff_offset is None
-        or cutoff_offset.total_seconds() != 0
-    ):
-        raise PhysicalProjectionError(
-            PhysicalFailureCode.TRAINING_CUTOFF_VIOLATION,
-            "P* training cutoff must be UTC-aware",
-        )
-    if training_cutoff_utc != data_identity.observed_cutoff_utc:
-        raise PhysicalProjectionError(
-            PhysicalFailureCode.TRAINING_CUTOFF_VIOLATION,
-            "P* training cutoff must equal its authorized causal-prefix cutoff",
-        )
-    if not returns or any(not isfinite(value) for value in returns):
-        raise ValueError("physical return sample must be nonempty and finite")
+        raise ValueError("physical return statistics require the configured minimum sample")
+    if not all(isfinite(value) for value in returns):
+        raise ValueError("physical return sample must be finite")
     if not isfinite(starting_reference_price) or starting_reference_price <= 0.0:
         raise ValueError("starting reference price must be finite and positive")
+
     n = len(returns)
     mean = sum(returns) / n
     if not isfinite(mean):
         raise ValueError("physical mean exceeds finite arithmetic")
-    if n > 1:
-        variance = sum((value - mean) ** 2 for value in returns) / (n - 1)
-        sample_std = sqrt(variance)
-    else:
-        sample_std = 0.0
+    variance = sum((value - mean) ** 2 for value in returns) / (n - 1)
+    sample_std = sqrt(variance)
     if not isfinite(sample_std):
         raise ValueError("physical sample dispersion exceeds finite arithmetic")
     if sample_std == 0.0:
@@ -329,6 +218,7 @@ def _physical_distribution_from_returns(
         )
     if not isfinite(skewness) or (excess_kurtosis is not None and not isfinite(excess_kurtosis)):
         raise ValueError("physical distribution moments exceed finite arithmetic")
+
     ordered = tuple(sorted(returns))
     q05 = _nearest_rank_quantile(ordered, 0.05)
     q50 = _nearest_rank_quantile(ordered, 0.50)
@@ -365,26 +255,15 @@ def _physical_distribution_from_returns(
         raise ValueError("physical terminal statistics exceed finite arithmetic")
     lower_terminal_tail = tuple(value for value in terminal_prices if value <= q05_terminal)
     upper_terminal_tail = tuple(value for value in terminal_prices if value >= q95_terminal)
-    return PhysicalDistribution(
-        estimator="empirical_nonoverlapping_horizon_log_returns",
-        model_id=PHYSICAL_MODEL_ID,
-        data_identity=data_identity,
-        dataset_identity=(
-            f"{data_identity.capture_session_id}:{data_identity.verified_source_identity}:"
-            f"{data_identity.prefix_sha256}"
-        ),
-        decision_cutoff_utc=training_cutoff_utc,
-        training_cutoff_utc=training_cutoff_utc,
+    return PhysicalReturnStatistics(
         horizon_seconds=horizon_seconds,
-        horizon_unit="SECONDS",
         starting_reference_price=starting_reference_price,
-        terminal_price_unit="USDC_PER_BTC",
         sample_count=n,
         log_returns=returns,
         terminal_prices=terminal_prices,
         probabilities=probabilities,
         mean_log_return=mean,
-        variance_log_return=sample_std * sample_std,
+        variance_log_return=variance,
         sample_std_log_return=sample_std,
         standard_error_mean_log_return=standard_error,
         sample_skewness_log_return=skewness,
@@ -413,8 +292,325 @@ def _physical_distribution_from_returns(
         expected_shortfall_95_log_return=sum(upper_tail) / len(upper_tail),
         expected_shortfall_05_terminal_price=sum(lower_terminal_tail) / len(lower_terminal_tail),
         expected_shortfall_95_terminal_price=sum(upper_terminal_tail) / len(upper_terminal_tail),
-        uncertainty_method="SAMPLE_STANDARD_ERROR_OF_MEAN_LOG_RETURN",
     )
+
+
+def _nonoverlapping_horizon_pairs(
+    points: tuple[_PricePoint, ...],
+    *,
+    horizon_seconds: int,
+    alignment_tolerance_seconds: float,
+    unknown_gap_sequences: tuple[int, ...] = (),
+) -> tuple[PhysicalReturnPair, ...]:
+    """Pair points in arrival order, only within one verified continuity/connection."""
+
+    if horizon_seconds <= 0 or alignment_tolerance_seconds < 0.0:
+        raise ValueError("horizon must be positive and alignment tolerance nonnegative")
+    if not isfinite(alignment_tolerance_seconds):
+        raise ValueError("alignment tolerance must be finite")
+    for point in points:
+        offset = point.available_utc.utcoffset()
+        if (
+            not point.capture_session_id.strip()
+            or not point.continuity_id.strip()
+            or not point.connection_id.strip()
+            or point.raw_record_sequence < 1
+            or offset is None
+            or offset.total_seconds() != 0
+            or not isfinite(point.price)
+            or point.price <= 0.0
+        ):
+            raise ValueError(
+                "physical points require verified identity, UTC time, and positive price"
+            )
+    if any(
+        points[index].raw_record_sequence >= points[index + 1].raw_record_sequence
+        for index in range(len(points) - 1)
+    ):
+        raise ValueError("physical index points must be in strictly increasing raw sequence")
+    if any(
+        sequence <= 0 or (index > 0 and sequence <= unknown_gap_sequences[index - 1])
+        for index, sequence in enumerate(unknown_gap_sequences)
+    ):
+        raise ValueError("unknown-gap positions must be strictly increasing raw sequences")
+
+    result: list[PhysicalReturnPair] = []
+    start_index = 0
+    while start_index < len(points) - 1:
+        start = points[start_index]
+        target = start.available_utc + timedelta(seconds=horizon_seconds)
+        candidates: list[tuple[float, int]] = []
+        next_gap_index = bisect_right(unknown_gap_sequences, start.raw_record_sequence)
+        for end_index in range(start_index + 1, len(points)):
+            end = points[end_index]
+            if (
+                end.capture_session_id != start.capture_session_id
+                or end.continuity_id != start.continuity_id
+                or end.connection_id != start.connection_id
+            ):
+                break
+            if end.raw_record_sequence <= start.raw_record_sequence:
+                continue
+            if (
+                next_gap_index < len(unknown_gap_sequences)
+                and unknown_gap_sequences[next_gap_index] <= end.raw_record_sequence
+            ):
+                continue
+            elapsed = (end.available_utc - start.available_utc).total_seconds()
+            if elapsed <= 0.0:
+                continue
+            delta = (end.available_utc - target).total_seconds()
+            if abs(delta) <= alignment_tolerance_seconds:
+                candidates.append((abs(delta), end_index))
+        if candidates:
+            _, end_index = min(
+                candidates,
+                key=lambda candidate: (candidate[0], points[candidate[1]].raw_record_sequence),
+            )
+            end = points[end_index]
+            result.append(
+                PhysicalReturnPair(
+                    capture_session_id=start.capture_session_id,
+                    continuity_id=start.continuity_id,
+                    connection_id=start.connection_id,
+                    start_raw_record_sequence=start.raw_record_sequence,
+                    end_raw_record_sequence=end.raw_record_sequence,
+                    start_available_utc=start.available_utc,
+                    end_available_utc=end.available_utc,
+                    start_price=start.price,
+                    end_price=end.price,
+                    log_return=log(end.price) - log(start.price),
+                )
+            )
+            start_index = end_index
+        else:
+            start_index += 1
+    return tuple(result)
+
+
+def _make_physical_api() -> tuple[
+    _PhysicalEstimator,
+    Callable[[PhysicalDistribution], PhysicalDistribution],
+]:
+    """Keep distribution issuance and its registry inside this lexical authority boundary."""
+
+    issued: WeakKeyDictionary[PhysicalDistribution, tuple[object, ...]] = WeakKeyDictionary()
+    lock = RLock()
+
+    def freeze(value: object) -> object:
+        if isinstance(value, datetime):
+            return ("datetime", value.isoformat())
+        if isinstance(value, tuple):
+            return ("tuple", tuple(freeze(item) for item in value))
+        if is_dataclass(value) and not isinstance(value, type):
+            return (
+                type(value).__qualname__,
+                tuple((field.name, freeze(getattr(value, field.name))) for field in fields(value)),
+            )
+        if value is None or type(value) in (bool, float, int, str):
+            return value
+        raise TypeError("P* authority snapshot contains an unsupported value")
+
+    def snapshot(distribution: PhysicalDistribution) -> tuple[object, ...]:
+        return tuple(
+            (field.name, freeze(getattr(distribution, field.name)))
+            for field in fields(distribution)
+        )
+
+    def require_authoritative(
+        distribution: PhysicalDistribution,
+    ) -> PhysicalDistribution:
+        if type(distribution) is not PhysicalDistribution:
+            raise TypeError("P* consumers require an exact replay-issued PhysicalDistribution")
+        with lock:
+            attestation = issued.get(distribution)
+        if attestation is None or snapshot(distribution) != attestation:
+            raise TypeError("P* distribution lacks intact verified replay mint authority")
+        return distribution
+
+    def mint(
+        statistics: PhysicalReturnStatistics,
+        *,
+        data_identity: CausalDataIdentity,
+        return_pairs: tuple[PhysicalReturnPair, ...],
+    ) -> PhysicalDistribution:
+        values: dict[str, object] = {
+            field.name: getattr(statistics, field.name)
+            for field in fields(statistics)
+            if field.name != "result_scope"
+        }
+        values.update(
+            {
+                "estimator": "empirical_nonoverlapping_horizon_log_returns",
+                "model_id": PHYSICAL_MODEL_ID,
+                "data_identity": data_identity,
+                "dataset_identity": (
+                    f"{data_identity.capture_session_id}:{data_identity.verified_source_identity}:"
+                    f"{data_identity.prefix_sha256}"
+                ),
+                "decision_cutoff_utc": data_identity.observed_cutoff_utc,
+                "training_cutoff_utc": data_identity.observed_cutoff_utc,
+                "horizon_unit": "SECONDS",
+                "return_pairs": return_pairs,
+                "terminal_price_unit": "USDC_PER_BTC",
+                "distribution_label": "PHYSICAL_EMPIRICAL_FORECAST_P_STAR",
+                "validity": "VALID",
+            }
+        )
+        distribution = object.__new__(PhysicalDistribution)
+        for field in fields(PhysicalDistribution):
+            if field.name not in values:
+                raise RuntimeError(f"P* mint is missing required field {field.name}")
+            object.__setattr__(distribution, field.name, values[field.name])
+        with lock:
+            issued[distribution] = snapshot(distribution)
+        return distribution
+
+    def estimate(
+        replay: _VerifiedReplaySessionAPI,
+        view: AuthoritativeCausalView,
+        *,
+        horizon_seconds: int,
+        index_name: str = "btc_usdc",
+    ) -> PhysicalEstimationResult:
+        """Build P* from a replay-issued prefix; callers cannot provide returns or identity."""
+
+        validated, records = require_causal_view(replay, view)
+        identity = causal_identity(validated)
+        cutoff = identity.observed_cutoff_utc
+
+        def result(
+            *,
+            failure_codes: tuple[PhysicalFailureCode, ...],
+            observed_index_points: int,
+            pairs: tuple[PhysicalReturnPair, ...] = (),
+            validity: Literal["VALID", "INSUFFICIENT", "INVALID"] = "INVALID",
+            distribution: PhysicalDistribution | None = None,
+        ) -> PhysicalEstimationResult:
+            return PhysicalEstimationResult(
+                distribution=distribution,
+                failure_codes=failure_codes,
+                observed_index_points=observed_index_points,
+                aligned_return_count=len(pairs),
+                data_identity=identity,
+                training_cutoff_utc=cutoff,
+                horizon_seconds=horizon_seconds,
+                validity=validity,
+                return_pairs=pairs,
+            )
+
+        if type(horizon_seconds) is not int or horizon_seconds <= 0:
+            return result(
+                failure_codes=(PhysicalFailureCode.INVALID_PRICE_HISTORY,),
+                observed_index_points=0,
+            )
+
+        points: list[_PricePoint] = []
+        unknown_gap_sequences = tuple(
+            record.raw_record_sequence
+            for record in records
+            if isinstance(record.payload, NormalizedCaptureEvent)
+            and record.payload.lifecycle_kind == "GAP_DETECTED"
+            and record.payload.gap_class == "GAP_UNKNOWN"
+        )
+        previous_sequence = 0
+        for record in records:
+            payload = record.payload
+            if not isinstance(payload, NormalizedIndexPrice) or payload.index_name != index_name:
+                continue
+            position = record.causal_position
+            if (
+                position.capture_session_id != identity.capture_session_id
+                or position.arrival_sequence != record.raw_record_sequence
+                or position.arrival_sequence <= previous_sequence
+                or not position.continuity_id.strip()
+                or not isinstance(position.connection_id, str)
+                or not position.connection_id.strip()
+            ):
+                return result(
+                    failure_codes=(PhysicalFailureCode.DATASET_IDENTITY_MISMATCH,),
+                    observed_index_points=len(points),
+                )
+            stamp = record.available_to_strategy_time
+            offset = stamp.utcoffset()
+            if stamp.tzinfo is None or offset is None or offset.total_seconds() != 0:
+                return result(
+                    failure_codes=(PhysicalFailureCode.INVALID_PRICE_HISTORY,),
+                    observed_index_points=len(points),
+                )
+            value = float(payload.price)
+            if not isfinite(value) or value <= 0.0:
+                return result(
+                    failure_codes=(PhysicalFailureCode.INVALID_PRICE_HISTORY,),
+                    observed_index_points=len(points),
+                )
+            points.append(
+                _PricePoint(
+                    capture_session_id=position.capture_session_id,
+                    continuity_id=position.continuity_id,
+                    connection_id=position.connection_id,
+                    raw_record_sequence=position.arrival_sequence,
+                    available_utc=stamp,
+                    price=value,
+                    record_id=record.record_id,
+                )
+            )
+            previous_sequence = position.arrival_sequence
+
+        if not points:
+            return result(
+                failure_codes=(PhysicalFailureCode.NO_INDEX_PRICE_HISTORY,),
+                observed_index_points=0,
+                validity="INSUFFICIENT",
+            )
+
+        try:
+            pairs = _nonoverlapping_horizon_pairs(
+                tuple(points),
+                horizon_seconds=horizon_seconds,
+                alignment_tolerance_seconds=QUANT_TOLERANCES.physical_alignment_tolerance_seconds,
+                unknown_gap_sequences=unknown_gap_sequences,
+            )
+            if not pairs:
+                return result(
+                    failure_codes=(
+                        PhysicalFailureCode.NO_HORIZON_ALIGNED_RETURNS,
+                        PhysicalFailureCode.INSUFFICIENT_P_HISTORY,
+                    ),
+                    observed_index_points=len(points),
+                    validity="INSUFFICIENT",
+                )
+            if len(pairs) < QUANT_TOLERANCES.minimum_physical_returns:
+                return result(
+                    failure_codes=(PhysicalFailureCode.INSUFFICIENT_P_HISTORY,),
+                    observed_index_points=len(points),
+                    pairs=pairs,
+                    validity="INSUFFICIENT",
+                )
+            statistics = _summarize_physical_returns(
+                tuple(pair.log_return for pair in pairs),
+                starting_reference_price=points[-1].price,
+                horizon_seconds=horizon_seconds,
+            )
+            distribution = mint(statistics, data_identity=identity, return_pairs=pairs)
+        except (OverflowError, ValueError):
+            return result(
+                failure_codes=(PhysicalFailureCode.INVALID_PRICE_HISTORY,),
+                observed_index_points=len(points),
+            )
+        return result(
+            failure_codes=(),
+            observed_index_points=len(points),
+            pairs=pairs,
+            validity="VALID",
+            distribution=distribution,
+        )
+
+    return estimate, require_authoritative
+
+
+estimate_physical_distribution, require_authoritative_physical_distribution = _make_physical_api()
+del _make_physical_api
 
 
 def _nearest_rank_quantile(sorted_values: tuple[float, ...], probability: float) -> float:

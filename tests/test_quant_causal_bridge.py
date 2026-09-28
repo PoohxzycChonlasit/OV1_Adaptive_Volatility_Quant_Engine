@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import unittest
-from datetime import timedelta
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import cast
 
 from ov1.market.data import NormalizedIndexPrice, NormalizedInstrument, NormalizedOptionTicker
@@ -13,10 +15,13 @@ from ov1.market.normalize import (
     _VerifiedReplaySessionAPI,
 )
 from ov1.quant.contracts import CausalDataIdentity, causal_identity
+from ov1.quant.forecasting import physical as physical_module
 from ov1.quant.forecasting.physical import (
+    PhysicalDistribution,
     PhysicalFailureCode,
-    _physical_distribution_from_returns,
+    _summarize_physical_returns,
     estimate_physical_distribution,
+    require_authoritative_physical_distribution,
 )
 from ov1.quant.surface import (
     DiscountSource,
@@ -27,6 +32,7 @@ from ov1.quant.surface import (
     estimate_q_distribution,
     make_forward_discount_state,
 )
+from tests.quant_fixtures import verified_index_replay
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT_R1 = ROOT / "evidence/OV1-000D/public_pilot/20260927T131138Z-6e55c7eafa"
@@ -232,22 +238,19 @@ class QuantCausalBridgeTests(unittest.TestCase):
         self.assertIsNone(result.distribution)
 
     def test_physical_distribution_cannot_masquerade_as_q_forward_state(self) -> None:
-        replay, view = _replay_to_end(PILOT_R2)
-        identity = causal_identity(view)
-        physical = _physical_distribution_from_returns(
-            (-0.01, 0.0, 0.01),
-            starting_reference_price=84_500.0,
-            horizon_seconds=3600,
-            training_cutoff_utc=identity.observed_cutoff_utc,
-            data_identity=CausalDataIdentity(
-                identity.capture_session_id,
-                identity.verified_source_identity,
-                identity.prefix_sha256,
-                identity.arrival_sequence,
-                identity.observed_cutoff_utc,
-                identity.cutoff_basis,
-            ),
+        start = datetime(2026, 9, 27, 13, 0, tzinfo=UTC)
+        observations = tuple(
+            (start + timedelta(hours=index), 100.0 + index, "continuity-001", "ws-pstar")
+            for index in range(4)
         )
+        with TemporaryDirectory(prefix="ov1-pstar-q-separation-") as temporary:
+            replay, view = verified_index_replay(
+                Path(temporary), "fixture-pstar-q-separation", observations
+            )
+            p_result = estimate_physical_distribution(replay, view, horizon_seconds=3600)
+        self.assertIsNotNone(p_result.distribution)
+        assert p_result.distribution is not None
+        physical = require_authoritative_physical_distribution(p_result.distribution)
 
         result = estimate_q_distribution(
             replay,
@@ -258,6 +261,143 @@ class QuantCausalBridgeTests(unittest.TestCase):
 
         self.assertIn(QFailureCode.INVALID_FORWARD_DISCOUNT_PROVENANCE, result.failure_codes)
         self.assertIsNone(result.distribution)
+
+    def test_reconnect_clock_backstep_never_reverses_pstar_arrival_order(self) -> None:
+        start = datetime(2026, 9, 27, 13, 0, tzinfo=UTC)
+        values = (
+            (0, 100.0, "continuity-001", "ws-first"),
+            (2, 102.0, "continuity-001", "ws-first"),
+            (1, 101.0, "continuity-002", "ws-second"),
+            (3, 103.0, "continuity-002", "ws-second"),
+            (4, 104.0, "continuity-002", "ws-second"),
+            (5, 105.0, "continuity-002", "ws-second"),
+        )
+        observations = tuple(
+            (start + timedelta(hours=hour), price, continuity, connection)
+            for hour, price, continuity, connection in values
+        )
+        with TemporaryDirectory(prefix="ov1-pstar-clock-backstep-") as temporary:
+            replay, view = verified_index_replay(
+                Path(temporary), "fixture-pstar-clock-backstep", observations
+            )
+            index_records = [
+                record
+                for record in view.records
+                if isinstance(record.payload, NormalizedIndexPrice)
+            ]
+            self.assertGreater(
+                index_records[1].available_to_strategy_time,
+                index_records[2].available_to_strategy_time,
+            )
+            self.assertLess(
+                index_records[1].raw_record_sequence,
+                index_records[2].raw_record_sequence,
+            )
+            result = estimate_physical_distribution(replay, view, horizon_seconds=3600)
+
+        self.assertEqual(result.validity, "INSUFFICIENT")
+        self.assertIn(PhysicalFailureCode.INSUFFICIENT_P_HISTORY, result.failure_codes)
+        self.assertEqual(result.aligned_return_count, 2)
+        self.assertIsNone(result.distribution)
+        self.assertEqual(
+            sum(
+                pair.end_raw_record_sequence <= pair.start_raw_record_sequence
+                for pair in result.return_pairs
+            ),
+            0,
+        )
+        self.assertTrue(
+            all(
+                pair.capture_session_id == view.capture_session_id
+                and pair.continuity_id
+                and pair.connection_id
+                for pair in result.return_pairs
+            )
+        )
+        self.assertTrue(
+            all(
+                (pair.end_available_utc - pair.start_available_utc).total_seconds() > 0.0
+                for pair in result.return_pairs
+            )
+        )
+
+    def test_equal_timestamps_are_legal_but_cannot_make_zero_duration_returns(self) -> None:
+        start = datetime(2026, 9, 27, 13, 0, tzinfo=UTC)
+        observations = (
+            (start, 100.0, "continuity-001", "ws-equal"),
+            (start, 101.0, "continuity-001", "ws-equal"),
+            (start + timedelta(hours=1), 102.0, "continuity-001", "ws-equal"),
+            (start + timedelta(hours=2), 103.0, "continuity-001", "ws-equal"),
+            (start + timedelta(hours=3), 104.0, "continuity-001", "ws-equal"),
+        )
+        with TemporaryDirectory(prefix="ov1-pstar-equal-time-") as temporary:
+            replay, view = verified_index_replay(
+                Path(temporary), "fixture-pstar-equal-time", observations
+            )
+            result = estimate_physical_distribution(replay, view, horizon_seconds=3600)
+        self.assertEqual(result.validity, "VALID")
+        self.assertEqual(result.aligned_return_count, 3)
+        self.assertIsNotNone(result.distribution)
+        assert result.distribution is not None
+        distribution = require_authoritative_physical_distribution(result.distribution)
+        self.assertEqual(distribution.sample_count, len(distribution.return_pairs))
+        self.assertEqual(distribution.data_identity, causal_identity(view))
+        self.assertEqual(
+            distribution.training_cutoff_utc, distribution.data_identity.observed_cutoff_utc
+        )
+        self.assertTrue(
+            all(
+                pair.end_raw_record_sequence > pair.start_raw_record_sequence
+                and pair.end_available_utc > pair.start_available_utc
+                and pair.continuity_id == "continuity-001"
+                for pair in distribution.return_pairs
+            )
+        )
+        with self.assertRaises(TypeError):
+            replace(
+                distribution,
+                training_cutoff_utc=distribution.training_cutoff_utc + timedelta(seconds=1),
+            )
+        with self.assertRaises(TypeError):
+            estimate_physical_distribution(
+                replay,
+                view,
+                horizon_seconds=3600,
+                training_cutoff_utc=distribution.training_cutoff_utc + timedelta(seconds=1),
+            )  # type: ignore[call-arg]
+
+    def test_forged_causal_identity_and_arbitrary_returns_are_statistics_only(self) -> None:
+        replay, view = _replay_to_end(PILOT_R2)
+        identity = causal_identity(view)
+        caller_cutoff = identity.observed_cutoff_utc + timedelta(seconds=1)
+        caller_identity = CausalDataIdentity(
+            identity.capture_session_id,
+            identity.verified_source_identity,
+            "f" * 64,
+            identity.arrival_sequence,
+            caller_cutoff,
+            "CALLER_FORGED",
+        )
+        self.assertIsNone(getattr(physical_module, "_physical_distribution_from_returns", None))
+        statistics = _summarize_physical_returns(
+            (0.1, 0.2, 0.3), starting_reference_price=100.0, horizon_seconds=3600
+        )
+        self.assertFalse(hasattr(statistics, "data_identity"))
+        with self.assertRaises(TypeError):
+            _summarize_physical_returns(
+                (0.1, 0.2, 0.3),
+                starting_reference_price=100.0,
+                horizon_seconds=3600,
+                data_identity=caller_identity,
+            )  # type: ignore[call-arg]
+        with self.assertRaises(TypeError):
+            require_authoritative_physical_distribution(statistics)  # type: ignore[arg-type]
+        with self.assertRaises(TypeError):
+            PhysicalDistribution(
+                data_identity=caller_identity,
+                training_cutoff_utc=caller_cutoff,
+                log_returns=(0.1, 0.2, 0.3),
+            )
 
     def test_early_prefix_contains_no_records_from_later_arrivals(self) -> None:
         replay = VerifiedReplaySession.from_directory(PILOT_R2)
