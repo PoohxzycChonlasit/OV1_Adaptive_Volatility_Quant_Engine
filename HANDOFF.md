@@ -1,12 +1,11 @@
 # Current Handoff
 
-## Current task: OV1-000F
+## Current task: OV1-000F closure and OV1-000G bankroll/risk research
 
-- Exact status: `OV1-000F_R2_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. Next critical-path task: `OV1-000F-INDEPENDENT-AUDIT-003-CLOSURE`. R2 implementation verification is not independent closure; do not start 000G yet.
-- The owner-supplied 000E Audit 003 PASS remains recorded as `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT`, committed as `683ba46be4b091d5467856eb8da8721663f53ca0`, and used as the base for `task/ov1-000f-execution-cost-fill-hedge`. The original 000F implementation commit is `fd7ef3ff05b9a66c26e378447a46694621cc052f`; its historical receipt is preserved unchanged.
-- R1 protections remain in place. R2 adds `OV1_EXECUTION_COST_POLICY_V1`, which derives the closed component identity, role, and applicability from the actual-cashflow basis, marketable mode, typed hedge-action/instrument context, and exact bound fill states. Perpetual funding is required for perpetual hedges and proven inapplicable for future-only hedges. Assembly stamps policy-backed non-applicability; totals, multi-leg aggregation, and edge estimation revalidate it. Complete synthetic vectors return scenario-only arithmetic.
-- Audit 002 classified the R1 receipt as `MATERIAL_DISCREPANCY`. The historical R1 receipt is preserved unchanged; the R2 evidence records that finding, the pre-change attack reproductions, repair, verification, and commit IDs in `evidence/OV1-000F/OV1-000F-R2_EVIDENCE_RECEIPT.json`. See `docs/engineering/OV1-000F_EXECUTION_ECONOMICS.md` for the current economics contract.
-- Both preserved pilots remain displayed-book simulations with insufficient one-hour P*, no maker/adverse-selection calibration, no owner-effective fee tier, no matching-expiry future or combo book, and incomplete real executable economics. Live remains blocked; private execution remains unimplemented; no paper or real orders were sent. The owner-operated four-hour no-order runtime run remains separate and unlaunched.
+- Exact 000F status: `OV1-000F_VERIFIED_CLOSED`. The owner-supplied independent read-only Audit 003 PASS (zero P0/P1, no required repairs) was recorded at `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; this repository did not generate that audit. Audited HEAD: `411291171f70501594135722918db556ba045156`.
+- R2 policy and verification remain recorded in `evidence/OV1-000F/OV1-000F-R2_EVIDENCE_RECEIPT.json`; the original implementation and R1/R2 receipts remain unchanged. Audit 002's R1 receipt discrepancy remains explicitly preserved.
+- 000F remains research/simulation only. Preserved pilot economics are incomplete. Live is blocked, private execution is unimplemented, and the owner-operated four-hour no-order runtime run remains unlaunched.
+- Next task: `OV1-000G_BANKROLL_TREASURY_RISK_OF_RUIN_CALIBRATION`. Build research/reference contracts only; do not invent production fractions or thresholds and do not grant live authority.
 
 ## OV1-000E closure handoff (historical dependency)
 
@@ -48,7 +47,7 @@ No cost/fill/slippage model, hedge or portfolio optimizer, execution, bankroll s
 
 ## Exact next bounded task
 
-Next critical-path task: `OV1-000F-INDEPENDENT-AUDIT-002`, a final narrow read-only repeat review of the R1 repair against its evidence receipt. Keep the separate owner action—the manual four-hour no-order run using `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`—unlaunched unless the owner starts it. Do not start 000G before independent closure, enable live trading, use private endpoints, or place orders.
+At that historical handoff, the next task was `OV1-000F-INDEPENDENT-AUDIT-002`. The later R2 repair and owner-supplied final Audit 003 PASS closed 000F, as recorded in `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`. The separate owner four-hour no-order run remains unlaunched.
 
 ## OV1-000D R6 verified closure handoff (historical)
 
