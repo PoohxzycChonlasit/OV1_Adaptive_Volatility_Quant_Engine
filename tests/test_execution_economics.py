@@ -1,19 +1,27 @@
 from __future__ import annotations
 
+import pickle
 from collections.abc import Callable
-from copy import copy
-from dataclasses import fields
+from copy import copy, deepcopy
+from dataclasses import fields, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
+from typing import cast
 
 import pytest
 
 from ov1.execution.economics import (
+    EXECUTION_COST_POLICY_VERSION,
+    CostAccountingBasis,
     CostAccountingRole,
+    CostApplicability,
     CostBreakdown,
     CostComponent,
+    CostComponentKind,
     CostEvidenceSource,
+    CostExecutionContext,
+    CostHedgeInstrument,
     CostState,
     ExecutionEconomicsError,
     ExecutionFailureCode,
@@ -40,6 +48,7 @@ from ov1.execution.economics import (
     load_public_standard_option_fee_schedule,
     marketable_cost_breakdown,
     nonfill_penalty_component,
+    not_applicable_cost,
     public_standard_option_fee_schedule,
     resolve_option_quote,
     slippage_cost_component,
@@ -142,7 +151,11 @@ def _complete_costs(
         "impact": missing if incomplete else _component("5"),
         "funding": _component("6"),
         "basis": _component("7"),
-        "nonfill": _component("8"),
+        "nonfill": (
+            not_applicable_cost("FULL_FILL_FIXTURE", provenance="trusted full-fill fixture")
+            if fill is not None and fill.state is FillState.FULL_FILL
+            else unknown_cost("NONFILL_CONTEXT_UNKNOWN", ExecutionFailureCode.PARTIAL_FILL_ONLY)
+        ),
         "adverse_selection": _component("9"),
         "hedge": _component("10"),
         "model_risk_reserve": _component("11"),
@@ -172,8 +185,272 @@ def _complete_costs(
         model_risk_reserve=values["model_risk_reserve"],
         execution_mode=ExecutionMode.MARKETABLE_VISIBLE_DEPTH,
         fill=fill,
+        execution_context=CostExecutionContext(
+            has_hedge_action=True, hedge_instrument=CostHedgeInstrument.PERPETUAL
+        ),
         evidence_source=CostEvidenceSource.SYNTHETIC_SCENARIO,
     )
+
+
+def _reassemble_costs(
+    identity: CausalDataIdentity,
+    costs: CostBreakdown,
+    fill: MarketableFill | None,
+    *,
+    overrides: dict[str, CostComponent] | None = None,
+    execution_context: CostExecutionContext | None = None,
+) -> CostBreakdown:
+    values: dict[str, CostComponent] = dict(costs.named_components())
+    values.update(overrides or {})
+    return assemble_cost_breakdown(
+        identity,
+        **values,  # type: ignore[arg-type]
+        execution_mode=costs.execution_mode,
+        fill=fill,
+        execution_context=execution_context or costs.execution_context,
+        evidence_source=costs.evidence_source,
+    )
+
+
+def test_component_policy_is_closed_derived_and_versioned() -> None:
+    _, view = _final_replay()
+    identity = causal_identity(view)
+    fill = walk_marketable_order(_quote(identity), OrderSide.BUY, D("1"))
+    costs = _complete_costs(identity, fill=fill)
+    policy = {row[0]: row for row in costs.component_policy}
+
+    assert costs.policy_version == EXECUTION_COST_POLICY_VERSION
+    assert costs.execution_context.accounting_basis is CostAccountingBasis.ACTUAL_EXECUTED_CASHFLOW
+    assert set(row[1] for row in costs.component_policy) == {
+        kind.value for kind in CostComponentKind
+    }
+    assert policy["fees"][2:] == (
+        CostApplicability.APPLICABLE_REQUIRED.value,
+        CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE.value,
+        policy["fees"][4],
+    )
+    assert policy["spread"][2] == CostApplicability.EMBEDDED_APPLICABLE.value
+    assert policy["spread"][3] == CostAccountingRole.EMBEDDED_IN_EXECUTION_CASHFLOW.value
+    assert policy["slippage"][3] == CostAccountingRole.EMBEDDED_IN_EXECUTION_CASHFLOW.value
+    assert policy["nonfill"][2] == CostApplicability.PROVEN_NOT_APPLICABLE.value
+    assert costs.nonfill.amount_usdc == D("0")
+    assert costs.nonfill.state is CostState.NOT_APPLICABLE
+    assert costs.policy_version in costs.nonfill.provenance
+
+    zero_fee = _reassemble_costs(identity, costs, fill, overrides={"fees": _component("0")})
+    assert zero_fee.fees.amount_usdc == D("0")
+    assert zero_fee.fees.state is CostState.SYNTHETIC_SCENARIO
+    assert dict((row[0], row[2]) for row in zero_fee.component_policy)["fees"] == (
+        CostApplicability.APPLICABLE_REQUIRED.value
+    )
+
+    with pytest.raises(ValueError, match="exact CostComponentKind"):
+        CostComponent(
+            D("0"),
+            "bad-kind",
+            "test",
+            CostState.SYNTHETIC_SCENARIO,
+            component_kind=cast(CostComponentKind, "IMPACT"),
+        )
+    with pytest.raises(ValueError, match="exact CostAccountingBasis"):
+        CostExecutionContext(accounting_basis=cast(CostAccountingBasis, "MARK_OR_MID"))
+    with pytest.raises(ValueError, match="exact CostHedgeInstrument"):
+        CostExecutionContext(
+            has_hedge_action=True,
+            hedge_instrument=cast(CostHedgeInstrument, "FUTURE"),
+        )
+
+
+def test_cost_assembly_rejects_role_and_not_applicable_forgery() -> None:
+    _, view = _final_replay()
+    identity = causal_identity(view)
+    fill = walk_marketable_order(_quote(identity), OrderSide.BUY, D("1"))
+    incomplete = _complete_costs(identity, fill=fill, incomplete=True)
+    impact_unknown = incomplete.impact
+
+    for forged in (
+        replace(impact_unknown, accounting_role=CostAccountingRole.DIAGNOSTIC_ONLY),
+        CostComponent(
+            D("0"),
+            "CALLER_ASSERTED_NA",
+            "caller assertion",
+            CostState.NOT_APPLICABLE,
+            accounting_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
+            component_kind=CostComponentKind.IMPACT,
+        ),
+    ):
+        with pytest.raises(ValueError, match="accounting role|NOT_APPLICABLE"):
+            _reassemble_costs(identity, incomplete, fill, overrides={"impact": forged})
+
+    for name, forged in (
+        (
+            "model_risk_reserve",
+            unknown_cost(
+                "UNKNOWN_RESERVE",
+                ExecutionFailureCode.EXECUTION_ECONOMICS_INCOMPLETE,
+                accounting_role=CostAccountingRole.DIAGNOSTIC_ONLY,
+            ),
+        ),
+        (
+            "model_risk_reserve",
+            CostComponent(
+                D("0"),
+                "CALLER_ASSERTED_NA",
+                "caller assertion",
+                CostState.NOT_APPLICABLE,
+                accounting_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
+                component_kind=CostComponentKind.MODEL_RISK_RESERVE,
+            ),
+        ),
+        (
+            "fees",
+            CostComponent(
+                D("1"),
+                "CALLER_ROLE",
+                "caller",
+                CostState.SYNTHETIC_SCENARIO,
+                accounting_role=CostAccountingRole.EMBEDDED_IN_EXECUTION_CASHFLOW,
+                component_kind=CostComponentKind.TRADING_FEE,
+            ),
+        ),
+        (
+            "spread",
+            CostComponent(
+                D("1"),
+                "CALLER_ROLE",
+                "caller",
+                CostState.SYNTHETIC_SCENARIO,
+                accounting_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
+                component_kind=CostComponentKind.SPREAD,
+            ),
+        ),
+        (
+            "slippage",
+            CostComponent(
+                D("1"),
+                "CALLER_ROLE",
+                "caller",
+                CostState.SYNTHETIC_SCENARIO,
+                accounting_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
+                component_kind=CostComponentKind.SLIPPAGE,
+            ),
+        ),
+        (
+            "funding",
+            CostComponent(
+                D("0"),
+                "CALLER_ASSERTED_NA",
+                "caller",
+                CostState.NOT_APPLICABLE,
+                accounting_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
+                component_kind=CostComponentKind.FUNDING,
+            ),
+        ),
+        (
+            "basis",
+            CostComponent(
+                D("0"),
+                "CALLER_ASSERTED_NA",
+                "caller",
+                CostState.NOT_APPLICABLE,
+                accounting_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
+                component_kind=CostComponentKind.BASIS,
+            ),
+        ),
+    ):
+        with pytest.raises(ValueError, match="accounting role|NOT_APPLICABLE"):
+            _reassemble_costs(identity, incomplete, fill, overrides={name: forged})
+
+
+def test_typed_context_resolves_funding_basis_hedge_and_nonfill_scope() -> None:
+    _, view = _final_replay()
+    identity = causal_identity(view)
+    fill = walk_marketable_order(_quote(identity), OrderSide.BUY, D("1"))
+    costs = _complete_costs(identity, fill=fill)
+    no_hedge = _reassemble_costs(
+        identity,
+        costs,
+        fill,
+        overrides={
+            name: not_applicable_cost("UNTRUSTED_INPUT", provenance="input")
+            for name in ("funding", "basis", "hedge")
+        },
+        execution_context=CostExecutionContext(has_hedge_action=False),
+    )
+    policy = {row[0]: row for row in no_hedge.component_policy}
+    for name in ("funding", "basis", "hedge"):
+        assert policy[name][2] == CostApplicability.PROVEN_NOT_APPLICABLE.value
+        assert policy[name][4] == "NO_HEDGE_ACTION_IN_TYPED_EXECUTION_CONTEXT"
+        assert getattr(no_hedge, name).state is CostState.NOT_APPLICABLE
+        assert EXECUTION_COST_POLICY_VERSION in getattr(no_hedge, name).provenance
+
+    unknown_funding = _complete_costs(identity, fill=fill, missing_component="funding")
+    assert "funding" in unknown_funding.missing_components
+    assert unknown_funding.total_usdc is None
+
+    future_hedge = _reassemble_costs(
+        identity,
+        costs,
+        fill,
+        overrides={"funding": not_applicable_cost("INPUT", provenance="input")},
+        execution_context=CostExecutionContext(
+            has_hedge_action=True, hedge_instrument=CostHedgeInstrument.FUTURE
+        ),
+    )
+    future_policy = {row[0]: row for row in future_hedge.component_policy}
+    assert future_policy["funding"][2] == CostApplicability.PROVEN_NOT_APPLICABLE.value
+    assert future_policy["funding"][4] == "FUTURE_HEDGE_HAS_NO_PERPETUAL_FUNDING_COMPONENT"
+    assert future_hedge.funding.state is CostState.NOT_APPLICABLE
+    assert future_policy["basis"][2] == CostApplicability.APPLICABLE_REQUIRED.value
+
+    unspecified_hedge = _reassemble_costs(
+        identity,
+        costs,
+        fill,
+        overrides={
+            "funding": unknown_cost(
+                "UNKNOWN_HEDGE_FUNDING", ExecutionFailureCode.INSUFFICIENT_FUNDING_DATA
+            )
+        },
+        execution_context=CostExecutionContext(has_hedge_action=True),
+    )
+    assert "funding" in unspecified_hedge.missing_components
+    assert unspecified_hedge.total_usdc is None
+
+    no_fill_vector = _complete_costs(identity)
+    assert no_fill_vector.nonfill.amount_usdc is None
+    assert "nonfill" in no_fill_vector.missing_components
+    assert no_fill_vector.total_usdc is None
+    with pytest.raises(ValueError, match="applicability is unknown"):
+        _reassemble_costs(
+            identity,
+            no_fill_vector,
+            None,
+            overrides={"nonfill": _component("0")},
+        )
+
+
+def test_policy_vectors_cannot_be_copied_or_forged_into_authority() -> None:
+    _, view = _final_replay()
+    identity = causal_identity(view)
+    fill = walk_marketable_order(_quote(identity), OrderSide.BUY, D("1"))
+    costs = _complete_costs(identity, fill=fill)
+    forged_component = replace(costs.impact, accounting_role=CostAccountingRole.DIAGNOSTIC_ONLY)
+
+    with pytest.raises(ValueError, match="accounting role"):
+        _reassemble_costs(identity, costs, fill, overrides={"impact": forged_component})
+    with pytest.raises(TypeError):
+        replace(costs, impact=forged_component)
+    with pytest.raises(TypeError):
+        copy(costs)
+    with pytest.raises(TypeError):
+        deepcopy(costs)
+    with pytest.raises(TypeError):
+        pickle.dumps(costs)
+
+    forged_vector = object.__new__(CostBreakdown)
+    with pytest.raises(TypeError, match="factory authority"):
+        _detached_snapshot(forged_vector, CostBreakdown, "forged vector")
 
 
 def test_marketable_buy_and_sell_use_touch_and_visible_book_walk() -> None:
@@ -457,6 +734,10 @@ def test_multi_leg_costs_sum_components_without_assuming_atomic_fills() -> None:
     assert dict(aggregate.aggregate_components_usdc)["impact"] is None
     assert aggregate.aggregate_total_usdc is None
     assert "no atomic" in aggregate.leg_risk_note
+    aggregate_policy = {row[0]: row for row in aggregate.component_policy}
+    assert aggregate.policy_version == EXECUTION_COST_POLICY_VERSION
+    assert aggregate_policy["funding"][2] == CostApplicability.APPLICABLE_REQUIRED.value
+    assert aggregate_policy["nonfill"][2] == CostApplicability.APPLICABILITY_UNKNOWN.value
 
     sell_full = walk_marketable_order(quote, OrderSide.SELL, D("1"))
     sell_costs = _complete_costs(identity, fill=sell_full)
@@ -466,7 +747,7 @@ def test_multi_leg_costs_sum_components_without_assuming_atomic_fills() -> None:
             LegEconomics("put", OrderSide.SELL, sell_full, sell_costs),
         )
     )
-    assert complete_aggregate.aggregate_total_usdc == D("118")
+    assert complete_aggregate.aggregate_total_usdc == D("102")
     assert dict(complete_aggregate.aggregate_components_usdc)["spread"] == D("6")
     assert dict(complete_aggregate.aggregate_components_usdc)["slippage"] == D("8")
 
@@ -577,12 +858,32 @@ def test_executable_edge_requires_attested_pstar_matching_cost_identity(
         ),
         costs=complete_costs,
     )
-    assert complete.status == "EXECUTABLE_EDGE_ESTIMATE"
-    assert complete.total_cost_usdc == D("59")
+    assert complete.status == "SCENARIO_EDGE_ESTIMATE"
+    assert complete.total_cost_usdc == D("51")
     assert complete.entry_debit_usdc == D("101")
-    assert complete.edge_usdc == complete.expected_gross_payoff_usdc - D("160")
+    assert complete.edge_usdc == complete.expected_gross_payoff_usdc - D("152")
     assert complete.evidence_scope == "EXPLICIT_SCENARIO"
     assert complete.promotion_eligible is False
+
+    weakened_aggregate = _reassemble_costs(
+        identity,
+        complete_costs,
+        entry_fill,
+        overrides={
+            name: not_applicable_cost("CALLER_ASSERTION", provenance="caller")
+            for name in ("funding", "basis", "hedge")
+        },
+        execution_context=CostExecutionContext(has_hedge_action=False),
+    )
+    with pytest.raises(ValueError, match="aggregate hedge context differs"):
+        estimate_executable_edge(
+            replay,
+            view,
+            distribution=result.distribution,
+            portfolio=portfolio,
+            entry_legs=(LegEconomics("call", OrderSide.BUY, entry_fill, complete_costs),),
+            costs=weakened_aggregate,
+        )
 
     incomplete_costs = _complete_costs(identity, fill=entry_fill, incomplete=True)
     incomplete = estimate_executable_edge(
@@ -633,7 +934,6 @@ def test_executable_edge_requires_attested_pstar_matching_cost_identity(
         "impact",
         "funding",
         "basis",
-        "nonfill",
         "adverse_selection",
         "hedge",
         "model_risk_reserve",
@@ -650,24 +950,16 @@ def test_executable_edge_requires_attested_pstar_matching_cost_identity(
         assert result_missing.status == "EXECUTION_ECONOMICS_INCOMPLETE"
         assert name in result_missing.missing_components
     diagnostic_missing = _complete_costs(identity, fill=entry_fill, missing_component="spread")
-    assert diagnostic_missing.total_usdc == D("59")
-    assert "spread" not in diagnostic_missing.missing_components
-    double_count_vector = _complete_costs(
-        identity,
-        fill=entry_fill,
-        spread_amount="1",
-        slippage_amount="1",
-        spread_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
-        slippage_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
-    )
-    with pytest.raises(ValueError, match="embedded in actual VWAP"):
-        estimate_executable_edge(
-            replay,
-            view,
-            distribution=result.distribution,
-            portfolio=portfolio,
-            entry_legs=(LegEconomics("call", OrderSide.BUY, entry_fill, double_count_vector),),
-            costs=double_count_vector,
+    assert diagnostic_missing.total_usdc is None
+    assert "spread" in diagnostic_missing.missing_components
+    with pytest.raises(ValueError, match="accounting role conflicts with canonical policy"):
+        _complete_costs(
+            identity,
+            fill=entry_fill,
+            spread_amount="1",
+            slippage_amount="1",
+            spread_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
+            slippage_role=CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
         )
 
 

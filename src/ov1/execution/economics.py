@@ -82,6 +82,7 @@ def _canonical_value(value: object) -> object:
             CausalDataIdentity,
             BookLevel,
             CostComponent,
+            CostExecutionContext,
             FeeExecutionBinding,
         }:
             raise TypeError("authority snapshots reject unrecognized nested dataclasses")
@@ -199,6 +200,7 @@ def _clone_cost_component(value: object) -> CostComponent:
         value.currency,
         value.accounting_role,
         value.fill_identity_sha256,
+        value.component_kind,
     )
 
 
@@ -222,6 +224,14 @@ def _detach_mint_values(value_type: type[Any], values: dict[str, object]) -> dic
         detached["data_identity"] = _detach_causal_identity(detached["data_identity"])
         for name in _COST_COMPONENT_NAMES:
             detached[name] = _clone_cost_component(detached[name])
+        context = detached["execution_context"]
+        if type(context) is not CostExecutionContext:
+            raise TypeError("cost execution context requires its exact runtime type")
+        detached["execution_context"] = CostExecutionContext(
+            accounting_basis=context.accounting_basis,
+            has_hedge_action=context.has_hedge_action,
+            hedge_instrument=context.hedge_instrument,
+        )
     elif value_type is globals().get("FeeAssessment"):
         detached["scenario_component"] = _clone_cost_component(detached["scenario_component"])
         detached["account_effective_component"] = _clone_cost_component(
@@ -297,6 +307,61 @@ class CostAccountingRole(StrEnum):
     UNKNOWN_INCOMPLETE = "UNKNOWN_INCOMPLETE"
 
 
+class CostComponentKind(StrEnum):
+    TRADING_FEE = "TRADING_FEE"
+    DELIVERY_FEE = "DELIVERY_FEE"
+    SPREAD = "SPREAD"
+    SLIPPAGE = "SLIPPAGE"
+    IMPACT = "IMPACT"
+    FUNDING = "FUNDING"
+    BASIS = "BASIS"
+    NON_FILL = "NON_FILL"
+    ADVERSE_SELECTION = "ADVERSE_SELECTION"
+    HEDGE = "HEDGE"
+    MODEL_RISK_RESERVE = "MODEL_RISK_RESERVE"
+
+
+class CostApplicability(StrEnum):
+    APPLICABLE_REQUIRED = "APPLICABLE_REQUIRED"
+    EMBEDDED_APPLICABLE = "EMBEDDED_APPLICABLE"
+    PROVEN_NOT_APPLICABLE = "PROVEN_NOT_APPLICABLE"
+    APPLICABILITY_UNKNOWN = "APPLICABILITY_UNKNOWN"
+
+
+class CostAccountingBasis(StrEnum):
+    ACTUAL_EXECUTED_CASHFLOW = "ACTUAL_EXECUTED_CASHFLOW"
+
+
+class CostHedgeInstrument(StrEnum):
+    PERPETUAL = "PERPETUAL"
+    FUTURE = "FUTURE"
+
+
+EXECUTION_COST_POLICY_VERSION = "OV1_EXECUTION_COST_POLICY_V1"
+
+
+@dataclass(frozen=True, slots=True)
+class CostExecutionContext:
+    """Typed structural context needed by the current execution-cost policy."""
+
+    accounting_basis: CostAccountingBasis = CostAccountingBasis.ACTUAL_EXECUTED_CASHFLOW
+    has_hedge_action: bool = False
+    hedge_instrument: CostHedgeInstrument | None = None
+
+    def __post_init__(self) -> None:
+        if type(self.accounting_basis) is not CostAccountingBasis:
+            raise ValueError("accounting_basis must use the exact CostAccountingBasis enum")
+        if type(self.has_hedge_action) is not bool:
+            raise ValueError("has_hedge_action must be an exact bool")
+        if (
+            self.hedge_instrument is not None
+            and type(self.hedge_instrument) is not CostHedgeInstrument
+        ):
+            raise ValueError("hedge_instrument must use the exact CostHedgeInstrument enum")
+        if not self.has_hedge_action and self.hedge_instrument is not None:
+            raise ValueError("hedge instrument requires a hedge action")
+
+
 _COST_COMPONENT_NAMES = (
     "fees",
     "delivery_fee",
@@ -329,8 +394,9 @@ class CostComponent:
     assumptions: tuple[str, ...] = ()
     failure_code: ExecutionFailureCode | None = None
     currency: str = USDC
-    accounting_role: CostAccountingRole = CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE
+    accounting_role: CostAccountingRole | None = None
     fill_identity_sha256: str | None = None
+    component_kind: CostComponentKind | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -350,8 +416,13 @@ class CostComponent:
             raise ValueError("cost assumptions must be immutable strings")
         if self.failure_code is not None and type(self.failure_code) is not ExecutionFailureCode:
             raise ValueError("cost failure code must use the exact failure enum")
-        if type(self.accounting_role) is not CostAccountingRole:
-            raise ValueError("cost accounting role must be an explicit CostAccountingRole")
+        if (
+            self.accounting_role is not None
+            and type(self.accounting_role) is not CostAccountingRole
+        ):
+            raise ValueError("cost accounting role must use the exact CostAccountingRole enum")
+        if self.component_kind is not None and type(self.component_kind) is not CostComponentKind:
+            raise ValueError("cost component kind must use the exact CostComponentKind enum")
         if self.fill_identity_sha256 is not None and (
             type(self.fill_identity_sha256) is not str
             or len(self.fill_identity_sha256) != 64
@@ -384,7 +455,7 @@ def unknown_cost(
     provenance: str = "MISSING_EVIDENCE",
     state: CostState = CostState.INSUFFICIENT,
     assumptions: tuple[str, ...] = (),
-    accounting_role: CostAccountingRole = CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
+    accounting_role: CostAccountingRole | None = None,
     fill_identity_sha256: str | None = None,
 ) -> CostComponent:
     return CostComponent(
@@ -401,6 +472,167 @@ def unknown_cost(
 
 def not_applicable_cost(method: str, *, provenance: str) -> CostComponent:
     return CostComponent(_ZERO, method, provenance, CostState.NOT_APPLICABLE)
+
+
+_COST_KIND_BY_NAME: dict[str, CostComponentKind] = {
+    "fees": CostComponentKind.TRADING_FEE,
+    "delivery_fee": CostComponentKind.DELIVERY_FEE,
+    "spread": CostComponentKind.SPREAD,
+    "slippage": CostComponentKind.SLIPPAGE,
+    "impact": CostComponentKind.IMPACT,
+    "funding": CostComponentKind.FUNDING,
+    "basis": CostComponentKind.BASIS,
+    "nonfill": CostComponentKind.NON_FILL,
+    "adverse_selection": CostComponentKind.ADVERSE_SELECTION,
+    "hedge": CostComponentKind.HEDGE,
+    "model_risk_reserve": CostComponentKind.MODEL_RISK_RESERVE,
+}
+
+
+def _resolve_component_policy(
+    kind: CostComponentKind,
+    execution_mode: ExecutionMode,
+    context: CostExecutionContext,
+    fill_states: tuple[FillState, ...],
+) -> tuple[CostApplicability, CostAccountingRole, str]:
+    if type(kind) is not CostComponentKind:
+        raise TypeError("component policy requires an exact canonical kind")
+    if type(execution_mode) is not ExecutionMode:
+        raise TypeError("component policy requires an exact execution mode")
+    if type(context) is not CostExecutionContext:
+        raise TypeError("component policy requires an exact typed execution context")
+    if context.accounting_basis is not CostAccountingBasis.ACTUAL_EXECUTED_CASHFLOW:
+        raise ValueError("no canonical cost policy exists for this accounting basis")
+    if type(fill_states) is not tuple or any(type(state) is not FillState for state in fill_states):
+        raise TypeError("component policy requires fill states derived from exact fills")
+    if execution_mode is not ExecutionMode.MARKETABLE_VISIBLE_DEPTH:
+        raise ValueError("no canonical cost policy exists for this execution mode")
+
+    if kind in {CostComponentKind.SPREAD, CostComponentKind.SLIPPAGE}:
+        role = CostAccountingRole.EMBEDDED_IN_EXECUTION_CASHFLOW
+        applicability = CostApplicability.EMBEDDED_APPLICABLE
+        rule = "ACTUAL_EXECUTED_CASHFLOW_EMBEDS_MARKETABLE_PRICE_EFFECT"
+    else:
+        role = CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE
+        applicability = CostApplicability.APPLICABLE_REQUIRED
+        rule = "MARKETABLE_EXECUTION_REQUIRES_COST_COMPONENT"
+
+    if kind is CostComponentKind.FUNDING:
+        if not context.has_hedge_action:
+            applicability = CostApplicability.PROVEN_NOT_APPLICABLE
+            rule = "NO_HEDGE_ACTION_IN_TYPED_EXECUTION_CONTEXT"
+        elif context.hedge_instrument is CostHedgeInstrument.PERPETUAL:
+            applicability = CostApplicability.APPLICABLE_REQUIRED
+            rule = "PERPETUAL_HEDGE_FUNDING_REQUIRED"
+        elif context.hedge_instrument is CostHedgeInstrument.FUTURE:
+            applicability = CostApplicability.PROVEN_NOT_APPLICABLE
+            rule = "FUTURE_HEDGE_HAS_NO_PERPETUAL_FUNDING_COMPONENT"
+        else:
+            applicability = CostApplicability.APPLICABILITY_UNKNOWN
+            rule = "HEDGE_INSTRUMENT_UNKNOWN_FUNDING_APPLICABILITY"
+    elif kind in {CostComponentKind.BASIS, CostComponentKind.HEDGE}:
+        if context.has_hedge_action:
+            applicability = CostApplicability.APPLICABLE_REQUIRED
+            rule = "HEDGE_ACTION_PRESENT"
+        else:
+            applicability = CostApplicability.PROVEN_NOT_APPLICABLE
+            rule = "NO_HEDGE_ACTION_IN_TYPED_EXECUTION_CONTEXT"
+    elif kind is CostComponentKind.NON_FILL:
+        if fill_states and all(state is FillState.FULL_FILL for state in fill_states):
+            applicability = CostApplicability.PROVEN_NOT_APPLICABLE
+            rule = "ALL_BOUND_MARKETABLE_FILLS_ARE_FULL"
+        else:
+            applicability = CostApplicability.APPLICABILITY_UNKNOWN
+            rule = "NO_FILL_OR_PARTIAL_FILL_CONTEXT_DOES_NOT_PROVE_NONFILL_COST"
+    elif kind in {CostComponentKind.TRADING_FEE, CostComponentKind.DELIVERY_FEE}:
+        # Both trading and daily delivery fee scopes remain required until their
+        # fee assessment establishes known economics. This does not infer zero.
+        rule = "FEE_SCOPE_REQUIRES_VERIFIED_AMOUNT_OR_EXPLICIT_UNKNOWN"
+    elif kind is CostComponentKind.ADVERSE_SELECTION:
+        rule = "MARKETABLE_EXECUTION_DOES_NOT_PROVE_ZERO_ADVERSE_SELECTION"
+
+    return applicability, role, rule
+
+
+def _policy_rows(
+    execution_mode: ExecutionMode,
+    context: CostExecutionContext,
+    fill_states: tuple[FillState, ...],
+) -> tuple[tuple[str, str, str, str, str], ...]:
+    return tuple(
+        (
+            name,
+            kind.value,
+            applicability.value,
+            role.value,
+            rule,
+        )
+        for name, kind in _COST_KIND_BY_NAME.items()
+        for applicability, role, rule in (
+            _resolve_component_policy(kind, execution_mode, context, fill_states),
+        )
+    )
+
+
+def _canonicalize_cost_component(
+    name: str,
+    component: CostComponent,
+    *,
+    applicability: CostApplicability,
+    role: CostAccountingRole,
+    rule: str,
+    context: CostExecutionContext,
+    fill_states: tuple[FillState, ...],
+) -> CostComponent:
+    kind = _COST_KIND_BY_NAME[name]
+    if type(component) is not CostComponent:
+        raise TypeError("cost vector requires exact CostComponent values")
+    if component.component_kind is not None and component.component_kind is not kind:
+        raise ValueError(f"{name} component kind conflicts with its canonical vector position")
+    if component.accounting_role is not None and component.accounting_role is not role:
+        raise ValueError(f"{name} accounting role conflicts with canonical policy")
+    if applicability is CostApplicability.PROVEN_NOT_APPLICABLE:
+        if component.amount_usdc not in {None, _ZERO}:
+            raise ValueError(f"{name} has a numeric amount despite canonical non-applicability")
+        hedge_instrument = (
+            context.hedge_instrument.value if context.hedge_instrument is not None else "UNKNOWN"
+        )
+        proof = (
+            f"{EXECUTION_COST_POLICY_VERSION}:{kind.value}:{rule}:"
+            f"basis={context.accounting_basis.value}:"
+            f"hedge_action={context.has_hedge_action}:"
+            f"hedge_instrument={hedge_instrument}:fills="
+            f"{','.join(state.value for state in fill_states) or 'NONE'}"
+        )
+        return CostComponent(
+            _ZERO,
+            f"POLICY_PROVEN_NOT_APPLICABLE:{rule}",
+            proof,
+            CostState.NOT_APPLICABLE,
+            ("applicability resolved by trusted canonical execution-cost policy",),
+            accounting_role=role,
+            fill_identity_sha256=component.fill_identity_sha256,
+            component_kind=kind,
+        )
+    if component.state is CostState.NOT_APPLICABLE:
+        raise ValueError(f"{name} cannot be caller-marked NOT_APPLICABLE under canonical policy")
+    if (
+        applicability is CostApplicability.APPLICABILITY_UNKNOWN
+        and component.amount_usdc is not None
+    ):
+        raise ValueError(f"{name} amount cannot be numeric while applicability is unknown")
+    return CostComponent(
+        component.amount_usdc,
+        component.method,
+        component.provenance,
+        component.state,
+        component.assumptions,
+        component.failure_code,
+        component.currency,
+        role,
+        component.fill_identity_sha256,
+        kind,
+    )
 
 
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
@@ -1314,6 +1546,7 @@ def _bind_component_to_fill(component: CostComponent, fill_digest: str) -> CostC
         component.currency,
         component.accounting_role,
         fill_digest,
+        component.component_kind,
     )
 
 
@@ -1640,6 +1873,10 @@ class CostBreakdown(_MintedImmutable):
     evidence_scope: Literal["REPLAY_OBSERVED", "EXPLICIT_SCENARIO", "MIXED"]
     evidence_state: CostState
     fill_identity_digests: tuple[str, ...]
+    fill_states: tuple[FillState, ...]
+    execution_context: CostExecutionContext
+    policy_version: str
+    component_policy: tuple[tuple[str, str, str, str, str], ...]
 
     def __post_init__(self) -> None:
         if type(self.data_identity) is not CausalDataIdentity:
@@ -1656,9 +1893,22 @@ class CostBreakdown(_MintedImmutable):
             type(item) is not str or len(item) != 64 for item in self.fill_identity_digests
         ):
             raise ValueError("cost breakdown fill identities must be canonical digests")
+        if type(self.fill_states) is not tuple or any(
+            type(item) is not FillState for item in self.fill_states
+        ):
+            raise ValueError("cost breakdown fill states must be exact fill states")
+        if len(self.fill_states) != len(self.fill_identity_digests):
+            raise ValueError("cost breakdown fill states and identities must have equal length")
+        if type(self.execution_context) is not CostExecutionContext:
+            raise ValueError("cost breakdown requires an exact typed execution context")
+        if self.policy_version != EXECUTION_COST_POLICY_VERSION:
+            raise ValueError("cost breakdown uses an unsupported execution-cost policy version")
+        if type(self.component_policy) is not tuple:
+            raise ValueError("cost breakdown policy resolution must be immutable")
 
     def named_components(self) -> tuple[tuple[str, CostComponent], ...]:
         snapshot = _detached_snapshot(self, CostBreakdown, "cost breakdown")
+        _validate_cost_policy_snapshot(snapshot)
         return tuple(
             (name, _cost_component_from_canonical(snapshot.value(name)))
             for name in _COST_COMPONENT_NAMES
@@ -1666,27 +1916,48 @@ class CostBreakdown(_MintedImmutable):
 
     @property
     def missing_components(self) -> tuple[str, ...]:
+        snapshot = _detached_snapshot(self, CostBreakdown, "cost breakdown")
+        _validate_cost_policy_snapshot(snapshot)
+        policy_rows = cast(
+            tuple[tuple[str, str, str, str, str], ...],
+            snapshot.value("component_policy"),
+        )
+        policies = {row[0]: row for row in policy_rows}
         return tuple(
             name
-            for name, item in self.named_components()
-            if item.amount_usdc is None
-            and item.accounting_role
-            in {
-                CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE,
-                CostAccountingRole.UNKNOWN_INCOMPLETE,
-            }
+            for name in _COST_COMPONENT_NAMES
+            if (
+                policies[name][2]
+                in {
+                    CostApplicability.APPLICABLE_REQUIRED.value,
+                    CostApplicability.EMBEDDED_APPLICABLE.value,
+                    CostApplicability.APPLICABILITY_UNKNOWN.value,
+                }
+                and _cost_component_from_canonical(snapshot.value(name)).amount_usdc is None
+            )
+            or policies[name][2] == CostApplicability.APPLICABILITY_UNKNOWN.value
         )
 
     @property
     def total_usdc(self) -> Decimal | None:
+        snapshot = _detached_snapshot(self, CostBreakdown, "cost breakdown")
+        _validate_cost_policy_snapshot(snapshot)
         if self.missing_components:
             return None
+        policy_rows = cast(
+            tuple[tuple[str, str, str, str, str], ...],
+            snapshot.value("component_policy"),
+        )
+        additive_names = {
+            row[0]
+            for row in policy_rows
+            if row[3] == CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE.value
+        }
         return sum(
             (
                 item.amount_usdc
-                for _, item in self.named_components()
-                if item.amount_usdc is not None
-                and item.accounting_role is CostAccountingRole.ADDITIVE_TO_EXECUTABLE_EDGE
+                for name, item in self.named_components()
+                if item.amount_usdc is not None and name in additive_names
             ),
             _ZERO,
         )
@@ -1705,7 +1976,10 @@ def _cost_component_from_canonical(value: object) -> CostComponent:
     state = _enum_from_canonical(values["state"], CostState)
     failure = values["failure_code"]
     failure_code = None if failure is None else _enum_from_canonical(failure, ExecutionFailureCode)
-    role = _enum_from_canonical(values["accounting_role"], CostAccountingRole)
+    role_value = values["accounting_role"]
+    role = None if role_value is None else _enum_from_canonical(role_value, CostAccountingRole)
+    kind_value = values["component_kind"]
+    kind = None if kind_value is None else _enum_from_canonical(kind_value, CostComponentKind)
     assumptions = values["assumptions"]
     if type(assumptions) is not tuple or any(type(item) is not str for item in assumptions):
         raise TypeError("canonical cost assumptions must be immutable strings")
@@ -1717,9 +1991,82 @@ def _cost_component_from_canonical(value: object) -> CostComponent:
         assumptions,
         cast(ExecutionFailureCode | None, failure_code),
         cast(str, values["currency"]),
-        cast(CostAccountingRole, role),
+        cast(CostAccountingRole | None, role),
         cast(str | None, values["fill_identity_sha256"]),
+        cast(CostComponentKind | None, kind),
     )
+
+
+def _validate_cost_policy_snapshot(snapshot: _DetachedSnapshot) -> None:
+    execution_mode = cast(
+        ExecutionMode, _enum_from_canonical(snapshot.value("execution_mode"), ExecutionMode)
+    )
+    context_value = snapshot.value("execution_context")
+    if (
+        type(context_value) is not tuple
+        or len(context_value) != 3
+        or context_value[0] != "dataclass"
+        or context_value[1] != "CostExecutionContext"
+        or type(context_value[2]) is not tuple
+    ):
+        raise TypeError("cost vector contains malformed typed execution context")
+    context_fields = dict(context_value[2])
+    context = CostExecutionContext(
+        accounting_basis=cast(
+            CostAccountingBasis,
+            _enum_from_canonical(context_fields["accounting_basis"], CostAccountingBasis),
+        ),
+        has_hedge_action=cast(bool, context_fields["has_hedge_action"]),
+        hedge_instrument=cast(
+            CostHedgeInstrument | None,
+            None
+            if context_fields["hedge_instrument"] is None
+            else _enum_from_canonical(context_fields["hedge_instrument"], CostHedgeInstrument),
+        ),
+    )
+    fill_states_value = snapshot.value("fill_states")
+    if type(fill_states_value) is not tuple:
+        raise TypeError("cost vector contains malformed fill-state binding")
+    fill_states = tuple(
+        cast(FillState, _enum_from_canonical(item, FillState)) for item in fill_states_value
+    )
+    if snapshot.value("policy_version") != EXECUTION_COST_POLICY_VERSION:
+        raise ValueError("cost vector policy version is not supported")
+    expected_policy = _policy_rows(execution_mode, context, fill_states)
+    if snapshot.value("component_policy") != expected_policy:
+        raise ValueError("cost vector canonical policy stamp does not match its context")
+    rows = {row[0]: row for row in expected_policy}
+    for name in _COST_COMPONENT_NAMES:
+        component = _cost_component_from_canonical(snapshot.value(name))
+        _, kind_value, applicability_value, role_value, rule = rows[name]
+        if component.component_kind is not CostComponentKind(kind_value):
+            raise ValueError(f"{name} component kind differs from canonical policy")
+        if component.accounting_role is not CostAccountingRole(role_value):
+            raise ValueError(f"{name} accounting role differs from canonical policy")
+        applicability = CostApplicability(applicability_value)
+        if applicability is CostApplicability.PROVEN_NOT_APPLICABLE:
+            if (
+                component.amount_usdc != _ZERO
+                or component.state is not CostState.NOT_APPLICABLE
+                or not component.method.startswith("POLICY_PROVEN_NOT_APPLICABLE:")
+                or rule not in component.method
+                or not component.provenance.startswith(
+                    f"{EXECUTION_COST_POLICY_VERSION}:{kind_value}:{rule}:"
+                )
+                or f"basis={context.accounting_basis.value}:" not in component.provenance
+                or (
+                    "hedge_instrument="
+                    f"{context.hedge_instrument.value if context.hedge_instrument else 'UNKNOWN'}:"
+                )
+                not in component.provenance
+            ):
+                raise ValueError(f"{name} lacks canonical NOT_APPLICABLE proof")
+        elif component.state is CostState.NOT_APPLICABLE:
+            raise ValueError(f"{name} has unsupported NOT_APPLICABLE state")
+        if applicability is CostApplicability.APPLICABILITY_UNKNOWN and (
+            component.amount_usdc is not None
+        ):
+            raise ValueError(f"{name} has numeric economics while applicability is unknown")
 
 
 def _mint_cost_breakdown(
@@ -1738,7 +2085,8 @@ def _mint_cost_breakdown(
     model_risk_reserve: CostComponent,
     execution_mode: ExecutionMode,
     evidence_source: CostEvidenceSource,
-    fill_identity_digests: tuple[str, ...],
+    fills: tuple[MarketableFill, ...],
+    execution_context: CostExecutionContext,
 ) -> CostBreakdown:
     """Create a named cost vector with explicit accounting and evidence scope."""
 
@@ -1761,7 +2109,44 @@ def _mint_cost_breakdown(
         raise ValueError("evidence source must be an exact CostEvidenceSource value")
     if any(type(item) is not CostComponent for item in named):
         raise TypeError("cost vector requires exact CostComponent values")
-    states = {item.state for item in named}
+    if type(execution_context) is not CostExecutionContext:
+        raise TypeError("execution costs require an exact CostExecutionContext")
+    if type(fills) is not tuple:
+        raise TypeError("cost fills must be an exact immutable tuple")
+    fill_snapshots: list[_DetachedSnapshot] = []
+    fill_states: list[FillState] = []
+    for fill in fills:
+        fill_snapshot = _detached_snapshot(fill, MarketableFill, "marketable fill")
+        if _identity_from_canonical(fill_snapshot.value("data_identity")) != data_identity:
+            raise ValueError("cost fill and causal identity do not match")
+        fill_snapshots.append(fill_snapshot)
+        fill_states.append(
+            cast(FillState, _enum_from_canonical(fill_snapshot.value("state"), FillState))
+        )
+    fill_state_tuple = tuple(fill_states)
+    fill_digests = tuple(item.digest for item in fill_snapshots)
+    for component in named:
+        if (
+            component.fill_identity_sha256 is not None
+            and component.fill_identity_sha256 not in fill_digests
+        ):
+            raise ValueError("cost component is bound to a different marketable fill")
+    policy = _policy_rows(execution_mode, execution_context, fill_state_tuple)
+    policy_by_name = {row[0]: row for row in policy}
+    canonical_named = {
+        name: _canonicalize_cost_component(
+            name,
+            item,
+            applicability=CostApplicability(policy_by_name[name][2]),
+            role=CostAccountingRole(policy_by_name[name][3]),
+            rule=policy_by_name[name][4],
+            context=execution_context,
+            fill_states=fill_state_tuple,
+        )
+        for name, item in zip(_COST_COMPONENT_NAMES, named, strict=True)
+    }
+    canonical_components = tuple(canonical_named[name] for name in _COST_COMPONENT_NAMES)
+    states = {item.state for item in canonical_components}
     incomplete_states = {
         CostState.UNKNOWN,
         CostState.UNCALIBRATED,
@@ -1781,6 +2166,8 @@ def _mint_cost_breakdown(
         aggregate_state = CostState.REPLAY_OBSERVED_SIMULATION
     elif CostState.OBSERVED in states:
         aggregate_state = CostState.OBSERVED
+    elif CostState.CALIBRATED in states:
+        aggregate_state = CostState.CALIBRATED
     else:
         aggregate_state = CostState.NOT_APPLICABLE
     has_scenario = bool(
@@ -1808,33 +2195,20 @@ def _mint_cost_breakdown(
         scope = "REPLAY_OBSERVED"
     else:
         scope = "MIXED"
-    fill_digests = tuple(fill_identity_digests)
-    for component in named:
-        if (
-            component.fill_identity_sha256 is not None
-            and component.fill_identity_sha256 not in fill_digests
-        ):
-            raise ValueError("cost component is bound to a different marketable fill")
     return _mint(
         CostBreakdown,
         {
             "data_identity": data_identity,
-            "fees": fees,
-            "delivery_fee": delivery_fee,
-            "spread": spread,
-            "slippage": slippage,
-            "impact": impact,
-            "funding": funding,
-            "basis": basis,
-            "nonfill": nonfill,
-            "adverse_selection": adverse_selection,
-            "hedge": hedge,
-            "model_risk_reserve": model_risk_reserve,
+            **canonical_named,
             "execution_mode": execution_mode,
             "evidence_source": evidence_source,
             "evidence_scope": scope,
             "evidence_state": aggregate_state,
             "fill_identity_digests": fill_digests,
+            "fill_states": fill_state_tuple,
+            "execution_context": execution_context,
+            "policy_version": EXECUTION_COST_POLICY_VERSION,
+            "component_policy": policy,
         },
     )
 
@@ -1856,6 +2230,7 @@ def assemble_cost_breakdown(
     execution_mode: ExecutionMode,
     fill: MarketableFill | None = None,
     fills: tuple[MarketableFill, ...] | None = None,
+    execution_context: CostExecutionContext | None = None,
     evidence_source: CostEvidenceSource = CostEvidenceSource.EXPLICIT_SCENARIO,
 ) -> CostBreakdown:
     """Assemble an explicit public or synthetic reference cost vector."""
@@ -1889,16 +2264,11 @@ def assemble_cost_breakdown(
     if fill is not None and fills is not None:
         raise ValueError("provide either one fill or a fill tuple, not both")
     bound_fills = (fill,) if fill is not None else (fills or ())
-    fill_digests: tuple[str, ...] = ()
     if bound_fills:
         for item in bound_fills:
             fill_snapshot = _detached_snapshot(item, MarketableFill, "marketable fill")
             if _identity_from_canonical(fill_snapshot.value("data_identity")) != data_identity:
                 raise ValueError("cost fill and causal identity do not match")
-        fill_digests = tuple(
-            _detached_snapshot(item, MarketableFill, "marketable fill").digest
-            for item in bound_fills
-        )
     elif any(item.fill_identity_sha256 is not None for item in components):
         raise ValueError("fill-bound cost components require the exact fill context")
     return _mint_cost_breakdown(
@@ -1916,7 +2286,8 @@ def assemble_cost_breakdown(
         model_risk_reserve=model_risk_reserve,
         execution_mode=execution_mode,
         evidence_source=evidence_source,
-        fill_identity_digests=fill_digests,
+        fills=bound_fills,
+        execution_context=execution_context or CostExecutionContext(),
     )
 
 
@@ -1957,6 +2328,7 @@ def marketable_cost_breakdown(
     *,
     delivery_fee: CostComponent,
     hedge_selected: bool,
+    hedge_instrument: CostHedgeInstrument | None = None,
     hedge_cost: CostComponent | None = None,
     funding_cost: CostComponent | None = None,
     basis_cost: CostComponent | None = None,
@@ -1964,6 +2336,8 @@ def marketable_cost_breakdown(
     impact: CostComponent | None = None,
     model_risk_reserve: CostComponent | None = None,
 ) -> CostBreakdown:
+    if type(hedge_selected) is not bool:
+        raise TypeError("hedge_selected must be an exact bool execution-context value")
     quote_snapshot = _detached_snapshot(quote, ExecutionQuote, "execution quote")
     fill_snapshot = _detached_snapshot(fill, MarketableFill, "marketable fill")
     fee_snapshot = _detached_snapshot(fee_assessment, FeeAssessment, "fee assessment")
@@ -2143,7 +2517,11 @@ def marketable_cost_breakdown(
         model_risk_reserve=components[10],
         execution_mode=ExecutionMode.MARKETABLE_VISIBLE_DEPTH,
         evidence_source=evidence_source,
-        fill_identity_digests=(fill_digest,),
+        fills=(fill,),
+        execution_context=CostExecutionContext(
+            has_hedge_action=hedge_selected,
+            hedge_instrument=hedge_instrument,
+        ),
     )
 
 
@@ -2396,6 +2774,9 @@ class MultiLegEconomics:
     all_legs_full: bool
     native_combo_state: ExecutionFailureCode
     leg_risk_note: str
+    policy_version: str
+    execution_context: CostExecutionContext
+    component_policy: tuple[tuple[str, str, str, str, str], ...]
 
 
 def aggregate_multi_leg_economics(legs: tuple[LegEconomics, ...]) -> MultiLegEconomics:
@@ -2407,6 +2788,7 @@ def aggregate_multi_leg_economics(legs: tuple[LegEconomics, ...]) -> MultiLegEco
             raise TypeError("multi-leg economics requires exact leg contracts")
         fill_snapshot = _detached_snapshot(leg.fill, MarketableFill, "multi-leg marketable fill")
         cost_snapshot = _detached_snapshot(leg.costs, CostBreakdown, "multi-leg cost breakdown")
+        _validate_cost_policy_snapshot(cost_snapshot)
         fill_identity = _identity_from_canonical(fill_snapshot.value("data_identity"))
         cost_identity = _identity_from_canonical(cost_snapshot.value("data_identity"))
         fill_side = _enum_from_canonical(fill_snapshot.value("side"), OrderSide)
@@ -2423,6 +2805,30 @@ def aggregate_multi_leg_economics(legs: tuple[LegEconomics, ...]) -> MultiLegEco
     }
     if len(identities) != 1:
         raise ValueError("all multi-leg costs must share one causal data identity")
+    modes = {
+        _enum_from_canonical(cost_snapshot.value("execution_mode"), ExecutionMode)
+        for _, cost_snapshot in snapshots
+    }
+    if len(modes) != 1:
+        raise ValueError("all multi-leg costs must use one canonical execution mode")
+    active_hedge_instruments = {
+        leg.costs.execution_context.hedge_instrument
+        for leg in legs
+        if leg.costs.execution_context.has_hedge_action
+    }
+    aggregate_context = CostExecutionContext(
+        has_hedge_action=bool(active_hedge_instruments),
+        hedge_instrument=(
+            next(iter(active_hedge_instruments)) if len(active_hedge_instruments) == 1 else None
+        ),
+    )
+    aggregate_fill_states = tuple(
+        cast(FillState, _enum_from_canonical(fill_snapshot.value("state"), FillState))
+        for fill_snapshot, _ in snapshots
+    )
+    aggregate_policy = _policy_rows(
+        cast(ExecutionMode, next(iter(modes))), aggregate_context, aggregate_fill_states
+    )
     first_components = tuple(
         (name, _cost_component_from_canonical(snapshots[0][1].value(name)))
         for name in _COST_COMPONENT_NAMES
@@ -2461,6 +2867,7 @@ def aggregate_multi_leg_economics(legs: tuple[LegEconomics, ...]) -> MultiLegEco
                 CostState.PUBLIC_SCENARIO,
                 CostState.REPLAY_OBSERVED_SIMULATION,
                 CostState.OBSERVED,
+                CostState.CALIBRATED,
             )
             if state in states
         ),
@@ -2477,12 +2884,19 @@ def aggregate_multi_leg_economics(legs: tuple[LegEconomics, ...]) -> MultiLegEco
         ),
         ExecutionFailureCode.COMBO_DATA_UNAVAILABLE,
         "Leg costs are summed independently; no atomic or simultaneous fills are assumed.",
+        EXECUTION_COST_POLICY_VERSION,
+        aggregate_context,
+        aggregate_policy,
     )
 
 
 @dataclass(frozen=True, slots=True)
 class EdgeEstimate:
-    status: Literal["EXECUTABLE_EDGE_ESTIMATE", "EXECUTION_ECONOMICS_INCOMPLETE"]
+    status: Literal[
+        "EXECUTABLE_EDGE_ESTIMATE",
+        "SCENARIO_EDGE_ESTIMATE",
+        "EXECUTION_ECONOMICS_INCOMPLETE",
+    ]
     expected_gross_payoff_usdc: Decimal
     entry_debit_usdc: Decimal | None
     total_cost_usdc: Decimal | None
@@ -2613,6 +3027,7 @@ def estimate_executable_edge(
 
     validated, records = require_causal_view(replay, view)
     costs_snapshot = _detached_snapshot(costs, CostBreakdown, "execution cost breakdown")
+    _validate_cost_policy_snapshot(costs_snapshot)
     identity = causal_identity(validated)
     if type(distribution) is not PhysicalDistribution or type(portfolio) is not TerminalPortfolio:
         raise TypeError("edge estimate requires exact 000E P* and terminal portfolio types")
@@ -2628,13 +3043,56 @@ def estimate_executable_edge(
     )
     if costs_snapshot.value("fill_identity_digests") != entry_fill_digests:
         raise ValueError("executable cost vector is not bound to the exact entry fills")
+    leg_snapshots = tuple(
+        _detached_snapshot(leg.costs, CostBreakdown, "entry leg cost breakdown")
+        for leg in entry_legs
+    )
+    for leg_snapshot in leg_snapshots:
+        _validate_cost_policy_snapshot(leg_snapshot)
+    active_hedge_instruments = {
+        leg.costs.execution_context.hedge_instrument
+        for leg in entry_legs
+        if leg.costs.execution_context.has_hedge_action
+    }
+    expected_hedge_instrument = (
+        next(iter(active_hedge_instruments)) if len(active_hedge_instruments) == 1 else None
+    )
+    if (
+        costs.execution_context.has_hedge_action != bool(active_hedge_instruments)
+        or costs.execution_context.hedge_instrument != expected_hedge_instrument
+    ):
+        raise ValueError("aggregate hedge context differs from its bound entry-leg contexts")
+    global_policy_rows = cast(
+        tuple[tuple[str, str, str, str, str], ...],
+        costs_snapshot.value("component_policy"),
+    )
+    global_policy = {row[0]: row for row in global_policy_rows}
+    leg_policies = tuple(
+        {
+            row[0]: row
+            for row in cast(
+                tuple[tuple[str, str, str, str, str], ...],
+                leg_snapshot.value("component_policy"),
+            )
+        }
+        for leg_snapshot in leg_snapshots
+    )
     for name in _COST_COMPONENT_NAMES:
+        leg_applicability = {policy[name][2] for policy in leg_policies}
+        if CostApplicability.APPLICABILITY_UNKNOWN.value in leg_applicability:
+            expected_applicability = CostApplicability.APPLICABILITY_UNKNOWN.value
+        elif CostApplicability.EMBEDDED_APPLICABLE.value in leg_applicability:
+            expected_applicability = CostApplicability.EMBEDDED_APPLICABLE.value
+        elif CostApplicability.APPLICABLE_REQUIRED.value in leg_applicability:
+            expected_applicability = CostApplicability.APPLICABLE_REQUIRED.value
+        else:
+            expected_applicability = CostApplicability.PROVEN_NOT_APPLICABLE.value
+        if global_policy[name][2] != expected_applicability:
+            raise ValueError(f"aggregate {name} applicability weakens its bound entry legs")
         global_component = _cost_component_from_canonical(costs_snapshot.value(name))
         leg_components = tuple(
-            _cost_component_from_canonical(
-                _detached_snapshot(leg.costs, CostBreakdown, "entry leg cost breakdown").value(name)
-            )
-            for leg in entry_legs
+            _cost_component_from_canonical(leg_snapshot.value(name))
+            for leg_snapshot in leg_snapshots
         )
         amounts = tuple(item.amount_usdc for item in leg_components)
         expected_amount = (
@@ -2660,7 +3118,23 @@ def estimate_executable_edge(
         ("entry_fill",) if entry_cashflow.amount_usdc is None else ()
     )
     total = costs.total_usdc
-    if missing or total is None or entry_cashflow.amount_usdc is None:
+    aggregate_evidence_state = cast(
+        CostState, _enum_from_canonical(costs_snapshot.value("evidence_state"), CostState)
+    )
+    ineligible_evidence_states = {
+        CostState.UNKNOWN,
+        CostState.UNCALIBRATED,
+        CostState.INSUFFICIENT,
+        CostState.NOT_APPLICABLE,
+    }
+    if aggregate_evidence_state in ineligible_evidence_states and not missing:
+        missing += ("aggregate_evidence",)
+    if (
+        missing
+        or total is None
+        or entry_cashflow.amount_usdc is None
+        or aggregate_evidence_state in ineligible_evidence_states
+    ):
         return EdgeEstimate(
             "EXECUTION_ECONOMICS_INCOMPLETE",
             gross,
@@ -2674,8 +3148,15 @@ def estimate_executable_edge(
                 costs_snapshot.value("evidence_scope"),
             ),
         )
+    scenario_only = costs_snapshot.value(
+        "evidence_scope"
+    ) != "REPLAY_OBSERVED" or aggregate_evidence_state not in {
+        CostState.OBSERVED,
+        CostState.REPLAY_OBSERVED_SIMULATION,
+        CostState.CALIBRATED,
+    }
     return EdgeEstimate(
-        "EXECUTABLE_EDGE_ESTIMATE",
+        "SCENARIO_EDGE_ESTIMATE" if scenario_only else "EXECUTABLE_EDGE_ESTIMATE",
         gross,
         entry_cashflow.amount_usdc,
         total,
