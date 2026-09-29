@@ -1,0 +1,214 @@
+{
+  "task_id": "OV1-000G-R3-IMMUTABLE-AUTHORITY-REGISTRY-BINDING-REPAIR",
+  "verdict": "PASS",
+  "starting_head": "c16369e0dc3136d17add5794a9a0f8ae1aa00436",
+  "starting_state": {
+    "working_directory": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-000g-bankroll-risk-ruin",
+    "worktree": "clean",
+    "main_head": "7066cfcf0bdab8a81863b94a517aba56935914ba",
+    "origin": "https://github.com/PoohxzycChonlasit/OV1_Adaptive_Volatility_Quant_Engine.git",
+    "remote_task_head_before_changes": "c16369e0dc3136d17add5794a9a0f8ae1aa00436",
+    "running_processes": "No pre-existing OV1 research/test process; process matches during git ls-remote were the audit's own PowerShell/Git commands."
+  },
+  "previous_audit": {
+    "task_id": "OV1-000G-INDEPENDENT-AUDIT-003-CLOSURE",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "p0": [],
+    "p1_groups": 1,
+    "r2_receipt_classification": "MATERIAL_DISCREPANCY",
+    "finding": "Ordinary Python rebinding of bankroll._authority_type_registry injected same-name fake dataclass/enum classes under canonical tokens; risk-capital validation accepted them, the fake identity getter ran, and synthetic_scenario changed from true to false."
+  },
+  "pre_change_reproduction": {
+    "registry_object_identity_process_local": "0x1f90738ee40",
+    "registry_entry_count": 40,
+    "canonical_counts": {
+      "enum_types": 17,
+      "dataclass_types": 23
+    },
+    "attacked_tokens": {
+      "RiskCapitalInputSnapshot": "risk-capital-input-snapshot",
+      "AuthorityEvidenceState": "authority-evidence-state"
+    },
+    "injected_same_name_types_reused_canonical_tokens": true,
+    "issuer_validation": "ACCEPTED",
+    "identity": "caller-controlled-identity",
+    "custom_getter_calls": 1,
+    "synthetic_scenario_before": true,
+    "synthetic_scenario_after": false,
+    "process_state_restored": true
+  },
+  "root_cause": "The issuer serializer called a module-global resolver; that resolver fetched the rebindable module-global registry provider on each lookup. The lru_cache wrapper also exposed cache lifecycle and wrapped-function attributes.",
+  "trust_boundary": {
+    "trusted": [
+      "developer-authored exact runtime type objects loaded by the OV1 risk modules",
+      "developer-authored fixed type tokens",
+      "the captured authority codec and issuer/revalidator closures"
+    ],
+    "untrusted": [
+      "caller objects, classes, enums, and token strings",
+      "same-name, same-module, same-qualname, or same-shape types",
+      "ordinary reassignment of module registry, provider, resolver, serializer, and digest helper names",
+      "cache and wrapper controls exposed by helpers"
+    ],
+    "out_of_scope": [
+      "process-memory modification",
+      "debugger injection",
+      "native-extension memory corruption",
+      "replacement of loaded Python bytecode or function code"
+    ]
+  },
+  "registry_design": {
+    "builder_capture": "The codec captures the developer-authored registry-builder function when the codec is created; trusted lookup does not resolve the module attribute later.",
+    "initialization": "The builder runs once on first canonical authority capture after the cross-module risk types are loaded; a captured RLock protects one-time initialization.",
+    "registry": "A tuple of immutable (exact runtime type, fixed token, kind) tuples, retained in the codec closure.",
+    "resolver": "A lexical resolver compares type(value) is canonical_type and iterates only the captured tuple.",
+    "serializer": "The serializer recursively calls its lexical resolver and itself; it does not fetch _registered_authority_type or _authority_type_registry from module globals.",
+    "digest": "The digest closure calls the captured serializer. Identity properties capture the digest function at definition time.",
+    "issuer_binding": "_make_issuer captures the canonical serializer in each snapshot closure.",
+    "token_policy": "Tokens originate only in the fixed developer-authored table; no caller token argument or token-derived type recognition exists.",
+    "cache_disposition": "lru_cache was removed. Registry, resolver, serializer, and digest functions expose no cache_clear, cache_info, or __wrapped__ control."
+  },
+  "adversarial_results": {
+    "pre_first_issue_provider_and_helper_rebinding": "PASS; a fresh subprocess poisoned registry/provider/resolver/serializer/digest module names before first issuance; the captured builder was not called through the poisoned provider, issued synthetic capital validated, and identity was not caller-controlled.",
+    "post_issue_registry_and_resolver_rebinding": "PASS; provider, diagnostic getter, resolver, serializer, and digest names were rebound to caller functions while trusted issuance/revalidation retained the captured codec.",
+    "same_token_fake_type": "REJECTED; fake snapshot and evidence enum reused the exact canonical tokens but did not match exact runtime types.",
+    "same_name_dataclass_and_getter": "REJECTED before caller getter; getter count 0 under hostile provider/resolver/serializer state.",
+    "same_name_enum": "REJECTED; evidence substitution did not validate.",
+    "synthetic_classification": "After restoring the original issued fields, synthetic_scenario remained true; validation rejected the altered result while hostile helper names were rebound.",
+    "detached_snapshot": "PASS; original issued input snapshot object and identity remained unchanged across hostile substitutions and restoration.",
+    "registry_integrity": {
+      "entries": 40,
+      "enum_types": 17,
+      "dataclass_types": 23,
+      "duplicate_runtime_types": 0,
+      "duplicate_tokens": 0,
+      "container": "tuple of tuples"
+    },
+    "cache_wrapper_attack": "PASS; the old lru_cache decorator is absent and no security-critical helper exposes cache_clear, cache_info, or __wrapped__.",
+    "decision_cross_binding": {
+      "same_budget_risk_capital_fraction_swap": "REJECTED",
+      "same_value_final_fraction_swap": "REJECTED",
+      "same_value_realistic_loss_swap": "REJECTED",
+      "granularity_swap": "REJECTED",
+      "instrument_swap": "REJECTED",
+      "same_amount_different_risk_capital_identity": "REJECTED"
+    },
+    "r1_r2_authority_regressions": "PASS; bankroll/treasury binding, issuance, unknown reserves, calibration rejection, fraction/granularity/quantity authority, ruin bindings, and structurally false production eligibility remain covered.",
+    "combined_high_capital_attack": "PASS; hostile registry/provider/resolver/serializer/digest rebinding, canonical-token reuse, same-name dataclass and enum fakes, custom getter, synthetic granularity, equal-budget decision swap, and fake calibration were combined. Fake authority rejected, getter count stayed zero, synthetic status stayed true, cross-bound decision rejected, and production_eligible remained false."
+  },
+  "verification": {
+    "preflight": "PASS; canonical context present, live blocked, starter secrets blank.",
+    "pytest": "PASS; 347 tests.",
+    "unittest": "PASS; 181 tests.",
+    "ruff_check": "PASS.",
+    "ruff_format": "PASS; 181 files already formatted.",
+    "mypy": "PASS; 94 source files.",
+    "pip_check": "PASS; no broken requirements.",
+    "tracked_draft_2020_12_schemas": "PASS; all 11 tracked schemas meta-validated.",
+    "generated_market_schemas_and_yaml": "PASS; 3 model schemas and 13 deterministic YAML files.",
+    "preserved_pilot_r1": "PASS; 386 raw and 384 normalized records.",
+    "preserved_pilot_r2": "PASS; 314 raw and 312 normalized records.",
+    "market_truth": "PASS; 55 current verified facts, 3 unresolved facts, and 4 contradictions retained; report mode wrote no files.",
+    "000f_report": "PASS; stdout only, report-only displayed-book simulation, zero observed trades, P* insufficient, execution economics incomplete.",
+    "focused_000d": "PASS; market capture and causal bridge regressions.",
+    "focused_000e": "PASS; payoff, distributions, implied volatility, and Black-76 regressions.",
+    "focused_000f": "PASS; execution economics and hedge baseline regressions.",
+    "focused_000g": "PASS; bankroll risk, drawdown, and R1/R2 regressions.",
+    "focused_r3": "PASS; 4 registry, rebinding, uniqueness, and high-capital combined attack tests.",
+    "runtime_status": "PASS; research mode, DERIBIT_ENV=test, live_permitted=false, private execution NOT_IMPLEMENTED, validated profitable strategy NONE.",
+    "git_diff_check": "PASS.",
+    "manifest": "Verify-only result recorded after evidence/status updates; expected 301 tracked entries. Manifest was regenerated once as required by the evidence workflow."
+  },
+  "commands": [
+    ".venv/Scripts/python.exe tools/ai_harness/preflight.py",
+    ".venv/Scripts/python.exe -m pytest (347 passed)",
+    ".venv/Scripts/python.exe -m unittest discover (181 passed)",
+    ".venv/Scripts/ruff.exe check .",
+    ".venv/Scripts/ruff.exe format --check .",
+    ".venv/Scripts/mypy.exe src tests",
+    ".venv/Scripts/python.exe -m pip check",
+    "Draft202012Validator.check_schema for all 11 tracked Draft 2020-12 schemas",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-000D/public_pilot/20260927T131138Z-6e55c7eafa",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-000D/public_pilot_r2/20260927T183157Z-17c143071b",
+    ".venv/Scripts/python.exe tools/market_truth/deribit_truth_report.py",
+    ".venv/Scripts/python.exe tools/execution/ov1_000f_pilot_report.py (stdout summarized; no output file)",
+    ".venv/Scripts/python.exe -m pytest tests/test_market_data_capture.py tests/test_quant_causal_bridge.py -q",
+    ".venv/Scripts/python.exe -m pytest tests/test_payoff.py tests/test_quant_distributions.py tests/test_implied_vol.py tests/test_black76.py -q",
+    ".venv/Scripts/python.exe -m pytest tests/test_execution_economics.py tests/test_hedge_baseline.py -q",
+    ".venv/Scripts/python.exe -m pytest tests/test_bankroll_risk.py tests/test_drawdown.py -q",
+    ".venv/Scripts/python.exe -m pytest tests/test_bankroll_risk.py -k \"captured_authority_registry or registry_and_resolver_rebinding_before_first_issue or registry_resolver_and_serializer_rebinding or high_capital_combined_authority_spoof\" -vv",
+    ".venv/Scripts/ov1.exe status",
+    "git diff --check",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py generate --root .",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py verify --root ."
+  ],
+  "artifacts": [
+    "src/ov1/risk/bankroll.py",
+    "src/ov1/risk/research_decision.py",
+    "src/ov1/risk/money_management.py",
+    "src/ov1/risk/ruin.py",
+    "tests/test_bankroll_risk.py",
+    "evidence/OV1-000G/OV1-000G-R3_EVIDENCE_RECEIPT.json",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "git": {
+    "task_branch": "task/ov1-000g-bankroll-risk-ruin",
+    "implementation_commit": "5c7c740a7cce34340f9603d8e18e65e3536776c",
+    "implementation_commit_subject": "fix(risk): bind canonical authority registry against rebinding",
+    "evidence_status_commit": "receipt/status commit SHA is reported in task closeout because the commit cannot contain its own SHA",
+    "remote_sync": "task branch is pushed after both commits and clean-tree verification; exact final local/remote SHA are reported in task closeout"
+  },
+  "security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "validated_profitable_strategy": "NONE",
+    "nonblank_credential_names": [],
+    "credentials_used": false,
+    "private_calls": 0,
+    "transfers": 0,
+    "account_mutations": 0,
+    "paper_orders": 0,
+    "real_orders": 0
+  },
+  "findings": {
+    "P0": [],
+    "P1_known_after_implementation_verification": [],
+    "P2": [
+      "real strategy calibration",
+      "block/bootstrap",
+      "portfolio covariance and Greek aggregation",
+      "production risk percentages and drawdown thresholds",
+      "owner 4-hour runtime",
+      "shock-unit refinement",
+      "percentile documentation",
+      "post-ruin geometric-growth refinement"
+    ]
+  },
+  "status": "OV1-000G_R3_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT",
+  "next_task": "OV1-000G-INDEPENDENT-AUDIT-004-CLOSURE",
+  "r2_receipt_classification_from_audit_003": "MATERIAL_DISCREPANCY",
+  "claims": [
+    {
+      "claim": "Trusted exact-type recognition is independent of rebinding registry, provider, resolver, serializer, and digest module names.",
+      "evidence": "The fresh-process pre-issuance test and post-issuance hostile-rebinding tests pass; the codec uses a closure-bound immutable tuple and issuer-captured serializer."
+    },
+    {
+      "claim": "Same-name and same-token dataclass/enum fakes cannot pass authority capture or falsify synthetic status.",
+      "evidence": "R3 spoof regressions reject before the identity getter runs; getter count is zero and synthetic_scenario remains true."
+    },
+    {
+      "claim": "R1/R2 risk math and five-way decision identity binding remain intact, with production eligibility structurally false.",
+      "evidence": "Full and focused OV1-000G regressions pass, including equal-budget, same-value, instrument, granularity, and combined high-capital cases."
+    },
+    {
+      "claim": "Implementation verification passes while independent closure remains pending.",
+      "evidence": "347 pytest, 181 unittest, static checks, data/schema validation, runtime status, manifest verify-only, and this receipt; exact status and next task are recorded above."
+    }
+  ]
+}
