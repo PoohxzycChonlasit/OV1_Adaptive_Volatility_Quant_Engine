@@ -1,0 +1,379 @@
+{
+  "task_id": "OV1-001-SEAL-FINALIZATION-EXIT1-DIAGNOSIS",
+  "receipt_type": "OV1-001_SEAL_FINALIZATION_EXIT1_EVIDENCE_RECEIPT",
+  "verdict": "PASS",
+  "project_status": "OV1-001_SEAL_FINALIZATION_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "2c70973766fdd324769ad2c073f87c571657281b",
+    "main_head": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "implementation_commit": "8dd4af512e24f0bedbb9e587d61b012abbc61ad8",
+    "implementation_commit_message": "fix(data): make OV1-001 interrupted finalization deterministic"
+  },
+  "failed_session": {
+    "session_id": "20260929T191042Z-a566789cde",
+    "running_commit": "018f0090ea53b29251a5a2a1cf080c3445aff5ca",
+    "target_duration_seconds": 14400,
+    "reported_elapsed_seconds": 5178.9,
+    "raw_timeline_duration_seconds": 5300.143173,
+    "exit_code": 1,
+    "primary_capture_stop_classification": "NETWORK",
+    "first_disconnect_utc": "2026-09-29T20:16:21.668783Z",
+    "first_disconnect": "ConnectionClosedError: no close frame received or sent",
+    "second_disconnect_utc": "2026-09-29T20:38:55.382425Z",
+    "second_disconnect": "OSError: [Errno 9] Bad file descriptor",
+    "seal_requested_utc": "2026-09-29T20:39:02.866115Z",
+    "capture_manifest_present": false,
+    "session_manifest_present": false,
+    "normalized_output_present": false,
+    "stdout_stderr_traceback_retained": false,
+    "historical_finalization_exception_and_exact_operation": "UNKNOWN",
+    "historical_classification": "PARTIALLY_VALID_UNSEALED_FORENSIC_EVIDENCE",
+    "raw_record_count": 140273,
+    "raw_chunk_count": 10,
+    "raw_chunk_bytes": 232874313,
+    "market_message_count": 140247,
+    "lifecycle_event_count": 26,
+    "unknown_gap_count": 3,
+    "disconnect_count": 2,
+    "reconnect_count": 1,
+    "resource_observation": {
+      "file": "resource-observation.jsonl",
+      "bytes": 608653,
+      "sha256": "802ef421b8aff2c8ed6d62b98eef25b4bbf2023422a0883d56da2bdfeb223d41",
+      "matches_prior_receipt": true,
+      "sample_count": 1001
+    },
+    "raw_chunk_inventory": [
+      {
+        "file": "chunk-00001.jsonl",
+        "bytes": 25164475,
+        "sha256": "51d42fb86aa3361e67dc800717e8acdb942e4e19794bb46876965bd72c96420e",
+        "matches_prior_receipt": true,
+        "records": 13262,
+        "first_sequence": 1,
+        "last_sequence": 13262
+      },
+      {
+        "file": "chunk-00002.jsonl",
+        "bytes": 25165161,
+        "sha256": "98558a8d14da3fcccb996748f090e06905c1e7d74f05d1c8188d4d8ae8c15cc3",
+        "matches_prior_receipt": true,
+        "records": 15463,
+        "first_sequence": 13263,
+        "last_sequence": 28725
+      },
+      {
+        "file": "chunk-00003.jsonl",
+        "bytes": 25165394,
+        "sha256": "11028af3ede39669a4b053ce5791c90b58cb7e3490ef19ee946ce97e8ea055ef",
+        "matches_prior_receipt": true,
+        "records": 15382,
+        "first_sequence": 28726,
+        "last_sequence": 44107
+      },
+      {
+        "file": "chunk-00004.jsonl",
+        "bytes": 25164969,
+        "sha256": "d22c120a14cf4dd81de96cbdcaf0dcc12c9e4859d0ed894352b3969f6b4b2169",
+        "matches_prior_receipt": true,
+        "records": 15386,
+        "first_sequence": 44108,
+        "last_sequence": 59493
+      },
+      {
+        "file": "chunk-00005.jsonl",
+        "bytes": 25165711,
+        "sha256": "e1d41c7792257664660bb3af9e6a88e44b7d2f3f35e7ecb650c9e13b405a319b",
+        "matches_prior_receipt": true,
+        "records": 15226,
+        "first_sequence": 59494,
+        "last_sequence": 74719
+      },
+      {
+        "file": "chunk-00006.jsonl",
+        "bytes": 25165080,
+        "sha256": "74e7cd38ad8a8af464263a03d5bd2abfca6b681d824e32bbfb80409f73c6652c",
+        "matches_prior_receipt": true,
+        "records": 15304,
+        "first_sequence": 74720,
+        "last_sequence": 90023
+      },
+      {
+        "file": "chunk-00007.jsonl",
+        "bytes": 25164095,
+        "sha256": "91a3d1117cf16336f1c4a2247d557e5254e09fd21f7b64dc8f12f5367178cfd6",
+        "matches_prior_receipt": true,
+        "records": 15419,
+        "first_sequence": 90024,
+        "last_sequence": 105442
+      },
+      {
+        "file": "chunk-00008.jsonl",
+        "bytes": 25164813,
+        "sha256": "95f0c51a9476ad3503043f7a8c11b9d2d99777871a415d9c7dcb8d92b37b12ae",
+        "matches_prior_receipt": true,
+        "records": 15483,
+        "first_sequence": 105443,
+        "last_sequence": 120925
+      },
+      {
+        "file": "chunk-00009.jsonl",
+        "bytes": 25165647,
+        "sha256": "52fbf76aeab44e1a82b795ee46bed4c8228801273c2981baf470b8dd91e09602",
+        "matches_prior_receipt": true,
+        "records": 15409,
+        "first_sequence": 120926,
+        "last_sequence": 136334
+      },
+      {
+        "file": "chunk-00010.jsonl",
+        "bytes": 6388968,
+        "sha256": "320bad77fd9adc4672ca15becd0407da72d7ca0603c1f4e3e27372c26d219553",
+        "matches_prior_receipt": true,
+        "records": 3939,
+        "first_sequence": 136335,
+        "last_sequence": 140273
+      }
+    ],
+    "preservation_verified": true
+  },
+  "finalization_call_graph": {
+    "capture_path": [
+      "capture_public_pilot_session receives capture-loop result or typed capture exception",
+      "_finalize_pilot_capture writes initial sidecar, records CAPTURE_STOPPED, and calls writer.stop",
+      "CaptureSessionWriter.seal appends SESSION_SEAL_REQUESTED, closes and hashes chunks, validates lifecycle, builds candidate manifest, and streams candidate raw validation",
+      "candidate passing validation permits atomic create-only capture-manifest.json publication",
+      "independent bounded raw validation runs, followed by streaming normalization and two deterministic replay passes",
+      "typed PilotCaptureOutcome returns to data CLI for explicit exit-code selection"
+    ],
+    "repaired_exception_boundary": "The common finalizer catches failures at each finalization stage, retains prior stage flags, and attempts to atomically update pilot-finalization.json.",
+    "pre_repair_hole": "stop/seal and later finalization work could escape without a typed durable result; the CLI then produced generic process exit 1 with no session-bound finalization receipt."
+  },
+  "exit_code_contract": {
+    "PASS": 0,
+    "interrupted_capture_or_other_nonpassing_capture": 3,
+    "FINALIZATION_FAILED_or_UNSEALABLE": 4,
+    "pilot_start_failure": 2,
+    "resource_preflight_block": 3,
+    "valid_interrupted_prefix_may_remain_nonzero": true
+  },
+  "manifest_contract": {
+    "candidate_chunk_readback_before_manifest_publish": true,
+    "manifest_write": "create-only temporary file, flush/fsync, atomic rename; no partial valid-looking manifest",
+    "valid_interrupted_prefix": "sealed only after candidate raw validation; never labeled DURATION_COMPLETE",
+    "manifest_finalization_metadata": [
+      "target_duration_seconds",
+      "actual_duration_seconds",
+      "completion_state",
+      "stop_reason",
+      "last_sequence",
+      "gap_record_sequences",
+      "unknown_gap_record_sequences",
+      "gap_sequence_list_complete"
+    ],
+    "raw_manifest_metadata_carried_to_normalized_session_manifest": true,
+    "corrupt_or_ambiguous_prefix": "UNSEALABLE; no capture manifest",
+    "normalization_or_replay_failure_after_raw_seal": "raw manifest/chunks retained; later stage marked failed",
+    "legacy_manifest_serialization": "optional new metadata omitted when absent; preserved sealed artifacts continue to verify",
+    "manifest_metadata_crossbound_to_CAPTURE_STOPPED": true
+  },
+  "failure_injection": {
+    "historical_low_level_failure_reconstructed": false,
+    "historical_limitation": "The original process retained no final stdout, stderr, or traceback; the operation immediately after SESSION_SEAL_REQUESTED cannot be determined.",
+    "deterministic_local_failure": "Injected OSError at atomic capture-manifest write through the production finalizer; no Deribit network call.",
+    "exception_type": "OSError",
+    "safe_message": "synthetic manifest fsync failure",
+    "failure_stage": "MANIFEST_ATOMIC_WRITE",
+    "synthetic_traceback_sha256": "439bc69bba30acab384f24da847486ebc637482b2c63a54db21518490ccc7be5",
+    "synthetic_finalization_report_sha256": "79dc23faa3345e249cfe80eb74462393f71ea14992982e4852180b4dea27e471",
+    "raw_writer_closed": true,
+    "chunks_hashed": true,
+    "candidate_raw_validation": "PASS",
+    "manifest_written": false,
+    "normalization_state": "NOT_RUN",
+    "replay_runs_completed": 0,
+    "finalization_state": "FINALIZATION_FAILED",
+    "bad_file_descriptor_capture_reproduction": "Fake WebSocket recv raises OSError(9, 'Bad file descriptor'); bounded transport retry ends after eight consecutive failures and retains gap evidence."
+  },
+  "exception_observability": {
+    "durable_sidecar": "pilot-finalization.json",
+    "binds": [
+      "capture session",
+      "running commit",
+      "config-file SHA-256",
+      "capture-config hash"
+    ],
+    "records": [
+      "stage",
+      "exception class",
+      "safe bounded message",
+      "UTC timestamp",
+      "traceback SHA-256",
+      "writer closed",
+      "chunks hashed",
+      "manifest written",
+      "raw validation",
+      "normalization",
+      "replay runs"
+    ],
+    "secret_label_redaction_and_message_bound": "PASS",
+    "atomic_self_hashed_sidecar_write": true
+  },
+  "regressions": {
+    "normal_duration_completion": "PASS",
+    "owner_interrupted_prefix": "PASS",
+    "network_failure_finalization": "PASS",
+    "bad_file_descriptor": "PASS",
+    "manifest_write_exception": "PASS",
+    "normalization_failure_preserves_raw_seal": "PASS",
+    "replay_failure_preserves_raw_and_normalized_artifacts": "PASS",
+    "corrupt_prefix_has_no_manifest": "PASS",
+    "unknown_gap_identities_retained": "PASS",
+    "local_end_to_end_network_injection": "PASS",
+    "repeated_disconnect_recovery": "PASS",
+    "eight_consecutive_transport_failure_cap": "PASS",
+    "sixty_second_stable_reset_threshold": "PASS; accelerated bounded test retains and asserts production threshold 60 seconds",
+    "owner_stop_during_backoff": "PASS",
+    "public_contract_failure_not_retried": "PASS"
+  },
+  "resource_and_limit_state": {
+    "low_memory_design_reopened": false,
+    "streaming_raw_validation_normalization_and_replay_preserved": true,
+    "historical_peak_process_tree_rss_bytes": 73338880,
+    "process_tree_rss_cap_bytes": 603979776,
+    "minimum_available_ram_bytes_observed": 10088574976,
+    "available_ram_floor_bytes": 1140850688,
+    "historical_maximum_receive_queue_depth": 13,
+    "receive_queue_bound": 32,
+    "max_raw_records": 1100000,
+    "raw_hard_limit_bytes": 2684354560,
+    "normalized_hard_limit_bytes": 1610612736,
+    "runtime_disk_reserve_bytes": 1073741824,
+    "startup_disk_budget_bytes": 5905580032,
+    "limits_changed": false,
+    "four_hour_average_projection_with_25_percent_headroom": {
+      "actual_average_raw_records_per_second": 26.465889,
+      "actual_average_raw_bytes_per_second": 43937.362709,
+      "four_hour_raw_records_plus_25pct": 476386,
+      "four_hour_raw_bytes_plus_25pct": 790872529,
+      "normalized_raw_byte_ratio_from_passing_600s_soak": 1.074135,
+      "four_hour_normalized_bytes_plus_25pct": 849504172,
+      "ten_second_peak_records_per_second": 58.513,
+      "ten_second_peak_raw_bytes_per_second": 97566.7,
+      "peak_rate_record_cap_formula": "ceil_to_100000(58.513 × 14400 × 1.25) = 1100000",
+      "peak_window_byte_stress_plus_25pct": 1756200600,
+      "process_tree_rss_planning_peak_bytes": 134488064,
+      "process_tree_rss_hard_cap_bytes": 603979776,
+      "minimum_available_ram_bytes": 1140850688,
+      "startup_free_disk_bytes": 5905580032,
+      "raw_hard_byte_cap": 2684354560,
+      "normalized_hard_byte_cap": 1610612736,
+      "assessment": "Average-load projections with 25% headroom are below current byte caps. The ten-second byte stress envelope remains below raw hard cap; hard caps stay finite and a hard-cap stop is incomplete."
+    }
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_ov1_001_pilot.py",
+        "result": "PASS",
+        "tests": 22
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_market_data_capture.py",
+        "result": "PASS",
+        "tests": 61
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_quant_causal_bridge.py",
+        "result": "PASS",
+        "tests": 10
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_json_schema_validation.py",
+        "result": "PASS",
+        "tests": 6
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e",
+        "result": "PASS",
+        "schemas": 5,
+        "yaml_files_loaded_twice": 14,
+        "raw_records_verified": 2368,
+        "normalized_records_verified": 2513
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+        "result": "PASS"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m ruff check <8 touched Python files>",
+        "result": "PASS"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m ruff format --check <8 touched Python files>",
+        "result": "PASS"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m mypy <5 touched source modules and pilot tests>",
+        "result": "PASS",
+        "files_checked": 6
+      },
+      {
+        "command": "git diff --check",
+        "result": "PASS"
+      },
+      {
+        "command": "pip check",
+        "result": "NOT_RUN",
+        "reason": "Dependency manifests and dependencies were not changed."
+      }
+    ],
+    "manifest": {
+      "result": "PASS",
+      "entry_count": 366,
+      "generated_after_staging_all_tracked_status_and_package_files": true,
+      "evidence_receipts_excluded_from_hash_scope": true
+    }
+  },
+  "security": {
+    "private_api_allowed": false,
+    "authenticated": false,
+    "orders_enabled": false,
+    "paper_execution_enabled": false,
+    "live_trading_enabled": false,
+    "owner_live_authorized": false,
+    "secrets_added": false,
+    "public_smoke_run_for_this_task": false,
+    "four_hour_run_started": false
+  },
+  "four_hour_rerun_ready": true,
+  "owner_authorization": {
+    "prior_authorization_consumed_by_session": "20260929T191042Z-a566789cde",
+    "fresh_owner_authorization_required": true,
+    "fresh_authorization_present": false,
+    "launch_permitted": false
+  },
+  "next_task": "OWNER_AUTHORIZATION_OV1_001_FOUR_HOUR_RERUN",
+  "changed_files": [
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    ".ai/generated/CONTEXT_PACK.md",
+    "docs/engineering/OV1-000D_DATA_PIPELINE.md",
+    "docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md",
+    "schemas/capture_manifest.schema.json",
+    "schemas/ov1_001_finalization.schema.json",
+    "src/ov1/market/data.py",
+    "src/ov1/market/data_cli.py",
+    "src/ov1/market/deribit/ov1_001_pilot.py",
+    "src/ov1/market/normalize.py",
+    "src/ov1/market/storage.py",
+    "tests/test_ov1_001_pilot.py",
+    "tools/market_data/generate_schemas.py",
+    "tools/market_data/validate_data_contracts.py",
+    "evidence/OV1-001/OV1-001_FOUR_HOUR_RERUN_PACKAGE.json",
+    "evidence/OV1-001/OV1-001_SEAL_FINALIZATION_EXIT1_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ]
+}

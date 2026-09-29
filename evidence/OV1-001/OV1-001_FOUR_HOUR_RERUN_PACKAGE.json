@@ -1,9 +1,9 @@
 {
   "task_id": "OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT-RERUN-PACKAGE",
-  "status": "BLOCKED",
-  "four_hour_rerun_ready": false,
-  "blocking_task": "OV1-001-SEAL-FINALIZATION-EXIT1-DIAGNOSIS",
-  "blocking_reason": "The previous run exited 1 after SESSION_SEAL_REQUESTED but left no capture-manifest.json; the missing traceback prevents attribution to a specific finalization operation.",
+  "status": "READY_PENDING_FRESH_OWNER_AUTHORIZATION",
+  "four_hour_rerun_ready": true,
+  "blocking_task": "OWNER_AUTHORIZATION_OV1_001_FOUR_HOUR_RERUN",
+  "blocking_reason": "Technical readiness gates passed. The previous authorization was consumed by the preserved 2026-09-29 capture; fresh explicit owner authorization is required before launch.",
   "authorization": {
     "prior_authorization_consumed_by_session": "20260929T191042Z-a566789cde",
     "fresh_owner_authorization_required": true,
@@ -13,7 +13,7 @@
   "prepared_command": ".\\.venv\\Scripts\\python.exe -u -m ov1 data pilot --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour_rerun --config configs/research/ov1_001_minimum_data_pilot.yaml",
   "source_state_at_preparation": {
     "branch": "task/ov1-001-historical-live-readonly-feasibility",
-    "source_commit": "324881bca7ca5ec0010350b41e12d489394f71e2",
+    "source_commit": "8dd4af512e24f0bedbb9e587d61b012abbc61ad8",
     "config_path": "configs/research/ov1_001_minimum_data_pilot.yaml",
     "config_file_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38"
   },
@@ -68,5 +68,18 @@
     "live_trading_enabled": false,
     "owner_live_authorized": false
   },
-  "launch_state": "NOT_LAUNCHED"
+  "launch_state": "NOT_LAUNCHED",
+  "technical_readiness_verification": {
+    "task_id": "OV1-001-SEAL-FINALIZATION-EXIT1-DIAGNOSIS",
+    "source_commit": "8dd4af512e24f0bedbb9e587d61b012abbc61ad8",
+    "validated_on": "2026-09-30",
+    "finalization_stages": "PASS",
+    "valid_interrupted_prefix": "PASS",
+    "corrupt_prefix_fail_closed": "PASS",
+    "network_reconnect_regressions": "PASS",
+    "bounded_memory_streaming": "PASS",
+    "record_disk_limits_unchanged": true,
+    "owner_four_hour_run_started": false,
+    "fresh_owner_authorization_required": true
+  }
 }
