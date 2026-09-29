@@ -3,18 +3,13 @@
 from __future__ import annotations
 
 import hashlib
-import json
-import math
-from collections.abc import Callable
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import ROUND_CEILING, Decimal, localcontext
 from enum import StrEnum
 from fractions import Fraction
 from pathlib import Path
-from threading import RLock
 from typing import Any, Literal, cast
-from weakref import WeakKeyDictionary
 
 import yaml  # type: ignore[import-untyped]
 
@@ -33,7 +28,8 @@ from ov1.execution.economics import (
 from ov1.market.data import NormalizedInstrument
 from ov1.market.deribit.truth import fact_by_id, load_truth_pack
 from ov1.market.normalize import AuthoritativeCausalView, _VerifiedReplaySessionAPI
-from ov1.quant.contracts import causal_identity, require_causal_view
+from ov1.quant.contracts import causal_identity, causal_identity_snapshot, require_causal_view
+from ov1.risk.contract_identity import canonical_snapshot_digest, make_explicit_contract_factory
 
 
 class Currency(StrEnum):
@@ -79,182 +75,13 @@ class AuthorityEvidenceState(StrEnum):
     REPLAY_BOUND_RESEARCH_REFERENCE = "REPLAY_BOUND_RESEARCH_REFERENCE"
 
 
-AuthorityTypeRegistry = tuple[tuple[type[Any], str, str], ...]
-
-
-def _authority_type_registry() -> tuple[tuple[type[Any], str, str], ...]:
-    """Build the developer-authored registry for risk authority snapshots."""
-    from ov1.domain.enums import CapabilityState, CapitalTier, EvidenceTier
-    from ov1.quant.contracts import CausalDataIdentity
-    from ov1.risk.money_management import (
-        DrawdownGovernorResult,
-        FinalFractionResult,
-        FinalFractionState,
-        FractionalKellyReference,
-        FractionEvidenceState,
-        FractionInput,
-        KellyReference,
-        KellyState,
-        RobustKellyReference,
-        TailRiskResult,
-    )
-    from ov1.risk.research_decision import BankrollDecisionState, BankrollResearchDecision
-    from ov1.risk.ruin import (
-        EquityPathScenario,
-        PathOutcome,
-        RiskPeriod,
-        RuinSimulationResult,
-        RuinSimulationSpecification,
-        RuinThreshold,
-        RuinThresholdBasis,
-        SimulationSource,
-        WorstPath,
-    )
-
-    return (
-        (Currency, "currency", "enum"),
-        (LossStructure, "loss-structure", "enum"),
-        (LossEvidenceState, "loss-evidence-state", "enum"),
-        (RiskCapitalState, "risk-capital-state", "enum"),
-        (OpenRiskState, "open-risk-state", "enum"),
-        (QuantityState, "quantity-state", "enum"),
-        (AuthorityEvidenceState, "authority-evidence-state", "enum"),
-        (GranularityEvidenceState, "granularity-evidence-state", "enum"),
-        (KellyState, "kelly-state", "enum"),
-        (FinalFractionState, "final-fraction-state", "enum"),
-        (FractionEvidenceState, "fraction-evidence-state", "enum"),
-        (RuinThresholdBasis, "ruin-threshold-basis", "enum"),
-        (SimulationSource, "simulation-source", "enum"),
-        (BankrollDecisionState, "bankroll-decision-state", "enum"),
-        (CapitalTier, "capital-tier", "enum"),
-        (CapabilityState, "capability-state", "enum"),
-        (EvidenceTier, "evidence-tier", "enum"),
-        (BankrollSnapshot, "bankroll-snapshot", "dataclass"),
-        (TreasurySnapshot, "treasury-snapshot", "dataclass"),
-        (RiskCapitalInputSnapshot, "risk-capital-input-snapshot", "dataclass"),
-        (RiskCapitalResult, "risk-capital-result", "dataclass"),
-        (RealisticLoss, "realistic-loss", "dataclass"),
-        (InstrumentQuantityGranularity, "instrument-quantity-granularity", "dataclass"),
-        (QuantityResult, "quantity-result", "dataclass"),
-        (FractionInput, "fraction-input", "dataclass"),
-        (FinalFractionResult, "final-fraction-result", "dataclass"),
-        (KellyReference, "kelly-reference", "dataclass"),
-        (FractionalKellyReference, "fractional-kelly-reference", "dataclass"),
-        (RobustKellyReference, "robust-kelly-reference", "dataclass"),
-        (DrawdownGovernorResult, "drawdown-governor-result", "dataclass"),
-        (TailRiskResult, "tail-risk-result", "dataclass"),
-        (BankrollResearchDecision, "bankroll-research-decision", "dataclass"),
-        (RuinThreshold, "ruin-threshold", "dataclass"),
-        (RiskPeriod, "risk-period", "dataclass"),
-        (EquityPathScenario, "equity-path-scenario", "dataclass"),
-        (PathOutcome, "path-outcome", "dataclass"),
-        (WorstPath, "worst-path", "dataclass"),
-        (RuinSimulationSpecification, "ruin-simulation-specification", "dataclass"),
-        (RuinSimulationResult, "ruin-simulation-result", "dataclass"),
-        (CausalDataIdentity, "causal-data-identity", "dataclass"),
-    )
-
-
-def _make_authority_codec(
-    registry_builder: Callable[[], AuthorityTypeRegistry],
-) -> tuple[
-    Callable[[], AuthorityTypeRegistry],
-    Callable[[object, str], str | None],
-    Callable[[object], object],
-    Callable[[object], str],
-]:
-    """Capture the builder once, then bind its immutable table into serialization."""
-    registry: AuthorityTypeRegistry | None = None
-    registry_lock = RLock()
-
-    def canonical_registry() -> AuthorityTypeRegistry:
-        nonlocal registry
-        if registry is None:
-            with registry_lock:
-                if registry is None:
-                    candidate = tuple(registry_builder())
-                    runtime_types = tuple(item[0] for item in candidate)
-                    tokens = tuple(item[1] for item in candidate)
-                    if len(runtime_types) != len(set(runtime_types)):
-                        raise RuntimeError("canonical authority registry contains duplicate types")
-                    if len(tokens) != len(set(tokens)):
-                        raise RuntimeError("canonical authority registry contains duplicate tokens")
-                    if any(type(token) is not str or not token for token in tokens):
-                        raise RuntimeError(
-                            "canonical authority tokens must be fixed nonempty strings"
-                        )
-                    registry = candidate
-        if registry is None:
-            raise RuntimeError("canonical authority registry initialization failed")
-        return registry
-
-    def registered_authority_type(value: object, kind: str) -> str | None:
-        for canonical_type, token, registered_kind in canonical_registry():
-            if registered_kind == kind and type(value) is canonical_type:
-                return token
-        return None
-
-    def authority_value(value: object) -> object:
-        value_type = type(value)
-        if (
-            value_type is type(None)
-            or value_type is bool
-            or value_type is int
-            or value_type is str
-            or value_type is Decimal
-            or value_type is float
-        ):
-            if value_type is float and not math.isfinite(cast(float, value)):
-                raise TypeError("authority content must be finite")
-            return value
-        if value_type is tuple:
-            return tuple(authority_value(item) for item in cast(tuple[object, ...], value))
-        if value_type is datetime:
-            return ("datetime", datetime.isoformat(cast(datetime, value)))
-
-        enum_token = registered_authority_type(value, "enum")
-        if enum_token is not None:
-            enum_value = object.__getattribute__(value, "_value_")
-            if type(enum_value) is not str:
-                raise TypeError("canonical authority enum values must be strings")
-            return ("enum", enum_token, enum_value)
-
-        dataclass_token = registered_authority_type(value, "dataclass")
-        if dataclass_token is not None:
-            captured_fields: list[tuple[str, object]] = []
-            for item in fields(cast(Any, type(value))):
-                field_value = object.__getattribute__(value, item.name)
-                captured_fields.append((item.name, authority_value(field_value)))
-            return ("dataclass", dataclass_token, tuple(captured_fields))
-
-        raise TypeError(f"unsupported authority content: {value_type.__name__}")
-
-    def authority_digest(content: object) -> str:
-        def encode(value: object) -> object:
-            if type(value) is Decimal:
-                return {"decimal": str(value)}
-            if type(value) is float:
-                return {"float_hex": value.hex()}
-            if type(value) is tuple:
-                return [encode(item) for item in value]
-            if type(value) in {type(None), bool, int, str}:
-                return value
-            raise TypeError(f"unsupported digest value: {type(value).__name__}")
-
-        payload = json.dumps(
-            encode(authority_value(content)), sort_keys=True, separators=(",", ":")
-        )
-        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
-
-    return canonical_registry, registered_authority_type, authority_value, authority_digest
-
-
-_get_authority_type_registry, _registered_authority_type, _authority_value, _authority_digest = (
-    _make_authority_codec(_authority_type_registry)
-)
-
-
 class _IssuedResearchValue:
+    """Base for values produced by supported domain factories.
+
+    Issuance tracking supports correctness and mutation detection; it does not
+    secure the process against arbitrary code already executing in OV1.
+    """
+
     __slots__ = ()
 
     def __init__(self, *_args: object, **_kwargs: object) -> None:
@@ -268,50 +95,6 @@ class _IssuedResearchValue:
 
     def __reduce__(self) -> Any:
         raise TypeError("issued research authority cannot be serialized")
-
-
-def _make_issuer[IssuedValue](
-    value_type: type[IssuedValue], label: str
-) -> tuple[
-    Callable[[dict[str, object]], IssuedValue],
-    Callable[[object], IssuedValue],
-]:
-    issued: WeakKeyDictionary[object, tuple[tuple[str, object], ...]] = WeakKeyDictionary()
-    lock = RLock()
-    capture_authority_value = _authority_value
-
-    def snapshot(value: object) -> tuple[tuple[str, object], ...]:
-        return tuple(
-            (item.name, capture_authority_value(object.__getattribute__(value, item.name)))
-            for item in fields(cast(Any, value_type))
-        )
-
-    def mint(values: dict[str, object]) -> IssuedValue:
-        expected = {item.name for item in fields(cast(Any, value_type))}
-        if set(values) != expected:
-            raise TypeError(f"{label} factory supplied an incomplete canonical shape")
-        result = object.__new__(value_type)
-        for name, value in values.items():
-            object.__setattr__(result, name, value)
-        attestation = snapshot(result)
-        with lock:
-            issued[result] = attestation
-        return result
-
-    def require(value: object) -> IssuedValue:
-        if type(value) is not value_type:
-            raise TypeError(f"{label} must use its exact issued type")
-        try:
-            observed = snapshot(value)
-        except (AttributeError, TypeError) as exc:
-            raise TypeError(f"{label} lacks intact factory authority") from exc
-        with lock:
-            attested = issued.get(value)
-        if attested is None or observed != attested:
-            raise TypeError(f"{label} lacks intact factory authority")
-        return value
-
-    return mint, require
 
 
 def _finite_decimal(value: object, label: str, *, nonnegative: bool = True) -> Decimal:
@@ -440,8 +223,37 @@ class BankrollSnapshot:
                     raise ValueError("current drawdown does not match the declared equity basis")
 
     @property
-    def content_identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
-        return _digest(self)
+    def content_identity(self) -> str:
+        return canonical_snapshot_digest(_bankroll_snapshot(self))
+
+
+def _bankroll_snapshot(value: BankrollSnapshot) -> tuple[object, ...]:
+    if type(value) is not BankrollSnapshot or type(value.currency) is not Currency:
+        raise TypeError("bankroll identity requires the exact canonical snapshot type")
+    if value.open_risk_state is not None and type(value.open_risk_state) is not OpenRiskState:
+        raise TypeError("bankroll identity requires the exact open-risk state")
+    return (
+        "bankroll-snapshot/v1",
+        value.currency.value,
+        value.total_strategy_nav,
+        value.active_trading_capital,
+        value.venue_equity,
+        value.free_collateral,
+        value.locked_option_value,
+        value.hedge_reserve,
+        value.fee_reserve,
+        value.settlement_reserve,
+        value.treasury_reserve,
+        value.withdrawable_profit,
+        value.open_risk,
+        value.realized_pnl,
+        value.unrealized_executable_pnl,
+        value.high_water_mark,
+        value.current_drawdown,
+        value.risk_relevant_equity,
+        value.locked_requirements,
+        None if value.open_risk_state is None else value.open_risk_state.value,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -531,8 +343,31 @@ class RiskCapitalInputSnapshot:
     amount: Decimal | None
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
-        return _digest(self)
+    def identity(self) -> str:
+        return canonical_snapshot_digest(_risk_capital_input_snapshot(self))
+
+
+def _risk_capital_input_snapshot(value: RiskCapitalInputSnapshot) -> tuple[object, ...]:
+    if (
+        type(value) is not RiskCapitalInputSnapshot
+        or type(value.currency) is not Currency
+        or type(value.evidence_state) is not AuthorityEvidenceState
+        or type(value.state) is not RiskCapitalState
+        or (value.open_risk_state is not None and type(value.open_risk_state) is not OpenRiskState)
+    ):
+        raise TypeError("risk-capital snapshot contains a noncanonical domain value")
+    return (
+        "risk-capital-input/v1",
+        value.currency.value,
+        value.evidence_state.value,
+        value.bankroll_snapshot_identity,
+        value.treasury_snapshot_identity,
+        value.capital_base,
+        value.deductions,
+        None if value.open_risk_state is None else value.open_risk_state.value,
+        value.state.value,
+        value.amount,
+    )
 
 
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
@@ -543,6 +378,7 @@ class RiskCapitalResult(_IssuedResearchValue):
     missing_inputs: tuple[str, ...]
     evidence_state: AuthorityEvidenceState
     input_snapshot: RiskCapitalInputSnapshot
+    _factory_snapshot_digest: str = field(init=False, repr=False, compare=False)
 
     @property
     def synthetic_scenario(self) -> bool:
@@ -554,12 +390,38 @@ class RiskCapitalResult(_IssuedResearchValue):
         return False
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+    def identity(self) -> str:
         _require_risk_capital(self)
         return self.input_snapshot.identity
 
 
-_mint_risk_capital, _require_risk_capital = _make_issuer(RiskCapitalResult, "risk capital")
+def _risk_capital_result_snapshot(value: RiskCapitalResult) -> tuple[object, ...]:
+    if (
+        type(value) is not RiskCapitalResult
+        or type(value.state) is not RiskCapitalState
+        or type(value.currency) is not Currency
+        or type(value.evidence_state) is not AuthorityEvidenceState
+        or type(value.input_snapshot) is not RiskCapitalInputSnapshot
+    ):
+        raise TypeError("risk-capital result contains a noncanonical domain value")
+    return (
+        "risk-capital-result/v1",
+        value.state.value,
+        value.currency.value,
+        value.amount,
+        value.missing_inputs,
+        value.evidence_state.value,
+        value.input_snapshot.identity,
+    )
+
+
+_mint_risk_capital, _require_risk_capital = make_explicit_contract_factory(
+    RiskCapitalResult,
+    "risk capital",
+    ("state", "currency", "amount", "missing_inputs", "evidence_state", "input_snapshot"),
+    "_factory_snapshot_digest",
+    _risk_capital_result_snapshot,
+)
 
 
 def _calculate_risk_capital(
@@ -775,8 +637,29 @@ class TreasurySnapshot:
             raise ValueError("withdrawable cash and locked profit exceed total strategy NAV")
 
     @property
-    def content_identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
-        return _digest(self)
+    def content_identity(self) -> str:
+        return canonical_snapshot_digest(_treasury_snapshot(self))
+
+
+def _treasury_snapshot(value: TreasurySnapshot) -> tuple[object, ...]:
+    if type(value) is not TreasurySnapshot or type(value.currency) is not Currency:
+        raise TypeError("treasury identity requires the exact canonical snapshot type")
+    if value.calibration_state != "UNCALIBRATED" or value.production_eligible is not False:
+        raise TypeError("treasury identity requires its fixed nonproduction state")
+    return (
+        "treasury-snapshot/v1",
+        value.currency.value,
+        value.total_strategy_nav,
+        value.off_venue_reserve,
+        value.venue_working_capital,
+        value.strategy_allocation,
+        value.hedge_reserve,
+        value.fee_settlement_buffer,
+        value.profit_lock,
+        value.withdrawable_cash,
+        value.calibration_state,
+        value.production_eligible,
+    )
 
 
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
@@ -789,18 +672,55 @@ class RealisticLoss(_IssuedResearchValue):
     missing_components: tuple[str, ...]
     instrument_id: str | None
     source_identity: str | None
+    _factory_snapshot_digest: str = field(init=False, repr=False, compare=False)
 
     @property
     def promotion_eligible(self) -> Literal[False]:
         return False
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+    def identity(self) -> str:
         _require_realistic_loss(self)
-        return _digest(self)
+        return canonical_snapshot_digest(_realistic_loss_snapshot(self))
 
 
-_mint_realistic_loss, _require_realistic_loss = _make_issuer(RealisticLoss, "realistic loss")
+def _realistic_loss_snapshot(value: RealisticLoss) -> tuple[object, ...]:
+    if (
+        type(value) is not RealisticLoss
+        or type(value.structure) is not LossStructure
+        or type(value.currency) is not Currency
+        or type(value.evidence_state) is not LossEvidenceState
+    ):
+        raise TypeError("realistic-loss result contains a noncanonical domain value")
+    return (
+        "realistic-loss/v1",
+        value.structure.value,
+        value.currency.value,
+        value.amount_per_btc,
+        value.evidence_state.value,
+        value.components,
+        value.missing_components,
+        value.instrument_id,
+        value.source_identity,
+    )
+
+
+_mint_realistic_loss, _require_realistic_loss = make_explicit_contract_factory(
+    RealisticLoss,
+    "realistic loss",
+    (
+        "structure",
+        "currency",
+        "amount_per_btc",
+        "evidence_state",
+        "components",
+        "missing_components",
+        "instrument_id",
+        "source_identity",
+    ),
+    "_factory_snapshot_digest",
+    _realistic_loss_snapshot,
+)
 
 
 def _loss(
@@ -1033,16 +953,74 @@ class InstrumentQuantityGranularity(_IssuedResearchValue):
     contract_size_btc_per_contract: Decimal | None
     market_truth_version: str | None
     market_truth_identity: str | None
+    _factory_snapshot_digest: str = field(init=False, repr=False, compare=False)
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+    def identity(self) -> str:
         _require_granularity(self)
-        return _digest(self)
+        return canonical_snapshot_digest(_granularity_snapshot(self))
 
 
-_mint_granularity, _require_granularity = _make_issuer(
-    InstrumentQuantityGranularity, "instrument quantity granularity"
+def _granularity_snapshot(value: InstrumentQuantityGranularity) -> tuple[object, ...]:
+    if (
+        type(value) is not InstrumentQuantityGranularity
+        or type(value.evidence_state) is not GranularityEvidenceState
+    ):
+        raise TypeError("granularity result contains a noncanonical domain value")
+    if value.observed_at_utc is not None and type(value.observed_at_utc) is not datetime:
+        raise TypeError("granularity observation time must be an exact datetime or None")
+    return (
+        "instrument-granularity/v1",
+        value.instrument_id,
+        value.quantity_unit,
+        value.quantity_step,
+        value.minimum_quantity,
+        value.evidence_state.value,
+        value.scenario_id,
+        value.replay_identity,
+        value.instrument_record_id,
+        value.instrument_sequence,
+        value.observed_at_utc,
+        value.instrument_state,
+        value.contract_size_btc_per_contract,
+        value.market_truth_version,
+        value.market_truth_identity,
+    )
+
+
+_mint_granularity, _require_granularity = make_explicit_contract_factory(
+    InstrumentQuantityGranularity,
+    "instrument quantity granularity",
+    (
+        "instrument_id",
+        "quantity_unit",
+        "quantity_step",
+        "minimum_quantity",
+        "evidence_state",
+        "scenario_id",
+        "replay_identity",
+        "instrument_record_id",
+        "instrument_sequence",
+        "observed_at_utc",
+        "instrument_state",
+        "contract_size_btc_per_contract",
+        "market_truth_version",
+        "market_truth_identity",
+    ),
+    "_factory_snapshot_digest",
+    _granularity_snapshot,
 )
+
+
+def instrument_pair_identity(granularity_instrument_id: str, loss_instrument_id: str | None) -> str:
+    """Identify the explicit instrument pairing used by quantity and decision contracts."""
+    if type(granularity_instrument_id) is not str or not granularity_instrument_id:
+        raise TypeError("granularity instrument identity must be a nonempty exact string")
+    if loss_instrument_id is not None and type(loss_instrument_id) is not str:
+        raise TypeError("realistic-loss instrument identity must be an exact string or None")
+    return canonical_snapshot_digest(
+        ("instrument-pair/v1", granularity_instrument_id, loss_instrument_id)
+    )
 
 
 def synthetic_quantity_granularity(
@@ -1161,7 +1139,7 @@ def quantity_granularity_from_replay(
             "minimum_quantity": amount,
             "evidence_state": GranularityEvidenceState.REPLAY_BOUND_INSTRUMENT_TRUTH,
             "scenario_id": None,
-            "replay_identity": _authority_digest(identity),
+            "replay_identity": canonical_snapshot_digest(causal_identity_snapshot(identity)),
             "instrument_record_id": record.record_id,
             "instrument_sequence": record.raw_record_sequence,
             "observed_at_utc": record.available_to_strategy_time,
@@ -1191,18 +1169,71 @@ class QuantityResult(_IssuedResearchValue):
     quantity_unit: Literal["BTC"]
     evidence_state: AuthorityEvidenceState
     scenario_id: str | None
+    _factory_snapshot_digest: str = field(init=False, repr=False, compare=False)
 
     @property
     def promotion_eligible(self) -> Literal[False]:
         return False
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+    def identity(self) -> str:
         _require_quantity(self)
-        return _digest(self)
+        return canonical_snapshot_digest(_quantity_snapshot(self))
 
 
-_mint_quantity, _require_quantity = _make_issuer(QuantityResult, "quantity result")
+def _quantity_snapshot(value: QuantityResult) -> tuple[object, ...]:
+    if (
+        type(value) is not QuantityResult
+        or type(value.state) is not QuantityState
+        or type(value.currency) is not Currency
+        or type(value.evidence_state) is not AuthorityEvidenceState
+    ):
+        raise TypeError("quantity result contains a noncanonical domain value")
+    return (
+        "quantity-result/v1",
+        value.state.value,
+        value.quantity,
+        value.risk_budget,
+        value.required_loss_at_quantity,
+        value.currency.value,
+        value.reasons,
+        value.risk_capital_identity,
+        value.realistic_loss_identity,
+        value.final_fraction_identity,
+        value.instrument_identity,
+        value.granularity_identity,
+        value.quantity_step,
+        value.minimum_quantity,
+        value.quantity_unit,
+        value.evidence_state.value,
+        value.scenario_id,
+    )
+
+
+_mint_quantity, _require_quantity = make_explicit_contract_factory(
+    QuantityResult,
+    "quantity result",
+    (
+        "state",
+        "quantity",
+        "risk_budget",
+        "required_loss_at_quantity",
+        "currency",
+        "reasons",
+        "risk_capital_identity",
+        "realistic_loss_identity",
+        "final_fraction_identity",
+        "instrument_identity",
+        "granularity_identity",
+        "quantity_step",
+        "minimum_quantity",
+        "quantity_unit",
+        "evidence_state",
+        "scenario_id",
+    ),
+    "_factory_snapshot_digest",
+    _quantity_snapshot,
+)
 
 
 def _decimal_product_int(value: Decimal, multiplier: int) -> Decimal:
@@ -1307,8 +1338,8 @@ def floor_quantity(
                 "risk_capital_identity": risk_capital.identity,
                 "realistic_loss_identity": realistic_loss.identity,
                 "final_fraction_identity": fraction_identity,
-                "instrument_identity": _authority_digest(
-                    (granularity.instrument_id, realistic_loss.instrument_id)
+                "instrument_identity": instrument_pair_identity(
+                    granularity.instrument_id, realistic_loss.instrument_id
                 ),
                 "granularity_identity": granularity.identity,
                 "quantity_step": granularity.quantity_step,

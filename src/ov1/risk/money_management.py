@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
@@ -12,10 +11,9 @@ from typing import Literal
 
 from ov1.risk.bankroll import (
     Currency,
-    _authority_digest,
     _IssuedResearchValue,
-    _make_issuer,
 )
+from ov1.risk.contract_identity import canonical_snapshot_digest, make_explicit_contract_factory
 
 
 class KellyState(StrEnum):
@@ -215,18 +213,58 @@ class FinalFractionResult(_IssuedResearchValue):
     inputs: tuple[FractionInput, ...]
     scenario_only: bool
     evidence_state: FractionEvidenceState
+    _factory_snapshot_digest: str = field(init=False, repr=False, compare=False)
 
     @property
     def production_eligible(self) -> Literal[False]:
         return False
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+    def identity(self) -> str:
         _require_final_fraction(self)
-        return _digest(self)
+        return canonical_snapshot_digest(_final_fraction_snapshot(self))
 
 
-_mint_final_fraction, _require_final_fraction = _make_issuer(FinalFractionResult, "final fraction")
+def _fraction_input_snapshot(value: FractionInput) -> tuple[object, ...]:
+    if type(value) is not FractionInput:
+        raise TypeError("final fraction contains a noncanonical FractionInput")
+    return (
+        "fraction-input/v1",
+        value.name,
+        value.value,
+        value.source,
+        value.evidence_status,
+        value.applicable,
+        value.calibrated,
+    )
+
+
+def _final_fraction_snapshot(value: FinalFractionResult) -> tuple[object, ...]:
+    if (
+        type(value) is not FinalFractionResult
+        or type(value.state) is not FinalFractionState
+        or type(value.evidence_state) is not FractionEvidenceState
+        or type(value.inputs) is not tuple
+    ):
+        raise TypeError("final fraction contains a noncanonical domain value")
+    return (
+        "final-fraction/v1",
+        value.state.value,
+        value.value,
+        value.missing_inputs,
+        tuple(_fraction_input_snapshot(item) for item in value.inputs),
+        value.scenario_only,
+        value.evidence_state.value,
+    )
+
+
+_mint_final_fraction, _require_final_fraction = make_explicit_contract_factory(
+    FinalFractionResult,
+    "final fraction",
+    ("state", "value", "missing_inputs", "inputs", "scenario_only", "evidence_state"),
+    "_factory_snapshot_digest",
+    _final_fraction_snapshot,
+)
 
 
 def compose_final_fraction(
@@ -448,3 +486,122 @@ def empirical_var_cvar(
         * scale
     )
     return TailRiskResult(currency, float(alpha), var, tail_mean, tail_mass)
+
+
+def kelly_reference_identity(value: object) -> str:
+    if (
+        type(value) is not KellyReference
+        or type(value.state) is not KellyState
+        or type(value.rejected_fractions) is not tuple
+    ):
+        raise TypeError("Kelly reference must use its exact domain contract")
+    numbers = (value.fraction, value.expected_log_growth, *value.rejected_fractions)
+    if any(type(item) not in {int, float} or not math.isfinite(item) for item in numbers):
+        raise TypeError("Kelly reference contains nonfinite numeric content")
+    return canonical_snapshot_digest(
+        (
+            "kelly-reference/v1",
+            value.fraction,
+            value.expected_log_growth,
+            value.state.value,
+            value.rejected_fractions,
+            value.advisory_only,
+        )
+    )
+
+
+def fractional_kelly_reference_identity(value: object) -> str:
+    if type(value) is not FractionalKellyReference:
+        raise TypeError("fractional Kelly reference must use its exact domain contract")
+    if (
+        type(value.fraction) not in {int, float}
+        or type(value.multiplier_c) not in {int, float}
+        or not math.isfinite(value.fraction)
+        or not math.isfinite(value.multiplier_c)
+        or value.calibration_state != "NOT_YET_CALIBRATED"
+        or value.scenario_only is not True
+        or value.advisory_only is not True
+    ):
+        raise TypeError("fractional Kelly reference contains invalid scenario content")
+    return canonical_snapshot_digest(
+        (
+            "fractional-kelly-reference/v1",
+            value.fraction,
+            value.multiplier_c,
+            value.calibration_state,
+            value.scenario_only,
+            value.advisory_only,
+        )
+    )
+
+
+def robust_kelly_reference_identity(value: object) -> str:
+    if type(value) is not RobustKellyReference:
+        raise TypeError("robust sizing reference must use its exact domain contract")
+    if (
+        type(value.fraction) not in {int, float}
+        or type(value.worst_case_expected_log_growth) not in {int, float}
+        or not math.isfinite(value.fraction)
+        or not math.isfinite(value.worst_case_expected_log_growth)
+        or value.state != "ROBUST_SIZING_UNCALIBRATED"
+        or value.scenario_only is not True
+        or value.advisory_only is not True
+    ):
+        raise TypeError("robust sizing reference contains invalid scenario content")
+    return canonical_snapshot_digest(
+        (
+            "robust-kelly-reference/v1",
+            value.fraction,
+            value.worst_case_expected_log_growth,
+            value.state,
+            value.scenario_only,
+            value.advisory_only,
+        )
+    )
+
+
+def drawdown_governor_identity(value: object) -> str:
+    if type(value) is not DrawdownGovernorResult:
+        raise TypeError("drawdown governor result must use its exact domain contract")
+    if (
+        type(value.multiplier) not in {int, float}
+        or not math.isfinite(value.multiplier)
+        or not 0 <= value.multiplier <= 1
+        or value.state != "UNCALIBRATED_DRAWDOWN_POLICY"
+        or value.scenario_only is not True
+        or value.production_eligible is not False
+    ):
+        raise TypeError("drawdown governor result contains invalid scenario content")
+    return canonical_snapshot_digest(
+        (
+            "drawdown-governor/v1",
+            value.multiplier,
+            value.state,
+            value.scenario_only,
+            value.production_eligible,
+        )
+    )
+
+
+def tail_risk_identity(value: object) -> str:
+    if type(value) is not TailRiskResult or type(value.currency) is not Currency:
+        raise TypeError("tail-risk result must use its exact domain contract")
+    numbers = (value.alpha, value.var, value.cvar, value.tail_observation_mass)
+    if (
+        any(type(item) not in {int, float} or not math.isfinite(item) for item in numbers)
+        or not 0 < value.alpha < 1
+        or value.tail_observation_mass <= 0
+        or value.estimator != "EMPIRICAL_INVERSE_CDF_VAR_FRACTIONAL_TAIL_MEAN"
+    ):
+        raise TypeError("tail-risk result contains invalid estimator content")
+    return canonical_snapshot_digest(
+        (
+            "tail-risk-result/v1",
+            value.currency.value,
+            value.alpha,
+            value.var,
+            value.cvar,
+            value.tail_observation_mass,
+            value.estimator,
+        )
+    )

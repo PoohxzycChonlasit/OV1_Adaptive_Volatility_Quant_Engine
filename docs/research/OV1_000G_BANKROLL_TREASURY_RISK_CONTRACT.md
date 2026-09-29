@@ -1,6 +1,6 @@
 # OV1-000G Bankroll, Treasury, and Risk of Ruin Contract
 
-**Status:** R2 exact-type authority and decision cross-binding repair implementation complete; final independent closure audit pending. No production risk calibration is claimed.
+**Status:** Explicit authority-contract plan change implemented; independent Audit 001 pending. No production risk calibration is claimed.
 
 ## Implementation objective and boundaries
 
@@ -10,7 +10,7 @@ In scope: explicit-currency accounting and treasury contracts, exact 000F fill/c
 
 Primary failure modes are unknown reserves treated as zero, overlapping deductions, synthetic economics promoted as real, double-charged execution costs, minimum-size quantity rounded upward, capital tier mistaken for authority, uncalibrated policy values used as defaults, and synthetic paths presented as empirical ruin estimates. Contracts fail closed for incomplete inputs and mark every result non-production eligible.
 
-Verification uses the repository `.venv`: focused vectors, full pytest/unittest, Ruff, formatting, mypy, pip dependency checks, all tracked and generated schemas, deterministic YAML loading, both preserved pilot contracts, market-truth and 000F reports, manifest verification, preflight, and runtime safety status. Expected artifacts are this contract, typed Python modules, deterministic tests, a durable evidence receipt, updated project status/handoff, manifest, and two coherent commits. Success means all checks pass while production parameters remain unset and live/private/order paths remain blocked.
+Verification uses the repository `.venv`: focused vectors, full pytest/unittest, Ruff, formatting, mypy, pip dependency checks, all tracked and generated schemas, deterministic YAML loading, both preserved pilot contracts, market-truth and 000F reports, receipt-schema validation, manifest verification, preflight, and runtime safety status. Expected artifacts are this contract, typed Python modules, deterministic tests, a durable evidence receipt and its schema, updated project status/handoff, manifest, and two coherent commits. Success means all checks pass while production parameters remain unset and live/private/order paths remain blocked.
 
 ## Scope and current evidence
 
@@ -18,13 +18,45 @@ OV1-000G adds typed accounting snapshots, research sizing math, and a bounded eq
 
 The implementation uses Python contracts in `src/ov1/risk/`. Persisted JSON or YAML contracts were not added, so no new JSON Schema is claimed. Canonical capital-tier boundaries continue to come from `configs/bankroll_tiers.yaml`; empirical values in `configs/risk_policy.yaml` remain null.
 
-## R2 exact authority and decision binding
+## Plan change: explicit domain authority contracts
 
-Authority digests use a closed registry of exact runtime enum and dataclass types. Canonical type tokens are fixed in code; module, name, qualified name, matching fields, and caller properties never grant authority. Dataclass fields are read directly once per capture and recursively converted to immutable tuples and primitive values. Only exact registered enums are reduced to their canonical string values. Issuer validation recaptures this content and rejects nested enum or dataclass substitution after issuance.
+### Why the prior R1/R2/R3 method was retired
 
-Each issued quantity binds risk-capital, realistic-loss, final-fraction, instrument, and granularity identities. Decision construction requires issued risk capital, loss, fraction, quantity, and granularity, validates each issuer, then compares all five quantity bindings to the supplied decision inputs. Equal dollar budgets do not substitute for matching identities. The decision retains the validated granularity in its attested output; `production_eligible` remains structurally false.
+R1 and R2 repaired the then-known runtime type-registry and decision-binding findings. R3 added a captured exact-type registry and lexical captures for issuer serializers, resolver, and digest helpers. Owner-supplied Independent Audit 004 still reproduced three P1 paths: mutable module symbols and late imports could poison canonical types before the first registry capture; replacing module-global `object` could alter risk-capital revalidation; and replacing module-global digest calls could redirect instrument identity. The R3 receipt is classified by Audit 004 as `MATERIAL_DISCREPANCY`.
 
-Adversarial regressions cover same-name dataclass and enum substitutions, custom getters, post-issuance mutation, equal-budget cross-binding, equal-value loss/fraction/granularity changes, instrument swaps, fake calibration labels, and high-capital synthetic sizing. Implementation verification is not independent closure; the next gate is `OV1-000G-INDEPENDENT-AUDIT-003-CLOSURE`.
+The three-strike rule retires that registry/anti-monkeypatch design. It is not extended as R4. This record preserves the failed design history and does not claim that Python module globals or arbitrary code in the trusted process can be made tamper-proof by dataclass or type-token checks.
+
+### Trust model and security boundary
+
+Trusted code is OV1 source from the verified repository/commit, its installed and verified dependencies, and code intentionally loaded into the OV1 runtime. Untrusted inputs include market/exchange, account, configuration, owner-entered, saved/replayed, serialized-evidence, network, and future plugin data.
+
+The data-validation boundary checks exact domain input types, explicit field constraints, deterministic calculations, provenance, cross-identities, and fail-closed unknown/synthetic state. Arbitrary Python code already executing inside the trusted OV1 interpreter is outside that boundary because it can replace functions, classes, module globals, networking behavior, and runtime state. Issuance-content checks are correctness and mutation-detection mechanisms for supported APIs; they are not process-integrity security controls.
+
+Before private, paper, or live promotion, runtime code integrity must be established by the release and startup process. A later gate may require known Git/release identity, a clean approved build, locked dependencies, restricted plugin loading, startup verification, and least-privilege credentials. This task does not implement those controls.
+
+### Explicit snapshots and primitive identities
+
+Each risk authority domain projects its own fields in source code. Cross-module values are validated by their owning domain and represented by deterministic child identity strings. No caller-supplied type token, runtime type registry, generic enum capture, generic dataclass recursion, attribute reflection, `__dict__`, or `repr` defines authority.
+
+The snapshot inventory is:
+
+- **Bankroll and treasury:** versioned snapshots enumerate each monetary view, currency, open-risk state, uncalibrated state, and fixed production-false state. Risk-capital input binds bankroll and treasury snapshot identities, capital base, every named deduction and evidence ID, open-risk state, result state, and amount. Risk-capital results retain only that explicit input-snapshot identity.
+- **Realistic loss:** structure, currency, amount, explicit component/value pairs, missing components, evidence state, instrument ID, and validated 000F fill/cost source identity.
+- **Instrument granularity:** instrument ID, BTC unit, step/minimum, synthetic or replay evidence state, scenario or replay identity, record/sequence/time provenance, instrument state, contract size, and versioned market-truth identity.
+- **Final fraction:** state, value, missing inputs, scenario/evidence states, and every `FractionInput` field (`name`, `value`, `source`, `evidence_status`, `applicable`, `calibrated`) in the supplied order.
+- **Quantity:** state, risk budget, required loss, quantity, step/minimum, currency/unit, evidence/scenario state, and the five child bindings: risk capital, realistic loss, final fraction, instrument pair, and granularity.
+- **Ruin:** explicit threshold identity; simulation currency/start, detached scenario-period inputs, threshold basis/value/currency/evidence and resolved value, source, MDD threshold; and explicit result metrics, path outcomes, worst path, withdrawals, and simulation-specification child identity.
+- **Research decision:** its state and decision fields, five validated child identities, explicit identities for optional advisory outputs, risk budget/drawdown, statuses/reasons, and a constant false production-eligibility slot. Construction and revalidation preserve exact five-way equality.
+
+Domain code checks exact canonical enum types before converting them to developer-defined stable strings. `canonical_snapshot_digest` accepts only exact primitive values (`str`, `int`, `bool`, finite `float`, finite `Decimal`, UTC-aware `datetime`, `None`, and tuples of those values); custom classes, enums, lists, mappings, and arbitrary objects reject. Factory field lists are explicit per domain. A stored content digest detects changes through supported value use; it does not protect against arbitrary same-process code execution.
+
+### Decision and failure semantics
+
+Quantity validates each child with its owner and stores only child identities. Decision creation and revalidation compare risk capital, realistic loss, final fraction, instrument, and granularity identities exactly. Equal numeric values or budgets never substitute for identity equality. Unknown remains unknown; synthetic remains synthetic; production eligibility remains false; no quantity is rounded up.
+
+The implementation retires registry-only attacks as security claims. Tests for module-global rebinding inside the OV1 interpreter were removed because they exercise code execution outside the documented data-validation boundary. Supported API tests remain for same-name caller types/enums, fake evidence/calibration, wrong currencies, unissued results, changed issued content, cross-bankroll/fraction/loss/instrument/granularity/specification, unknown values, synthetic promotion, and equal-budget identity substitution.
+
+Independent closure remains pending. The next gate is `OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001`.
 
 ## Bankroll and risk capital
 
@@ -93,4 +125,4 @@ Seeded resampling is labeled `SYNTHETIC_IID_REFERENCE`; hand-authored paths are 
 - Live trading remains off; owner live authorization is absent; private execution is unimplemented.
 - No account calls, transfers, orders, paper sends, owner runtime run, strategy tournament, or large simulation were performed.
 - No profitable strategy, locked-OOS winner, or paper/shadow validation exists.
-- Current 000G research decisions expose `production_eligible` as a read-only constant false and are accepted downstream only after exact-type issuance/content validation. No live or production sizing authority exists. The R2 repair awaits final closure audit `OV1-000G-INDEPENDENT-AUDIT-003-CLOSURE`; production calibration requires later executable OOS and paper evidence.
+- Current 000G research decisions expose `production_eligible` as a read-only constant false and use explicit domain snapshots for supported-API content validation. No live or production sizing authority exists. This plan change awaits independent Audit 001; empirical calibration requires later executable OOS and paper evidence.

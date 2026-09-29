@@ -1,15 +1,14 @@
 # Current Handoff
 
-## Current task: OV1-000G bankroll, treasury, and risk of ruin
+## Current task: OV1-000G explicit authority-contract plan change
 
-- Exact status: `OV1-000G_R3_REPAIR_COMPLETE_AWAITING_FINAL_CLOSURE_AUDIT`. R3 repair receipt: `evidence/OV1-000G/OV1-000G-R3_EVIDENCE_RECEIPT.json`. Audit-003 classified the preserved R2 receipt as `MATERIAL_DISCREPANCY`; the implementation, R1, and R2 receipts remain unchanged.
-- The task branch is `task/ov1-000g-bankroll-risk-ruin`, based on 000F closure commit `7066cfcf0bdab8a81863b94a517aba56935914ba`.
-- R3 seals Audit-003's registry-rebinding P1. The authority codec captures its original registry builder, initializes one immutable 40-entry tuple, and closes the exact resolver, serializer, and digest over it. Each issuer captures the canonical serializer. Rebinding registry, provider, resolver, serializer, or digest module names cannot add a fake type; cache wrappers were removed.
-- Adversarial regressions cover hostile pre-issuance and post-issuance rebinding, same-token dataclass/enum fakes, getter count zero, unchanged issued snapshots and synthetic status, cache-control absence, and a high-capital combined attack with decision cross-swaps and fake calibration. Existing R1/R2 issuance and decision identity protections remain covered; `production_eligible` remains structurally false.
-- R3 implementation commit: `5c7c740a7cce34340f9603d8e18e65e3536776c` (`fix(risk): bind canonical authority registry against rebinding`).
-- Full verification: 347 pytest tests; 181 unittest tests; Ruff check and format (181 files); mypy (94 files); pip check; preflight; 11 tracked Draft 2020-12 schemas; 3 generated model schemas; 13 deterministic YAML files; both preserved pilot validations (386/384 and 314/312 raw/normalized); market-truth report; report-only 000F pilot output; focused 000D/000E/000F/000G regressions; and the four focused R3 attack tests. Manifest verify-only passes with 301 entries. Final local and remote task SHA are reported in task closeout because the evidence commit cannot contain its own SHA.
-- Live remains blocked; private execution is unimplemented; no credentials, private calls, transfers, account mutations, paper orders, or real orders were used. Real strategy calibration, block/bootstrap, portfolio covariance/Greek aggregation, production percentages/thresholds, owner 4-hour runtime, shock-unit redesign, percentile documentation, and post-ruin growth refinement remain P2.
-- Exact next task: `OV1-000G-INDEPENDENT-AUDIT-004-CLOSURE`. This is implementation verification, not independent closure.
+- Exact status: `OV1-000G_PLAN_CHANGE_AUTHORITY_CONTRACT_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Task evidence: `evidence/OV1-000G/OV1-000G-PLAN-CHANGE-001_EVIDENCE_RECEIPT.json`. Historical implementation, R1, R2, and R3 receipts remain unchanged. Audit 004 classified the R3 receipt as `MATERIAL_DISCREPANCY`.
+- Branch: `task/ov1-000g-bankroll-risk-ruin`; starting HEAD: `2b274de4c970d9ec62f7737dd47a2b08f7c5b111`; main remains `7066cfcf0bdab8a81863b94a517aba56935914ba`.
+- The three-strike plan change retired the generic exact-type/token authority registry and module-global anti-monkeypatch claims. Explicit versioned snapshots now define bankroll/treasury/risk capital, realistic loss, granularity/provenance, final fraction, quantity, ruin, and decision content. Primitive hashing rejects arbitrary objects and does no enum/dataclass inference or recursion.
+- Issuance-content digests are stored per issued value and recomputed from its domain snapshot. This supports ordinary API correctness and mutation detection; arbitrary Python code already executing in the OV1 process is explicitly outside the data-validation boundary. Runtime/release integrity is a future promotion gate.
+- Quantity and decisions validate owner-domain children and bind risk capital, realistic loss, final fraction, instrument, and granularity identities exactly. Risk math is preserved; synthetic and unknown states remain fail-closed; `production_eligible` remains false.
+- Registry-only monkeypatch tests were retired as security claims. Supported external/caller-data, wrong-type, fake calibration, cross-identity, issued-content mutation, ruin specification, and economic regressions remain. Full requested project verification and manifest validation are recorded in the plan-change receipt.
+- No live/private/order/transfer/account path or strategy research was started. Exact next task: `OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001`.
 
 ## OV1-000G R1 implementation handoff (historical)
 

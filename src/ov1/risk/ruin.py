@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 import random
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
@@ -14,11 +13,10 @@ from typing import Literal, cast
 from ov1.domain.enums import CapitalTier
 from ov1.risk.bankroll import (
     Currency,
-    _authority_digest,
     _finite_decimal,
     _IssuedResearchValue,
-    _make_issuer,
 )
+from ov1.risk.contract_identity import canonical_snapshot_digest, make_explicit_contract_factory
 from ov1.risk.money_management import drawdown_governor
 
 MAX_PATH_OBSERVATIONS = 1_000_000
@@ -64,8 +62,26 @@ class RuinThreshold:
         return self.value
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
-        return _digest(self)
+    def identity(self) -> str:
+        return canonical_snapshot_digest(_ruin_threshold_snapshot(self))
+
+
+def _ruin_threshold_snapshot(value: RuinThreshold) -> tuple[object, ...]:
+    if (
+        type(value) is not RuinThreshold
+        or type(value.currency) is not Currency
+        or type(value.basis) is not RuinThresholdBasis
+        or value.production_calibrated is not False
+    ):
+        raise TypeError("ruin threshold contains a noncanonical domain value")
+    return (
+        "ruin-threshold/v1",
+        value.currency.value,
+        value.basis.value,
+        value.value,
+        value.scenario_evidence_id,
+        value.production_calibrated,
+    )
 
 
 def _decimal_from_fraction(value: Fraction) -> Decimal:
@@ -279,20 +295,47 @@ class RuinSimulationSpecification:
     simulation_source: SimulationSource
 
     @property
-    def threshold_identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
-        return _digest(
+    def threshold_identity(self) -> str:
+        if (
+            type(self.ruin_threshold_basis) is not RuinThresholdBasis
+            or type(self.ruin_threshold_currency) is not Currency
+        ):
+            raise TypeError("simulation specification contains a noncanonical threshold")
+        return canonical_snapshot_digest(
             (
-                self.ruin_threshold_basis,
+                "ruin-threshold-resolved/v1",
+                self.ruin_threshold_basis.value,
                 self.ruin_threshold_value,
-                self.ruin_threshold_currency,
+                self.ruin_threshold_currency.value,
                 self.scenario_evidence_id,
                 self.resolved_ruin_threshold,
             )
         )
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
-        return _digest(self)
+    def identity(self) -> str:
+        if (
+            type(self.currency) is not Currency
+            or type(self.ruin_threshold_basis) is not RuinThresholdBasis
+            or type(self.ruin_threshold_currency) is not Currency
+            or type(self.simulation_source) is not SimulationSource
+        ):
+            raise TypeError("simulation specification contains a noncanonical domain value")
+        return canonical_snapshot_digest(
+            (
+                "ruin-simulation-specification/v1",
+                self.currency.value,
+                self.starting_equity,
+                self.scenario_inputs,
+                self.ruin_threshold_basis.value,
+                self.ruin_threshold_value,
+                self.ruin_threshold_currency.value,
+                self.scenario_evidence_id,
+                self.resolved_ruin_threshold,
+                self.maximum_drawdown_threshold,
+                self.simulation_source.value,
+            )
+        )
 
 
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
@@ -317,6 +360,7 @@ class RuinSimulationResult(_IssuedResearchValue):
     real_ruin_calibration_state: Literal["REAL_RUIN_CALIBRATION_INSUFFICIENT"] = field(
         default="REAL_RUIN_CALIBRATION_INSUFFICIENT", init=False
     )
+    _factory_snapshot_digest: str = field(init=False, repr=False, compare=False)
 
     @property
     def resolved_ruin_threshold(self) -> Decimal:
@@ -335,8 +379,78 @@ class RuinSimulationResult(_IssuedResearchValue):
         return False
 
 
-_mint_ruin_result, _require_ruin_result = _make_issuer(
-    RuinSimulationResult, "ruin simulation result"
+def _path_outcome_snapshot(value: PathOutcome) -> tuple[object, ...]:
+    if type(value) is not PathOutcome:
+        raise TypeError("ruin result contains a noncanonical path outcome")
+    return (
+        value.scenario_id,
+        value.equity,
+        value.maximum_drawdown,
+        value.ruined,
+        value.time_to_recovery_periods,
+        value.geometric_growth,
+        value.withdrawal_capital_constraint,
+    )
+
+
+def _worst_path_snapshot(value: WorstPath) -> tuple[object, ...]:
+    if type(value) is not WorstPath:
+        raise TypeError("ruin result contains a noncanonical worst path")
+    return (value.scenario_id, value.equity)
+
+
+def _ruin_result_snapshot(value: RuinSimulationResult) -> tuple[object, ...]:
+    if (
+        type(value) is not RuinSimulationResult
+        or type(value.currency) is not Currency
+        or type(value.source) is not SimulationSource
+        or type(value.simulation_specification) is not RuinSimulationSpecification
+    ):
+        raise TypeError("ruin result contains a noncanonical domain value")
+    return (
+        "ruin-simulation-result/v1",
+        value.currency.value,
+        value.source.value,
+        value.risk_of_ruin_probability,
+        value.ending_wealth_percentiles,
+        value.maximum_drawdown_distribution,
+        value.probability_maximum_drawdown_exceeds,
+        value.maximum_drawdown_threshold,
+        value.time_to_recovery_periods,
+        _worst_path_snapshot(value.worst_path),
+        value.median_geometric_growth,
+        value.lower_tail_geometric_growth,
+        tuple(_path_outcome_snapshot(item) for item in value.path_outcomes),
+        value.withdrawal_capital_constraint_paths,
+        value.simulation_specification.identity,
+        value.real_data_availability,
+        value.real_ruin_calibration_state,
+    )
+
+
+_mint_ruin_result, _require_ruin_result = make_explicit_contract_factory(
+    RuinSimulationResult,
+    "ruin simulation result",
+    (
+        "currency",
+        "source",
+        "risk_of_ruin_probability",
+        "ending_wealth_percentiles",
+        "maximum_drawdown_distribution",
+        "probability_maximum_drawdown_exceeds",
+        "maximum_drawdown_threshold",
+        "time_to_recovery_periods",
+        "worst_path",
+        "median_geometric_growth",
+        "lower_tail_geometric_growth",
+        "path_outcomes",
+        "withdrawal_capital_constraint_paths",
+        "simulation_specification",
+        "real_data_availability",
+        "real_ruin_calibration_state",
+    ),
+    "_factory_snapshot_digest",
+    _ruin_result_snapshot,
 )
 
 
@@ -444,11 +558,15 @@ def _simulate_one(
 
 
 def _scenario_snapshot(scenario: EquityPathScenario) -> tuple[object, ...]:
-    if type(scenario) is not EquityPathScenario:
+    if (
+        type(scenario) is not EquityPathScenario
+        or type(scenario.currency) is not Currency
+        or type(scenario.source) is not SimulationSource
+    ):
         raise TypeError("simulation requires exact EquityPathScenario values")
     periods: list[tuple[object, ...]] = []
     for period in scenario.periods:
-        if type(period) is not RiskPeriod:
+        if type(period) is not RiskPeriod or type(period.capital_tier) is not CapitalTier:
             raise TypeError("scenario contains a noncanonical RiskPeriod")
         periods.append(
             (
@@ -464,6 +582,10 @@ def _scenario_snapshot(scenario: EquityPathScenario) -> tuple[object, ...]:
                 period.liquidity_capacity_multiplier,
             )
         )
+    if scenario.tier_fraction_caps is not None and any(
+        type(tier) is not CapitalTier for tier, _ in scenario.tier_fraction_caps
+    ):
+        raise TypeError("scenario contains a noncanonical capital tier cap")
     caps = (
         None
         if scenario.tier_fraction_caps is None
@@ -541,10 +663,10 @@ def simulate_risk_of_ruin(
     if type(ruin_threshold) is not RuinThreshold:
         raise ValueError("ruin threshold must be explicit and typed")
     threshold_spec = RuinThreshold(
-        Currency(object.__getattribute__(ruin_threshold, "currency").value),
-        RuinThresholdBasis(object.__getattribute__(ruin_threshold, "basis").value),
-        object.__getattribute__(ruin_threshold, "value"),
-        object.__getattribute__(ruin_threshold, "scenario_evidence_id"),
+        ruin_threshold.currency,
+        ruin_threshold.basis,
+        ruin_threshold.value,
+        ruin_threshold.scenario_evidence_id,
     )
     if type(currency) is not Currency or threshold_spec.currency is not currency:
         raise ValueError("starting equity and ruin threshold require the same explicit currency")

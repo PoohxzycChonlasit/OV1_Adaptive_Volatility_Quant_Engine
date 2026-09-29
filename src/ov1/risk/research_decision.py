@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
@@ -16,14 +15,14 @@ from ov1.risk.bankroll import (
     QuantityResult,
     RealisticLoss,
     RiskCapitalResult,
-    _authority_digest,
     _IssuedResearchValue,
-    _make_issuer,
     _require_granularity,
     _require_quantity,
     _require_realistic_loss,
     _require_risk_capital,
+    instrument_pair_identity,
 )
+from ov1.risk.contract_identity import canonical_snapshot_digest, make_explicit_contract_factory
 from ov1.risk.money_management import (
     DrawdownGovernorResult,
     FinalFractionResult,
@@ -32,6 +31,11 @@ from ov1.risk.money_management import (
     RobustKellyReference,
     TailRiskResult,
     _require_final_fraction,
+    drawdown_governor_identity,
+    fractional_kelly_reference_identity,
+    kelly_reference_identity,
+    robust_kelly_reference_identity,
+    tail_risk_identity,
 )
 from ov1.risk.ruin import RuinSimulationResult, validate_ruin_simulation_result
 
@@ -67,19 +71,124 @@ class BankrollResearchDecision(_IssuedResearchValue):
     calibration_statuses: tuple[str, ...]
     reasons: tuple[str, ...]
     production_risk_evidence_sufficient: bool
+    _factory_snapshot_digest: str = field(init=False, repr=False, compare=False)
 
     @property
     def production_eligible(self) -> Literal[False]:
         return False
 
     @property
-    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+    def identity(self) -> str:
         _require_bankroll_decision(self)
-        return _digest(self)
+        return canonical_snapshot_digest(_decision_snapshot(self))
 
 
-_mint_bankroll_decision, _require_bankroll_decision = _make_issuer(
-    BankrollResearchDecision, "bankroll research decision"
+def _decision_snapshot(value: BankrollResearchDecision) -> tuple[object, ...]:
+    if (
+        type(value) is not BankrollResearchDecision
+        or type(value.state) is not BankrollDecisionState
+        or type(value.capability_state) is not CapabilityState
+        or type(value.evidence_tier) is not EvidenceTier
+        or (value.capital_tier is not None and type(value.capital_tier) is not CapitalTier)
+        or type(value.production_risk_evidence_sufficient) is not bool
+    ):
+        raise TypeError("bankroll decision contains a noncanonical domain value")
+    _require_risk_capital(value.risk_capital)
+    _require_realistic_loss(value.realistic_loss)
+    _require_final_fraction(value.final_fraction)
+    _require_quantity(value.quantity)
+    _require_granularity(value.granularity)
+    expected_identities = (
+        ("risk-capital", value.quantity.risk_capital_identity, value.risk_capital.identity),
+        ("realistic-loss", value.quantity.realistic_loss_identity, value.realistic_loss.identity),
+        ("final-fraction", value.quantity.final_fraction_identity, value.final_fraction.identity),
+        (
+            "instrument",
+            value.quantity.instrument_identity,
+            instrument_pair_identity(
+                value.granularity.instrument_id, value.realistic_loss.instrument_id
+            ),
+        ),
+        ("granularity", value.quantity.granularity_identity, value.granularity.identity),
+    )
+    if any(expected != actual for _, expected, actual in expected_identities):
+        raise TypeError("bankroll decision children do not preserve the five-way identity contract")
+    kelly_identity = (
+        None if value.kelly_reference is None else kelly_reference_identity(value.kelly_reference)
+    )
+    fractional_kelly_identity = (
+        None
+        if value.fractional_kelly_reference is None
+        else fractional_kelly_reference_identity(value.fractional_kelly_reference)
+    )
+    robust_identity = (
+        None
+        if value.robust_sizing_reference is None
+        else robust_kelly_reference_identity(value.robust_sizing_reference)
+    )
+    drawdown_identity = (
+        None
+        if value.drawdown_governor is None
+        else drawdown_governor_identity(value.drawdown_governor)
+    )
+    tail_identity = None if value.tail_risk is None else tail_risk_identity(value.tail_risk)
+    ruin_identity = None
+    if value.ruin_simulation is not None:
+        validate_ruin_simulation_result(value.ruin_simulation)
+        ruin_identity = value.ruin_simulation.simulation_identity
+    return (
+        "bankroll-research-decision/v1",
+        value.state.value,
+        value.risk_capital.identity,
+        None if value.capital_tier is None else value.capital_tier.value,
+        value.capability_state.value,
+        value.evidence_tier.value,
+        value.realistic_loss.identity,
+        kelly_identity,
+        fractional_kelly_identity,
+        robust_identity,
+        value.final_fraction.identity,
+        drawdown_identity,
+        tail_identity,
+        ruin_identity,
+        value.quantity.identity,
+        value.granularity.identity,
+        value.dollar_risk_budget,
+        value.current_drawdown,
+        value.calibration_statuses,
+        value.reasons,
+        value.production_risk_evidence_sufficient,
+        False,
+    )
+
+
+_mint_bankroll_decision, _require_bankroll_decision = make_explicit_contract_factory(
+    BankrollResearchDecision,
+    "bankroll research decision",
+    (
+        "state",
+        "risk_capital",
+        "capital_tier",
+        "capability_state",
+        "evidence_tier",
+        "realistic_loss",
+        "kelly_reference",
+        "fractional_kelly_reference",
+        "robust_sizing_reference",
+        "final_fraction",
+        "drawdown_governor",
+        "tail_risk",
+        "ruin_simulation",
+        "quantity",
+        "granularity",
+        "dollar_risk_budget",
+        "current_drawdown",
+        "calibration_statuses",
+        "reasons",
+        "production_risk_evidence_sufficient",
+    ),
+    "_factory_snapshot_digest",
+    _decision_snapshot,
 )
 
 
@@ -127,8 +236,8 @@ def make_bankroll_research_decision(
     _require_final_fraction(final_fraction)
     _require_quantity(quantity)
     _require_granularity(granularity)
-    expected_instrument_identity = _authority_digest(
-        (granularity.instrument_id, realistic_loss.instrument_id)
+    expected_instrument_identity = instrument_pair_identity(
+        granularity.instrument_id, realistic_loss.instrument_id
     )
     expected_identities = (
         ("risk-capital", quantity.risk_capital_identity, risk_capital.identity),
