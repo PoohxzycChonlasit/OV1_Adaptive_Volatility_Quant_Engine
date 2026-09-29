@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "task_id": "OV1-000G-PLAN-CHANGE-001_EXPLICIT_AUTHORITY_CONTRACT_REDESIGN",
+  "mode": "ARCHITECTURE_REPLACEMENT_IMPLEMENTATION",
+  "verdict": "PASS",
+  "starting_head": "2b274de4c970d9ec62f7737dd47a2b08f7c5b111",
+  "starting_state": {
+    "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-000g-bankroll-risk-ruin",
+    "worktree": "clean",
+    "main_head": "7066cfcf0bdab8a81863b94a517aba56935914ba",
+    "origin": "https://github.com/PoohxzycChonlasit/OV1_Adaptive_Volatility_Quant_Engine.git",
+    "remote_task_head_before_changes": "2b274de4c970d9ec62f7737dd47a2b08f7c5b111",
+    "running_processes": "No pre-existing Python, OV1, pytest, or research process was present."
+  },
+  "previous_audit": {
+    "task_id": "OV1-000G-INDEPENDENT-AUDIT-004-CLOSURE",
+    "verdict": "PASS_WITH_BLOCKERS",
+    "p1_findings": [
+      "Pre-first-capture poisoning: mutable module symbols and late cross-module imports could replace canonical types before registry capture.",
+      "Risk-capital revalidation resolved mutable module-global object; a replacement proxy could falsify changed evidence and synthetic classification.",
+      "Quantity and decision call sites resolved mutable module-global digest helpers, allowing instrument identity redirection."
+    ],
+    "r3_receipt_classification": "MATERIAL_DISCREPANCY"
+  },
+  "three_strike_result": "CURRENT AUTHORITY-REGISTRY METHOD RETIRED",
+  "retired_architecture": [
+    "The 40-entry exact runtime type/token registry and first-capture initialization.",
+    "Caller-visible authority type tokens and generic enum capture.",
+    "Recursive dataclass/object-graph serialization and reflected field discovery.",
+    "Generic authority serializer and module-global authority digest call sites.",
+    "Weak-key issuer/revalidator object registries and module-global anti-monkeypatch security claims."
+  ],
+  "trust_boundary": {
+    "trusted_code": [
+      "OV1 source from the verified repository and commit.",
+      "Installed and verified OV1 dependencies.",
+      "Code intentionally loaded into the OV1 runtime."
+    ],
+    "untrusted_data": [
+      "Market and exchange payloads.",
+      "Account and configuration payloads.",
+      "Owner-entered values.",
+      "Saved, replayed, and serialized evidence.",
+      "Network responses and future plugin/external inputs."
+    ],
+    "out_of_scope": [
+      "Arbitrary Python code already executing inside the trusted OV1 interpreter; such code can replace functions, classes, module globals, networking behavior, and runtime state."
+    ],
+    "scope_statement": "Data validation and correctness are covered; in-process code integrity is not claimed."
+  },
+  "security_correctness_separation": {
+    "data_integrity": "Exact domain input validation, deterministic calculations, provenance and child-identity binding, mutation detection for supported issued values, and fail-closed unknown/synthetic semantics.",
+    "process_code_integrity": "Outside this 000G data-validation boundary; required from the later release/runtime promotion process."
+  },
+  "authority_architecture": {
+    "canonicalization": "One primitive-only tuple digest; domain code converts exact enums to stable strings before hashing.",
+    "issued_value_content": "Explicit domain snapshots are hashed when values are issued and rechecked through supported APIs; content digests are stored on exact result values rather than in a generic weak registry.",
+    "cross_module_rule": "Each child is validated by its owning domain; parent snapshots include only the child deterministic identity.",
+    "identity_semantics": "Numeric equality never replaces source identity; unknown and synthetic state remain explicit; production_eligible remains false."
+  },
+  "authority_snapshots": [
+    {
+      "domain": "bankroll and treasury",
+      "fields": [
+        "currency",
+        "NAV/capital/equity views",
+        "reserves",
+        "open-risk amount/state",
+        "drawdown views",
+        "treasury buckets",
+        "uncalibrated and production-false state"
+      ]
+    },
+    {
+      "domain": "risk capital",
+      "fields": [
+        "bankroll snapshot identity",
+        "treasury snapshot identity",
+        "capital base",
+        "named deductions and evidence IDs",
+        "currency",
+        "open-risk state",
+        "result state",
+        "amount"
+      ]
+    },
+    {
+      "domain": "realistic loss and 000F integration",
+      "fields": [
+        "structure",
+        "currency",
+        "per-BTC amount",
+        "components",
+        "missing components",
+        "evidence state",
+        "instrument ID",
+        "validated fill/cost source identity"
+      ]
+    },
+    {
+      "domain": "instrument granularity and provenance",
+      "fields": [
+        "instrument ID",
+        "BTC unit",
+        "step/minimum",
+        "synthetic/replay evidence",
+        "scenario/replay identity",
+        "record/sequence/UTC observation",
+        "instrument state",
+        "contract size",
+        "market-truth version/identity"
+      ]
+    },
+    {
+      "domain": "final fraction",
+      "fields": [
+        "state",
+        "value",
+        "missing inputs",
+        "scenario/evidence state",
+        "every FractionInput field in supplied order"
+      ]
+    },
+    {
+      "domain": "quantity",
+      "fields": [
+        "state",
+        "risk budget",
+        "required loss",
+        "final quantity",
+        "step/minimum",
+        "currency/unit",
+        "evidence/scenario state",
+        "risk-capital, realistic-loss, final-fraction, instrument, and granularity identities"
+      ]
+    },
+    {
+      "domain": "ruin threshold and simulation",
+      "fields": [
+        "threshold basis/value/currency/evidence/resolved value",
+        "simulation starting equity/currency",
+        "explicit scenario/period inputs",
+        "source and MDD threshold",
+        "all result metrics, explicit path/worst-path projections, withdrawals, specification identity"
+      ]
+    },
+    {
+      "domain": "research decision",
+      "fields": [
+        "decision state and values",
+        "five owner-validated child identities",
+        "optional advisory child identities",
+        "risk budget/drawdown",
+        "statuses/reasons",
+        "constant production-eligibility false"
+      ]
+    }
+  ],
+  "primitive_canonicalization": {
+    "accepted": [
+      "str",
+      "int",
+      "bool",
+      "finite float",
+      "finite Decimal",
+      "UTC-aware datetime",
+      "None",
+      "tuple of accepted values"
+    ],
+    "rejected": [
+      "enum inference",
+      "dataclass reflection",
+      "custom objects",
+      "lists",
+      "mappings",
+      "__dict__",
+      "repr-based identity"
+    ],
+    "versioned_domains": true
+  },
+  "old_registry_disposition": "Deleted from trusted risk authority decisions; no generic type/token registry or generic object-recursion serializer remains.",
+  "external_input_adversarial": {
+    "result": "PASS",
+    "cases": [
+      "Same-name caller snapshot and same-name currency enum supplied through public APIs reject.",
+      "Caller evidence labels, hashes, and calibrated booleans do not create a real calibration issuer.",
+      "Cross-bankroll and cross-fraction substitutions reject even with equal numeric budgets.",
+      "Cross-loss, instrument, and granularity identity substitutions reject.",
+      "Synthetic granularity and synthetic loss cannot become real through supported APIs.",
+      "Unknown reserves remain incomplete and do not become zero.",
+      "Wrong currency and wrong ruin threshold/specification bind reject or require recomputation.",
+      "Unissued result objects and changed issued result content reject through owner validators."
+    ]
+  },
+  "historical_p1_regressions": {
+    "result": "PASS",
+    "million_dollar_unbound_risk_capital": "REJECTED for authoritative sizing; caller fixture remains visibly synthetic.",
+    "fake_calibration": "BLOCKED; non-synthetic values remain incomplete without verified issuer.",
+    "fake_quantity_granularity": "REJECTED; replay granularity remains causally/provenance bound.",
+    "ruin_threshold_or_spec_change": "IDENTITY CHANGES; fresh simulation output is required.",
+    "production_eligible_forgery": "BLOCKED; structurally false result properties remain false.",
+    "same_budget_decision_substitution": "REJECTED by risk-capital/fraction identities.",
+    "equal_value_child_swaps": "REJECTED for loss, fraction, instrument, and granularity."
+  },
+  "mathematics": {
+    "result": "PASS; existing 000G math regressions retained.",
+    "preserved": [
+      "bankroll arithmetic",
+      "treasury constraints",
+      "risk-capital formula",
+      "realistic-loss formulas and 000F binding",
+      "Kelly/fractional/robust references",
+      "final-fraction arithmetic",
+      "drawdown/governor",
+      "CVaR",
+      "ruin paths/withdrawals/shocks",
+      "exact quantity flooring and no upsizing",
+      "strategy availability semantics"
+    ],
+    "empirical_parameters_invented": false
+  },
+  "process_integrity_future_gate": "Before private, paper, or live promotion, establish verified release/runtime identity, approved clean build, locked dependencies, restricted plugin loading, startup verification, and least-privilege credentials. Not implemented by this bounded task.",
+  "tests": {
+    "added": [
+      "Primitive-only canonicalization acceptance/rejection cases.",
+      "Public API rejection for same-name external snapshot and enum types.",
+      "Custom tzinfo input rejection confirms user-defined timezone callbacks are not invoked during primitive canonicalization."
+    ],
+    "modified": [
+      "High-capital equal-budget identity-substitution regression retained without registry monkeypatch claims.",
+      "Issued-content errors now describe factory content correctness."
+    ],
+    "retired": [
+      "Tests whose sole claim was resistance to module-global rebinding inside the trusted Python process."
+    ],
+    "historical_math_and_supported_api_regressions_retained": true
+  },
+  "verification": {
+    "commands": [
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+        "result": "PASS"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest",
+        "result": "PASS: 345 passed"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m unittest discover",
+        "result": "PASS: 181 tests"
+      },
+      {
+        "command": ".venv\\Scripts\\ruff.exe check .",
+        "result": "PASS"
+      },
+      {
+        "command": ".venv\\Scripts\\ruff.exe format --check .",
+        "result": "PASS: 182 files formatted"
+      },
+      {
+        "command": ".venv\\Scripts\\mypy.exe src tests",
+        "result": "PASS: 95 source files"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pip check",
+        "result": "PASS"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m unittest tests.test_json_schema_validation",
+        "result": "PASS: 6 tests validate all repository Draft 2020-12 schema documents"
+      },
+      {
+        "command": "Draft202012Validator.validate(plan-change receipt, plan-change receipt schema)",
+        "result": "PASS: receipt validates against the repository canonical evidence receipt schema"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot\\20260927T131138Z-6e55c7eafa",
+        "result": "PASS: 3 generated schemas, 13 deterministic YAML files, 386 raw / 384 normalized records"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+        "result": "PASS: 3 generated schemas, 13 deterministic YAML files, 314 raw / 312 normalized records"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\market_truth\\deribit_truth_report.py",
+        "result": "PASS: OV1-DERIBIT-2026-09-26.3; 88 facts, 41 sources, 8 observations, 3 unresolved"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\execution\\ov1_000f_pilot_report.py",
+        "result": "PASS: R1 and R2 remain EXECUTION_ECONOMICS_INCOMPLETE; no private/order data"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_market_data_capture.py tests\\test_quant_causal_bridge.py -q",
+        "result": "PASS: 000D critical regressions"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_black76.py tests\\test_implied_vol.py tests\\test_option_quote_cleaning.py tests\\test_quant_distributions.py tests\\test_payoff.py -q",
+        "result": "PASS: 000E critical regressions"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_execution_economics.py tests\\test_hedge_baseline.py -q",
+        "result": "PASS: 000F critical regressions"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_bankroll_risk.py -q",
+        "result": "PASS: 000G critical regressions"
+      },
+      {
+        "command": ".venv\\Scripts\\ov1.exe status",
+        "result": "PASS: research mode, test environment, live false, private execution not implemented, profitable strategy none"
+      },
+      {
+        "command": "git diff --check",
+        "result": "PASS"
+      },
+      {
+        "command": "Draft202012Validator.validate(receipt, .ai/harness/evidence_receipt.schema.json)",
+        "result": "PASS: receipt validates against the repository canonical evidence receipt schema"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+        "result": "GENERATED: 302 tracked entries"
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+        "result": "PASS: 302 entries; no missing, unexpected, mismatched, or untracked files"
+      },
+      {
+        "command": "git diff --cached --check",
+        "result": "PASS"
+      }
+    ],
+    "system_python_attempt": "Initial targeted collection with system Python could not import ov1; rerun with repository .venv passed. No test result was attributed to the system interpreter."
+  },
+  "manifest": {
+    "result": "PASS",
+    "entry_count": 302,
+    "missing_entries": [],
+    "unexpected_entries": [],
+    "missing_files": [],
+    "hash_mismatches": [],
+    "untracked_files": [],
+    "commands": [
+      ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+      ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify"
+    ],
+    "verified_after_refactor_commit": true,
+    "final_head_entry_count": 302
+  },
+  "live_security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "validated_profitable_strategy": "NONE",
+    "credentials_added": false,
+    "private_calls": false,
+    "transfers": false,
+    "account_mutations": false,
+    "paper_orders": false,
+    "real_orders": false,
+    "live_trading_enabled": false
+  },
+  "changed_files": [
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "docs/research/OV1_000G_BANKROLL_TREASURY_RISK_CONTRACT.md",
+    "src/ov1/quant/contracts.py",
+    "src/ov1/risk/bankroll.py",
+    "src/ov1/risk/contract_identity.py",
+    "src/ov1/risk/money_management.py",
+    "src/ov1/risk/research_decision.py",
+    "src/ov1/risk/ruin.py",
+    "tests/test_bankroll_risk.py",
+    "evidence/OV1-000G/OV1-000G-PLAN-CHANGE-001_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "commits": {
+    "refactor": {
+      "subject": "refactor(risk): replace registry authority with explicit contracts",
+      "sha": "a6854ea8e94f5bd4dc819440a2b9b9e0fd146c60"
+    },
+    "evidence": {
+      "subject": "evidence: record OV1-000G authority plan change",
+      "sha": "SELF-REFERENTIAL; FULL SHA REPORTED IN FINAL CLOSEOUT"
+    },
+    "final_head": "SELF-REFERENTIAL; FULL SHA REPORTED IN FINAL CLOSEOUT"
+  },
+  "p0": [],
+  "p1": [],
+  "p2": [
+    "Independent Audit 001 remains required before gate closure.",
+    "Real strategy returns and executable 000F economics remain insufficient for empirical calibration.",
+    "Block/bootstrap and portfolio covariance/Greek aggregation remain deferred.",
+    "Production risk percentages and drawdown thresholds remain unset.",
+    "Owner four-hour no-order runtime run remains separate and unlaunched.",
+    "Shock-unit, percentile documentation, and post-ruin growth refinements remain deferred."
+  ],
+  "r3_receipt_classification": "MATERIAL_DISCREPANCY",
+  "status": "OV1-000G_PLAN_CHANGE_AUTHORITY_CONTRACT_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001",
+  "next_task": "OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001",
+  "receipt_schema": ".ai/harness/evidence_receipt.schema.json",
+  "commands": [
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe -m pytest",
+    ".venv\\Scripts\\python.exe -m unittest discover",
+    ".venv\\Scripts\\ruff.exe check .",
+    ".venv\\Scripts\\ruff.exe format --check .",
+    ".venv\\Scripts\\mypy.exe src tests",
+    ".venv\\Scripts\\python.exe -m pip check",
+    ".venv\\Scripts\\python.exe -m unittest tests.test_json_schema_validation",
+    "Draft202012Validator.validate(plan-change receipt, plan-change receipt schema)",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot\\20260927T131138Z-6e55c7eafa",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+    ".venv\\Scripts\\python.exe tools\\market_truth\\deribit_truth_report.py",
+    ".venv\\Scripts\\python.exe tools\\execution\\ov1_000f_pilot_report.py",
+    ".venv\\Scripts\\python.exe -m pytest tests\\test_market_data_capture.py tests\\test_quant_causal_bridge.py -q",
+    ".venv\\Scripts\\python.exe -m pytest tests\\test_black76.py tests\\test_implied_vol.py tests\\test_option_quote_cleaning.py tests\\test_quant_distributions.py tests\\test_payoff.py -q",
+    ".venv\\Scripts\\python.exe -m pytest tests\\test_execution_economics.py tests\\test_hedge_baseline.py -q",
+    ".venv\\Scripts\\python.exe -m pytest tests\\test_bankroll_risk.py -q",
+    ".venv\\Scripts\\ov1.exe status",
+    "git diff --check",
+    "Draft202012Validator.validate(receipt, .ai/harness/evidence_receipt.schema.json)",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "git diff --cached --check"
+  ],
+  "artifacts": [
+    "docs/research/OV1_000G_BANKROLL_TREASURY_RISK_CONTRACT.md",
+    "src/ov1/risk/contract_identity.py",
+    "src/ov1/risk/bankroll.py",
+    "src/ov1/risk/money_management.py",
+    "src/ov1/risk/research_decision.py",
+    "src/ov1/risk/ruin.py",
+    "src/ov1/quant/contracts.py",
+    "tests/test_bankroll_risk.py",
+    "evidence/OV1-000G/OV1-000G-PLAN-CHANGE-001_EVIDENCE_RECEIPT.json",
+    ".ai/harness/evidence_receipt.schema.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "Audit 004 reproduced three P1 code-integrity paths; the R3 receipt is classified MATERIAL_DISCREPANCY.",
+      "evidence": "previous_audit in this receipt; docs/research/OV1_000G_BANKROLL_TREASURY_RISK_CONTRACT.md plan-change history"
+    },
+    {
+      "claim": "Generic registry authority was removed and replaced by explicit domain snapshots with primitive-only canonicalization.",
+      "evidence": "src/ov1/risk/contract_identity.py and explicit snapshot builders in src/ov1/risk/; grep confirms retired _authority_* registry/serializer symbols are absent."
+    },
+    {
+      "claim": "Risk math and supported external-data/cross-identity regressions pass.",
+      "evidence": "verification.commands: 345 pytest, 181 unittest, focused 000D/000E/000F/000G regressions; tests/test_bankroll_risk.py"
+    },
+    {
+      "claim": "Live/private/order capability remains blocked.",
+      "evidence": "live_security in this receipt and .venv\\Scripts\\ov1.exe status output"
+    }
+  ]
+}
