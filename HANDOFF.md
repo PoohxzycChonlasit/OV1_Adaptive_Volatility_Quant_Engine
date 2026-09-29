@@ -1,16 +1,20 @@
 # Current Handoff
 
-## Current task: OV1-001 historical and live read-only feasibility
+## Current task: OV1-001 minimum-data pilot preparation
 
-- Exact project status: `OV1-001_FEASIBILITY_CONTRACT_READY_FOR_BOUNDED_DATA_PILOT`. OV1-000G is logically closed as `OV1-000G_VERIFIED_CLOSED`.
+- Exact project status: `OV1-001_MINIMUM_DATA_PILOT_READY_FOR_OWNER_LAUNCH`. OV1-000G remains logically closed as `OV1-000G_VERIFIED_CLOSED`.
 - Owner-supplied `OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001` audited HEAD `5027f7ebacf47796a229607e87d401649ce258b3`: PASS, P0/P1 NONE, P2 carry-forward, receipt classification `EVIDENCE_MATCH`. Source type is `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT`; this repository records the supplied result and did not generate the audit. Durable record: `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`.
 - 000G implementation, R1/R2/R3, plan-change, and prior audit receipts remain unchanged. Decimal textual scale (`Decimal("1")` vs `Decimal("1.0")`) is an explicit known non-blocking P2; the repo gives no canonical rationale, and the encoder was not changed.
 - Closure commit `9daab97bfa9952436a649cceec78319cba2cb8bb` was fast-forwarded to `main` and pushed normally. Local and remote `main` match. This OV1-001 branch starts at that commit.
-- Contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`. It inventories both preserved 000D pilots, code-defined Q/P minima, S1–S7 data dependencies, official venue facts, public historical source limits and causal classes, gaps, and a bounded pilot design. The pilot is not started.
-- Pilot design: public read-only 000D capture of paired call/put quotes at three selected strikes for two eligible expiries, matching futures where listed, BTC_USDC perpetual and index. It stops at feasibility or a four-hour cap; 000F unknown costs stay incomplete. Q distribution tails remain blocked pending a canonical terminal upper-support rule.
+- Contract and current preparation: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`. Implementation commit `27f7e6639608425cfe9452533edbb494d31652b3` adds the bounded public production capture, deterministic re-resolution, 50-channel universe, resource gate, smoke validator, and owner launch package. The original 000D options-only v1 profile and causal authority are preserved.
+- Authoritative smoke: `evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e`, 60.186 seconds, manifest software commit equals the implementation commit, 2,368 raw and 2,513 normalized records, two expiries × three paired strikes, two exact-expiry futures, perpetual and index. It recorded 175 trades (one option, 174 perpetual), 77 funding observations, and one `GAP_UNKNOWN` from a duplicate/out-of-order native book change ID; no disconnect/reconnect. Schema, integrity and two deterministic replay runs passed.
+- Q cross-section design is ready but no complete Q distribution is claimed; the terminal upper-support rule remains unresolved. P* needs at least three valid non-overlapping one-hour pairs in code, while empirical sufficiency remains unproven. 000F still cannot prove maker fill probability, full adverse selection, nontrivial-size impact, owner fee tier, native combo execution, or private fills.
+- Exact next critical-path task: `OWNER_LAUNCH_OV1_001_FOUR_HOUR_PUBLIC_DATA_PILOT`. Copy/paste from the repository root: `.\.venv\Scripts\ov1.exe data pilot --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour --config configs/research/ov1_001_minimum_data_pilot.yaml`. The agent did not launch the four-hour run. Startup currently requires 12 GiB available RAM and 6 GiB free disk; the host had 7.05 GiB RAM available and about 304.6 GiB free disk at smoke start, so it presently fails closed before capture until RAM is freed.
+- Resource estimate from the 60-second smoke is about 566,000 records and 1.77 GB raw over four hours against 600,000 records / 3.5 GiB soft cap; a higher rate can trigger safe early stop. One smoke window is a rough projection only.
+- Collision rule: one active writer per OV1 worktree. The starting refs were reconciled and no competing writer was active; do not run a read-only audit alongside governance/evidence writes in the same checkout.
 - Owner four-hour no-order runtime test is `PARALLEL_OWNER_TEST_AVAILABLE`, remains owner-launched only, and has not started. It is independent of market-data feasibility; respect heavy-concurrency limit when scheduling.
 - No private/account access, orders, paper/shadow, live authority, strategy tournament, parameter tuning, large history ingestion, or production calibration occurred. Live remains blocked; private execution is not implemented; profitable strategy is NONE.
-- Next critical-path task: `OV1-001-MINIMUM-DATA-SUFFICIENCY-PILOT`.
+- Prior next task, now completed: `OV1-001-MINIMUM-DATA-SUFFICIENCY-PILOT`.
 
 ## OV1-000G R1 implementation handoff (historical)
 

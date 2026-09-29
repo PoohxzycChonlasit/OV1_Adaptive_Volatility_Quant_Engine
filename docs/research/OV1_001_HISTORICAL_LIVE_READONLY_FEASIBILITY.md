@@ -1,7 +1,7 @@
 # OV1-001 Historical and Live Read-Only Feasibility
 
-**Status:** `OV1-001_FEASIBILITY_CONTRACT_READY_FOR_BOUNDED_DATA_PILOT`
-**Next task:** `OV1-001-MINIMUM-DATA-SUFFICIENCY-PILOT`
+**Status:** `OV1-001_MINIMUM_DATA_PILOT_READY_FOR_OWNER_LAUNCH`
+**Next task:** `OWNER_LAUNCH_OV1_001_FOUR_HOUR_PUBLIC_DATA_PILOT`
 **Prepared:** 2026-09-29
 **Scope:** BTC linear USDC options on Deribit; public market data only
 
@@ -18,6 +18,18 @@ The contract distinguishes three claims:
 | `EMPIRICALLY_CALIBRATED` | A separately governed, representative, out-of-sample evidence set supports a calibration claim. No such claim is made here. |
 
 No strategy tournament, parameter selection, locked-OOS inspection, paper/shadow operation, private account access, order, live authority, large historical ingestion, or capture is started by this document. Unknown or inconsistent market/account truth continues to mean no new risk.
+
+## Current pilot preparation and short smoke
+
+The bounded public-data collector and owner launch package are implemented. The owner four-hour capture has **not** been started. Collision reconciliation found the expected clean starting commit and unchanged `main` refs; no other OV1 writer was active. The task branch now contains implementation commit `27f7e6639608425cfe9452533edbb494d31652b3`.
+
+The authoritative 60-second smoke is `evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e`. It ran for 60.186 seconds against public production endpoints, with no authentication, private calls, orders, or live authority. Its sealed `capture_software_commit` exactly matches the implementation commit. It selected 12 options (three paired strikes at each of 2026-10-01 08:00 UTC and 2026-10-02 08:00 UTC), the exact-expiry futures `BTC_USDC-1OCT26` and `BTC_USDC-2OCT26`, and `BTC_USDC-PERPETUAL`; the index was 84,442.31 USDC/BTC at selection time. Selection used `|ln(K/index)|`, then ascending strike, with the selected log-moneyness values and discovery sequence IDs sealed in the `PILOT_SELECTION_RESOLVED` event. Both expiries were more than the configured 100,800-second four-hour-plus-24-hour safety minimum away.
+
+All 15 selected instruments produced book and ticker observations; the smoke captured 55 index observations, 77 funding observations, 155 venue-status records, one option trade and 174 perpetual trades. It recorded 2,368 raw and 2,513 normalized records across 50 channels. One duplicate/out-of-order native change ID on `BTC_USDC-2OCT26-84500-P` produced one `GAP_UNKNOWN`; no disconnect or reconnect occurred. The validator passed schemas and raw integrity and obtained identical output from two deterministic replay runs. The 4.94 CPU seconds and 93.07 MiB peak single-process working set were measured over the collector process tree; the memory figure is the largest individual process, not a sum across processes. Full detail is in the evidence receipt.
+
+At the observed smoke rate, the four-hour projection is about 566,000 raw records and 1.77 GB of raw data, against 600,000 records and a 3.5 GiB soft storage limit. This is a rate estimate from a short sample, not a guarantee; the collector stops safely before the record cap if throughput is higher. The configured long-run preflight requires 12 GiB available RAM and 6 GiB free disk. At smoke launch the host had 7.05 GiB available RAM and about 304.6 GiB free disk, so the four-hour command will currently fail closed before creating a session until more RAM is available.
+
+Q cross-section **design** is ready; these smoke observations do not prove repeated valid Q snapshots. Q distribution output remains blocked by the unresolved `terminal_upper_support > maximum_observed_strike` rule. The code minimum of three valid non-overlapping one-hour P* return pairs is distinct from empirical sufficiency; no such sufficiency or calibration claim follows from the 60-second smoke. The 000F observations still cannot establish maker fill probability, full adverse-selection calibration, nontrivial-size market impact, owner fee tier, native combo execution, or private fill behavior.
 
 ## 000G closure provenance
 
@@ -156,7 +168,9 @@ Historical trade API pagination (`count <= 1000`, `has_more`) is not a statement
 | Strategy outcomes / 000G | No real strategy return history; current ruin simulation is research/scenario only. | Net returns after complete costs, horizon and event clustering, equity/withdrawal basis, adverse paths. | No tournament or OOS return evidence. | Only after feasibility, trial preregistration, and governed S1–S7 work. | `TO_BE_ESTABLISHED_BY_FEASIBILITY_PILOT` plus future research design. | Leakage, overlapping windows, survivorship and multiple testing. | Any empirical bankroll/risk calibration or promotion. |
 | Historical executable book data | Public APIs document snapshots/live streams, trades and candles; no public historical order-book archive found in docs. | Timestamped historical bid/ask and depth with contract identity and replayable sequence/availability. | No archive source verified; REST bars/marks/trades are insufficient for executable fills. | Preserve own 000D capture going forward; investigate licensed/vendor/institutional sources in a separately scoped task. | Vendor cost and coverage unknown. | Historical availability and survivorship are unverified. | Historical Q surface from executable quotes, historical fill simulation and broad tournament. |
 
-## Minimum next data pilot design (not started)
+## Minimum data pilot launch contract
+
+This was the original bounded design and is now implemented by the versioned derivative profile described above. The four-hour data capture remains an explicit owner action.
 
 ### Bounded objective
 
@@ -214,7 +228,7 @@ The prepared owner no-order 4-hour test in [`OWNER_4H_RUN_CONTRACT.md`](../../ev
 
 ## Current decision and sources
 
-**Decision:** `OV1-001_FEASIBILITY_CONTRACT_READY_FOR_BOUNDED_DATA_PILOT`. The next critical-path task is `OV1-001-MINIMUM-DATA-SUFFICIENCY-PILOT`. No historical or new market capture ran for this contract.
+**Decision:** `OV1-001_MINIMUM_DATA_PILOT_READY_FOR_OWNER_LAUNCH`. The implementation and committed-source smoke are complete; the owner four-hour pilot is not run. The next critical-path task is `OWNER_LAUNCH_OV1_001_FOUR_HOUR_PUBLIC_DATA_PILOT`. The earlier inventory and feasibility conclusions continue to describe the preserved R1/R2 evidence and their original scope.
 
 Official Deribit pages were inspected on 2026-09-29. Their page-effective/update dates are stated in the venue table when the page exposes them; otherwise the effective date is recorded as unstated. Relevant primary sources:
 

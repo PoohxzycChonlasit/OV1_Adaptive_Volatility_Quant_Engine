@@ -1,0 +1,23 @@
+{
+  "measurement": "Windows process-tree observation sampled every second; memory maxima are per-process, not summed across process IDs",
+  "root_process_id": 56560,
+  "process_ids": [
+    56560,
+    53608,
+    54980,
+    58216
+  ],
+  "peak_working_set_bytes": 97591296,
+  "peak_working_set_mib": 93.07,
+  "peak_paged_bytes": 82173952,
+  "peak_memory_scope": "Largest individual working-set and paged-memory values among the four tracked capture process IDs; aggregate tree memory was not calculated",
+  "peak_process_count_tracked": 4,
+  "peak_paged_mib": 78.37,
+  "cumulative_process_cpu_seconds": 4.94,
+  "poll_samples": 52,
+  "elapsed_wall_seconds": 64.463,
+  "smoke_exit_code": 0,
+  "available_ram_before_bytes": 7566258176,
+  "available_ram_after_bytes": 7487479808,
+  "free_disk_bytes_before": 326915059712
+}

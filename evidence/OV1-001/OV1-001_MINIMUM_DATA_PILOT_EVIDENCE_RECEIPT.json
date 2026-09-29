@@ -1,0 +1,159 @@
+{
+  "task_id": "OV1-001-MINIMUM-DATA-SUFFICIENCY-PILOT",
+  "verdict": "PASS",
+  "commands": [
+    "tools/ai_harness/preflight.py — PRE-FLIGHT PASS",
+    ".venv/Scripts/ov1.exe data pilot --duration-seconds 60 --output-dir evidence/OV1-001/public_smoke_committed --config configs/research/ov1_001_minimum_data_pilot.yaml — PASS, 60.186 seconds",
+    ".venv/Scripts/ov1.exe data pilot-validate evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e --smoke — PASS, two deterministic replay runs",
+    ".venv/Scripts/python.exe tools/market_data/validate_data_contracts.py --session-dir evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e — PASS, 4 schemas, 14 YAML files loaded twice, 2368 raw and 2513 normalized records",
+    ".venv/Scripts/ov1.exe data validate on preserved OV1-000D R1 and R2 — PASS",
+    ".venv/Scripts/pytest.exe tests/test_ov1_001_pilot.py tests/test_market_data_capture.py tests/test_public_client_safety.py -q — PASS",
+    ".venv/Scripts/ruff.exe check and format --check on 10 touched Python files — PASS",
+    ".venv/Scripts/mypy.exe on 7 touched source modules — PASS, no issues",
+    "tools/ai_harness/manifest.py verify — PASS, 341 indexed artifacts, no mismatches or untracked files",
+    "tools/ai_harness/preflight.py — final PRE-FLIGHT PASS",
+    "git diff --cached --check — PASS before evidence/status commit"
+  ],
+  "artifacts": [
+    "docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md",
+    "docs/engineering/OV1-000D_DATA_PIPELINE.md",
+    "configs/research/ov1_001_minimum_data_pilot.yaml",
+    "schemas/ov1_001_pilot_config.schema.json",
+    "src/ov1/market/deribit/ov1_001_pilot.py",
+    "tests/test_ov1_001_pilot.py",
+    "evidence/OV1-001/README.md",
+    "evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e/capture-manifest.json",
+    "evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e/chunk-00001.jsonl",
+    "evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e/normalized.jsonl",
+    "evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e/session-manifest.json",
+    "evidence/OV1-001/public_smoke_committed/resource-observation.json",
+    "evidence/OV1-001/OV1-001_MINIMUM_DATA_PILOT_EVIDENCE_RECEIPT.json"
+  ],
+  "claims": [
+    {
+      "claim": "Collision state was reconciled from the expected clean start: task branch HEAD 8510c1ea35b85a710ce6849e57271b9eb994be95, local and remote main 9daab97bfa9952436a649cceec78319cba2cb8bb, remote task branch matched expected HEAD. The task worktree contained only OV1-001 changes, no other writer process was active, and no competing writes were observed.",
+      "evidence": "Initial git refs/status and process census; implementation committed as 27f7e6639608425cfe9452533edbb494d31652b3."
+    },
+    {
+      "claim": "Preserved R1 was 30.180366 seconds, 386 raw / 384 normalized, 26 index observations, 71 option books, 44 tickers, no option trades, two GAP_UNKNOWN events, no disconnect; R2 was 20.152176 seconds, 314 raw / 312 normalized, 19 index observations, 34 option books, 30 tickers, no trades or gaps/disconnects. Both had the 28SEP26 84500 call/put and perpetual, but no matching future.",
+      "evidence": "Current ov1 data validate output and sealed R1/R2 session manifests."
+    },
+    {
+      "claim": "Public metadata selection at 2026-09-29T13:24:37.028096Z used index 84442.31 USDC/BTC and deterministically selected 2026-10-01 and 2026-10-02 08:00 UTC expiries, each with paired 84000/84500/85000 strikes, exact-expiry futures, and BTC_USDC-PERPETUAL. Both expiries exceeded the configured 100800-second horizon plus safety margin.",
+      "evidence": "PILOT_SELECTION_RESOLVED event and public discovery response records in the smoke session."
+    },
+    {
+      "claim": "Q cross-section design is READY with three unique paired strikes per expiry; no Q distribution is claimed because terminal_upper_support > maximum_observed_strike remains unresolved. P* code minimum is three valid non-overlapping one-hour pairs; empirical sufficiency is unproven.",
+      "evidence": "Existing 000E Q/P contracts, OV1-001 config and selection event; 60-second smoke is not Q/P calibration evidence."
+    },
+    {
+      "claim": "The committed-source smoke ran for 60.186 seconds against public endpoints; its capture_software_commit equals implementation commit 27f7e6639608425cfe9452533edbb494d31652b3. It recorded 2368 raw, 2513 normalized, 50 channels, all 15 instrument books/tickers, 55 index, 77 funding, 155 venue status and 175 trade observations (one option, 174 perpetual).",
+      "evidence": "Sealed manifests; raw chunk SHA-256 8a10f80ca83eb1184583eece7ed277790629d619b8b31594463f04d569dc72b5; normalized artifact SHA-256 bf171af79ce5b3a25ab46ddbd7c82b57aae6cbaa1c02d964b0727fceaabdc787."
+    },
+    {
+      "claim": "One duplicate/out-of-order change ID on the 2OCT26 84500 put book was retained as GAP_UNKNOWN; no disconnect/reconnect occurred. Schema, raw integrity, normalization and two deterministic replay runs passed.",
+      "evidence": "GAP_DETECTED lifecycle sequence 209; pilot-validate and validate_data_contracts outputs."
+    },
+    {
+      "claim": "At the observed 39.35 raw records/s, rough four-hour projection is 566000 raw / 601000 normalized rows, 1.77 GB raw and 1.05 GB normalized. The raw-record ceiling is 600000, leaving about 6% headroom; higher throughput can cause a safe early stop. Smoke resource observation: 4.94 CPU seconds; largest individual process 93.07 MiB working set among four tracked PIDs; process-tree memory was not summed.",
+      "evidence": "Sealed smoke counts and resource-observation.json; projection is an extrapolation from one short window."
+    },
+    {
+      "claim": "The owner four-hour command requires at least 12 GiB available RAM and 6 GiB free disk. At smoke start available RAM was 7566258176 bytes (7.05 GiB) and disk free was 326915059712 bytes (304.6 GiB), so the command currently fails closed before creating a session until more RAM is available.",
+      "evidence": "resource-observation.json, pilot-config output and resource preflight implementation."
+    },
+    {
+      "claim": "The four-hour run was not started. No private API, authentication, orders, paper execution, live authority, owner authorization, strategy optimization, tournament, account call, or OpenAI API integration was used.",
+      "evidence": "Pilot config, sealed capture manifest, CLI output and project status."
+    }
+  ],
+  "starting_state": {
+    "repository": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "8510c1ea35b85a710ce6849e57271b9eb994be95",
+    "main_and_origin_main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "origin_task_branch": "8510c1ea35b85a710ce6849e57271b9eb994be95",
+    "writer_policy": "ONE ACTIVE WRITER PER OV1 WORKTREE"
+  },
+  "implementation": {
+    "commit": "27f7e6639608425cfe9452533edbb494d31652b3",
+    "config_file_sha256": "af9b5711359e8526e2d0f005d3856adb0a6dbad34eba104f1ac55ea52f934b2c",
+    "effective_capture_config_hash": "1004112c25b4091d24ebde0e66db794ecabf5c3e87a3094300ecfc89c7217d1b",
+    "manifest_schema": "ov1.capture_manifest.v2",
+    "normalizer": "ov1.deribit_btc_usdc_normalizer.v2",
+    "product_scope": "BTC_LINEAR_USDC_DERIVATIVES",
+    "legacy_options_profile": "Manifest v1 and normalizer v1 remain the default and preserve their original bounds."
+  },
+  "smoke": {
+    "session_id": "20260929T132433Z-fc5744021e",
+    "software_commit": "27f7e6639608425cfe9452533edbb494d31652b3",
+    "duration_seconds": 60.186,
+    "raw_records": 2368,
+    "normalized_records": 2513,
+    "raw_bytes": 7394816,
+    "normalized_bytes": 4378127,
+    "channel_count": 50,
+    "gap_count": 1,
+    "unknown_gap_count": 1,
+    "disconnect_count": 0,
+    "reconnect_count": 0,
+    "trades": {
+      "total": 175,
+      "BTC_USDC-2OCT26-84000-P": 1,
+      "BTC_USDC-PERPETUAL": 174
+    },
+    "index_observations": 55,
+    "funding_observations": 77,
+    "venue_status_observations": 155,
+    "capture_manifest_sha256": "5848d374826f346e7be35841d77a5a132f5d812f83a2c60495750e6989f0ca30",
+    "raw_chunk_sha256": "8a10f80ca83eb1184583eece7ed277790629d619b8b31594463f04d569dc72b5",
+    "normalized_artifact_sha256": "bf171af79ce5b3a25ab46ddbd7c82b57aae6cbaa1c02d964b0727fceaabdc787",
+    "session_manifest_sha256": "de7baf766992496153b7aecccc38a8da301b3aeea5a3adffa21824cd64acbcad"
+  },
+  "owner_launch": {
+    "next_task": "OWNER_LAUNCH_OV1_001_FOUR_HOUR_PUBLIC_DATA_PILOT",
+    "command": ".\\.venv\\Scripts\\ov1.exe data pilot --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour --config configs/research/ov1_001_minimum_data_pilot.yaml",
+    "manual_owner_only": true,
+    "run_started": false,
+    "minimum_available_ram_bytes": 12884901888,
+    "minimum_free_disk_bytes": 6442450944
+  },
+  "post_run_evaluation": {
+    "next_task": "OV1-001-POST-PILOT-DATA-SUFFICIENCY-EVALUATION",
+    "evaluate": [
+      "usable duration and completeness",
+      "causal continuity, gaps and reconnects",
+      "Q cross-section availability and valid snapshot count",
+      "one-hour P* return-pair opportunities",
+      "option trade observations and matching future coverage",
+      "000F component coverage and missing-cost reasons",
+      "S1-S7 data completeness",
+      "storage, CPU, RAM and stop-condition behavior"
+    ],
+    "strategy_optimization": "OUT_OF_SCOPE"
+  },
+  "safety": {
+    "private_api_allowed": false,
+    "authenticated": false,
+    "orders_enabled": false,
+    "paper_execution_enabled": false,
+    "live_trading_enabled": false,
+    "owner_live_authorized": false,
+    "ai_research_analyst": "FUTURE_ADVISORY_ONLY",
+    "openai_api_integrated": false,
+    "secrets_used_or_committed": false
+  },
+  "status": {
+    "exact_project_status": "OV1-001_MINIMUM_DATA_PILOT_READY_FOR_OWNER_LAUNCH",
+    "exact_next_task": "OWNER_LAUNCH_OV1_001_FOUR_HOUR_PUBLIC_DATA_PILOT"
+  },
+  "primary_sources": [
+    "https://docs.deribit.com/api-reference/market-data/public-get_instruments",
+    "https://docs.deribit.com/articles/market-data-collection-best-practices",
+    "https://docs.deribit.com/articles/rate-limits",
+    "https://docs.deribit.com/subscriptions/market-data/instrumentstatekindcurrency",
+    "https://docs.deribit.com/subscriptions/market-data/tickerinstrument_nameinterval",
+    "https://docs.deribit.com/subscriptions/trades/tradesinstrument_nameinterval",
+    "https://docs.deribit.com/subscriptions/market-data/perpetualinstrument_nameinterval"
+  ]
+}
