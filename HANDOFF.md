@@ -1,14 +1,14 @@
 # Current Handoff
 
-## Current task: OV1-000G explicit authority-contract plan change
+## Current task: OV1-000G durable verified closure
 
-- Exact status: `OV1-000G_PLAN_CHANGE_AUTHORITY_CONTRACT_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`. Task evidence: `evidence/OV1-000G/OV1-000G-PLAN-CHANGE-001_EVIDENCE_RECEIPT.json`. Historical implementation, R1, R2, and R3 receipts remain unchanged. Audit 004 classified the R3 receipt as `MATERIAL_DISCREPANCY`.
-- Branch: `task/ov1-000g-bankroll-risk-ruin`; starting HEAD: `2b274de4c970d9ec62f7737dd47a2b08f7c5b111`; main remains `7066cfcf0bdab8a81863b94a517aba56935914ba`.
-- The three-strike plan change retired the generic exact-type/token authority registry and module-global anti-monkeypatch claims. Explicit versioned snapshots now define bankroll/treasury/risk capital, realistic loss, granularity/provenance, final fraction, quantity, ruin, and decision content. Primitive hashing rejects arbitrary objects and does no enum/dataclass inference or recursion.
-- Issuance-content digests are stored per issued value and recomputed from its domain snapshot. This supports ordinary API correctness and mutation detection; arbitrary Python code already executing in the OV1 process is explicitly outside the data-validation boundary. Runtime/release integrity is a future promotion gate.
-- Quantity and decisions validate owner-domain children and bind risk capital, realistic loss, final fraction, instrument, and granularity identities exactly. Risk math is preserved; synthetic and unknown states remain fail-closed; `production_eligible` remains false.
-- Registry-only monkeypatch tests were retired as security claims. Supported external/caller-data, wrong-type, fake calibration, cross-identity, issued-content mutation, ruin specification, and economic regressions remain. Full requested project verification and manifest validation are recorded in the plan-change receipt.
-- No live/private/order/transfer/account path or strategy research was started. Exact next task: `OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001`.
+- Exact logical status: `OV1-000G_VERIFIED_CLOSED`.
+- 000G implementation, R1/R2/R3, plan-change, and prior audit receipts remain unchanged. Decimal textual scale (`Decimal("1")` vs `Decimal("1.0")`) remains a documented non-blocking P2; the repo does not establish whether scale preservation is a canonical economic rule, so no rationale or encoder change is claimed.
+- The owner-supplied audit task `OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001` audited HEAD `5027f7ebacf47796a229607e87d401649ce258b3`: PASS, P0/P1 NONE, P2 carry-forward, receipt classification `EVIDENCE_MATCH`. Provenance is `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT`; this repository records the supplied result and did not generate the audit. Durable record: `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`.
+- Historical 000G implementation, R1/R2/R3, plan-change and prior audit receipts remain unchanged. Decimal textual scale (`Decimal("1")` vs `Decimal("1.0")`) is an explicit known non-blocking P2. The repository does not establish whether scale preservation is a canonical economic rule, so no rationale or encoder change is claimed.
+- The plan-change implementation receipt records full regression evidence (345 pytest, 181 unittest, Ruff, mypy, schema/YAML/pilot/report checks and manifest). Closure verification reruns local preflight, focused critical regressions, receipt/schema validation, pilot validators, status checks and manifest.
+- Live remains blocked; private execution is not implemented; no validated profitable strategy exists. No private/account access, orders, paper/shadow, parameter tuning, strategy tournament, or owner runtime run was started.
+- Canonical next phase: `OV1-001_HISTORICAL_AND_LIVE_READ_ONLY_FEASIBILITY_PROOF`. Owner 4-hour no-order runtime run remains separately prepared and unlaunched.
 
 ## OV1-000G R1 implementation handoff (historical)
 

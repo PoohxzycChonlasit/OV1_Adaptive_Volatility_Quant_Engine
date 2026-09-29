@@ -1,0 +1,131 @@
+{
+  "$schema": "../../.ai/harness/evidence_receipt.schema.json",
+  "task_id": "OV1-000G-DURABLE-CLOSURE-AND-OV1-001-FEASIBILITY-PREFLIGHT",
+  "mode": "OWNER_SUPPLIED_AUDIT_RECORD_AND_DURABLE_CLOSURE",
+  "verdict": "PASS",
+  "logical_status": "OV1-000G_VERIFIED_CLOSED",
+  "audited_head": "5027f7ebacf47796a229607e87d401649ce258b3",
+  "owner_supplied_audit": {
+    "task_id": "OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001",
+    "source_type": "OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT",
+    "repository_generated_audit": false,
+    "audited_head": "5027f7ebacf47796a229607e87d401649ce258b3",
+    "verdict": "PASS",
+    "p0": [],
+    "p1": [],
+    "p2_carry_forward": [
+      "Decimal textual-scale identity behavior is undocumented and remains a known P2.",
+      "Real strategy returns and complete executable 000F economics remain insufficient for empirical risk calibration.",
+      "Block/bootstrap and portfolio covariance/Greek aggregation remain deferred.",
+      "Production risk percentages and drawdown thresholds remain unset.",
+      "Owner four-hour no-order runtime run remains separate and unlaunched.",
+      "Shock-unit, percentile documentation, and post-ruin growth refinements remain deferred."
+    ],
+    "receipt_classification": "EVIDENCE_MATCH",
+    "logical_closure_status": "OV1-000G_VERIFIED_CLOSED",
+    "audit_result_source": "Owner-supplied audit result in the task conversation; this receipt records provenance and does not claim this repository produced the audit."
+  },
+  "decimal_p2": {
+    "behavior": "The primitive canonicalizer hashes str(Decimal); Decimal('1') and Decimal('1.0') produce different identities.",
+    "canonical_rationale_found": false,
+    "disposition": "KNOWN_NON_BLOCKING_P2",
+    "reopened_000g": false,
+    "encoder_changed": false
+  },
+  "plan_change_architecture": {
+    "retired": [
+      "Generic exact-type/token authority registry and first-capture initialization.",
+      "Generic enum inference, dataclass/object recursion, and reflected authority serialization.",
+      "Weak-key issuer registries and module-global anti-monkeypatch integrity claims."
+    ],
+    "current_contract": [
+      "Explicit versioned domain snapshots with primitive-only canonicalization.",
+      "Owning-domain validation and validated child identities for bankroll, treasury, risk capital, realistic loss, granularity, fraction, quantity, ruin, and decision results.",
+      "Unknown and synthetic states remain explicit and fail closed; production_eligible remains false.",
+      "Arbitrary Python code already executing in the trusted interpreter is outside the data-validation boundary; release/runtime integrity remains a future promotion gate."
+    ],
+    "implementation_evidence": "evidence/OV1-000G/OV1-000G-PLAN-CHANGE-001_EVIDENCE_RECEIPT.json"
+  },
+  "full_regression_evidence": {
+    "source": "evidence/OV1-000G/OV1-000G-PLAN-CHANGE-001_EVIDENCE_RECEIPT.json verification section",
+    "attribution": "Prior plan-change implementation verification; this closure record does not claim those full suites were rerun during closure.",
+    "pytest": "345 passed",
+    "unittest": "181 tests passed",
+    "ruff": "check and format check passed; 182 files formatted",
+    "mypy": "95 source files passed",
+    "schemas_yaml_pilots_reports": "schema validation, 13 YAML loads, both preserved pilot validations, Deribit truth report, and 000F pilot report passed",
+    "focused_000d_000e_000f_000g": "passed per plan-change receipt"
+  },
+  "live_security": {
+    "OV1_LIVE_TRADING_ENABLED": false,
+    "OV1_OWNER_LIVE_AUTHORIZED": false,
+    "DERIBIT_ENV": "test",
+    "private_execution": "NOT_IMPLEMENTED",
+    "validated_profitable_strategy": "NONE",
+    "credentials_added": false,
+    "private_calls": false,
+    "transfers": false,
+    "account_mutations": false,
+    "paper_orders": false,
+    "real_orders": false
+  },
+  "next_canonical_task": "OV1-001_HISTORICAL_AND_LIVE_READ_ONLY_FEASIBILITY_PROOF",
+  "commands": [
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe -m pytest tests\\test_bankroll_risk.py tests\\test_quant_causal_bridge.py tests\\test_quant_distributions.py tests\\test_payoff.py tests\\test_execution_economics.py tests\\test_hedge_baseline.py -q",
+    ".venv\\Scripts\\python.exe -m unittest tests.test_json_schema_validation",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot\\20260927T131138Z-6e55c7eafa",
+    ".venv\\Scripts\\python.exe tools\\market_data\\validate_data_contracts.py --session-dir evidence\\OV1-000D\\public_pilot_r2\\20260927T183157Z-17c143071b",
+    ".venv\\Scripts\\python.exe tools\\market_truth\\deribit_truth_report.py",
+    ".venv\\Scripts\\python.exe tools\\execution\\ov1_000f_pilot_report.py",
+    ".venv\\Scripts\\ov1.exe status",
+    "Draft202012Validator.validate(closure receipt, .ai/harness/evidence_receipt.schema.json)",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+    "git diff --check"
+  ],
+  "verification": {
+    "preflight": "PASS",
+    "focused_pytest": "PASS; targeted bankroll, Q/P bridge, distributions, payoff, 000F economics and hedge regressions reached completion without reported failures.",
+    "repository_schema_tests": "PASS; 6 schema tests.",
+    "closure_receipt_schema": "PASS; validates against the canonical evidence receipt JSON Schema.",
+    "bankroll_pytest": "PASS; 65 tests.",
+    "pilot_r1_validation": "PASS; 386 raw / 384 normalized; 3 schemas and 13 YAML files loaded twice.",
+    "pilot_r2_validation": "PASS; 314 raw / 312 normalized; 3 schemas and 13 YAML files loaded twice.",
+    "deribit_truth_report": "PASS; OV1-DERIBIT-2026-09-26.3; 88 facts, 41 sources, 8 observations, 3 unresolved.",
+    "000f_real_pilot_report": "PASS; both pilots remain EXECUTION_ECONOMICS_INCOMPLETE; no private/order data.",
+    "ov1_status": "PASS; research mode, DERIBIT_ENV=test, live false, private execution NOT_IMPLEMENTED, profitable strategy NONE.",
+    "manifest": "PASS; 303 entries; no missing, unexpected, mismatched, or untracked files.",
+    "git_diff_check": "PASS"
+  },
+  "artifacts": [
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "OV1-000G closure is recorded with exact owner-supplied audit provenance, audited head, PASS, P0/P1 disposition, P2 carry-forward, and EVIDENCE_MATCH classification.",
+      "evidence": "owner_supplied_audit in this receipt; PROJECT_STATUS.md; HANDOFF.md"
+    },
+    {
+      "claim": "The plan-change architecture and full prior regression results are bound without claiming the closure reran those full suites.",
+      "evidence": "plan_change_architecture and full_regression_evidence in this receipt; evidence/OV1-000G/OV1-000G-PLAN-CHANGE-001_EVIDENCE_RECEIPT.json"
+    },
+    {
+      "claim": "Decimal scale behavior is carried as an explicit known P2 without redesign or invented rationale.",
+      "evidence": "decimal_p2 in this receipt; src/ov1/risk/contract_identity.py"
+    },
+    {
+      "claim": "No live/private/order/account authority was added and no production or profitability claim is made.",
+      "evidence": "live_security in this receipt; PROJECT_STATUS.md; .venv\\Scripts\\ov1.exe status"
+    }
+  ],
+  "commits": {
+    "preferred_subject": "evidence: record OV1-000G verified closure",
+    "closure_commit": "SELF-REFERENTIAL; FULL SHA RECORDED IN FINAL CLOSEOUT",
+    "final_head": "SELF-REFERENTIAL; FINAL HEAD RECORDED IN FINAL CLOSEOUT"
+  },
+  "status": "OV1-000G_VERIFIED_CLOSED"
+}

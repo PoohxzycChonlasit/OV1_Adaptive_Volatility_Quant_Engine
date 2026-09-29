@@ -1,9 +1,9 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000G_PLAN_CHANGE_AUTHORITY_CONTRACT_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001`
+- **Status ID:** `OV1-000G_VERIFIED_CLOSED`
 - **Last update:** 2026-09-29
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
-- **Current implementation and closure receipts:** prior 000E/000F records remain preserved; historical 000G implementation, R1, and R2 receipts remain unchanged; Audit-003 classified the R2 receipt as `MATERIAL_DISCREPANCY`; R3 repair evidence is at `evidence/OV1-000G/OV1-000G-R3_EVIDENCE_RECEIPT.json`.
+- **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. The canonical next phase is `OV1-001_HISTORICAL_AND_LIVE_READ_ONLY_FEASIBILITY_PROOF`.
 - **Current runtime evidence:** `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` (bounded 90-second no-order smoke passed; owner 4-hour run not launched)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
@@ -23,7 +23,7 @@
 | Minimum surface/Q research stack | **OV1-000E_VERIFIED_CLOSED**; tracked pilots remain insufficient | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000E/OV1-000E-AUDIT-003_CLOSURE_RECEIPT.json`; no P0/P1 |
 | Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs independently closed; tracked pilots remain insufficient at one hour | Owner-supplied Audit 003 PASS; P* remains research-only |
 | Cost/fill/hedge research model | **OV1-000F_VERIFIED_CLOSED**; tracked pilots remain incomplete | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; real pilot economics and executable edge remain incomplete |
-| Bankroll/treasury/risk-of-ruin research stack | `OV1-000G_PLAN_CHANGE_AUTHORITY_CONTRACT_IMPLEMENTED_AWAITING_INDEPENDENT_AUDIT_001` | Explicit domain snapshots replace registry authority; implementation receipt and contract document plan change; outputs remain research-only |
+| Bankroll/treasury/risk-of-ruin research stack | **OV1-000G_VERIFIED_CLOSED** | Owner-supplied Independent Audit 001 PASS; closure receipt records provenance and P2 carry-forward; outputs remain research-only |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Tracked strategy returns and complete real execution economics remain insufficient; empirical fractions and thresholds stay unset |
 | Hedge optimizer | NOT IMPLEMENTED | — |
@@ -36,9 +36,9 @@
 
 ## Current critical path
 
-1. `OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001` — independent read-only gate audit of the explicit domain authority contracts and supported-API regressions.
-2. Any later empirical bankroll calibration requires executable OOS and paper evidence; no strategy tournament is started by this task.
-3. Owner-operated first 4-hour no-order run, following `evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md`; this separate runtime run has not been launched.
+1. `OV1-001_HISTORICAL_AND_LIVE_READ_ONLY_FEASIBILITY_PROOF` — define current data sufficiency and historical/public-source limitations before capture.
+2. The owner 4-hour no-order runtime test is separately available and remains unlaunched. It does not satisfy market-data or strategy-evidence requirements.
+3. Do not start the S1–S7 tournament until the feasibility and research-governance gates are met. No production calibration or live eligibility is claimed.
 
 ## OV1 owner runtime vertical slice
 
