@@ -1,9 +1,9 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-000G_VERIFIED_CLOSED`
+- **Status ID:** `OV1-001_FEASIBILITY_CONTRACT_READY_FOR_BOUNDED_DATA_PILOT`
 - **Last update:** 2026-09-29
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
-- **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. The canonical next phase is `OV1-001_HISTORICAL_AND_LIVE_READ_ONLY_FEASIBILITY_PROOF`.
+- **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. OV1-001 feasibility contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`.
 - **Current runtime evidence:** `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` (bounded 90-second no-order smoke passed; owner 4-hour run not launched)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
@@ -36,7 +36,7 @@
 
 ## Current critical path
 
-1. `OV1-001_HISTORICAL_AND_LIVE_READ_ONLY_FEASIBILITY_PROOF` — define current data sufficiency and historical/public-source limitations before capture.
+1. `OV1-001-MINIMUM-DATA-SUFFICIENCY-PILOT` — execute the bounded public read-only pilot in `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`; it is designed but not started.
 2. The owner 4-hour no-order runtime test is separately available and remains unlaunched. It does not satisfy market-data or strategy-evidence requirements.
 3. Do not start the S1–S7 tournament until the feasibility and research-governance gates are met. No production calibration or live eligibility is claimed.
 

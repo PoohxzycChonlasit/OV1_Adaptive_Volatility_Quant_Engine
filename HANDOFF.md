@@ -1,14 +1,16 @@
 # Current Handoff
 
-## Current task: OV1-000G durable verified closure
+## Current task: OV1-001 historical and live read-only feasibility
 
-- Exact logical status: `OV1-000G_VERIFIED_CLOSED`.
-- 000G implementation, R1/R2/R3, plan-change, and prior audit receipts remain unchanged. Decimal textual scale (`Decimal("1")` vs `Decimal("1.0")`) remains a documented non-blocking P2; the repo does not establish whether scale preservation is a canonical economic rule, so no rationale or encoder change is claimed.
-- The owner-supplied audit task `OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001` audited HEAD `5027f7ebacf47796a229607e87d401649ce258b3`: PASS, P0/P1 NONE, P2 carry-forward, receipt classification `EVIDENCE_MATCH`. Provenance is `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT`; this repository records the supplied result and did not generate the audit. Durable record: `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`.
-- Historical 000G implementation, R1/R2/R3, plan-change and prior audit receipts remain unchanged. Decimal textual scale (`Decimal("1")` vs `Decimal("1.0")`) is an explicit known non-blocking P2. The repository does not establish whether scale preservation is a canonical economic rule, so no rationale or encoder change is claimed.
-- The plan-change implementation receipt records full regression evidence (345 pytest, 181 unittest, Ruff, mypy, schema/YAML/pilot/report checks and manifest). Closure verification reruns local preflight, focused critical regressions, receipt/schema validation, pilot validators, status checks and manifest.
-- Live remains blocked; private execution is not implemented; no validated profitable strategy exists. No private/account access, orders, paper/shadow, parameter tuning, strategy tournament, or owner runtime run was started.
-- Canonical next phase: `OV1-001_HISTORICAL_AND_LIVE_READ_ONLY_FEASIBILITY_PROOF`. Owner 4-hour no-order runtime run remains separately prepared and unlaunched.
+- Exact project status: `OV1-001_FEASIBILITY_CONTRACT_READY_FOR_BOUNDED_DATA_PILOT`. OV1-000G is logically closed as `OV1-000G_VERIFIED_CLOSED`.
+- Owner-supplied `OV1-000G-PLAN-CHANGE-INDEPENDENT-AUDIT-001` audited HEAD `5027f7ebacf47796a229607e87d401649ce258b3`: PASS, P0/P1 NONE, P2 carry-forward, receipt classification `EVIDENCE_MATCH`. Source type is `OWNER_SUPPLIED_INDEPENDENT_READ_ONLY_AUDIT`; this repository records the supplied result and did not generate the audit. Durable record: `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`.
+- 000G implementation, R1/R2/R3, plan-change, and prior audit receipts remain unchanged. Decimal textual scale (`Decimal("1")` vs `Decimal("1.0")`) is an explicit known non-blocking P2; the repo gives no canonical rationale, and the encoder was not changed.
+- Closure commit `9daab97bfa9952436a649cceec78319cba2cb8bb` was fast-forwarded to `main` and pushed normally. Local and remote `main` match. This OV1-001 branch starts at that commit.
+- Contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`. It inventories both preserved 000D pilots, code-defined Q/P minima, S1–S7 data dependencies, official venue facts, public historical source limits and causal classes, gaps, and a bounded pilot design. The pilot is not started.
+- Pilot design: public read-only 000D capture of paired call/put quotes at three selected strikes for two eligible expiries, matching futures where listed, BTC_USDC perpetual and index. It stops at feasibility or a four-hour cap; 000F unknown costs stay incomplete. Q distribution tails remain blocked pending a canonical terminal upper-support rule.
+- Owner four-hour no-order runtime test is `PARALLEL_OWNER_TEST_AVAILABLE`, remains owner-launched only, and has not started. It is independent of market-data feasibility; respect heavy-concurrency limit when scheduling.
+- No private/account access, orders, paper/shadow, live authority, strategy tournament, parameter tuning, large history ingestion, or production calibration occurred. Live remains blocked; private execution is not implemented; profitable strategy is NONE.
+- Next critical-path task: `OV1-001-MINIMUM-DATA-SUFFICIENCY-PILOT`.
 
 ## OV1-000G R1 implementation handoff (historical)
 
