@@ -250,6 +250,66 @@ def test_runtime_resource_observer_enforces_tree_rss_and_available_ram(
     assert rows[1]["system_available_ram_bytes"] == config.minimum_available_ram_bytes - 1
 
 
+def test_selected_market_staleness_is_recorded_and_recovers_without_stopping(
+    tmp_path: Path,
+) -> None:
+    options, futures, index, perpetual = _catalogs()
+    selection = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    channels = build_public_pilot_channels(selection.option_ids, selection.future_ids)
+    instrument_id = selection.option_ids[0]
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-staleness-test-0001",
+        capture_config_hash="c" * 64,
+        capture_software_commit="test-commit",
+        source_methods=OPTION_METHODS,
+        source_channels=channels,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+    )
+    writer.set_instrument_ids(selection.instrument_ids)
+    writer.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-test")
+    writer.append_lifecycle("CONNECTED", continuity_id="continuity-001", connection_id="ws-test")
+    last_seen = {"book": {instrument_id: 879.0}}
+    stale_alerted: dict[tuple[str, str], float] = {}
+    stale_args = {
+        "writer": writer,
+        "last_seen_by_kind": last_seen,
+        "stale_alerted": stale_alerted,
+        "stale_after_seconds": 120.0,
+        "continuity_id": "continuity-001",
+        "connection_id": "ws-test",
+    }
+
+    public_capture._record_selected_market_staleness(now_monotonic=1000.0, **stale_args)
+    stale_record_count = writer.raw_record_count
+    public_capture._record_selected_market_staleness(now_monotonic=1001.0, **stale_args)
+    assert writer.raw_record_count == stale_record_count
+    last_seen["book"][instrument_id] = 1002.0
+    public_capture._record_selected_market_staleness(now_monotonic=1002.25, **stale_args)
+
+    writer.stop(continuity_id="continuity-001")
+    writer.seal()
+    session = verify_raw_session(writer.directory)
+    freshness_events = [
+        record
+        for record in session.records
+        if record.lifecycle_kind in {"PILOT_MARKET_DATA_STALE", "PILOT_MARKET_DATA_RECOVERED"}
+    ]
+    assert [record.lifecycle_kind for record in freshness_events] == [
+        "PILOT_MARKET_DATA_STALE",
+        "PILOT_MARKET_DATA_RECOVERED",
+    ]
+
+
 def test_public_pilot_owner_stop_seals_a_causal_prefix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

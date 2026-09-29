@@ -377,6 +377,51 @@ def _channel_instrument(channel: str) -> str | None:
     return None
 
 
+def _record_selected_market_staleness(
+    writer: CaptureSessionWriter,
+    *,
+    last_seen_by_kind: dict[str, dict[str, float]],
+    stale_alerted: dict[tuple[str, str], float],
+    now_monotonic: float,
+    stale_after_seconds: float,
+    continuity_id: str,
+    connection_id: str,
+) -> None:
+    for market_data_kind, observations in last_seen_by_kind.items():
+        for instrument_id, last_seen in observations.items():
+            key = (market_data_kind, instrument_id)
+            age_seconds = max(0.0, now_monotonic - last_seen)
+            if age_seconds > stale_after_seconds and key not in stale_alerted:
+                writer.append_lifecycle(
+                    "PILOT_MARKET_DATA_STALE",
+                    details={
+                        "instrument_id": instrument_id,
+                        "market_data_kind": market_data_kind,
+                        "stale_seconds": round(age_seconds, 3),
+                        "stale_threshold_seconds": stale_after_seconds,
+                    },
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                    instrument_id=instrument_id,
+                )
+                stale_alerted[key] = now_monotonic
+            elif age_seconds <= stale_after_seconds and key in stale_alerted:
+                writer.append_lifecycle(
+                    "PILOT_MARKET_DATA_RECOVERED",
+                    details={
+                        "instrument_id": instrument_id,
+                        "market_data_kind": market_data_kind,
+                        "stale_episode_duration_seconds": round(
+                            now_monotonic - stale_alerted[key], 3
+                        ),
+                    },
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                    instrument_id=instrument_id,
+                )
+                del stale_alerted[key]
+
+
 async def _receive_public_stream(
     writer: CaptureSessionWriter,
     *,
@@ -414,6 +459,7 @@ async def _receive_public_stream(
     last_resource_check = stream_started
     last_ticker_by_instrument: dict[str, float] = {}
     last_book_by_instrument: dict[str, float] = {}
+    stale_alerted: dict[tuple[str, str], float] = {}
     books_seen: set[str] = set()
     tickers_seen: set[str] = set()
     required_ids = set(selected_instrument_ids)
@@ -564,16 +610,6 @@ async def _receive_public_stream(
                             required_ids - books_seen or required_ids - tickers_seen
                         ):
                             stop_reason = "REQUIRED_INSTRUMENT_BOOK_OR_TICKER_MISSING"
-                        elif any(
-                            now_monotonic - observed > ticker_stale_seconds
-                            for observed in last_ticker_by_instrument.values()
-                        ):
-                            stop_reason = "SELECTED_INSTRUMENT_TICKER_STALE"
-                        elif any(
-                            now_monotonic - observed > ticker_stale_seconds
-                            for observed in last_book_by_instrument.values()
-                        ):
-                            stop_reason = "SELECTED_INSTRUMENT_BOOK_STALE"
                         if stop_reason is not None:
                             writer.append_lifecycle(
                                 "PILOT_STOP_HEALTH_OR_RESOURCE_LIMIT",
@@ -582,6 +618,18 @@ async def _receive_public_stream(
                                 connection_id=connection_id,
                             )
                             return subscription_confirmed, received_subscription_data, stop_reason
+                        _record_selected_market_staleness(
+                            writer,
+                            last_seen_by_kind={
+                                "book": last_book_by_instrument,
+                                "ticker": last_ticker_by_instrument,
+                            },
+                            stale_alerted=stale_alerted,
+                            now_monotonic=now_monotonic,
+                            stale_after_seconds=ticker_stale_seconds,
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                        )
                     if (
                         pilot_mode
                         and resource_callback is not None
