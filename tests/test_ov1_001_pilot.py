@@ -171,7 +171,7 @@ def test_pilot_configuration_loads_and_binds_four_hour_expiry_cutoff() -> None:
     assert len(digest) == 64
     assert config.max_duration_seconds == 14_400
     assert config.minimum_expiry_remaining_seconds == 100_800
-    assert config.max_records == 900_000
+    assert config.max_records == 1_100_000
     assert config.max_chunk_bytes == 25_165_824
     assert config.session_soft_limit_bytes == 2_415_919_104
     assert config.session_hard_limit_bytes == 2_684_354_560
@@ -390,6 +390,166 @@ def test_public_pilot_owner_stop_seals_a_causal_prefix(
     assert any(record.lifecycle_kind == "OWNER_STOP_REQUESTED" for record in session.records)
     assert session.records[-2].lifecycle_kind == "CAPTURE_STOPPED"
     assert session.records[-1].lifecycle_kind == "SESSION_SEAL_REQUESTED"
+
+
+def test_public_pilot_recovers_after_repeated_transient_disconnects(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    options, futures, index, perpetual = _catalogs()
+    selection = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    channels = build_public_pilot_channels(selection.option_ids, selection.future_ids)
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-reconnect-test-0001",
+        capture_config_hash="c" * 64,
+        capture_software_commit="test-commit",
+        source_methods=OPTION_METHODS,
+        source_channels=channels,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+    )
+    writer.set_instrument_ids(selection.instrument_ids)
+    stop_event = threading.Event()
+    connection_attempts = 0
+
+    class FakeWebSocket:
+        def __init__(self, attempt: int) -> None:
+            self.attempt = attempt
+            self.receive_count = 0
+
+        async def send(self, _message: str) -> None:
+            return None
+
+        async def recv(self) -> str:
+            self.receive_count += 1
+            if self.receive_count == 1:
+                if self.attempt == 3:
+                    stop_event.set()
+                return json.dumps({"jsonrpc": "2.0", "id": 1, "result": list(channels)})
+            raise OSError("synthetic transient disconnect")
+
+    class FakeConnection:
+        def __init__(self, attempt: int) -> None:
+            self.websocket = FakeWebSocket(attempt)
+
+        async def __aenter__(self) -> FakeWebSocket:
+            return self.websocket
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    def fake_connect(*_args: Any, **_kwargs: Any) -> FakeConnection:
+        nonlocal connection_attempts
+        connection_attempts += 1
+        return FakeConnection(connection_attempts)
+
+    monkeypatch.setattr(public_capture.websockets, "connect", fake_connect)
+    monkeypatch.setattr(public_capture, "WS_RECONNECT_INITIAL_BACKOFF_SECONDS", 0.0)
+    confirmed, _got_data, reason = asyncio.run(
+        public_capture._receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=selection.option_ids,
+            future_ids=selection.future_ids,
+            include_perpetual=True,
+            deadline=time.monotonic() + 10,
+            pilot_mode=True,
+            selected_instrument_ids=selection.instrument_ids,
+            stop_event=stop_event,
+        )
+    )
+
+    assert connection_attempts == 3
+    assert confirmed is True
+    assert reason == "OWNER_STOP_REQUESTED"
+    writer.stop()
+    writer.seal()
+    session = verify_raw_session(writer.directory)
+    assert session.capture_manifest.disconnect_count == 2
+    assert session.capture_manifest.reconnect_count == 2
+    assert session.capture_manifest.gap_count == 2
+
+
+def test_public_pilot_bounds_consecutive_transport_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    options, futures, index, perpetual = _catalogs()
+    selection = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    channels = build_public_pilot_channels(selection.option_ids, selection.future_ids)
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-reconnect-cap-0001",
+        capture_config_hash="d" * 64,
+        capture_software_commit="test-commit",
+        source_methods=OPTION_METHODS,
+        source_channels=channels,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+    )
+    writer.set_instrument_ids(selection.instrument_ids)
+    connection_attempts = 0
+
+    class FakeWebSocket:
+        async def send(self, _message: str) -> None:
+            return None
+
+        async def recv(self) -> str:
+            raise OSError("synthetic persistent network failure")
+
+    class FakeConnection:
+        async def __aenter__(self) -> FakeWebSocket:
+            return FakeWebSocket()
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    def fake_connect(*_args: Any, **_kwargs: Any) -> FakeConnection:
+        nonlocal connection_attempts
+        connection_attempts += 1
+        return FakeConnection()
+
+    monkeypatch.setattr(public_capture.websockets, "connect", fake_connect)
+    monkeypatch.setattr(public_capture, "WS_RECONNECT_INITIAL_BACKOFF_SECONDS", 0.0)
+    confirmed, received_data, reason = asyncio.run(
+        public_capture._receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=selection.option_ids,
+            future_ids=selection.future_ids,
+            include_perpetual=True,
+            deadline=time.monotonic() + 10,
+            pilot_mode=True,
+            selected_instrument_ids=selection.instrument_ids,
+        )
+    )
+
+    assert connection_attempts == public_capture.MAX_CONSECUTIVE_WS_FAILURES
+    assert confirmed is False
+    assert received_data is False
+    assert reason == "OSError: synthetic persistent network failure"
+    writer.stop()
+    writer.seal()
+    session = verify_raw_session(writer.directory)
+    assert session.capture_manifest.disconnect_count == public_capture.MAX_CONSECUTIVE_WS_FAILURES
+    assert (
+        session.capture_manifest.reconnect_count == public_capture.MAX_CONSECUTIVE_WS_FAILURES - 1
+    )
 
 
 def test_derivative_v2_future_book_and_instrument_state_normalize(tmp_path: Path) -> None:

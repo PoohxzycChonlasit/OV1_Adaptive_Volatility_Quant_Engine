@@ -40,6 +40,10 @@ MAX_OPTION_INSTRUMENTS = 2
 OPTION_DEPTH = 10
 MAX_HTTP_RESPONSE_BYTES = 16 * 1024 * 1024
 MAX_WS_MESSAGE_BYTES = 4 * 1024 * 1024
+MAX_CONSECUTIVE_WS_FAILURES = 8
+WS_RECONNECT_INITIAL_BACKOFF_SECONDS = 1.0
+WS_RECONNECT_MAX_BACKOFF_SECONDS = 30.0
+WS_RECONNECT_STABLE_RESET_SECONDS = 60.0
 PUBLIC_CAPTURE_METHODS = PUBLIC_DERIBIT_METHOD_ALLOWLIST
 
 
@@ -463,12 +467,42 @@ async def _receive_public_stream(
     books_seen: set[str] = set()
     tickers_seen: set[str] = set()
     required_ids = set(selected_instrument_ids)
-    for attempt in range(2):
+    attempt = 0
+    consecutive_failures = 0
+    retry_delay_seconds = 0.0
+    while time.monotonic() < deadline:
+        if attempt > 0 and retry_delay_seconds > 0:
+            retry_deadline = min(deadline, time.monotonic() + retry_delay_seconds)
+            while time.monotonic() < retry_deadline:
+                if stop_event is not None and stop_event.is_set():
+                    writer.append_lifecycle(
+                        "OWNER_STOP_REQUESTED",
+                        details={"safe_shutdown": True},
+                        continuity_id="continuity-000",
+                    )
+                    return (
+                        subscription_confirmed,
+                        received_subscription_data,
+                        "OWNER_STOP_REQUESTED",
+                    )
+                await asyncio.sleep(min(1.0, retry_deadline - time.monotonic()))
         if time.monotonic() >= deadline:
             break
+        if stop_event is not None and stop_event.is_set():
+            writer.append_lifecycle(
+                "OWNER_STOP_REQUESTED",
+                details={"safe_shutdown": True},
+                continuity_id="continuity-000",
+            )
+            return (
+                subscription_confirmed,
+                received_subscription_data,
+                "OWNER_STOP_REQUESTED",
+            )
         connection_id = f"ws-{attempt:03d}-{uuid.uuid4().hex[:8]}"
         continuity_id = f"continuity-{attempt:03d}"
         connected = False
+        connected_at: float | None = None
         if attempt > 0:
             writer.append_lifecycle(
                 "RECONNECTING" if ever_connected else "CONNECT_RETRYING",
@@ -537,6 +571,7 @@ async def _receive_public_stream(
                 max_queue=32,
             ) as websocket:
                 connected = True
+                connected_at = time.monotonic()
                 writer.append_lifecycle(
                     "CONNECTED",
                     details={"endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
@@ -859,8 +894,22 @@ async def _receive_public_stream(
             )
             pending_gap_sequence = gap_record.record_sequence
             pending_gap_connection_id = connection_id
-            if attempt == 1 or time.monotonic() >= deadline:
+            if isinstance(exc, PublicIntegrationBlocked):
                 break
+            failed_at = time.monotonic()
+            if connected_at is not None and failed_at - connected_at >= (
+                WS_RECONNECT_STABLE_RESET_SECONDS
+            ):
+                consecutive_failures = 1
+            else:
+                consecutive_failures += 1
+            if consecutive_failures >= MAX_CONSECUTIVE_WS_FAILURES or failed_at >= deadline:
+                break
+            retry_delay_seconds = min(
+                WS_RECONNECT_MAX_BACKOFF_SECONDS,
+                WS_RECONNECT_INITIAL_BACKOFF_SECONDS * (2 ** (consecutive_failures - 1)),
+            )
+            attempt += 1
     return subscription_confirmed, received_subscription_data, last_error
 
 

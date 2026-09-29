@@ -32,7 +32,7 @@ startup_market_data_timeout_seconds: 120
 heartbeat_seconds: 30
 max_channels: 64
 max_instruments: 15
-max_records: 900000
+max_records: 1100000
 max_chunk_bytes: 25165824
 session_soft_limit_bytes: 2415919104
 session_hard_limit_bytes: 2684354560
