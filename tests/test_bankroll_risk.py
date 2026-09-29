@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import pickle
+import subprocess
+import sys
 from copy import copy, deepcopy
 from dataclasses import fields, make_dataclass, replace
 from decimal import Decimal
@@ -469,6 +471,137 @@ def test_authority_registry_rejects_same_name_snapshot_before_custom_getter() ->
     with pytest.raises(TypeError, match="factory authority"):
         _ = capital.identity
     assert getter_calls == 0
+
+
+def test_captured_authority_registry_is_unique_immutable_and_uncached() -> None:
+    registry = bankroll_module._get_authority_type_registry()
+    assert type(registry) is tuple
+    assert registry is bankroll_module._get_authority_type_registry()
+    assert all(type(entry) is tuple and len(entry) == 3 for entry in registry)
+
+    runtime_types = tuple(entry[0] for entry in registry)
+    tokens = tuple(entry[1] for entry in registry)
+    enum_types = tuple(entry[0] for entry in registry if entry[2] == "enum")
+    dataclass_types = tuple(entry[0] for entry in registry if entry[2] == "dataclass")
+    assert len(registry) == 40
+    assert len(enum_types) == 17
+    assert len(dataclass_types) == 23
+    assert len(runtime_types) == len(set(runtime_types))
+    assert len(tokens) == len(set(tokens))
+    for helper in (
+        bankroll_module._authority_type_registry,
+        bankroll_module._get_authority_type_registry,
+        bankroll_module._registered_authority_type,
+        bankroll_module._authority_value,
+        bankroll_module._authority_digest,
+    ):
+        assert not hasattr(helper, "cache_clear")
+        assert not hasattr(helper, "cache_info")
+        assert not hasattr(helper, "__wrapped__")
+
+
+def test_registry_and_resolver_rebinding_before_first_issue_is_ineffective() -> None:
+    script = """
+import ov1.risk.bankroll as b
+from tests.test_bankroll_risk import _risk_capital
+
+provider_calls = []
+def poisoned_provider():
+    provider_calls.append(True)
+    return ()
+
+b._authority_type_registry = poisoned_provider
+b._get_authority_type_registry = lambda: ()
+b._registered_authority_type = lambda value, kind: "caller-token"
+b._authority_value = lambda value: ("dataclass", "caller-token", ())
+b._authority_digest = lambda value: "caller-digest"
+
+result = _risk_capital()
+assert result.synthetic_scenario is True
+assert result.identity != "caller-digest"
+assert provider_calls == []
+print("pre-issue-provider-rebind=INEFFECTIVE")
+print("synthetic_scenario=True")
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=Path(__file__).resolve().parents[1],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "pre-issue-provider-rebind=INEFFECTIVE" in completed.stdout
+    assert "synthetic_scenario=True" in completed.stdout
+
+
+def test_registry_resolver_and_serializer_rebinding_cannot_trust_spoofs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    capital = _risk_capital()
+    original_snapshot = capital.input_snapshot
+    original_evidence = capital.evidence_state
+    original_identity = capital.identity
+    original_snapshot_identity = original_snapshot.identity
+    canonical_registry = bankroll_module._get_authority_type_registry()
+    token_by_name = {
+        registered_type.__name__: token for registered_type, token, _ in canonical_registry
+    }
+
+    fake_snapshot_type: Any = make_dataclass(
+        "RiskCapitalInputSnapshot",
+        [(item.name, item.type) for item in fields(original_snapshot)],
+        frozen=True,
+    )
+    fake_snapshot_type.__module__ = type(original_snapshot).__module__
+    fake_snapshot_type.__qualname__ = type(original_snapshot).__qualname__
+    getter_calls = 0
+
+    def fake_identity(_self: object) -> str:
+        nonlocal getter_calls
+        getter_calls += 1
+        return "caller-controlled-identity"
+
+    fake_snapshot_type.identity = property(fake_identity)
+    fake_snapshot = fake_snapshot_type(
+        *(
+            object.__getattribute__(original_snapshot, item.name)
+            for item in fields(original_snapshot)
+        )
+    )
+    fake_evidence = _same_name_enum(AuthorityEvidenceState).SYNTHETIC_REFERENCE
+    injected_registry = canonical_registry + (
+        (type(fake_evidence), token_by_name["AuthorityEvidenceState"], "enum"),
+        (fake_snapshot_type, token_by_name["RiskCapitalInputSnapshot"], "dataclass"),
+    )
+
+    monkeypatch.setattr(bankroll_module, "_authority_type_registry", lambda: injected_registry)
+    monkeypatch.setattr(bankroll_module, "_get_authority_type_registry", lambda: injected_registry)
+    monkeypatch.setattr(
+        bankroll_module,
+        "_registered_authority_type",
+        lambda _value, _kind: token_by_name["RiskCapitalInputSnapshot"],
+    )
+    monkeypatch.setattr(
+        bankroll_module,
+        "_authority_value",
+        lambda _value: ("dataclass", token_by_name["RiskCapitalInputSnapshot"], ()),
+    )
+    monkeypatch.setattr(bankroll_module, "_authority_digest", lambda _value: "caller-digest")
+
+    object.__setattr__(capital, "input_snapshot", fake_snapshot)
+    object.__setattr__(capital, "evidence_state", fake_evidence)
+    with pytest.raises(TypeError, match="factory authority"):
+        bankroll_module._require_risk_capital(capital)
+    with pytest.raises(TypeError, match="factory authority"):
+        _ = capital.synthetic_scenario
+    assert getter_calls == 0
+
+    object.__setattr__(capital, "input_snapshot", original_snapshot)
+    object.__setattr__(capital, "evidence_state", original_evidence)
+    assert capital.input_snapshot is original_snapshot
+    assert original_snapshot.identity == original_snapshot_identity
+    assert capital.identity == original_identity
+    assert capital.synthetic_scenario is True
 
 
 @pytest.mark.parametrize(
@@ -1636,7 +1769,9 @@ def test_decision_rejects_unissued_granularity() -> None:
         )
 
 
-def test_high_capital_combined_authority_spoof_attack_fails_closed() -> None:
+def test_high_capital_combined_authority_spoof_attack_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     capital_a = _risk_capital(
         venue="1000000000",
         hedge="0",
@@ -1662,6 +1797,12 @@ def test_high_capital_combined_authority_spoof_attack_fails_closed() -> None:
     assert capital_a.amount * fraction_a.value == capital_b.amount * fraction_b.value
 
     original_snapshot = capital_a.input_snapshot
+    original_snapshot_identity = original_snapshot.identity
+    original_evidence = capital_a.evidence_state
+    canonical_registry = bankroll_module._get_authority_type_registry()
+    token_by_name = {
+        registered_type.__name__: token for registered_type, token, _ in canonical_registry
+    }
     fake_snapshot_type: Any = make_dataclass(
         "RiskCapitalInputSnapshot",
         [(item.name, item.type) for item in fields(original_snapshot)],
@@ -1669,26 +1810,58 @@ def test_high_capital_combined_authority_spoof_attack_fails_closed() -> None:
     )
     fake_snapshot_type.__module__ = type(original_snapshot).__module__
     fake_snapshot_type.__qualname__ = type(original_snapshot).__qualname__
-    object.__setattr__(
-        capital_a,
-        "input_snapshot",
-        fake_snapshot_type(
-            *(getattr(original_snapshot, item.name) for item in fields(original_snapshot))
-        ),
-    )
-    with pytest.raises(TypeError, match="factory authority"):
-        bankroll_module._require_risk_capital(capital_a)
-    object.__setattr__(capital_a, "input_snapshot", original_snapshot)
+    getter_calls = 0
 
-    original_evidence = capital_a.evidence_state
-    object.__setattr__(
-        capital_a,
-        "evidence_state",
-        _same_name_enum(AuthorityEvidenceState).SYNTHETIC_REFERENCE,
+    def fake_identity(_self: object) -> str:
+        nonlocal getter_calls
+        getter_calls += 1
+        return "caller-controlled-identity"
+
+    fake_snapshot_type.identity = property(fake_identity)
+    fake_snapshot = fake_snapshot_type(
+        *(
+            object.__getattribute__(original_snapshot, item.name)
+            for item in fields(original_snapshot)
+        )
     )
+    fake_evidence = _same_name_enum(AuthorityEvidenceState).SYNTHETIC_REFERENCE
+    injected_registry = canonical_registry + (
+        (type(fake_evidence), token_by_name["AuthorityEvidenceState"], "enum"),
+        (fake_snapshot_type, token_by_name["RiskCapitalInputSnapshot"], "dataclass"),
+    )
+    canonical_digest = bankroll_module._authority_digest
+    monkeypatch.setattr(bankroll_module, "_authority_type_registry", lambda: injected_registry)
+    monkeypatch.setattr(bankroll_module, "_get_authority_type_registry", lambda: injected_registry)
+    monkeypatch.setattr(
+        bankroll_module,
+        "_registered_authority_type",
+        lambda _value, _kind: token_by_name["RiskCapitalInputSnapshot"],
+    )
+    monkeypatch.setattr(
+        bankroll_module,
+        "_authority_value",
+        lambda _value: ("dataclass", token_by_name["RiskCapitalInputSnapshot"], ()),
+    )
+    monkeypatch.setattr(
+        bankroll_module,
+        "_authority_digest",
+        lambda value: canonical_digest(value),
+    )
+
+    object.__setattr__(capital_a, "input_snapshot", fake_snapshot)
+    object.__setattr__(capital_a, "evidence_state", fake_evidence)
     with pytest.raises(TypeError, match="factory authority"):
         bankroll_module._require_risk_capital(capital_a)
+    with pytest.raises(TypeError, match="factory authority"):
+        _ = capital_a.synthetic_scenario
+    assert getter_calls == 0
+
+    object.__setattr__(capital_a, "input_snapshot", original_snapshot)
     object.__setattr__(capital_a, "evidence_state", original_evidence)
+    assert capital_a.synthetic_scenario is True
+    assert original_snapshot.identity == original_snapshot_identity
+
+    assert capital_a.input_snapshot is original_snapshot
 
     loss = long_premium_realistic_loss(
         currency=Currency.USDC,

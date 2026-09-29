@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -72,11 +73,9 @@ class BankrollResearchDecision(_IssuedResearchValue):
         return False
 
     @property
-    def identity(self) -> str:
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
         _require_bankroll_decision(self)
-        from ov1.risk.bankroll import _authority_digest
-
-        return _authority_digest(self)
+        return _digest(self)
 
 
 _mint_bankroll_decision, _require_bankroll_decision = _make_issuer(

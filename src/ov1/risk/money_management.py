@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
@@ -220,9 +221,9 @@ class FinalFractionResult(_IssuedResearchValue):
         return False
 
     @property
-    def identity(self) -> str:
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
         _require_final_fraction(self)
-        return _authority_digest(self)
+        return _digest(self)
 
 
 _mint_final_fraction, _require_final_fraction = _make_issuer(FinalFractionResult, "final fraction")

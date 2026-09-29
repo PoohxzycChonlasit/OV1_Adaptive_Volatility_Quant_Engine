@@ -11,7 +11,6 @@ from datetime import datetime
 from decimal import ROUND_CEILING, Decimal, localcontext
 from enum import StrEnum
 from fractions import Fraction
-from functools import lru_cache
 from pathlib import Path
 from threading import RLock
 from typing import Any, Literal, cast
@@ -80,9 +79,11 @@ class AuthorityEvidenceState(StrEnum):
     REPLAY_BOUND_RESEARCH_REFERENCE = "REPLAY_BOUND_RESEARCH_REFERENCE"
 
 
-@lru_cache(maxsize=1)
+AuthorityTypeRegistry = tuple[tuple[type[Any], str, str], ...]
+
+
 def _authority_type_registry() -> tuple[tuple[type[Any], str, str], ...]:
-    """Closed registry for runtime types permitted in risk authority snapshots."""
+    """Build the developer-authored registry for risk authority snapshots."""
     from ov1.domain.enums import CapabilityState, CapitalTier, EvidenceTier
     from ov1.quant.contracts import CausalDataIdentity
     from ov1.risk.money_management import (
@@ -154,63 +155,103 @@ def _authority_type_registry() -> tuple[tuple[type[Any], str, str], ...]:
     )
 
 
-def _registered_authority_type(value: object, kind: str) -> str | None:
-    for canonical_type, token, registered_kind in _authority_type_registry():
-        if registered_kind == kind and type(value) is canonical_type:
-            return token
-    return None
+def _make_authority_codec(
+    registry_builder: Callable[[], AuthorityTypeRegistry],
+) -> tuple[
+    Callable[[], AuthorityTypeRegistry],
+    Callable[[object, str], str | None],
+    Callable[[object], object],
+    Callable[[object], str],
+]:
+    """Capture the builder once, then bind its immutable table into serialization."""
+    registry: AuthorityTypeRegistry | None = None
+    registry_lock = RLock()
 
+    def canonical_registry() -> AuthorityTypeRegistry:
+        nonlocal registry
+        if registry is None:
+            with registry_lock:
+                if registry is None:
+                    candidate = tuple(registry_builder())
+                    runtime_types = tuple(item[0] for item in candidate)
+                    tokens = tuple(item[1] for item in candidate)
+                    if len(runtime_types) != len(set(runtime_types)):
+                        raise RuntimeError("canonical authority registry contains duplicate types")
+                    if len(tokens) != len(set(tokens)):
+                        raise RuntimeError("canonical authority registry contains duplicate tokens")
+                    if any(type(token) is not str or not token for token in tokens):
+                        raise RuntimeError(
+                            "canonical authority tokens must be fixed nonempty strings"
+                        )
+                    registry = candidate
+        if registry is None:
+            raise RuntimeError("canonical authority registry initialization failed")
+        return registry
 
-def _authority_value(value: object) -> object:
-    value_type = type(value)
-    if (
-        value_type is type(None)
-        or value_type is bool
-        or value_type is int
-        or value_type is str
-        or value_type is Decimal
-        or value_type is float
-    ):
-        if value_type is float and not math.isfinite(cast(float, value)):
-            raise TypeError("authority content must be finite")
-        return value
-    if value_type is tuple:
-        return tuple(_authority_value(item) for item in cast(tuple[object, ...], value))
-    if value_type is datetime:
-        return ("datetime", datetime.isoformat(cast(datetime, value)))
+    def registered_authority_type(value: object, kind: str) -> str | None:
+        for canonical_type, token, registered_kind in canonical_registry():
+            if registered_kind == kind and type(value) is canonical_type:
+                return token
+        return None
 
-    enum_token = _registered_authority_type(value, "enum")
-    if enum_token is not None:
-        enum_value = object.__getattribute__(value, "_value_")
-        if type(enum_value) is not str:
-            raise TypeError("canonical authority enum values must be strings")
-        return ("enum", enum_token, enum_value)
-
-    dataclass_token = _registered_authority_type(value, "dataclass")
-    if dataclass_token is not None:
-        captured_fields: list[tuple[str, object]] = []
-        for item in fields(cast(Any, type(value))):
-            field_value = object.__getattribute__(value, item.name)
-            captured_fields.append((item.name, _authority_value(field_value)))
-        return ("dataclass", dataclass_token, tuple(captured_fields))
-
-    raise TypeError(f"unsupported authority content: {value_type.__name__}")
-
-
-def _authority_digest(content: object) -> str:
-    def encode(value: object) -> object:
-        if type(value) is Decimal:
-            return {"decimal": str(value)}
-        if type(value) is float:
-            return {"float_hex": value.hex()}
-        if type(value) is tuple:
-            return [encode(item) for item in value]
-        if type(value) in {type(None), bool, int, str}:
+    def authority_value(value: object) -> object:
+        value_type = type(value)
+        if (
+            value_type is type(None)
+            or value_type is bool
+            or value_type is int
+            or value_type is str
+            or value_type is Decimal
+            or value_type is float
+        ):
+            if value_type is float and not math.isfinite(cast(float, value)):
+                raise TypeError("authority content must be finite")
             return value
-        raise TypeError(f"unsupported digest value: {type(value).__name__}")
+        if value_type is tuple:
+            return tuple(authority_value(item) for item in cast(tuple[object, ...], value))
+        if value_type is datetime:
+            return ("datetime", datetime.isoformat(cast(datetime, value)))
 
-    payload = json.dumps(encode(_authority_value(content)), sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        enum_token = registered_authority_type(value, "enum")
+        if enum_token is not None:
+            enum_value = object.__getattribute__(value, "_value_")
+            if type(enum_value) is not str:
+                raise TypeError("canonical authority enum values must be strings")
+            return ("enum", enum_token, enum_value)
+
+        dataclass_token = registered_authority_type(value, "dataclass")
+        if dataclass_token is not None:
+            captured_fields: list[tuple[str, object]] = []
+            for item in fields(cast(Any, type(value))):
+                field_value = object.__getattribute__(value, item.name)
+                captured_fields.append((item.name, authority_value(field_value)))
+            return ("dataclass", dataclass_token, tuple(captured_fields))
+
+        raise TypeError(f"unsupported authority content: {value_type.__name__}")
+
+    def authority_digest(content: object) -> str:
+        def encode(value: object) -> object:
+            if type(value) is Decimal:
+                return {"decimal": str(value)}
+            if type(value) is float:
+                return {"float_hex": value.hex()}
+            if type(value) is tuple:
+                return [encode(item) for item in value]
+            if type(value) in {type(None), bool, int, str}:
+                return value
+            raise TypeError(f"unsupported digest value: {type(value).__name__}")
+
+        payload = json.dumps(
+            encode(authority_value(content)), sort_keys=True, separators=(",", ":")
+        )
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    return canonical_registry, registered_authority_type, authority_value, authority_digest
+
+
+_get_authority_type_registry, _registered_authority_type, _authority_value, _authority_digest = (
+    _make_authority_codec(_authority_type_registry)
+)
 
 
 class _IssuedResearchValue:
@@ -237,10 +278,11 @@ def _make_issuer[IssuedValue](
 ]:
     issued: WeakKeyDictionary[object, tuple[tuple[str, object], ...]] = WeakKeyDictionary()
     lock = RLock()
+    capture_authority_value = _authority_value
 
     def snapshot(value: object) -> tuple[tuple[str, object], ...]:
         return tuple(
-            (item.name, _authority_value(object.__getattribute__(value, item.name)))
+            (item.name, capture_authority_value(object.__getattribute__(value, item.name)))
             for item in fields(cast(Any, value_type))
         )
 
@@ -398,8 +440,8 @@ class BankrollSnapshot:
                     raise ValueError("current drawdown does not match the declared equity basis")
 
     @property
-    def content_identity(self) -> str:
-        return _authority_digest(self)
+    def content_identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+        return _digest(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -489,8 +531,8 @@ class RiskCapitalInputSnapshot:
     amount: Decimal | None
 
     @property
-    def identity(self) -> str:
-        return _authority_digest(self)
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+        return _digest(self)
 
 
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
@@ -512,7 +554,7 @@ class RiskCapitalResult(_IssuedResearchValue):
         return False
 
     @property
-    def identity(self) -> str:
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
         _require_risk_capital(self)
         return self.input_snapshot.identity
 
@@ -733,8 +775,8 @@ class TreasurySnapshot:
             raise ValueError("withdrawable cash and locked profit exceed total strategy NAV")
 
     @property
-    def content_identity(self) -> str:
-        return _authority_digest(self)
+    def content_identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+        return _digest(self)
 
 
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
@@ -753,9 +795,9 @@ class RealisticLoss(_IssuedResearchValue):
         return False
 
     @property
-    def identity(self) -> str:
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
         _require_realistic_loss(self)
-        return _authority_digest(self)
+        return _digest(self)
 
 
 _mint_realistic_loss, _require_realistic_loss = _make_issuer(RealisticLoss, "realistic loss")
@@ -993,9 +1035,9 @@ class InstrumentQuantityGranularity(_IssuedResearchValue):
     market_truth_identity: str | None
 
     @property
-    def identity(self) -> str:
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
         _require_granularity(self)
-        return _authority_digest(self)
+        return _digest(self)
 
 
 _mint_granularity, _require_granularity = _make_issuer(
@@ -1155,9 +1197,9 @@ class QuantityResult(_IssuedResearchValue):
         return False
 
     @property
-    def identity(self) -> str:
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
         _require_quantity(self)
-        return _authority_digest(self)
+        return _digest(self)
 
 
 _mint_quantity, _require_quantity = _make_issuer(QuantityResult, "quantity result")

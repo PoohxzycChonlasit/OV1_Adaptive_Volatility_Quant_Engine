@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
@@ -63,8 +64,8 @@ class RuinThreshold:
         return self.value
 
     @property
-    def identity(self) -> str:
-        return _authority_digest(self)
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+        return _digest(self)
 
 
 def _decimal_from_fraction(value: Fraction) -> Decimal:
@@ -278,8 +279,8 @@ class RuinSimulationSpecification:
     simulation_source: SimulationSource
 
     @property
-    def threshold_identity(self) -> str:
-        return _authority_digest(
+    def threshold_identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+        return _digest(
             (
                 self.ruin_threshold_basis,
                 self.ruin_threshold_value,
@@ -290,8 +291,8 @@ class RuinSimulationSpecification:
         )
 
     @property
-    def identity(self) -> str:
-        return _authority_digest(self)
+    def identity(self, _digest: Callable[[object], str] = _authority_digest) -> str:
+        return _digest(self)
 
 
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
