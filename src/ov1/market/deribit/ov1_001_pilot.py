@@ -99,7 +99,9 @@ class Ov1001PilotConfig(BaseModel):
     max_chunk_bytes: int = Field(ge=1024, le=24 * 1024 * 1024)
     session_soft_limit_bytes: int = Field(ge=1024**3, le=8 * 1024**3)
     session_hard_limit_bytes: int = Field(ge=1024**3, le=8 * 1024**3)
-    minimum_free_disk_bytes: int = Field(ge=1024**3, le=64 * 1024**3)
+    normalized_hard_limit_bytes: int = Field(ge=512 * 1024**2, le=8 * 1024**3)
+    minimum_free_disk_bytes: int = Field(ge=256 * 1024**2, le=16 * 1024**3)
+    minimum_startup_free_disk_bytes: int = Field(ge=1024**3, le=64 * 1024**3)
     minimum_available_ram_bytes: int = Field(ge=512 * 1024**2, le=16 * 1024**3)
     max_process_tree_rss_bytes: int = Field(ge=256 * 1024**2, le=4 * 1024**3)
     private_api_allowed: Literal[False]
@@ -133,8 +135,17 @@ class Ov1001PilotConfig(BaseModel):
             raise ValueError("future discovery scope is fixed to public BTC USDC settlement")
         if self.session_soft_limit_bytes >= self.session_hard_limit_bytes:
             raise ValueError("pilot soft storage limit must be below the hard limit")
-        if self.minimum_free_disk_bytes < self.session_hard_limit_bytes + 2 * 1024**3:
-            raise ValueError("pilot must preserve at least 2 GiB above its raw session hard limit")
+        required_startup_disk = (
+            self.session_hard_limit_bytes
+            + self.normalized_hard_limit_bytes
+            + self.minimum_free_disk_bytes
+            + 512 * 1024**2
+        )
+        if self.minimum_startup_free_disk_bytes < required_startup_disk:
+            raise ValueError(
+                "pilot startup disk budget must cover raw and normalized hard limits, "
+                "the runtime free-space reserve, and a 512 MiB metadata margin"
+            )
         if self.max_chunk_bytes > self.session_hard_limit_bytes:
             raise ValueError("capture chunk bound must be below the session byte hard limit")
         return self
@@ -485,10 +496,10 @@ def validate_pilot_startup_resources(
     available_ram: int | None,
     process_tree_rss_bytes: int | None = None,
 ) -> None:
-    if free_disk_bytes < config.minimum_free_disk_bytes:
+    if free_disk_bytes < config.minimum_startup_free_disk_bytes:
         raise PilotResourcePreflightBlocked(
-            f"free disk {free_disk_bytes} is below the configured "
-            f"{config.minimum_free_disk_bytes}-byte minimum"
+            f"free disk {free_disk_bytes} is below the configured startup budget "
+            f"of {config.minimum_startup_free_disk_bytes} bytes"
         )
     if duration_seconds > config.smoke_max_seconds and (
         available_ram is None or available_ram < config.minimum_available_ram_bytes
@@ -1095,12 +1106,15 @@ async def capture_public_pilot_session(
                 f"resource guard stopped post-capture validation: {resource_failure}"
             )
         normalize_session_streaming(
-            writer.directory, resource_callback=sample_postcapture_resources
+            writer.directory,
+            resource_callback=sample_postcapture_resources,
+            max_output_bytes=config.normalized_hard_limit_bytes,
         )
         streamed_validation = verify_normalized_session_streaming(
             writer.directory,
             replay_runs=2,
             resource_callback=sample_postcapture_resources,
+            max_output_bytes=config.normalized_hard_limit_bytes,
         )
         resource_failure = sample_postcapture_resources(force=True)
         if resource_failure is not None:
@@ -1392,7 +1406,11 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
             if isinstance(instrument, str):
                 ids_by_type.setdefault(kind, set()).add(instrument)
     else:
-        streamed = verify_normalized_session_streaming(directory, replay_runs=2)
+        streamed = verify_normalized_session_streaming(
+            directory,
+            replay_runs=2,
+            max_output_bytes=config.normalized_hard_limit_bytes,
+        )
         normalized_count = streamed.normalized_record_count
         counts_by_type = streamed.normalized_counts_by_type
         ids_by_type = {

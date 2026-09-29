@@ -119,9 +119,21 @@
       "type": "integer"
     },
     "minimum_free_disk_bytes": {
+      "maximum": 17179869184,
+      "minimum": 268435456,
+      "title": "Minimum Free Disk Bytes",
+      "type": "integer"
+    },
+    "minimum_startup_free_disk_bytes": {
       "maximum": 68719476736,
       "minimum": 1073741824,
-      "title": "Minimum Free Disk Bytes",
+      "title": "Minimum Startup Free Disk Bytes",
+      "type": "integer"
+    },
+    "normalized_hard_limit_bytes": {
+      "maximum": 8589934592,
+      "minimum": 536870912,
+      "title": "Normalized Hard Limit Bytes",
       "type": "integer"
     },
     "option_catalog_query": {
@@ -273,7 +285,9 @@
     "max_chunk_bytes",
     "session_soft_limit_bytes",
     "session_hard_limit_bytes",
+    "normalized_hard_limit_bytes",
     "minimum_free_disk_bytes",
+    "minimum_startup_free_disk_bytes",
     "minimum_available_ram_bytes",
     "max_process_tree_rss_bytes",
     "private_api_allowed",

@@ -719,8 +719,15 @@ def normalize_session_streaming(
     directory: Path,
     *,
     resource_callback: Callable[[], str | None] | None = None,
+    max_output_bytes: int | None = None,
 ) -> StreamingNormalizationSummary:
     """Normalize a sealed session in raw-chunk-sized batches with incremental output hashing."""
+    if max_output_bytes is not None and (
+        isinstance(max_output_bytes, bool)
+        or not isinstance(max_output_bytes, int)
+        or max_output_bytes < 1
+    ):
+        raise ValueError("normalized output byte limit must be a positive integer")
     raw_summary = verify_raw_session_stream(directory, resource_callback=resource_callback)
     manifest = raw_summary.capture_manifest
     normalized_path = raw_summary.directory / "normalized.jsonl"
@@ -732,12 +739,15 @@ def normalize_session_streaming(
     counts: dict[str, int] = {}
     instruments: dict[str, set[str]] = {}
     count = 0
+    bytes_written = 0
     try:
         with temporary_path.open("xb") as stream:
             for record in _chunk_normalized_records(
                 raw_summary.directory, manifest, resource_callback
             ):
                 line = (canonical_json(record) + "\n").encode("utf-8")
+                if max_output_bytes is not None and bytes_written + len(line) > max_output_bytes:
+                    raise CaptureIntegrityError("normalized output exceeded its hard byte limit")
                 stream.write(line)
                 digest.update(line)
                 kind = record.payload.record_type
@@ -746,6 +756,7 @@ def normalize_session_streaming(
                 if isinstance(instrument_id, str):
                     instruments.setdefault(kind, set()).add(instrument_id)
                 count += 1
+                bytes_written += len(line)
             stream.flush()
             os.fsync(stream.fileno())
         normalized_hash = digest.hexdigest()
@@ -779,10 +790,17 @@ def verify_normalized_session_streaming(
     *,
     replay_runs: int = 2,
     resource_callback: Callable[[], str | None] | None = None,
+    max_output_bytes: int | None = None,
 ) -> StreamingNormalizationSummary:
     """Verify normalized lineage and reproduce exact bytes in bounded independent replays."""
     if isinstance(replay_runs, bool) or replay_runs < 1 or replay_runs > 2:
         raise ValueError("streaming replay count must be one or two")
+    if max_output_bytes is not None and (
+        isinstance(max_output_bytes, bool)
+        or not isinstance(max_output_bytes, int)
+        or max_output_bytes < 1
+    ):
+        raise ValueError("normalized output byte limit must be a positive integer")
     raw_summary = verify_raw_session_stream(directory, resource_callback=resource_callback)
     raw_manifest_path = raw_summary.directory / "capture-manifest.json"
     raw_manifest_sha = hashlib.sha256(raw_manifest_path.read_bytes()).hexdigest()
@@ -804,6 +822,8 @@ def verify_normalized_session_streaming(
         raise CaptureIntegrityError("final manifest changes or omits sealed session identity")
 
     normalized_path = raw_summary.directory / "normalized.jsonl"
+    if max_output_bytes is not None and normalized_path.stat().st_size > max_output_bytes:
+        raise CaptureIntegrityError("normalized artifact exceeds its hard byte limit")
     first_summary: StreamingNormalizationSummary | None = None
     previous_digest: str | None = None
     for _ in range(replay_runs):
@@ -811,12 +831,18 @@ def verify_normalized_session_streaming(
         counts: dict[str, int] = {}
         instruments: dict[str, set[str]] = {}
         count = 0
+        replay_bytes = 0
         try:
             with normalized_path.open("rb") as stored:
                 for record in _chunk_normalized_records(
                     raw_summary.directory, raw_summary.capture_manifest, resource_callback
                 ):
                     expected = (canonical_json(record) + "\n").encode("utf-8")
+                    if (
+                        max_output_bytes is not None
+                        and replay_bytes + len(expected) > max_output_bytes
+                    ):
+                        raise CaptureIntegrityError("streaming replay exceeded its hard byte limit")
                     observed = stored.readline()
                     if observed != expected:
                         raise CaptureIntegrityError(
@@ -829,6 +855,7 @@ def verify_normalized_session_streaming(
                     if isinstance(instrument_id, str):
                         instruments.setdefault(kind, set()).add(instrument_id)
                     count += 1
+                    replay_bytes += len(expected)
                 if stored.readline():
                     raise CaptureIntegrityError("normalized artifact has extra trailing records")
         except OSError as exc:

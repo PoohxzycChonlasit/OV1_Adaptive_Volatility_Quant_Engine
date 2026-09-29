@@ -171,11 +171,15 @@ def test_pilot_configuration_loads_and_binds_four_hour_expiry_cutoff() -> None:
     assert len(digest) == 64
     assert config.max_duration_seconds == 14_400
     assert config.minimum_expiry_remaining_seconds == 100_800
-    assert config.max_records == 1_200_000
+    assert config.max_records == 900_000
     assert config.max_chunk_bytes == 25_165_824
-    assert config.session_hard_limit_bytes == 4_831_838_208
-    assert config.minimum_available_ram_bytes == 2_147_483_648
-    assert config.max_process_tree_rss_bytes == 1_073_741_824
+    assert config.session_soft_limit_bytes == 2_415_919_104
+    assert config.session_hard_limit_bytes == 2_684_354_560
+    assert config.normalized_hard_limit_bytes == 1_610_612_736
+    assert config.minimum_free_disk_bytes == 1_073_741_824
+    assert config.minimum_startup_free_disk_bytes == 5_905_580_032
+    assert config.minimum_available_ram_bytes == 1_140_850_688
+    assert config.max_process_tree_rss_bytes == 603_979_776
     assert config.private_api_allowed is False
     assert config.live_trading_enabled is False
 
@@ -185,21 +189,29 @@ def test_four_hour_launch_fails_closed_below_measured_ram_reserve() -> None:
     validate_pilot_startup_resources(
         config,
         duration_seconds=90,
-        free_disk_bytes=config.minimum_free_disk_bytes,
+        free_disk_bytes=config.minimum_startup_free_disk_bytes,
         available_ram=6 * 1024**3,
     )
+    with pytest.raises(RuntimeError, match="startup budget"):
+        validate_pilot_startup_resources(
+            config,
+            duration_seconds=config.max_duration_seconds,
+            free_disk_bytes=config.minimum_startup_free_disk_bytes - 1,
+            available_ram=config.minimum_available_ram_bytes,
+            process_tree_rss_bytes=config.max_process_tree_rss_bytes,
+        )
     with pytest.raises(RuntimeError, match="requires at least"):
         validate_pilot_startup_resources(
             config,
             duration_seconds=config.max_duration_seconds,
-            free_disk_bytes=config.minimum_free_disk_bytes,
+            free_disk_bytes=config.minimum_startup_free_disk_bytes,
             available_ram=1 * 1024**3,
             process_tree_rss_bytes=config.max_process_tree_rss_bytes,
         )
     validate_pilot_startup_resources(
         config,
         duration_seconds=config.max_duration_seconds,
-        free_disk_bytes=config.minimum_free_disk_bytes,
+        free_disk_bytes=config.minimum_startup_free_disk_bytes,
         available_ram=config.minimum_available_ram_bytes,
         process_tree_rss_bytes=config.max_process_tree_rss_bytes,
     )
@@ -207,7 +219,7 @@ def test_four_hour_launch_fails_closed_below_measured_ram_reserve() -> None:
         validate_pilot_startup_resources(
             config,
             duration_seconds=config.max_duration_seconds,
-            free_disk_bytes=config.minimum_free_disk_bytes,
+            free_disk_bytes=config.minimum_startup_free_disk_bytes,
             available_ram=config.minimum_available_ram_bytes,
             process_tree_rss_bytes=config.max_process_tree_rss_bytes + 1,
         )

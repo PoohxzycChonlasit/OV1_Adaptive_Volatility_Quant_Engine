@@ -101,6 +101,21 @@ def test_streaming_seal_normalization_and_two_replays_are_chunk_bounded(
     )
 
 
+def test_streaming_normalization_enforces_and_cleans_up_hard_byte_limit(
+    tmp_path: Path,
+) -> None:
+    writer = _new_writer(tmp_path, "streaming-byte-cap-0001")
+    writer.append_lifecycle("BOUNDED_STREAM_TEST", details={"padding": "x" * 80})
+    writer.stop()
+    writer.seal()
+
+    with pytest.raises(CaptureIntegrityError, match="hard byte limit"):
+        normalize_session_streaming(writer.directory, max_output_bytes=1)
+
+    assert not (writer.directory / "normalized.jsonl").exists()
+    assert not (writer.directory / "normalized.jsonl.tmp").exists()
+
+
 def _new_writer(
     root: Path, session_id: str, *, channels: tuple[str, ...] = ()
 ) -> CaptureSessionWriter:
