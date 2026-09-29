@@ -1,8 +1,8 @@
 # OV1-001 Historical and Live Read-Only Feasibility
 
-**Status:** `OV1-001_MINIMUM_DATA_PILOT_READY_FOR_OWNER_LAUNCH`
-**Next task:** `OWNER_LAUNCH_OV1_001_FOUR_HOUR_PUBLIC_DATA_PILOT`
-**Prepared:** 2026-09-29
+**Status:** `OV1-001_RESOURCE_ENGINEERING_COMPLETE_AWAITING_FOUR_HOUR_LAUNCH_GATE`
+**Next task:** `OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT`
+**Prepared:** 2026-09-30
 **Scope:** BTC linear USDC options on Deribit; public market data only
 
 ## Objective and boundary
@@ -19,15 +19,19 @@ The contract distinguishes three claims:
 
 No strategy tournament, parameter selection, locked-OOS inspection, paper/shadow operation, private account access, order, live authority, large historical ingestion, or capture is started by this document. Unknown or inconsistent market/account truth continues to mean no new risk.
 
-## Current pilot preparation and short smoke
+## Resource engineering and four-hour pilot status
 
-The bounded public-data collector and owner launch package are implemented. The owner four-hour capture has **not** been started. Collision reconciliation found the expected clean starting commit and unchanged `main` refs; no other OV1 writer was active. The task branch now contains implementation commit `27f7e6639608425cfe9452533edbb494d31652b3`.
+The bounded public-data collector and measured low-memory profile are implemented. The resource engineering receipt is `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json`; it preserves both the initial diagnostic stop and the passing repeat soak. The separately owner-authorized four-hour capture starts only after the immediate launch gate confirms a free heavy-concurrency slot, adequate memory and disk, the expected branch/config, and public read-only safety flags.
+
+The authoritative 60-second smoke remains `evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e`. It ran for 60.186 seconds against public production endpoints, with no authentication, private calls, orders, or live authority. Its sealed `capture_software_commit` exactly matches the implementation commit. It selected 12 options (three paired strikes at each of 2026-10-01 08:00 UTC and 2026-10-02 08:00 UTC), the exact-expiry futures `BTC_USDC-1OCT26` and `BTC_USDC-2OCT26`, and `BTC_USDC-PERPETUAL`; the index was 84,442.31 USDC/BTC at selection time. Selection used `|ln(K/index)|`, then ascending strike, with selected log-moneyness values and discovery sequence IDs sealed in the `PILOT_SELECTION_RESOLVED` event. Both expiries were more than the configured 100,800-second four-hour-plus-24-hour safety minimum away.
 
 The authoritative 60-second smoke is `evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e`. It ran for 60.186 seconds against public production endpoints, with no authentication, private calls, orders, or live authority. Its sealed `capture_software_commit` exactly matches the implementation commit. It selected 12 options (three paired strikes at each of 2026-10-01 08:00 UTC and 2026-10-02 08:00 UTC), the exact-expiry futures `BTC_USDC-1OCT26` and `BTC_USDC-2OCT26`, and `BTC_USDC-PERPETUAL`; the index was 84,442.31 USDC/BTC at selection time. Selection used `|ln(K/index)|`, then ascending strike, with the selected log-moneyness values and discovery sequence IDs sealed in the `PILOT_SELECTION_RESOLVED` event. Both expiries were more than the configured 100,800-second four-hour-plus-24-hour safety minimum away.
 
 All 15 selected instruments produced book and ticker observations; the smoke captured 55 index observations, 77 funding observations, 155 venue-status records, one option trade and 174 perpetual trades. It recorded 2,368 raw and 2,513 normalized records across 50 channels. One duplicate/out-of-order native change ID on `BTC_USDC-2OCT26-84500-P` produced one `GAP_UNKNOWN`; no disconnect or reconnect occurred. The validator passed schemas and raw integrity and obtained identical output from two deterministic replay runs. The 4.94 CPU seconds and 93.07 MiB peak single-process working set were measured over the collector process tree; the memory figure is the largest individual process, not a sum across processes. Full detail is in the evidence receipt.
 
-At the observed smoke rate, the four-hour projection is about 566,000 raw records and 1.77 GB of raw data, against 600,000 records and a 3.5 GiB soft storage limit. This is a rate estimate from a short sample, not a guarantee; the collector stops safely before the record cap if throughput is higher. The configured long-run preflight requires 12 GiB available RAM and 6 GiB free disk. At smoke launch the host had 7.05 GiB available RAM and about 304.6 GiB free disk, so the four-hour command will currently fail closed before creating a session until more RAM is available.
+The old 12 GiB available-RAM threshold was a fixed literal introduced with the initial profile, without a canonical derivation or aggregate process-tree measurement; it is classified `OVER_CONSERVATIVE`. The repeat soak observed 123 total-tree samples: capture median 53.73 MiB, capture maximum 54.63 MiB, and all-phase maximum 128.26 MiB during streaming normalization/replay. The ten capture-minute medians rose from 52.969 to 54.602 MiB; the receive queue peaked at 8 of 32, with no duration-scale history retention. The new process-tree RSS cap is 576 MiB (four times the measured all-phase peak, rounded up to the next 64 MiB); startup available-RAM floor is 1,088 MiB including a 512 MiB system/operator reserve. Runtime checks enforce both limits.
+
+The measured 10-second peak was 48 raw records/s. The raw record ceiling is 900,000, calculated as `ceil_to_100000(48 × 14,400 × 1.25)`. Raw and normalized hard byte caps are 2.5 GiB and 1.5 GiB, with a 1 GiB runtime free-disk reserve and 5.5 GiB startup disk budget. The earlier smoke projection, increased by 25%, remains below the raw and normalized limits. Actual rates and hard byte caps remain authoritative; a safe early stop must be reported as incomplete.
 
 Q cross-section **design** is ready; these smoke observations do not prove repeated valid Q snapshots. Q distribution output remains blocked by the unresolved `terminal_upper_support > maximum_observed_strike` rule. The code minimum of three valid non-overlapping one-hour P* return pairs is distinct from empirical sufficiency; no such sufficiency or calibration claim follows from the 60-second smoke. The 000F observations still cannot establish maker fill probability, full adverse-selection calibration, nontrivial-size market impact, owner fee tier, native combo execution, or private fill behavior.
 
@@ -228,7 +232,7 @@ The prepared owner no-order 4-hour test in [`OWNER_4H_RUN_CONTRACT.md`](../../ev
 
 ## Current decision and sources
 
-**Decision:** `OV1-001_MINIMUM_DATA_PILOT_READY_FOR_OWNER_LAUNCH`. The implementation and committed-source smoke are complete; the owner four-hour pilot is not run. The next critical-path task is `OWNER_LAUNCH_OV1_001_FOUR_HOUR_PUBLIC_DATA_PILOT`. The earlier inventory and feasibility conclusions continue to describe the preserved R1/R2 evidence and their original scope.
+**Decision:** `OV1-001_RESOURCE_ENGINEERING_COMPLETE_AWAITING_FOUR_HOUR_LAUNCH_GATE`. The implementation, committed-source smoke, and repeat resource soak are complete. The next critical-path task is `OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT`, which is owner-authorized and proceeds only when the immediate resource/concurrency/safety gate passes. The earlier inventory and feasibility conclusions continue to describe the preserved R1/R2 evidence and their original scope.
 
 Official Deribit pages were inspected on 2026-09-29. Their page-effective/update dates are stated in the venue table when the page exposes them; otherwise the effective date is recorded as unstated. Relevant primary sources:
 
