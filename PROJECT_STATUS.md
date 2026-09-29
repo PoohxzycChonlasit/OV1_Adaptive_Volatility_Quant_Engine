@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-001_RESOURCE_ENGINEERING_COMPLETE_AWAITING_FOUR_HOUR_LAUNCH_GATE`
+- **Status ID:** `OV1-001_EARLY_STOP_FORENSIC_COMPLETE_BLOCKED_ON_SEAL_FINALIZATION`
 - **Last update:** 2026-09-30
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. OV1-001 feasibility contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`.
@@ -9,7 +9,7 @@
 - **Private/order execution:** NOT IMPLEMENTED
 - **Validated profitable strategy:** NONE
 - **Owner live authorization:** NOT PRESENT
-- **OV1-001 evidence:** `evidence/OV1-001/OV1-001_MINIMUM_DATA_PILOT_EVIDENCE_RECEIPT.json` records the committed 60-second smoke; `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json` records the bounded resource engineering and soak. The separately authorized four-hour public capture is pending its immediate launch gate.
+- **OV1-001 evidence:** the committed 60-second smoke and resource soaks remain in their existing receipts. The consumed four-hour authorization produced unsealed, partially valid raw evidence at `evidence/OV1-001/public_four_hour_20260930/20260929T191042Z-a566789cde`; forensic receipt and rerun package are `evidence/OV1-001/OV1-001_EARLY_STOP_EVIDENCE_RECEIPT.json` and `evidence/OV1-001/OV1-001_FOUR_HOUR_RERUN_PACKAGE.json`. The network retry defect is repaired; rerun readiness remains blocked on the unrecorded exit-1 finalization failure.
 
 ## Gate status
 
@@ -25,7 +25,7 @@
 | Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs independently closed; tracked pilots remain insufficient at one hour | Owner-supplied Audit 003 PASS; P* remains research-only |
 | Cost/fill/hedge research model | **OV1-000F_VERIFIED_CLOSED**; tracked pilots remain incomplete | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; real pilot economics and executable edge remain incomplete |
 | Bankroll/treasury/risk-of-ruin research stack | **OV1-000G_VERIFIED_CLOSED** | Owner-supplied Independent Audit 001 PASS; closure receipt records provenance and P2 carry-forward; outputs remain research-only |
-| Minimum data pilot | **OV1-001_RESOURCE_ENGINEERING_COMPLETE_AWAITING_FOUR_HOUR_LAUNCH_GATE** | Measured low-memory profile and passing repeat soak in `evidence/OV1-001/`; four-hour capture remains gated on a free heavy-concurrency slot |
+| Minimum data pilot | **OV1-001_EARLY_STOP_FORENSIC_COMPLETE_BLOCKED_ON_SEAL_FINALIZATION** | Retry repair and regression pass; original capture is raw-integrity-valid but unsealed; exit-1 finalization cause is unresolved |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Tracked strategy returns and complete real execution economics remain insufficient; empirical fractions and thresholds stay unset |
 | Hedge optimizer | NOT IMPLEMENTED | — |
@@ -38,16 +38,17 @@
 
 ## Current critical path
 
-1. `OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT` — the owner-authorized public read-only capture may start when no competing heavy job or OV1 writer is active and startup gates pass: 1,140,850,688 bytes available RAM, 5,905,580,032 bytes free disk, and process-tree RSS below 603,979,776 bytes. Config hard limits are 900,000 raw records, 2.5 GiB raw, and 1.5 GiB normalized. See the resource engineering receipt and feasibility contract.
-2. The owner 4-hour no-order runtime test is separately available and remains unlaunched. It does not satisfy market-data or strategy-evidence requirements.
-3. Do not start the S1–S7 tournament until the feasibility and research-governance gates are met. No production calibration or live eligibility is claimed.
+1. `OV1-001-SEAL-FINALIZATION-EXIT1-DIAGNOSIS` — resolve or reproduce why the stopped capture exited 1 after `SESSION_SEAL_REQUESTED` without a `capture-manifest.json`. The primary early-stop cause is repaired, but the unsealed evidence blocks another four-hour run.
+2. `OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT` — prepare only after the finalization blocker closes and the owner supplies fresh authorization. Require no competing heavy job or OV1 writer; at least 1,140,850,688 bytes available RAM, 5,905,580,032 bytes free disk, and process-tree RSS below 603,979,776 bytes. Current config limits are 1,100,000 raw records, 2.5 GiB raw, and 1.5 GiB normalized.
+3. The owner 4-hour no-order runtime test is separately available and remains unlaunched. It does not satisfy market-data or strategy-evidence requirements.
+4. Do not start the S1–S7 tournament until the feasibility and research-governance gates are met. No production calibration or live eligibility is claimed.
 
 ## OV1-001 minimum-data pilot preparation
 
 - The task branch is based on the reconciled 000G closure. Implementation commit `27f7e6639608425cfe9452533edbb494d31652b3` adds a separate manifest-v2 / normalizer-v2 `BTC_LINEAR_USDC_DERIVATIVES` profile and deterministic public-only instrument selection, preserving the original 000D options-only v1 profile.
 - The committed-source smoke `20260929T132433Z-fc5744021e` ran for 60.186 seconds: 2,368 raw / 2,513 normalized records, 12 options, two matching expiry futures, perpetual and index, 175 total trades (one option, 174 perpetual), 77 funding observations, and 50 channels. One duplicate/out-of-order book change ID was recorded as `GAP_UNKNOWN`; no disconnect/reconnect occurred. Schemas and two deterministic replay runs passed.
 - Q cross-section design meets three paired strikes per expiry. Q distribution tails remain blocked pending the explicit terminal upper-support rule. P* code minimum remains three valid one-hour pairs; empirical sufficiency is unproven. Maker fills, owner fees and complete 000F costs remain unproven.
-- Four-hour command: `.\.venv\Scripts\python.exe -u -m ov1 data pilot --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour_20260930 --config configs/research/ov1_001_minimum_data_pilot.yaml`. The old fixed 12 GiB RAM gate was classified `OVER_CONSERVATIVE`; the measured replacement and disk/record derivations are in `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json`. The repeat 10-minute capture and two replays passed after one preserved diagnostic stop led to stale-book lifecycle recording. No private API, authentication, orders, paper execution, or live authority is enabled.
+- The four-hour launch command is recorded in `evidence/OV1-001/OV1-001_FOUR_HOUR_RERUN_PACKAGE.json`; do not run it until the seal/finalization blocker is closed and fresh owner authorization is provided. The corrected finite raw-record cap is 1,100,000 from the observed 58.513 records/s ten-second peak and 25% headroom. The four-hour average-load projection is 476,386 raw records and 790,872,529 raw bytes with 25% headroom; the measured normalized/raw ratio projects 849,504,172 normalized bytes. The existing raw/normalized hard byte caps and measured memory gates remain unchanged. No private API, authentication, orders, paper execution, or live authority is enabled.
 
 ## OV1 owner runtime vertical slice
 

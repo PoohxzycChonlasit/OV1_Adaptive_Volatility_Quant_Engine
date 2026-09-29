@@ -1,7 +1,7 @@
 # OV1-001 Historical and Live Read-Only Feasibility
 
-**Status:** `OV1-001_RESOURCE_ENGINEERING_COMPLETE_AWAITING_FOUR_HOUR_LAUNCH_GATE`
-**Next task:** `OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT`
+**Status:** `OV1-001_EARLY_STOP_FORENSIC_COMPLETE_BLOCKED_ON_SEAL_FINALIZATION`
+**Next task:** `OV1-001-SEAL-FINALIZATION-EXIT1-DIAGNOSIS`; a later four-hour rerun requires fresh owner authorization
 **Prepared:** 2026-09-30
 **Scope:** BTC linear USDC options on Deribit; public market data only
 
@@ -21,7 +21,7 @@ No strategy tournament, parameter selection, locked-OOS inspection, paper/shadow
 
 ## Resource engineering and four-hour pilot status
 
-The bounded public-data collector and measured low-memory profile are implemented. The resource engineering receipt is `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json`; it preserves both the initial diagnostic stop and the passing repeat soak. The separately owner-authorized four-hour capture starts only after the immediate launch gate confirms a free heavy-concurrency slot, adequate memory and disk, the expected branch/config, and public read-only safety flags.
+The bounded public-data collector and measured low-memory profile are implemented. The resource engineering receipt is `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json`; it preserves both the initial diagnostic stop and the passing repeat soak. The single owner-authorized four-hour capture was consumed on 2026-09-29 and stopped early. The reconnect limit is repaired, but the capture exited 1 without its capture manifest; do not start a rerun until that finalization failure is diagnosed and the owner provides fresh authorization.
 
 The authoritative 60-second smoke remains `evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e`. It ran for 60.186 seconds against public production endpoints, with no authentication, private calls, orders, or live authority. Its sealed `capture_software_commit` exactly matches the implementation commit. It selected 12 options (three paired strikes at each of 2026-10-01 08:00 UTC and 2026-10-02 08:00 UTC), the exact-expiry futures `BTC_USDC-1OCT26` and `BTC_USDC-2OCT26`, and `BTC_USDC-PERPETUAL`; the index was 84,442.31 USDC/BTC at selection time. Selection used `|ln(K/index)|`, then ascending strike, with selected log-moneyness values and discovery sequence IDs sealed in the `PILOT_SELECTION_RESOLVED` event. Both expiries were more than the configured 100,800-second four-hour-plus-24-hour safety minimum away.
 
@@ -31,7 +31,15 @@ All 15 selected instruments produced book and ticker observations; the smoke cap
 
 The old 12 GiB available-RAM threshold was a fixed literal introduced with the initial profile, without a canonical derivation or aggregate process-tree measurement; it is classified `OVER_CONSERVATIVE`. The repeat soak observed 123 total-tree samples: capture median 53.73 MiB, capture maximum 54.63 MiB, and all-phase maximum 128.26 MiB during streaming normalization/replay. The ten capture-minute medians rose from 52.969 to 54.602 MiB; the receive queue peaked at 8 of 32, with no duration-scale history retention. The new process-tree RSS cap is 576 MiB (four times the measured all-phase peak, rounded up to the next 64 MiB); startup available-RAM floor is 1,088 MiB including a 512 MiB system/operator reserve. Runtime checks enforce both limits.
 
-The measured 10-second peak was 48 raw records/s. The raw record ceiling is 900,000, calculated as `ceil_to_100000(48 × 14,400 × 1.25)`. Raw and normalized hard byte caps are 2.5 GiB and 1.5 GiB, with a 1 GiB runtime free-disk reserve and 5.5 GiB startup disk budget. The earlier smoke projection, increased by 25%, remains below the raw and normalized limits. Actual rates and hard byte caps remain authoritative; a safe early stop must be reported as incomplete.
+The prior 10-second peak was 48 raw records/s. The failed capture measured a higher 58.513 records/s over a 10.032-second window. The raw record ceiling is now 1,100,000, calculated as `ceil_to_100000(58.513 × 14,400 × 1.25)`. The failed run averaged 26.466 records/s and 43,937 bytes/s; the four-hour average-load projection with 25% headroom is 476,386 records and 790,872,529 raw bytes. Using the passing soak's normalized/raw byte ratio, normalized bytes project to 849,504,172. Raw and normalized hard byte caps remain 2.5 GiB and 1.5 GiB, with a 1 GiB runtime free-disk reserve and 5.5 GiB startup disk budget. The observed ten-second raw-byte burst extrapolates to about 1.756 GB with 25% headroom, below the raw hard cap; it is a stress envelope, not a four-hour average forecast. A hard-cap stop remains incomplete.
+
+### 2026-09-29 early-stop forensic
+
+Session `20260929T191042Z-a566789cde` requested 14,400 seconds. Its raw `SESSION_STARTED` to `CAPTURE_STOPPED` timestamps span 5,300.143 seconds. The last available heartbeat reported 5,178.9 elapsed seconds, so the terminal lifecycle arrived about 121 seconds later; no stdout/stderr file or traceback was preserved. The first disconnect at 20:16:21.668783Z (`ConnectionClosedError`) recovered on the single retry. At 20:38:55.382425Z the second disconnect was `OSError: [Errno 9] Bad file descriptor`; source `public_capture.py` allowed two total attempts and stopped after that error. This is primary stop class `NETWORK`, root class `BOUNDED_IMPLEMENTATION_BUG`.
+
+The raw prefix contains 140,273 records (140,247 market messages, 26 lifecycle events), 232,874,313 raw bytes, 45,353 option-book messages, 4,652 BTC-USDC index observations, two option trade rows, one matching-future trade row, and 5,232 perpetual trade rows. It includes 15 selected instruments, two expiries × three paired strikes, and two reconnect-related global `GAP_UNKNOWN` intervals plus one local duplicate book-change gap. No stale-data event, selected instrument-state transition, resource guard, record cap, or byte cap caused the stop. Resource peaks were 73,338,880 bytes tree RSS, 13/32 receive-queue entries, 10,088,574,976 bytes minimum available RAM, and 326,562,205,696 bytes minimum free disk.
+
+Every raw record passed schema, canonical JSON, per-record payload-hash, continuous sequence, and lifecycle replay checks. SHA-256 values were calculated and recorded for the ten chunks, but there is no sealed manifest against which to compare them. The original directory has ten complete raw chunks and resource telemetry, but no capture/session manifest or normalized output. The repository's full pilot validator therefore fails closed on missing `capture-manifest.json`; no normalized replay claim is made. The session is `PARTIALLY_VALID`, not a sealed prefix or four-hour completion. The repeated-disconnect regression seals and raw-validates a synthetic prefix. Exit code 1 remains a separate unresolved finalization blocker because no traceback identifies the failing operation; readiness is `NO` pending that diagnosis.
 
 Q cross-section **design** is ready; these smoke observations do not prove repeated valid Q snapshots. Q distribution output remains blocked by the unresolved `terminal_upper_support > maximum_observed_strike` rule. The code minimum of three valid non-overlapping one-hour P* return pairs is distinct from empirical sufficiency; no such sufficiency or calibration claim follows from the 60-second smoke. The 000F observations still cannot establish maker fill probability, full adverse-selection calibration, nontrivial-size market impact, owner fee tier, native combo execution, or private fill behavior.
 
@@ -232,7 +240,7 @@ The prepared owner no-order 4-hour test in [`OWNER_4H_RUN_CONTRACT.md`](../../ev
 
 ## Current decision and sources
 
-**Decision:** `OV1-001_RESOURCE_ENGINEERING_COMPLETE_AWAITING_FOUR_HOUR_LAUNCH_GATE`. The implementation, committed-source smoke, and repeat resource soak are complete. The next critical-path task is `OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT`, which is owner-authorized and proceeds only when the immediate resource/concurrency/safety gate passes. The earlier inventory and feasibility conclusions continue to describe the preserved R1/R2 evidence and their original scope.
+**Decision:** `OV1-001_EARLY_STOP_FORENSIC_COMPLETE_BLOCKED_ON_SEAL_FINALIZATION`. The transient reconnect defect is repaired, the raw record cap is recalculated from the measured peak window, and the targeted regression passes. `FOUR_HOUR_RERUN_READY=NO` until the unrecorded exit-1/missing-manifest finalization failure is reproduced or otherwise resolved. The previous owner authorization is consumed; a later run requires fresh owner authorization. No data in this receipt establishes strategy sufficiency or calibration.
 
 Official Deribit pages were inspected on 2026-09-29. Their page-effective/update dates are stated in the venue table when the page exposes them; otherwise the effective date is recorded as unstated. Relevant primary sources:
 
