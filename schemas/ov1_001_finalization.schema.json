@@ -1,0 +1,287 @@
+{
+  "$defs": {
+    "PilotFinalizationFailure": {
+      "additionalProperties": false,
+      "properties": {
+        "exception_type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Exception Type",
+          "type": "string"
+        },
+        "occurred_at_utc": {
+          "format": "date-time",
+          "title": "Occurred At Utc",
+          "type": "string"
+        },
+        "safe_message": {
+          "maxLength": 512,
+          "title": "Safe Message",
+          "type": "string"
+        },
+        "stage": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Stage",
+          "type": "string"
+        },
+        "traceback_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Traceback Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "exception_type",
+        "safe_message",
+        "occurred_at_utc",
+        "traceback_sha256"
+      ],
+      "title": "PilotFinalizationFailure",
+      "type": "object"
+    }
+  },
+  "$id": "https://ov1.local/schemas/ov1_001_finalization.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Atomic stage receipt for raw sealing and bounded post-capture validation.",
+  "properties": {
+    "actual_duration_seconds": {
+      "minimum": 0,
+      "title": "Actual Duration Seconds",
+      "type": "number"
+    },
+    "capture_config_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Capture Config Hash",
+      "type": "string"
+    },
+    "capture_error_message": {
+      "anyOf": [
+        {
+          "maxLength": 512,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Capture Error Message"
+    },
+    "capture_error_type": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Capture Error Type"
+    },
+    "capture_manifest_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Capture Manifest Sha256"
+    },
+    "capture_session_id": {
+      "maxLength": 80,
+      "minLength": 8,
+      "title": "Capture Session Id",
+      "type": "string"
+    },
+    "capture_status": {
+      "enum": [
+        "PASS",
+        "STOPPED_BY_OWNER",
+        "STOPPED_FAIL_CLOSED",
+        "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL",
+        "CAPTURE_ERROR"
+      ],
+      "title": "Capture Status",
+      "type": "string"
+    },
+    "chunks_hashed": {
+      "title": "Chunks Hashed",
+      "type": "boolean"
+    },
+    "completion_state": {
+      "enum": [
+        "DURATION_COMPLETE",
+        "INTERRUPTED"
+      ],
+      "title": "Completion State",
+      "type": "string"
+    },
+    "config_file_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Config File Sha256",
+      "type": "string"
+    },
+    "failure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PilotFinalizationFailure"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "finalization_state": {
+      "enum": [
+        "IN_PROGRESS",
+        "RAW_PREFIX_SEALED",
+        "REPLAY_VALIDATED",
+        "FINALIZATION_FAILED",
+        "UNSEALABLE"
+      ],
+      "title": "Finalization State",
+      "type": "string"
+    },
+    "gap_record_sequences": {
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 8192,
+      "title": "Gap Record Sequences",
+      "type": "array"
+    },
+    "gap_sequence_list_complete": {
+      "title": "Gap Sequence List Complete",
+      "type": "boolean"
+    },
+    "last_sequence": {
+      "minimum": 1,
+      "title": "Last Sequence",
+      "type": "integer"
+    },
+    "manifest_written": {
+      "title": "Manifest Written",
+      "type": "boolean"
+    },
+    "normalization_state": {
+      "enum": [
+        "NOT_RUN",
+        "PASS",
+        "FAIL"
+      ],
+      "title": "Normalization State",
+      "type": "string"
+    },
+    "normalized_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Normalized Sha256"
+    },
+    "raw_validation_state": {
+      "enum": [
+        "NOT_RUN",
+        "PASS",
+        "FAIL"
+      ],
+      "title": "Raw Validation State",
+      "type": "string"
+    },
+    "raw_writer_closed": {
+      "title": "Raw Writer Closed",
+      "type": "boolean"
+    },
+    "replay_runs_completed": {
+      "maximum": 2,
+      "minimum": 0,
+      "title": "Replay Runs Completed",
+      "type": "integer"
+    },
+    "report_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Report Sha256",
+      "type": "string"
+    },
+    "running_commit": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Running Commit",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "ov1.ov1_001_finalization.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "stop_reason": {
+      "enum": [
+        "DURATION_ELAPSED",
+        "OWNER_STOP",
+        "NETWORK",
+        "RESOURCE_SAFETY",
+        "PUBLIC_CONTRACT",
+        "CAPTURE_ERROR",
+        "DEADLINE"
+      ],
+      "title": "Stop Reason",
+      "type": "string"
+    },
+    "target_duration_seconds": {
+      "maximum": 14400,
+      "minimum": 60,
+      "title": "Target Duration Seconds",
+      "type": "integer"
+    },
+    "unknown_gap_record_sequences": {
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 8192,
+      "title": "Unknown Gap Record Sequences",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "capture_session_id",
+    "running_commit",
+    "config_file_sha256",
+    "capture_config_hash",
+    "capture_status",
+    "target_duration_seconds",
+    "actual_duration_seconds",
+    "completion_state",
+    "stop_reason",
+    "last_sequence",
+    "gap_record_sequences",
+    "unknown_gap_record_sequences",
+    "gap_sequence_list_complete",
+    "raw_writer_closed",
+    "chunks_hashed",
+    "manifest_written",
+    "raw_validation_state",
+    "normalization_state",
+    "replay_runs_completed",
+    "finalization_state",
+    "report_sha256"
+  ],
+  "title": "OV1 Ov1 001 Finalization",
+  "type": "object"
+}

@@ -138,12 +138,25 @@ def run_data_command(args: Namespace) -> int:
         except PilotResourcePreflightBlocked as exc:
             _print({"result": "RESOURCE_PREFLIGHT_BLOCKED", "error": str(exc)})
             return 3
+        except Exception as exc:
+            _print(
+                {
+                    "result": "PILOT_START_FAILED",
+                    "error": f"{type(exc).__name__}: {str(exc)[:512]}",
+                    "four_hour_run_started": False,
+                }
+            )
+            return 2
         _print(
             {
                 "result": pilot_outcome.status,
                 "capture_session_id": pilot_outcome.session_id,
                 "session_directory": str(pilot_outcome.session_directory.resolve()),
                 "manifest_sha256": pilot_outcome.manifest_sha256,
+                "completion_state": pilot_outcome.completion_state,
+                "stop_reason": pilot_outcome.stop_reason,
+                "finalization_state": pilot_outcome.finalization_state,
+                "finalization_report": str(pilot_outcome.finalization_report_path.resolve()),
                 "normalized_record_count": pilot_outcome.normalized_record_count,
                 "elapsed_seconds": round(pilot_outcome.elapsed_seconds, 3),
                 "selection": pilot_outcome.selection.to_dict() if pilot_outcome.selection else None,
@@ -157,7 +170,11 @@ def run_data_command(args: Namespace) -> int:
                 "owner_live_authorized": False,
             }
         )
-        return 0 if pilot_outcome.status == "PASS" else 3
+        if pilot_outcome.status == "PASS":
+            return 0
+        if pilot_outcome.status in {"FINALIZATION_FAILED", "UNSEALABLE"}:
+            return 4
+        return 3
     if args.data_cmd == "pilot-validate":
         from ov1.market.deribit.ov1_001_pilot import validate_pilot_session
 

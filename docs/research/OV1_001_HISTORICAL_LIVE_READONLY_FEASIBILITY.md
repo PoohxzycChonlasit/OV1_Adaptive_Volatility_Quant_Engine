@@ -1,7 +1,7 @@
 # OV1-001 Historical and Live Read-Only Feasibility
 
-**Status:** `OV1-001_EARLY_STOP_FORENSIC_COMPLETE_BLOCKED_ON_SEAL_FINALIZATION`
-**Next task:** `OV1-001-SEAL-FINALIZATION-EXIT1-DIAGNOSIS`; a later four-hour rerun requires fresh owner authorization
+**Status:** `OV1-001_SEAL_FINALIZATION_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION`
+**Next task:** `OWNER_AUTHORIZATION_OV1_001_FOUR_HOUR_RERUN`; the prior four-hour authorization is consumed
 **Prepared:** 2026-09-30
 **Scope:** BTC linear USDC options on Deribit; public market data only
 
@@ -21,7 +21,7 @@ No strategy tournament, parameter selection, locked-OOS inspection, paper/shadow
 
 ## Resource engineering and four-hour pilot status
 
-The bounded public-data collector and measured low-memory profile are implemented. The resource engineering receipt is `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json`; it preserves both the initial diagnostic stop and the passing repeat soak. The single owner-authorized four-hour capture was consumed on 2026-09-29 and stopped early. The reconnect limit is repaired, but the capture exited 1 without its capture manifest; do not start a rerun until that finalization failure is diagnosed and the owner provides fresh authorization.
+The bounded public-data collector and measured low-memory profile are implemented. The resource engineering receipt is `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json`; it preserves both the initial diagnostic stop and the passing repeat soak. The single owner-authorized four-hour capture was consumed on 2026-09-29 and stopped early. Bounded reconnect and sealing/finalization repairs now pass local failure-injection, storage, schema, normalization, and replay checks. Its missing-manifest exit-1 operation cannot be identified retrospectively because no final stdout, stderr, or traceback was retained. The original directory remains unsealed and untouched; no historical manifest is synthesized. Technical rerun readiness is YES, but do not start a rerun before fresh explicit owner authorization and the package's prelaunch checks.
 
 The authoritative 60-second smoke remains `evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e`. It ran for 60.186 seconds against public production endpoints, with no authentication, private calls, orders, or live authority. Its sealed `capture_software_commit` exactly matches the implementation commit. It selected 12 options (three paired strikes at each of 2026-10-01 08:00 UTC and 2026-10-02 08:00 UTC), the exact-expiry futures `BTC_USDC-1OCT26` and `BTC_USDC-2OCT26`, and `BTC_USDC-PERPETUAL`; the index was 84,442.31 USDC/BTC at selection time. Selection used `|ln(K/index)|`, then ascending strike, with selected log-moneyness values and discovery sequence IDs sealed in the `PILOT_SELECTION_RESOLVED` event. Both expiries were more than the configured 100,800-second four-hour-plus-24-hour safety minimum away.
 
@@ -240,7 +240,7 @@ The prepared owner no-order 4-hour test in [`OWNER_4H_RUN_CONTRACT.md`](../../ev
 
 ## Current decision and sources
 
-**Decision:** `OV1-001_EARLY_STOP_FORENSIC_COMPLETE_BLOCKED_ON_SEAL_FINALIZATION`. The transient reconnect defect is repaired, the raw record cap is recalculated from the measured peak window, and the targeted regression passes. `FOUR_HOUR_RERUN_READY=NO` until the unrecorded exit-1/missing-manifest finalization failure is reproduced or otherwise resolved. The previous owner authorization is consumed; a later run requires fresh owner authorization. No data in this receipt establishes strategy sufficiency or calibration.
+**Decision:** `OV1-001_SEAL_FINALIZATION_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION`. The transient reconnect defect and finalization error-observability/sealing paths are repaired and locally verified. A valid interrupted prefix now carries completion, stop, final-sequence, and gap identities in the sealed manifests; corrupt prefixes remain unsealed. `FOUR_HOUR_RERUN_READY=YES` records technical readiness only. The previous owner authorization is consumed; a new four-hour run requires fresh explicit owner authorization. The historical 5,179-second stop remains `PARTIALLY_VALID_UNSEALED_FORENSIC_EVIDENCE` because its exact finalization exception was not retained. No data in this receipt establishes strategy sufficiency or calibration.
 
 Official Deribit pages were inspected on 2026-09-29. Their page-effective/update dates are stated in the venue table when the page exposes them; otherwise the effective date is recorded as unstated. Relevant primary sources:
 

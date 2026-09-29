@@ -6,10 +6,12 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import signal
 import threading
 import time
+import traceback
 from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -24,12 +26,14 @@ from ov1.market.data import (
     DERIVATIVE_PRODUCT_SCOPE,
     MANIFEST_SCHEMA_VERSION_V2,
     NORMALIZER_VERSION_V2,
+    CaptureFinalizationMetadata,
     CaptureIntegrityError,
     CaptureManifest,
     canonical_json,
     is_allowlisted_future_id,
     is_allowlisted_option_id,
     require_utc,
+    sha256_text,
     utc_from_epoch_ms,
 )
 from ov1.market.deribit.public_capture import (
@@ -45,17 +49,11 @@ from ov1.market.deribit.public_capture import (
     build_public_pilot_channels,
 )
 from ov1.market.normalize import (
-    NormalizationError,
     normalize_session_streaming,
-    normalized_bytes,
-    replay_session,
-    verify_normalized_session,
     verify_normalized_session_streaming,
 )
 from ov1.market.storage import (
     CaptureSessionWriter,
-    load_session_manifest,
-    verify_raw_session,
     verify_raw_session_stream,
 )
 
@@ -743,6 +741,486 @@ class PilotCaptureOutcome:
     elapsed_seconds: float
     selection: PilotSelection | None
     channel_count: int
+    completion_state: str
+    stop_reason: str
+    finalization_state: str
+    finalization_report_path: Path
+    normalized_counts_by_type: dict[str, int]
+    instrument_ids_by_type: dict[str, tuple[str, ...]]
+
+
+class PilotFinalizationFailure(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    stage: str = Field(min_length=1, max_length=64)
+    exception_type: str = Field(min_length=1, max_length=128)
+    safe_message: str = Field(max_length=512)
+    occurred_at_utc: datetime
+    traceback_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def timestamp_is_utc(self) -> PilotFinalizationFailure:
+        require_utc(self.occurred_at_utc, "occurred_at_utc")
+        return self
+
+
+class PilotFinalizationReport(BaseModel):
+    """Atomic stage receipt for raw sealing and bounded post-capture validation."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    schema_version: Literal["ov1.ov1_001_finalization.v1"]
+    capture_session_id: str = Field(min_length=8, max_length=80)
+    running_commit: str = Field(min_length=1, max_length=80)
+    config_file_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    capture_config_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    capture_status: Literal[
+        "PASS",
+        "STOPPED_BY_OWNER",
+        "STOPPED_FAIL_CLOSED",
+        "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL",
+        "CAPTURE_ERROR",
+    ]
+    target_duration_seconds: int = Field(ge=60, le=MAX_OV1_001_PILOT_SECONDS)
+    actual_duration_seconds: float = Field(ge=0)
+    completion_state: Literal["DURATION_COMPLETE", "INTERRUPTED"]
+    stop_reason: Literal[
+        "DURATION_ELAPSED",
+        "OWNER_STOP",
+        "NETWORK",
+        "RESOURCE_SAFETY",
+        "PUBLIC_CONTRACT",
+        "CAPTURE_ERROR",
+        "DEADLINE",
+    ]
+    capture_error_type: str | None = Field(default=None, max_length=128)
+    capture_error_message: str | None = Field(default=None, max_length=512)
+    last_sequence: int = Field(ge=1)
+    gap_record_sequences: tuple[int, ...] = Field(max_length=8192)
+    unknown_gap_record_sequences: tuple[int, ...] = Field(max_length=8192)
+    gap_sequence_list_complete: bool
+    capture_manifest_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    raw_writer_closed: bool
+    chunks_hashed: bool
+    manifest_written: bool
+    raw_validation_state: Literal["NOT_RUN", "PASS", "FAIL"]
+    normalization_state: Literal["NOT_RUN", "PASS", "FAIL"]
+    replay_runs_completed: int = Field(ge=0, le=2)
+    normalized_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    finalization_state: Literal[
+        "IN_PROGRESS",
+        "RAW_PREFIX_SEALED",
+        "REPLAY_VALIDATED",
+        "FINALIZATION_FAILED",
+        "UNSEALABLE",
+    ]
+    failure: PilotFinalizationFailure | None = None
+    report_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def report_integrity(self) -> PilotFinalizationReport:
+        if self.completion_state == "DURATION_COMPLETE" and not (
+            self.stop_reason == "DURATION_ELAPSED"
+            and self.actual_duration_seconds >= self.target_duration_seconds
+        ):
+            raise ValueError("duration completion requires the measured target duration")
+        if self.completion_state == "INTERRUPTED" and self.stop_reason == "DURATION_ELAPSED":
+            raise ValueError("an interrupted capture cannot claim duration completion")
+        if tuple(sorted(set(self.gap_record_sequences))) != self.gap_record_sequences:
+            raise ValueError("gap record sequence identities must be unique and sorted")
+        if tuple(sorted(set(self.unknown_gap_record_sequences))) != (
+            self.unknown_gap_record_sequences
+        ):
+            raise ValueError("unknown gap identities must be unique and sorted")
+        if not set(self.unknown_gap_record_sequences) <= set(self.gap_record_sequences):
+            raise ValueError("unknown gap identities must belong to the complete gap list")
+        if self.gap_sequence_list_complete and self.raw_validation_state != "PASS":
+            raise ValueError("complete gap identities require successful raw validation")
+        if self.manifest_written != (self.capture_manifest_sha256 is not None):
+            raise ValueError("manifest state and raw capture manifest identity disagree")
+        if self.finalization_state == "REPLAY_VALIDATED" and not (
+            self.manifest_written
+            and self.raw_validation_state == "PASS"
+            and self.normalization_state == "PASS"
+            and self.replay_runs_completed == 2
+            and self.normalized_sha256 is not None
+        ):
+            raise ValueError("replay-validated state lacks completed evidence stages")
+        expected = sha256_text(
+            canonical_json(self.model_dump(mode="json", exclude={"report_sha256"}))
+        )
+        if expected != self.report_sha256:
+            raise ValueError("pilot finalization report SHA-256 does not match its fields")
+        return self
+
+
+def _build_finalization_report(values: dict[str, Any]) -> PilotFinalizationReport:
+    draft = PilotFinalizationReport.model_construct(**values, report_sha256="0" * 64)
+    digest = sha256_text(canonical_json(draft.model_dump(mode="json", exclude={"report_sha256"})))
+    return PilotFinalizationReport(**values, report_sha256=digest)
+
+
+def _replace_finalization_report(path: Path, report: PilotFinalizationReport) -> None:
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.{time.time_ns()}.tmp")
+    content = (canonical_json(report) + "\n").encode("utf-8")
+    try:
+        with temporary.open("xb") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        if os.name != "nt":
+            directory_fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def _updated_finalization_report(
+    report: PilotFinalizationReport, **changes: Any
+) -> PilotFinalizationReport:
+    values = report.model_dump(mode="python", exclude={"report_sha256"})
+    values.update(changes)
+    return _build_finalization_report(values)
+
+
+def _safe_error_message(value: object) -> str:
+    message = str(value).replace("\r", " ").replace("\n", " ").strip()
+    message = re.sub(
+        r"(?i)(password|secret|token|api[_-]?key)(\s*[:=]\s*)[^\s,;]+",
+        r"\1\2[REDACTED]",
+        message,
+    )
+    return message[:512]
+
+
+def _capture_stop_details(
+    status: str,
+    error: str | None,
+    *,
+    actual_duration_seconds: float,
+    target_duration_seconds: int,
+) -> tuple[
+    Literal["DURATION_COMPLETE", "INTERRUPTED"],
+    Literal[
+        "DURATION_ELAPSED",
+        "NETWORK",
+        "OWNER_STOP",
+        "RESOURCE_SAFETY",
+        "PUBLIC_CONTRACT",
+        "CAPTURE_ERROR",
+        "DEADLINE",
+    ],
+    str | None,
+    str | None,
+]:
+    exception_type: str | None = None
+    exception_message: str | None = None
+    if error:
+        first, separator, rest = error.partition(":")
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,127}", first):
+            exception_type = first
+            exception_message = _safe_error_message(rest if separator else "")
+        else:
+            exception_message = _safe_error_message(error)
+
+    complete = status == "PASS" and actual_duration_seconds >= target_duration_seconds
+    if complete:
+        return "DURATION_COMPLETE", "DURATION_ELAPSED", exception_type, exception_message
+    reason: Literal[
+        "DURATION_ELAPSED",
+        "NETWORK",
+        "OWNER_STOP",
+        "RESOURCE_SAFETY",
+        "PUBLIC_CONTRACT",
+        "CAPTURE_ERROR",
+        "DEADLINE",
+    ]
+    if status == "STOPPED_BY_OWNER":
+        reason = "OWNER_STOP"
+    elif status == "STOPPED_FAIL_CLOSED" and error and "RESOURCE" in error.upper():
+        reason = "RESOURCE_SAFETY"
+    elif exception_type in {
+        "OSError",
+        "TimeoutError",
+        "ConnectionClosedError",
+        "ConnectionClosedOK",
+        "WebSocketException",
+    }:
+        reason = "NETWORK"
+    elif exception_type == "CaptureDeadlineReached":
+        reason = "DEADLINE"
+    elif status == "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL":
+        reason = "PUBLIC_CONTRACT"
+    elif status == "STOPPED_FAIL_CLOSED":
+        reason = "RESOURCE_SAFETY"
+    else:
+        reason = "CAPTURE_ERROR"
+    return "INTERRUPTED", reason, exception_type, exception_message
+
+
+def _finalize_pilot_capture(
+    writer: CaptureSessionWriter,
+    *,
+    config: Ov1001PilotConfig,
+    config_file_sha256: str,
+    duration_seconds: int,
+    started_monotonic: float,
+    capture_status: str,
+    capture_error: str | None,
+    selection: PilotSelection | None,
+    channel_count: int,
+    resource_callback: Any,
+) -> PilotCaptureOutcome:
+    actual_duration = max(0.0, time.monotonic() - started_monotonic)
+    completion_state, stop_reason, capture_error_type, capture_error_message = (
+        _capture_stop_details(
+            capture_status,
+            capture_error,
+            actual_duration_seconds=actual_duration,
+            target_duration_seconds=duration_seconds,
+        )
+    )
+    report_path = writer.directory / "pilot-finalization.json"
+    known_gaps = writer.gap_record_sequences
+    unknown_gaps = writer.unknown_gap_record_sequences
+    finalization_metadata = CaptureFinalizationMetadata(
+        target_duration_seconds=duration_seconds,
+        actual_duration_seconds=actual_duration,
+        completion_state=completion_state,
+        stop_reason=stop_reason,
+        last_sequence=writer.raw_record_count + 2,
+        gap_record_sequences=known_gaps,
+        unknown_gap_record_sequences=unknown_gaps,
+        gap_sequence_list_complete=len(known_gaps) == writer.gap_count,
+    )
+    report = _build_finalization_report(
+        {
+            "schema_version": "ov1.ov1_001_finalization.v1",
+            "capture_session_id": writer.session_id,
+            "running_commit": writer.capture_software_commit,
+            "config_file_sha256": config_file_sha256,
+            "capture_config_hash": writer.capture_config_hash,
+            "capture_status": capture_status,
+            "target_duration_seconds": duration_seconds,
+            "actual_duration_seconds": actual_duration,
+            "completion_state": completion_state,
+            "stop_reason": stop_reason,
+            "capture_error_type": capture_error_type,
+            "capture_error_message": capture_error_message,
+            "last_sequence": writer.raw_record_count,
+            "gap_record_sequences": known_gaps,
+            "unknown_gap_record_sequences": unknown_gaps,
+            "gap_sequence_list_complete": False,
+            "capture_manifest_sha256": None,
+            "raw_writer_closed": False,
+            "chunks_hashed": False,
+            "manifest_written": False,
+            "raw_validation_state": "NOT_RUN",
+            "normalization_state": "NOT_RUN",
+            "replay_runs_completed": 0,
+            "normalized_sha256": None,
+            "finalization_state": "IN_PROGRESS",
+            "failure": None,
+        }
+    )
+    stage = "FINALIZATION_REPORT_INITIAL_WRITE"
+    try:
+        _replace_finalization_report(report_path, report)
+        terminal_details = {
+            "requested_duration_seconds": duration_seconds,
+            "actual_duration_seconds": format(actual_duration, ".6f"),
+            "completion_state": completion_state,
+            "stop_reason": stop_reason,
+            "last_sequence": finalization_metadata.last_sequence,
+            "capture_status": capture_status,
+            "capture_error_type": capture_error_type,
+            "capture_error_message": capture_error_message,
+            "gap_count": writer.gap_count,
+            "unknown_gap_count": writer.unknown_gap_count,
+            "gap_record_sequences": known_gaps,
+            "unknown_gap_record_sequences": unknown_gaps,
+            "gap_sequence_list_complete": finalization_metadata.gap_sequence_list_complete,
+        }
+        stage = "CAPTURE_STOPPED"
+        ended_at = writer.stop(
+            details=terminal_details,
+            continuity_id="continuity-000",
+            finalization_metadata=finalization_metadata,
+        )
+        report = _updated_finalization_report(
+            report,
+            last_sequence=writer.raw_record_count,
+            raw_writer_closed=writer.finalization_progress["raw_writer_closed"],
+            chunks_hashed=writer.finalization_progress["chunks_hashed"],
+        )
+        _replace_finalization_report(report_path, report)
+
+        stage = "RAW_PREFIX_SEAL"
+        manifest = writer.seal(ended_at_utc=ended_at)
+        progress = writer.finalization_progress
+        report = _updated_finalization_report(
+            report,
+            last_sequence=writer.raw_record_count,
+            gap_sequence_list_complete=progress["raw_prefix_validated"],
+            capture_manifest_sha256=manifest.manifest_sha256,
+            raw_writer_closed=progress["raw_writer_closed"],
+            chunks_hashed=progress["chunks_hashed"],
+            manifest_written=progress["manifest_written"],
+            raw_validation_state=("PASS" if progress["raw_prefix_validated"] else "NOT_RUN"),
+            finalization_state="RAW_PREFIX_SEALED",
+        )
+        _replace_finalization_report(report_path, report)
+
+        stage = "RAW_VALIDATION"
+        raw_summary = verify_raw_session_stream(
+            writer.directory, resource_callback=resource_callback
+        )
+        report = _updated_finalization_report(
+            report,
+            last_sequence=raw_summary.last_record_sequence,
+            gap_record_sequences=raw_summary.gap_record_sequences,
+            unknown_gap_record_sequences=raw_summary.unknown_gap_record_sequences,
+            gap_sequence_list_complete=True,
+            raw_validation_state="PASS",
+        )
+        _replace_finalization_report(report_path, report)
+
+        stage = "NORMALIZATION"
+        normalized = normalize_session_streaming(
+            writer.directory,
+            resource_callback=resource_callback,
+            max_output_bytes=config.normalized_hard_limit_bytes,
+        )
+        report = _updated_finalization_report(
+            report,
+            normalization_state="PASS",
+            normalized_sha256=normalized.normalized_sha256,
+            finalization_state="RAW_PREFIX_SEALED",
+        )
+        _replace_finalization_report(report_path, report)
+
+        stage = "REPLAY_TWICE"
+        replayed = verify_normalized_session_streaming(
+            writer.directory,
+            replay_runs=2,
+            resource_callback=resource_callback,
+            max_output_bytes=config.normalized_hard_limit_bytes,
+        )
+        if replayed.normalized_sha256 != normalized.normalized_sha256:
+            raise CaptureIntegrityError("two normalized replay runs changed output identity")
+        report = _updated_finalization_report(
+            report,
+            replay_runs_completed=2,
+            normalized_sha256=replayed.normalized_sha256,
+            finalization_state="REPLAY_VALIDATED",
+        )
+        _replace_finalization_report(report_path, report)
+        final_manifest = CaptureManifest.model_validate_json(
+            (writer.directory / "session-manifest.json").read_bytes()
+        )
+        final_status = (
+            capture_status
+            if completion_state == "DURATION_COMPLETE"
+            else "VALID_INTERRUPTED_PREFIX"
+        )
+        final_error = capture_error
+        return PilotCaptureOutcome(
+            status=final_status,
+            session_directory=writer.directory,
+            session_id=writer.session_id,
+            manifest_sha256=final_manifest.manifest_sha256,
+            normalized_record_count=replayed.normalized_record_count,
+            error=final_error,
+            elapsed_seconds=time.monotonic() - started_monotonic,
+            selection=selection,
+            channel_count=channel_count,
+            completion_state=completion_state,
+            stop_reason=stop_reason,
+            finalization_state=report.finalization_state,
+            finalization_report_path=report_path,
+            normalized_counts_by_type=replayed.normalized_counts_by_type,
+            instrument_ids_by_type=replayed.instrument_ids_by_type,
+        )
+    except Exception as exc:
+        progress = writer.finalization_progress
+        raw_manifest_path = writer.directory / "capture-manifest.json"
+        manifest_sha256 = report.capture_manifest_sha256
+        if progress["manifest_written"] and raw_manifest_path.is_file():
+            try:
+                existing_manifest = CaptureManifest.model_validate_json(
+                    raw_manifest_path.read_bytes()
+                )
+                manifest_sha256 = existing_manifest.manifest_sha256
+            except Exception:
+                manifest_sha256 = None
+        is_unsealable = isinstance(exc, CaptureIntegrityError) and (
+            (stage == "RAW_PREFIX_SEAL" and not progress["raw_prefix_validated"])
+            or stage == "RAW_VALIDATION"
+        )
+        finalization_state = "UNSEALABLE" if is_unsealable else "FINALIZATION_FAILED"
+        if stage == "RAW_VALIDATION" or writer.finalization_stage == "RAW_READBACK_VALIDATION":
+            raw_validation_state = "FAIL"
+        elif progress["raw_prefix_validated"]:
+            raw_validation_state = "PASS"
+        else:
+            raw_validation_state = report.raw_validation_state
+        normalization_state = "FAIL" if stage == "NORMALIZATION" else report.normalization_state
+        message = _safe_error_message(exc)
+        traceback_text = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+        failure = PilotFinalizationFailure(
+            stage=(writer.finalization_stage if stage == "RAW_PREFIX_SEAL" else stage),
+            exception_type=type(exc).__name__,
+            safe_message=message,
+            occurred_at_utc=datetime.now(UTC),
+            traceback_sha256=hashlib.sha256(traceback_text.encode("utf-8")).hexdigest(),
+        )
+        report = _updated_finalization_report(
+            report,
+            last_sequence=writer.raw_record_count,
+            gap_record_sequences=writer.gap_record_sequences,
+            unknown_gap_record_sequences=writer.unknown_gap_record_sequences,
+            gap_sequence_list_complete=progress["raw_prefix_validated"],
+            capture_manifest_sha256=manifest_sha256,
+            raw_writer_closed=progress["raw_writer_closed"],
+            chunks_hashed=progress["chunks_hashed"],
+            manifest_written=manifest_sha256 is not None,
+            raw_validation_state=raw_validation_state,
+            normalization_state=normalization_state,
+            finalization_state=finalization_state,
+            failure=failure,
+        )
+        report_write_error: Exception | None = None
+        try:
+            _replace_finalization_report(report_path, report)
+        except Exception as write_exc:
+            report_write_error = write_exc
+        error = f"{failure.stage}: {failure.exception_type}: {failure.safe_message}"
+        if report_write_error is not None:
+            error += (
+                f"; finalization report write failed: {_safe_error_message(report_write_error)}"
+            )
+        return PilotCaptureOutcome(
+            status=finalization_state,
+            session_directory=writer.directory,
+            session_id=writer.session_id,
+            manifest_sha256=manifest_sha256,
+            normalized_record_count=0,
+            error=error,
+            elapsed_seconds=time.monotonic() - started_monotonic,
+            selection=selection,
+            channel_count=channel_count,
+            completion_state=completion_state,
+            stop_reason=stop_reason,
+            finalization_state=finalization_state,
+            finalization_report_path=report_path,
+            normalized_counts_by_type={},
+            instrument_ids_by_type={},
+        )
 
 
 def _emit(payload: dict[str, Any]) -> None:
@@ -857,6 +1335,18 @@ async def capture_public_pilot_session(
     selection: PilotSelection | None = None
     channels: tuple[str, ...] = ()
     last_public_request_started: float | None = None
+
+    def record_capture_failure(kind: str, details: dict[str, Any]) -> None:
+        nonlocal result_status, error_text
+        try:
+            writer.append_lifecycle(kind, details=details, continuity_id="continuity-000")
+        except Exception as record_exc:
+            result_status = "CAPTURE_ERROR"
+            suffix = (
+                f"capture classification event failed: {type(record_exc).__name__}: "
+                f"{_safe_error_message(record_exc)}"
+            )
+            error_text = f"{error_text}; {suffix}" if error_text else suffix
 
     async def paced_public_request(
         method: str, params: dict[str, Any], max_timeout: float
@@ -1067,70 +1557,44 @@ async def capture_public_pilot_session(
             error_text = "no matching subscription confirmation or public data was observed"
     except (PublicIntegrationBlocked, CaptureDeadlineReached, OSError, TimeoutError) as exc:
         result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
-        error_text = f"{type(exc).__name__}: {exc}"
-        writer.append_lifecycle(
+        error_text = f"{type(exc).__name__}: {_safe_error_message(exc)}"
+        record_capture_failure(
             "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL",
-            details={"reason": error_text, "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
-            continuity_id="continuity-000",
+            {"reason": error_text, "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
         )
     except PilotResourcePreflightBlocked as exc:
         result_status = "STOPPED_FAIL_CLOSED"
-        error_text = str(exc)
-        writer.append_lifecycle(
+        error_text = _safe_error_message(exc)
+        record_capture_failure(
             "CAPTURE_ERROR",
             details={
                 "exception_type": type(exc).__name__,
-                "reason": str(exc),
+                "reason": error_text,
                 "failure_class": "RESOURCE_SAFETY",
             },
-            continuity_id="continuity-000",
         )
     except Exception as exc:
         result_status = "CAPTURE_ERROR"
-        error_text = f"{type(exc).__name__}: {exc}"
-        writer.append_lifecycle(
+        error_text = f"{type(exc).__name__}: {_safe_error_message(exc)}"
+        record_capture_failure(
             "CAPTURE_ERROR",
-            details={"exception_type": type(exc).__name__, "reason": str(exc)},
-            continuity_id="continuity-000",
+            {"exception_type": type(exc).__name__, "reason": _safe_error_message(exc)},
         )
-
-    ended_at = writer.stop(continuity_id="continuity-000")
-    manifest = writer.seal(ended_at_utc=ended_at)
-    normalized_count = 0
-    normalized_counts: dict[str, int] = {}
-    normalized_instruments: dict[str, tuple[str, ...]] = {}
-    try:
-        resource_failure = sample_postcapture_resources(force=True)
-        if resource_failure is not None:
-            raise CaptureIntegrityError(
-                f"resource guard stopped post-capture validation: {resource_failure}"
-            )
-        normalize_session_streaming(
-            writer.directory,
-            resource_callback=sample_postcapture_resources,
-            max_output_bytes=config.normalized_hard_limit_bytes,
-        )
-        streamed_validation = verify_normalized_session_streaming(
-            writer.directory,
-            replay_runs=2,
-            resource_callback=sample_postcapture_resources,
-            max_output_bytes=config.normalized_hard_limit_bytes,
-        )
-        resource_failure = sample_postcapture_resources(force=True)
-        if resource_failure is not None:
-            raise CaptureIntegrityError(
-                f"resource guard stopped post-capture validation: {resource_failure}"
-            )
-        normalized_count = streamed_validation.normalized_record_count
-        normalized_counts = streamed_validation.normalized_counts_by_type
-        normalized_instruments = streamed_validation.instrument_ids_by_type
-        manifest = CaptureManifest.model_validate_json(
-            (writer.directory / "session-manifest.json").read_bytes()
-        )
-    except (NormalizationError, OSError, ValueError) as exc:
-        result_status = "STOPPED_FAIL_CLOSED"
-        error_text = f"normalized schema or causal validation failed: {exc}"
-    if result_status == "PASS":
+    outcome = _finalize_pilot_capture(
+        writer,
+        config=config,
+        config_file_sha256=config_file_sha256,
+        duration_seconds=duration_seconds,
+        started_monotonic=started_monotonic,
+        capture_status=result_status,
+        capture_error=error_text,
+        selection=selection,
+        channel_count=len(channels),
+        resource_callback=sample_postcapture_resources,
+    )
+    if outcome.status == "PASS":
+        counts = outcome.normalized_counts_by_type
+        coverage = outcome.instrument_ids_by_type
         required_types = {
             "option_book",
             "option_ticker",
@@ -1138,39 +1602,45 @@ async def capture_public_pilot_session(
             "future_perp_state",
             "index_price",
         }
-        observed_types = set(normalized_counts)
-        if not required_types <= observed_types:
-            result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
-            error_text = (
+        coverage_error: str | None = None
+        if not required_types <= set(counts):
+            coverage_error = (
                 "pilot did not observe required selected books, tickers, and BTC USDC index data"
             )
         elif selection is not None:
-            coverage = normalized_instruments
             selected_options = set(selection.option_ids)
             selected_derivatives = set(selection.future_ids) | {"BTC_USDC-PERPETUAL"}
             if not selected_options <= set(coverage.get("option_book", ())):
-                result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
-                error_text = "one or more selected options produced no normalized book"
+                coverage_error = "one or more selected options produced no normalized book"
             elif not selected_options <= set(coverage.get("option_ticker", ())):
-                result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
-                error_text = "one or more selected options produced no normalized ticker"
+                coverage_error = "one or more selected options produced no normalized ticker"
             elif not selected_derivatives <= set(coverage.get("future_book", ())):
-                result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
-                error_text = "one or more selected futures/perpetual produced no normalized book"
+                coverage_error = (
+                    "one or more selected futures/perpetual produced no normalized book"
+                )
             elif not selected_derivatives <= set(coverage.get("future_perp_state", ())):
-                result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
-                error_text = "one or more selected futures/perpetual produced no normalized ticker"
-    return PilotCaptureOutcome(
-        status=result_status,
-        session_directory=writer.directory,
-        session_id=session_id,
-        manifest_sha256=manifest.manifest_sha256,
-        normalized_record_count=normalized_count,
-        error=error_text,
-        elapsed_seconds=time.monotonic() - started_monotonic,
-        selection=selection,
-        channel_count=len(channels),
-    )
+                coverage_error = (
+                    "one or more selected futures/perpetual produced no normalized ticker"
+                )
+        if coverage_error is not None:
+            return PilotCaptureOutcome(
+                status="PUBLIC_INTEGRATION_BLOCKED_EXTERNAL",
+                session_directory=outcome.session_directory,
+                session_id=outcome.session_id,
+                manifest_sha256=outcome.manifest_sha256,
+                normalized_record_count=outcome.normalized_record_count,
+                error=coverage_error,
+                elapsed_seconds=outcome.elapsed_seconds,
+                selection=outcome.selection,
+                channel_count=outcome.channel_count,
+                completion_state=outcome.completion_state,
+                stop_reason=outcome.stop_reason,
+                finalization_state=outcome.finalization_state,
+                finalization_report_path=outcome.finalization_report_path,
+                normalized_counts_by_type=outcome.normalized_counts_by_type,
+                instrument_ids_by_type=outcome.instrument_ids_by_type,
+            )
+    return outcome
 
 
 def capture_public_pilot_session_sync(
@@ -1202,18 +1672,89 @@ def capture_public_pilot_session_sync(
 
 
 def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict[str, Any]:
-    if smoke_only:
-        raw = verify_raw_session(directory)
-        raw_records = raw.records
-        raw_record_count = len(raw_records)
-        manifest = load_session_manifest(directory)
-    else:
-        raw_stream = verify_raw_session_stream(directory)
-        raw_records = raw_stream.first_records
-        raw_record_count = raw_stream.record_count
-        manifest = CaptureManifest.model_validate_json(
-            (directory / "session-manifest.json").read_bytes()
-        )
+    raw_stream = verify_raw_session_stream(directory)
+    raw_records = raw_stream.first_records
+    raw_record_count = raw_stream.record_count
+    raw_manifest = raw_stream.capture_manifest
+    raw_manifest_bytes = (directory / "capture-manifest.json").read_bytes()
+    final_manifest_bytes = (directory / "session-manifest.json").read_bytes()
+    manifest = CaptureManifest.model_validate_json(final_manifest_bytes)
+    if (
+        manifest.capture_session_id != raw_manifest.capture_session_id
+        or manifest.raw_capture_manifest_sha256 != hashlib.sha256(raw_manifest_bytes).hexdigest()
+        or manifest.normalized_artifact_id != "normalized-records"
+        or manifest.normalized_artifact_sha256 is None
+    ):
+        raise ValueError("finalized session manifest is not bound to its verified raw capture")
+    report_path = directory / "pilot-finalization.json"
+    finalization_report: PilotFinalizationReport | None = None
+    if report_path.exists():
+        try:
+            finalization_report = PilotFinalizationReport.model_validate_json(
+                report_path.read_bytes()
+            )
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"pilot finalization report is invalid: {exc}") from exc
+        if (
+            finalization_report.capture_session_id != raw_manifest.capture_session_id
+            or finalization_report.capture_manifest_sha256 != raw_manifest.manifest_sha256
+            or finalization_report.last_sequence != raw_stream.last_record_sequence
+            or finalization_report.gap_record_sequences != raw_stream.gap_record_sequences
+            or finalization_report.unknown_gap_record_sequences
+            != raw_stream.unknown_gap_record_sequences
+            or not finalization_report.gap_sequence_list_complete
+        ):
+            raise ValueError("pilot finalization report is not bound to the verified raw prefix")
+        raw_finalization = raw_manifest.finalization_metadata
+        if raw_finalization is None or manifest.finalization_metadata != raw_finalization:
+            raise ValueError("raw and normalized manifests disagree on finalization metadata")
+        if (
+            raw_finalization.target_duration_seconds != finalization_report.target_duration_seconds
+            or raw_finalization.actual_duration_seconds
+            != finalization_report.actual_duration_seconds
+            or raw_finalization.completion_state != finalization_report.completion_state
+            or raw_finalization.stop_reason != finalization_report.stop_reason
+            or raw_finalization.last_sequence != finalization_report.last_sequence
+            or raw_finalization.gap_record_sequences != finalization_report.gap_record_sequences
+            or raw_finalization.unknown_gap_record_sequences
+            != finalization_report.unknown_gap_record_sequences
+            or raw_finalization.gap_sequence_list_complete
+            != finalization_report.gap_sequence_list_complete
+        ):
+            raise ValueError("finalization report disagrees with sealed manifest metadata")
+        stop_details = raw_stream.capture_stop_details
+        if any(
+            stop_details.get(key) != value
+            for key, value in (
+                ("requested_duration_seconds", finalization_report.target_duration_seconds),
+                (
+                    "actual_duration_seconds",
+                    format(finalization_report.actual_duration_seconds, ".6f"),
+                ),
+                ("completion_state", finalization_report.completion_state),
+                ("stop_reason", finalization_report.stop_reason),
+                ("last_sequence", finalization_report.last_sequence),
+                ("capture_status", finalization_report.capture_status),
+                ("gap_record_sequences", list(finalization_report.gap_record_sequences)),
+                (
+                    "unknown_gap_record_sequences",
+                    list(finalization_report.unknown_gap_record_sequences),
+                ),
+            )
+        ):
+            raise ValueError("pilot finalization report conflicts with the raw stop event")
+        if finalization_report.finalization_state != "REPLAY_VALIDATED":
+            failure_text = (
+                f": {finalization_report.failure.safe_message}"
+                if finalization_report.failure is not None
+                else ""
+            )
+            raise ValueError(
+                "pilot finalization did not reach deterministic replay validation: "
+                f"{finalization_report.finalization_state}{failure_text}"
+            )
+    elif raw_manifest.finalization_metadata is not None:
+        raise ValueError("sealed pilot finalization metadata lacks its self-hashed receipt")
     if (
         manifest.product_scope != DERIVATIVE_PRODUCT_SCOPE
         or manifest.manifest_schema_version != MANIFEST_SCHEMA_VERSION_V2
@@ -1390,58 +1931,72 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
         )
     }:
         raise ValueError("selection does not deterministically follow its immutable public inputs")
-    if smoke_only:
-        normalized = verify_normalized_session(directory)
-        replay_one = replay_session(directory)
-        replay_two = replay_session(directory)
-        if normalized_bytes(replay_one) != normalized_bytes(replay_two):
-            raise ValueError("two independent normalized replays do not produce identical bytes")
-        normalized_count = len(normalized)
-        ids_by_type: dict[str, set[str]] = {}
-        counts_by_type: dict[str, int] = {}
-        for record in normalized:
-            kind = record.payload.record_type
-            counts_by_type[kind] = counts_by_type.get(kind, 0) + 1
-            instrument = getattr(record.payload, "instrument_id", None)
-            if isinstance(instrument, str):
-                ids_by_type.setdefault(kind, set()).add(instrument)
-    else:
-        streamed = verify_normalized_session_streaming(
-            directory,
-            replay_runs=2,
-            max_output_bytes=config.normalized_hard_limit_bytes,
-        )
-        normalized_count = streamed.normalized_record_count
-        counts_by_type = streamed.normalized_counts_by_type
-        ids_by_type = {
-            kind: set(values) for kind, values in streamed.instrument_ids_by_type.items()
-        }
+    streamed = verify_normalized_session_streaming(
+        directory,
+        replay_runs=2,
+        max_output_bytes=config.normalized_hard_limit_bytes,
+    )
+    normalized_count = streamed.normalized_record_count
+    counts_by_type = streamed.normalized_counts_by_type
+    ids_by_type = {kind: set(values) for kind, values in streamed.instrument_ids_by_type.items()}
     option_set = set(option_ids)
     derivative_set = set(futures) | {"BTC_USDC-PERPETUAL"}
-    if not option_set <= ids_by_type.get("option_book", set()):
-        raise ValueError("one or more selected options never produced a normalized book")
-    if not option_set <= ids_by_type.get("option_ticker", set()):
-        raise ValueError("one or more selected options never produced a normalized ticker")
-    if not derivative_set <= ids_by_type.get("future_book", set()):
-        raise ValueError("one or more selected futures/perpetual never produced a normalized book")
-    if not derivative_set <= ids_by_type.get("future_perp_state", set()):
-        raise ValueError(
-            "one or more selected futures/perpetual never produced a normalized ticker"
-        )
-    if not counts_by_type.get("index_price", 0):
-        raise ValueError("smoke session contains no BTC USDC index record")
+    duration_complete = (
+        finalization_report is None or finalization_report.completion_state == "DURATION_COMPLETE"
+    )
+    if duration_complete:
+        if not option_set <= ids_by_type.get("option_book", set()):
+            raise ValueError("one or more selected options never produced a normalized book")
+        if not option_set <= ids_by_type.get("option_ticker", set()):
+            raise ValueError("one or more selected options never produced a normalized ticker")
+        if not derivative_set <= ids_by_type.get("future_book", set()):
+            raise ValueError(
+                "one or more selected futures/perpetual never produced a normalized book"
+            )
+        if not derivative_set <= ids_by_type.get("future_perp_state", set()):
+            raise ValueError(
+                "one or more selected futures/perpetual never produced a normalized ticker"
+            )
+        if not counts_by_type.get("index_price", 0):
+            raise ValueError("smoke session contains no BTC USDC index record")
     duration = (manifest.ended_at_utc - manifest.started_at_utc).total_seconds()
-    if smoke_only:
+    if finalization_report is not None and finalization_report.completion_state == "INTERRUPTED":
+        result = "VALID_INTERRUPTED_PREFIX"
+        if abs(duration - finalization_report.actual_duration_seconds) > 2.0:
+            raise ValueError("reported interrupted duration differs from the sealed raw interval")
+    elif smoke_only:
+        result = "PASS"
         if not config.smoke_min_seconds <= duration <= config.smoke_max_seconds:
             raise ValueError("smoke capture duration is outside the configured 60–120 second bound")
     elif not config.max_duration_seconds - 2 <= duration <= config.max_duration_seconds:
         raise ValueError("four-hour capture duration is outside the configured completion bound")
+    else:
+        result = "PASS"
     trade_count = counts_by_type.get("trade", 0)
     return {
-        "result": "PASS",
+        "result": result,
         "capture_session_id": manifest.capture_session_id,
         "manifest_sha256": manifest.manifest_sha256,
         "duration_seconds": round(duration, 3),
+        "completion_state": (
+            finalization_report.completion_state
+            if finalization_report is not None
+            else "LEGACY_METADATA_UNAVAILABLE"
+        ),
+        "stop_reason": (
+            finalization_report.stop_reason
+            if finalization_report is not None
+            else "LEGACY_METADATA_UNAVAILABLE"
+        ),
+        "capture_complete": duration_complete,
+        "finalization_state": (
+            finalization_report.finalization_state
+            if finalization_report is not None
+            else "LEGACY_VALIDATED"
+        ),
+        "finalization_report_sha256": (
+            finalization_report.report_sha256 if finalization_report is not None else None
+        ),
         "raw_record_count": raw_record_count,
         "raw_bytes": sum(
             (directory / item.file_name).stat().st_size for item in manifest.raw_artifacts
@@ -1450,6 +2005,8 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
         "normalized_counts_by_type": dict(sorted(counts_by_type.items())),
         "gap_count": manifest.gap_count,
         "unknown_gap_count": manifest.unknown_gap_count,
+        "gap_record_sequences": list(raw_stream.gap_record_sequences),
+        "unknown_gap_record_sequences": list(raw_stream.unknown_gap_record_sequences),
         "disconnect_count": manifest.disconnect_count,
         "reconnect_count": manifest.reconnect_count,
         "option_ids": sorted(option_set),

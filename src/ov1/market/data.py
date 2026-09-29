@@ -5,9 +5,16 @@ import json
 import re
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    field_validator,
+    model_validator,
+)
 
 RAW_SCHEMA_VERSION: Literal["ov1.raw_capture.v1"] = "ov1.raw_capture.v1"
 NORMALIZED_SCHEMA_VERSION: Literal["ov1.normalized_market.v1"] = "ov1.normalized_market.v1"
@@ -140,7 +147,10 @@ def utc_from_epoch_ms(value: object) -> datetime:
 
 def canonical_json(value: object) -> str:
     if isinstance(value, BaseModel):
-        value = value.model_dump(mode="json", exclude_none=False)
+        if "CaptureManifest" in globals() and isinstance(value, CaptureManifest):
+            value = value.canonical_payload()
+        else:
+            value = value.model_dump(mode="json", exclude_none=False)
     return json.dumps(
         value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")
     )
@@ -481,6 +491,44 @@ class ArtifactRef(StrictDataModel):
     last_record_sequence: int = Field(ge=1)
 
 
+class CaptureFinalizationMetadata(StrictDataModel):
+    target_duration_seconds: int = Field(ge=1)
+    actual_duration_seconds: float = Field(ge=0, allow_inf_nan=False)
+    completion_state: Literal["DURATION_COMPLETE", "INTERRUPTED"]
+    stop_reason: Literal[
+        "DURATION_ELAPSED",
+        "NETWORK",
+        "OWNER_STOP",
+        "RESOURCE_SAFETY",
+        "PUBLIC_CONTRACT",
+        "CAPTURE_ERROR",
+        "DEADLINE",
+    ]
+    last_sequence: int = Field(ge=1)
+    gap_record_sequences: tuple[int, ...] = Field(max_length=8192)
+    unknown_gap_record_sequences: tuple[int, ...] = Field(max_length=8192)
+    gap_sequence_list_complete: bool
+
+    @model_validator(mode="after")
+    def finalization_is_consistent(self) -> CaptureFinalizationMetadata:
+        if self.completion_state == "DURATION_COMPLETE" and not (
+            self.stop_reason == "DURATION_ELAPSED"
+            and self.actual_duration_seconds >= self.target_duration_seconds
+        ):
+            raise ValueError("duration-complete metadata requires the measured target duration")
+        if self.completion_state == "INTERRUPTED" and self.stop_reason == "DURATION_ELAPSED":
+            raise ValueError("interrupted metadata cannot claim duration completion")
+        if tuple(sorted(set(self.gap_record_sequences))) != self.gap_record_sequences:
+            raise ValueError("finalization gap identities must be unique and sorted")
+        if tuple(sorted(set(self.unknown_gap_record_sequences))) != (
+            self.unknown_gap_record_sequences
+        ):
+            raise ValueError("unknown finalization gap identities must be unique and sorted")
+        if not set(self.unknown_gap_record_sequences) <= set(self.gap_record_sequences):
+            raise ValueError("unknown finalization gaps must belong to the complete gap list")
+        return self
+
+
 class CaptureManifest(StrictDataModel):
     manifest_schema_version: Literal["ov1.capture_manifest.v1", "ov1.capture_manifest.v2"] = (
         MANIFEST_SCHEMA_VERSION
@@ -518,7 +566,16 @@ class CaptureManifest(StrictDataModel):
     disconnect_count: int = Field(ge=0)
     reconnect_count: int = Field(ge=0)
     time_bounds: tuple[datetime, datetime] | None = None
+    finalization_metadata: CaptureFinalizationMetadata | None = None
     manifest_sha256: str = Field(pattern=SHA256_PATTERN)
+
+    def canonical_payload(self, *, include_hash: bool = True) -> dict[str, Any]:
+        excluded = set[str]()
+        if not include_hash:
+            excluded.add("manifest_sha256")
+        if self.finalization_metadata is None:
+            excluded.add("finalization_metadata")
+        return self.model_dump(mode="json", exclude=excluded)
 
     @field_validator("started_at_utc", "ended_at_utc", "sealed_at_utc")
     @classmethod
@@ -540,6 +597,18 @@ class CaptureManifest(StrictDataModel):
             raise ValueError("manifest time bounds are not ordered")
         if self.record_count != sum(item.record_count for item in self.raw_artifacts):
             raise ValueError("manifest record count does not match its raw artifacts")
+        if self.finalization_metadata is not None:
+            if (
+                self.product_scope != DERIVATIVE_PRODUCT_SCOPE
+                or self.finalization_metadata.last_sequence != self.record_count
+            ):
+                raise ValueError("finalization metadata is outside the pilot manifest scope")
+            if self.finalization_metadata.gap_sequence_list_complete and (
+                len(self.finalization_metadata.gap_record_sequences) != self.gap_count
+                or len(self.finalization_metadata.unknown_gap_record_sequences)
+                != self.unknown_gap_count
+            ):
+                raise ValueError("complete finalization gap IDs disagree with manifest counts")
         if self.gap_count < self.unknown_gap_count:
             raise ValueError("unknown gap count cannot exceed total gaps")
         if self.disconnect_count < self.reconnect_count:
@@ -628,9 +697,7 @@ class CaptureManifest(StrictDataModel):
             )
         if self.time_bounds is not None and self.time_bounds[0] > self.time_bounds[1]:
             raise ValueError("manifest time bounds are reversed")
-        expected = sha256_text(
-            canonical_json(self.model_dump(mode="json", exclude={"manifest_sha256"}))
-        )
+        expected = sha256_text(canonical_json(self.canonical_payload(include_hash=False)))
         if expected != self.manifest_sha256:
             raise ValueError("capture manifest SHA-256 does not match its fields")
         return self

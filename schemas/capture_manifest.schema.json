@@ -44,6 +44,79 @@
       ],
       "title": "ArtifactRef",
       "type": "object"
+    },
+    "CaptureFinalizationMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "actual_duration_seconds": {
+          "minimum": 0,
+          "title": "Actual Duration Seconds",
+          "type": "number"
+        },
+        "completion_state": {
+          "enum": [
+            "DURATION_COMPLETE",
+            "INTERRUPTED"
+          ],
+          "title": "Completion State",
+          "type": "string"
+        },
+        "gap_record_sequences": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 8192,
+          "title": "Gap Record Sequences",
+          "type": "array"
+        },
+        "gap_sequence_list_complete": {
+          "title": "Gap Sequence List Complete",
+          "type": "boolean"
+        },
+        "last_sequence": {
+          "minimum": 1,
+          "title": "Last Sequence",
+          "type": "integer"
+        },
+        "stop_reason": {
+          "enum": [
+            "DURATION_ELAPSED",
+            "NETWORK",
+            "OWNER_STOP",
+            "RESOURCE_SAFETY",
+            "PUBLIC_CONTRACT",
+            "CAPTURE_ERROR",
+            "DEADLINE"
+          ],
+          "title": "Stop Reason",
+          "type": "string"
+        },
+        "target_duration_seconds": {
+          "minimum": 1,
+          "title": "Target Duration Seconds",
+          "type": "integer"
+        },
+        "unknown_gap_record_sequences": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 8192,
+          "title": "Unknown Gap Record Sequences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_duration_seconds",
+        "actual_duration_seconds",
+        "completion_state",
+        "stop_reason",
+        "last_sequence",
+        "gap_record_sequences",
+        "unknown_gap_record_sequences",
+        "gap_sequence_list_complete"
+      ],
+      "title": "CaptureFinalizationMetadata",
+      "type": "object"
     }
   },
   "$id": "https://ov1.local/schemas/capture_manifest.schema.json",
@@ -79,6 +152,17 @@
       "const": "PRODUCTION_PUBLIC_READ_ONLY",
       "title": "Endpoint Class",
       "type": "string"
+    },
+    "finalization_metadata": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CaptureFinalizationMetadata"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "gap_count": {
       "minimum": 0,

@@ -2,22 +2,29 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
 import threading
 import time
-from datetime import UTC, datetime
+from argparse import Namespace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 
+from ov1.market import storage as storage_module
 from ov1.market.data import (
     DERIVATIVE_PRODUCT_SCOPE,
     MANIFEST_SCHEMA_VERSION_V2,
     NORMALIZER_VERSION_V2,
+    CaptureIntegrityError,
     NormalizedFutureBook,
     NormalizedInstrumentState,
     canonical_json,
 )
+from ov1.market.data_cli import run_data_command
 from ov1.market.deribit import ov1_001_pilot, public_capture
 from ov1.market.deribit.ov1_001_pilot import (
     PilotResourceObserver,
@@ -31,7 +38,7 @@ from ov1.market.deribit.public_capture import (
     validate_public_pilot_channels,
 )
 from ov1.market.normalize import normalize_session
-from ov1.market.storage import CaptureSessionWriter, verify_raw_session
+from ov1.market.storage import CaptureSessionWriter, verify_raw_session, verify_raw_session_stream
 
 OPTION_METHODS = (
     "public/get_index_price",
@@ -292,7 +299,7 @@ def test_selected_market_staleness_is_recorded_and_recovers_without_stopping(
     writer.append_lifecycle("CONNECTED", continuity_id="continuity-001", connection_id="ws-test")
     last_seen = {"book": {instrument_id: 879.0}}
     stale_alerted: dict[tuple[str, str], float] = {}
-    stale_args = {
+    stale_args: dict[str, Any] = {
         "writer": writer,
         "last_seen_by_kind": last_seen,
         "stale_alerted": stale_alerted,
@@ -365,8 +372,7 @@ def test_public_pilot_owner_stop_seals_a_causal_prefix(
             return None
 
     monkeypatch.setattr(
-        public_capture.websockets,
-        "connect",
+        "ov1.market.deribit.public_capture.websockets.connect",
         lambda *_args, **_kwargs: FakeConnection(),
     )
     confirmed, _got_data, reason = asyncio.run(
@@ -382,7 +388,7 @@ def test_public_pilot_owner_stop_seals_a_causal_prefix(
             stop_event=stop_event,
         )
     )
-    assert confirmed is True
+    assert confirmed is True, reason
     assert reason == "OWNER_STOP_REQUESTED"
     writer.stop()
     writer.seal()
@@ -451,7 +457,7 @@ def test_public_pilot_recovers_after_repeated_transient_disconnects(
         connection_attempts += 1
         return FakeConnection(connection_attempts)
 
-    monkeypatch.setattr(public_capture.websockets, "connect", fake_connect)
+    monkeypatch.setattr("ov1.market.deribit.public_capture.websockets.connect", fake_connect)
     monkeypatch.setattr(public_capture, "WS_RECONNECT_INITIAL_BACKOFF_SECONDS", 0.0)
     confirmed, _got_data, reason = asyncio.run(
         public_capture._receive_public_stream(
@@ -468,7 +474,7 @@ def test_public_pilot_recovers_after_repeated_transient_disconnects(
     )
 
     assert connection_attempts == 3
-    assert confirmed is True
+    assert confirmed is True, reason
     assert reason == "OWNER_STOP_REQUESTED"
     writer.stop()
     writer.seal()
@@ -510,7 +516,7 @@ def test_public_pilot_bounds_consecutive_transport_failures(
             return None
 
         async def recv(self) -> str:
-            raise OSError("synthetic persistent network failure")
+            raise OSError(9, "Bad file descriptor")
 
     class FakeConnection:
         async def __aenter__(self) -> FakeWebSocket:
@@ -524,7 +530,7 @@ def test_public_pilot_bounds_consecutive_transport_failures(
         connection_attempts += 1
         return FakeConnection()
 
-    monkeypatch.setattr(public_capture.websockets, "connect", fake_connect)
+    monkeypatch.setattr("ov1.market.deribit.public_capture.websockets.connect", fake_connect)
     monkeypatch.setattr(public_capture, "WS_RECONNECT_INITIAL_BACKOFF_SECONDS", 0.0)
     confirmed, received_data, reason = asyncio.run(
         public_capture._receive_public_stream(
@@ -542,14 +548,227 @@ def test_public_pilot_bounds_consecutive_transport_failures(
     assert connection_attempts == public_capture.MAX_CONSECUTIVE_WS_FAILURES
     assert confirmed is False
     assert received_data is False
-    assert reason == "OSError: synthetic persistent network failure"
-    writer.stop()
-    writer.seal()
+    assert reason == "OSError: [Errno 9] Bad file descriptor"
+    config, config_sha256 = load_pilot_config()
+    started = time.monotonic()
+    outcome = ov1_001_pilot._finalize_pilot_capture(
+        writer,
+        config=config,
+        config_file_sha256=config_sha256,
+        duration_seconds=60,
+        started_monotonic=started,
+        capture_status="PUBLIC_INTEGRATION_BLOCKED_EXTERNAL",
+        capture_error=reason,
+        selection=selection,
+        channel_count=len(channels),
+        resource_callback=lambda: None,
+    )
+    assert outcome.status == "VALID_INTERRUPTED_PREFIX"
+    assert outcome.completion_state == "INTERRUPTED"
+    assert outcome.stop_reason == "NETWORK"
+    assert outcome.finalization_state == "REPLAY_VALIDATED"
     session = verify_raw_session(writer.directory)
     assert session.capture_manifest.disconnect_count == public_capture.MAX_CONSECUTIVE_WS_FAILURES
     assert (
         session.capture_manifest.reconnect_count == public_capture.MAX_CONSECUTIVE_WS_FAILURES - 1
     )
+    report = ov1_001_pilot.PilotFinalizationReport.model_validate_json(
+        outcome.finalization_report_path.read_bytes()
+    )
+    assert report.capture_error_type == "OSError"
+    assert report.capture_error_message == "[Errno 9] Bad file descriptor"
+    assert report.gap_sequence_list_complete is True
+    assert len(report.unknown_gap_record_sequences) == public_capture.MAX_CONSECUTIVE_WS_FAILURES
+
+
+def _reconnect_pilot_writer(tmp_path: Path, session_id: str) -> tuple[Any, tuple[str, ...], Any]:
+    options, futures, index, perpetual = _catalogs()
+    selection = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    channels = public_capture.build_public_channels(
+        (selection.option_ids[0],), include_perpetual=True
+    )
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id=session_id,
+        capture_config_hash="e" * 64,
+        capture_software_commit="test-commit",
+        source_methods=OPTION_METHODS,
+        source_channels=channels,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+    )
+    writer.set_instrument_ids(selection.instrument_ids)
+    return writer, channels, selection
+
+
+def test_public_pilot_stable_connection_resets_consecutive_failure_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    writer, channels, selection = _reconnect_pilot_writer(tmp_path, "pilot-stable-reset-test-0001")
+    stop_event = threading.Event()
+    connection_attempts = 0
+    assert public_capture.WS_RECONNECT_STABLE_RESET_SECONDS == 60.0
+
+    class FakeWebSocket:
+        def __init__(self, attempt: int) -> None:
+            self.attempt = attempt
+            self.first_message = True
+
+        async def send(self, _message: str) -> None:
+            return None
+
+        async def recv(self) -> str:
+            if self.first_message:
+                self.first_message = False
+                if self.attempt == 3:
+                    stop_event.set()
+                    return json.dumps({"jsonrpc": "2.0", "id": 1, "result": list(channels)})
+                if self.attempt == 2:
+                    await asyncio.sleep(0.02)
+                raise OSError("synthetic disconnect")
+            raise AssertionError("owner stop should end the third connection")
+
+    class FakeConnection:
+        def __init__(self, attempt: int) -> None:
+            self.websocket = FakeWebSocket(attempt)
+
+        async def __aenter__(self) -> FakeWebSocket:
+            return self.websocket
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    def fake_connect(*_args: Any, **_kwargs: Any) -> FakeConnection:
+        nonlocal connection_attempts
+        connection_attempts += 1
+        return FakeConnection(connection_attempts)
+
+    monkeypatch.setattr("ov1.market.deribit.public_capture.websockets.connect", fake_connect)
+    monkeypatch.setattr(public_capture, "MAX_CONSECUTIVE_WS_FAILURES", 2)
+    monkeypatch.setattr(public_capture, "WS_RECONNECT_STABLE_RESET_SECONDS", 0.01)
+    confirmed, _received_data, reason = asyncio.run(
+        public_capture._receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=(selection.option_ids[0],),
+            future_ids=(),
+            include_perpetual=True,
+            deadline=time.monotonic() + 1_000,
+            pilot_mode=False,
+            stop_event=stop_event,
+        )
+    )
+
+    assert connection_attempts == 3
+    assert confirmed is True, reason
+    assert reason == "OWNER_STOP_REQUESTED"
+
+
+def test_public_pilot_owner_stop_during_retry_backoff_does_not_reconnect(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    writer, channels, selection = _reconnect_pilot_writer(tmp_path, "pilot-backoff-stop-test-0001")
+    stop_event = threading.Event()
+    connection_attempts = 0
+
+    class FakeWebSocket:
+        async def send(self, _message: str) -> None:
+            return None
+
+        async def recv(self) -> str:
+            raise OSError("synthetic disconnect")
+
+    class FakeConnection:
+        async def __aenter__(self) -> FakeWebSocket:
+            return FakeWebSocket()
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    def fake_connect(*_args: Any, **_kwargs: Any) -> FakeConnection:
+        nonlocal connection_attempts
+        connection_attempts += 1
+        return FakeConnection()
+
+    async def stop_during_backoff(_delay: float) -> None:
+        stop_event.set()
+
+    monkeypatch.setattr("ov1.market.deribit.public_capture.websockets.connect", fake_connect)
+    monkeypatch.setattr(asyncio, "sleep", stop_during_backoff)
+    monkeypatch.setattr(public_capture, "WS_RECONNECT_INITIAL_BACKOFF_SECONDS", 30.0)
+    confirmed, received_data, reason = asyncio.run(
+        public_capture._receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=(selection.option_ids[0],),
+            future_ids=(),
+            include_perpetual=True,
+            deadline=time.monotonic() + 1_000,
+            pilot_mode=False,
+            stop_event=stop_event,
+        )
+    )
+
+    assert connection_attempts == 1
+    assert confirmed is False
+    assert received_data is False
+    assert reason == "OWNER_STOP_REQUESTED"
+
+
+def test_public_pilot_public_contract_error_is_not_retried(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    writer, channels, selection = _reconnect_pilot_writer(
+        tmp_path, "pilot-contract-error-test-0001"
+    )
+    connection_attempts = 0
+
+    class FakeWebSocket:
+        async def send(self, _message: str) -> None:
+            return None
+
+        async def recv(self) -> str:
+            return json.dumps(
+                {"jsonrpc": "2.0", "id": 1, "error": {"code": 10000, "message": "rejected"}}
+            )
+
+    class FakeConnection:
+        async def __aenter__(self) -> FakeWebSocket:
+            return FakeWebSocket()
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    def fake_connect(*_args: Any, **_kwargs: Any) -> FakeConnection:
+        nonlocal connection_attempts
+        connection_attempts += 1
+        return FakeConnection()
+
+    monkeypatch.setattr("ov1.market.deribit.public_capture.websockets.connect", fake_connect)
+    confirmed, received_data, reason = asyncio.run(
+        public_capture._receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=(selection.option_ids[0],),
+            future_ids=(),
+            include_perpetual=True,
+            deadline=time.monotonic() + 10,
+            pilot_mode=False,
+        )
+    )
+
+    assert connection_attempts == 1
+    assert confirmed is False
+    assert received_data is False
+    assert reason == "PublicIntegrationBlocked: public/subscribe was rejected by Deribit"
 
 
 def test_derivative_v2_future_book_and_instrument_state_normalize(tmp_path: Path) -> None:
@@ -656,3 +875,374 @@ def test_derivative_v2_future_book_and_instrument_state_normalize(tmp_path: Path
     verified = verify_raw_session(writer.directory)
     assert verified.capture_manifest.normalizer_version == NORMALIZER_VERSION_V2
     assert all(item.normalizer_version == NORMALIZER_VERSION_V2 for item in normalized)
+
+
+def _synthetic_pilot_writer(tmp_path: Path, session_id: str) -> CaptureSessionWriter:
+    return CaptureSessionWriter(
+        tmp_path,
+        session_id=session_id,
+        capture_config_hash="e" * 64,
+        capture_software_commit="synthetic-running-commit",
+        source_methods=OPTION_METHODS,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+    )
+
+
+def _run_synthetic_finalizer(
+    writer: CaptureSessionWriter,
+    *,
+    status: str,
+    error: str | None = None,
+    started_monotonic: float | None = None,
+) -> ov1_001_pilot.PilotCaptureOutcome:
+    config, config_sha256 = load_pilot_config()
+    return ov1_001_pilot._finalize_pilot_capture(
+        writer,
+        config=config,
+        config_file_sha256=config_sha256,
+        duration_seconds=60,
+        started_monotonic=time.monotonic() if started_monotonic is None else started_monotonic,
+        capture_status=status,
+        capture_error=error,
+        selection=None,
+        channel_count=0,
+        resource_callback=lambda: None,
+    )
+
+
+def test_normal_duration_completion_writes_manifest_and_replay_receipt(tmp_path: Path) -> None:
+    writer = _synthetic_pilot_writer(tmp_path, "pilot-finalize-complete-0001")
+    started = time.monotonic() - 60.25
+    writer._started_at = datetime.now(UTC) - timedelta(seconds=60.25)
+    outcome = _run_synthetic_finalizer(
+        writer,
+        status="PASS",
+        started_monotonic=started,
+    )
+
+    assert outcome.status == "PASS"
+    assert outcome.completion_state == "DURATION_COMPLETE"
+    assert outcome.stop_reason == "DURATION_ELAPSED"
+    assert outcome.finalization_state == "REPLAY_VALIDATED"
+    assert (writer.directory / "capture-manifest.json").is_file()
+    assert (writer.directory / "session-manifest.json").is_file()
+    raw_manifest = verify_raw_session(writer.directory).capture_manifest
+    assert raw_manifest.finalization_metadata is not None
+    assert raw_manifest.finalization_metadata.completion_state == "DURATION_COMPLETE"
+    assert raw_manifest.finalization_metadata.last_sequence == raw_manifest.record_count
+    schema_root = Path(__file__).resolve().parents[1] / "schemas"
+    Draft202012Validator(
+        json.loads((schema_root / "capture_manifest.schema.json").read_text(encoding="utf-8"))
+    ).validate(raw_manifest.model_dump(mode="json"))
+    report = ov1_001_pilot.PilotFinalizationReport.model_validate_json(
+        outcome.finalization_report_path.read_bytes()
+    )
+    Draft202012Validator(
+        json.loads((schema_root / "ov1_001_finalization.schema.json").read_text(encoding="utf-8"))
+    ).validate(report.model_dump(mode="json"))
+    assert report.replay_runs_completed == 2
+    assert report.raw_validation_state == "PASS"
+    assert report.normalization_state == "PASS"
+    assert (
+        report.capture_manifest_sha256
+        == verify_raw_session(writer.directory).capture_manifest.manifest_sha256
+    )
+
+
+def test_owner_interruption_is_an_honest_valid_prefix(tmp_path: Path) -> None:
+    writer = _synthetic_pilot_writer(tmp_path, "pilot-finalize-owner-stop-0001")
+    writer.append_lifecycle(
+        "OWNER_STOP_REQUESTED",
+        details={"source": "synthetic-test"},
+        continuity_id="continuity-000",
+    )
+    outcome = _run_synthetic_finalizer(
+        writer,
+        status="STOPPED_BY_OWNER",
+        error="owner requested graceful stop",
+    )
+
+    assert outcome.status == "VALID_INTERRUPTED_PREFIX"
+    assert outcome.completion_state == "INTERRUPTED"
+    assert outcome.stop_reason == "OWNER_STOP"
+    raw_summary = verify_raw_session_stream(writer.directory)
+    assert raw_summary.capture_stop_details["completion_state"] == "INTERRUPTED"
+    assert raw_summary.capture_manifest.finalization_metadata is not None
+    assert raw_summary.capture_manifest.finalization_metadata.stop_reason == "OWNER_STOP"
+
+
+def test_manifest_write_failure_is_typed_and_durable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    writer = _synthetic_pilot_writer(tmp_path, "pilot-finalize-manifest-fail-0001")
+    original_atomic_create = storage_module._atomic_create
+
+    def fail_capture_manifest(path: Path, content: bytes) -> None:
+        if path.name == "capture-manifest.json":
+            raise OSError("synthetic manifest fsync failure")
+        original_atomic_create(path, content)
+
+    monkeypatch.setattr(storage_module, "_atomic_create", fail_capture_manifest)
+    outcome = _run_synthetic_finalizer(
+        writer,
+        status="PUBLIC_INTEGRATION_BLOCKED_EXTERNAL",
+        error="OSError: [Errno 9] Bad file descriptor",
+    )
+
+    assert outcome.status == "FINALIZATION_FAILED"
+    assert not (writer.directory / "capture-manifest.json").exists()
+    report = ov1_001_pilot.PilotFinalizationReport.model_validate_json(
+        outcome.finalization_report_path.read_bytes()
+    )
+    assert report.finalization_state == "FINALIZATION_FAILED"
+    assert report.failure is not None
+    assert report.failure.stage == "MANIFEST_ATOMIC_WRITE"
+    assert report.failure.exception_type == "OSError"
+    assert report.failure.traceback_sha256
+    assert report.raw_writer_closed is True
+    assert report.chunks_hashed is True
+    assert report.raw_validation_state == "PASS"
+    assert report.manifest_written is False
+
+
+def test_corrupt_raw_prefix_is_never_published_as_sealed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    writer = _synthetic_pilot_writer(tmp_path, "pilot-finalize-corrupt-0001")
+    original_finish_chunk = CaptureSessionWriter._finish_chunk
+
+    def finish_then_corrupt(self: CaptureSessionWriter) -> None:
+        original_finish_chunk(self)
+        if self._artifacts:
+            chunk = self.directory / self._artifacts[-1]["file_name"]
+            content = chunk.read_bytes()
+            chunk.write_bytes(content[:-2] + b"X\n")
+
+    monkeypatch.setattr(CaptureSessionWriter, "_finish_chunk", finish_then_corrupt)
+    outcome = _run_synthetic_finalizer(writer, status="STOPPED_BY_OWNER")
+
+    assert outcome.status == "UNSEALABLE"
+    assert not (writer.directory / "capture-manifest.json").exists()
+    report = ov1_001_pilot.PilotFinalizationReport.model_validate_json(
+        outcome.finalization_report_path.read_bytes()
+    )
+    assert report.finalization_state == "UNSEALABLE"
+    assert report.raw_validation_state == "FAIL"
+    assert report.manifest_written is False
+
+
+def test_normalization_failure_preserves_sealed_raw_prefix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    writer = _synthetic_pilot_writer(tmp_path, "pilot-finalize-normalize-fail-0001")
+
+    def fail_normalization(*_args: Any, **_kwargs: Any) -> Any:
+        raise OSError("synthetic normalization I/O failure")
+
+    monkeypatch.setattr(ov1_001_pilot, "normalize_session_streaming", fail_normalization)
+    outcome = _run_synthetic_finalizer(writer, status="STOPPED_BY_OWNER")
+
+    assert outcome.status == "FINALIZATION_FAILED"
+    assert (writer.directory / "capture-manifest.json").is_file()
+    assert verify_raw_session(writer.directory).capture_manifest.sealed is True
+    report = ov1_001_pilot.PilotFinalizationReport.model_validate_json(
+        outcome.finalization_report_path.read_bytes()
+    )
+    assert report.raw_validation_state == "PASS"
+    assert report.normalization_state == "FAIL"
+    assert report.manifest_written is True
+
+
+def test_replay_failure_preserves_raw_and_normalized_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    writer = _synthetic_pilot_writer(tmp_path, "pilot-finalize-replay-fail-0001")
+
+    def fail_replay(*_args: Any, **_kwargs: Any) -> Any:
+        raise CaptureIntegrityError("synthetic deterministic replay mismatch")
+
+    monkeypatch.setattr(ov1_001_pilot, "verify_normalized_session_streaming", fail_replay)
+    outcome = _run_synthetic_finalizer(writer, status="STOPPED_BY_OWNER")
+
+    assert outcome.status == "FINALIZATION_FAILED"
+    assert (writer.directory / "capture-manifest.json").is_file()
+    assert (writer.directory / "normalized.jsonl").is_file()
+    assert (writer.directory / "session-manifest.json").is_file()
+    assert verify_raw_session(writer.directory).capture_manifest.sealed is True
+    report = ov1_001_pilot.PilotFinalizationReport.model_validate_json(
+        outcome.finalization_report_path.read_bytes()
+    )
+    assert report.raw_validation_state == "PASS"
+    assert report.normalization_state == "PASS"
+    assert report.replay_runs_completed == 0
+    assert report.finalization_state == "FINALIZATION_FAILED"
+
+
+def test_cli_returns_typed_nonzero_for_finalization_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    outcome = ov1_001_pilot.PilotCaptureOutcome(
+        status="FINALIZATION_FAILED",
+        session_directory=tmp_path,
+        session_id="pilot-cli-finalization-0001",
+        manifest_sha256=None,
+        normalized_record_count=0,
+        error="MANIFEST_ATOMIC_WRITE: OSError: injected write failure",
+        elapsed_seconds=1.0,
+        selection=None,
+        channel_count=0,
+        completion_state="INTERRUPTED",
+        stop_reason="NETWORK",
+        finalization_state="FINALIZATION_FAILED",
+        finalization_report_path=tmp_path / "pilot-finalization.json",
+        normalized_counts_by_type={},
+        instrument_ids_by_type={},
+    )
+    monkeypatch.setattr(
+        ov1_001_pilot,
+        "capture_public_pilot_session_sync",
+        lambda **_kwargs: outcome,
+    )
+
+    result = run_data_command(
+        Namespace(
+            data_cmd="pilot",
+            duration_seconds=60,
+            output_dir=str(tmp_path),
+            config="unused-test-config.yaml",
+        )
+    )
+
+    output = capsys.readouterr().out
+    payload = json.loads(output)
+    assert result == 4
+    assert payload["result"] == "FINALIZATION_FAILED"
+    assert payload["finalization_state"] == "FINALIZATION_FAILED"
+    assert "Traceback" not in output
+
+
+def test_local_pilot_capture_network_injection_preserves_unknown_gaps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config, _ = load_pilot_config()
+    options, futures, index, perpetual = _catalogs()
+    responses = {
+        "public/get_index_price": {"index_price": 100_000},
+        "public/get_instruments": None,
+        "public/get_instrument": perpetual,
+    }
+    request_count = 0
+
+    async def no_wait(_seconds: float) -> None:
+        return None
+
+    monkeypatch.setattr(asyncio, "sleep", no_wait)
+    monkeypatch.setattr(
+        shutil,
+        "disk_usage",
+        lambda _path: SimpleNamespace(free=config.minimum_startup_free_disk_bytes),
+    )
+    monkeypatch.setattr(
+        ov1_001_pilot, "available_memory_bytes", lambda: config.minimum_available_ram_bytes
+    )
+    monkeypatch.setattr(
+        ov1_001_pilot,
+        "process_tree_resource_snapshot",
+        lambda: {"tree_rss_bytes": 0},
+    )
+    monkeypatch.setattr(ov1_001_pilot, "validate_pilot_startup_resources", lambda *_a, **_k: None)
+    monkeypatch.setattr(PilotResourceObserver, "sample", lambda *_a, **_k: None)
+
+    def fake_http(
+        writer: CaptureSessionWriter,
+        *,
+        method: str,
+        params: dict[str, Any],
+        timeout: float,
+        continuity_id: str,
+    ) -> tuple[str, Any]:
+        nonlocal request_count
+        del timeout
+        request_count += 1
+        request = {
+            "jsonrpc": "2.0",
+            "id": request_count,
+            "method": method,
+            "params": params,
+        }
+        writer.append_outbound_request(
+            method=method,
+            raw_request_text=canonical_json(request),
+            transport="https",
+            continuity_id=continuity_id,
+            connection_id="https-public",
+        )
+        if method == "public/get_index_price":
+            http_result: Any = index
+        elif method == "public/get_instruments":
+            http_result = options if params.get("kind") == "option" else futures
+        else:
+            http_result = responses[method]
+        response = {"jsonrpc": "2.0", "id": request_count, "result": http_result}
+        raw_text = canonical_json(response)
+        writer.append_market_message(
+            raw_payload_text=raw_text,
+            channel_or_method=method,
+            transport="https",
+            received_time=datetime.now(UTC),
+            continuity_id=continuity_id,
+            connection_id="https-public",
+        )
+        return raw_text, response
+
+    monkeypatch.setattr(ov1_001_pilot, "_http_call", fake_http)
+
+    async def fake_receive(writer: CaptureSessionWriter, **_kwargs: Any) -> tuple[bool, bool, str]:
+        writer.append_lifecycle(
+            "CONNECTING", continuity_id="continuity-001", connection_id="ws-bad-fd"
+        )
+        writer.append_lifecycle(
+            "CONNECTED", continuity_id="continuity-001", connection_id="ws-bad-fd"
+        )
+        writer.append_lifecycle(
+            "DISCONNECTED",
+            details={"error": "OSError: [Errno 9] Bad file descriptor"},
+            continuity_id="continuity-001",
+            connection_id="ws-bad-fd",
+        )
+        writer.append_lifecycle(
+            "GAP_DETECTED",
+            details={"reason": "terminal transport failure"},
+            continuity_id="continuity-001",
+            connection_id="ws-bad-fd",
+            gap_class="GAP_UNKNOWN",
+        )
+        for index_number in range(2):
+            writer.append_lifecycle(
+                "GAP_DETECTED",
+                details={"reason": f"synthetic unknown gap {index_number + 1}"},
+                gap_class="GAP_UNKNOWN",
+            )
+        return True, True, "OSError: [Errno 9] Bad file descriptor"
+
+    monkeypatch.setattr(ov1_001_pilot, "_receive_public_stream", fake_receive)
+    outcome = asyncio.run(
+        ov1_001_pilot.capture_public_pilot_session(
+            output_root=tmp_path,
+            duration_seconds=60,
+        )
+    )
+
+    assert request_count == 4
+    assert outcome.status == "VALID_INTERRUPTED_PREFIX"
+    assert outcome.completion_state == "INTERRUPTED"
+    assert outcome.stop_reason == "NETWORK"
+    assert outcome.finalization_state == "REPLAY_VALIDATED"
+    summary = ov1_001_pilot.validate_pilot_session(outcome.session_directory, smoke_only=True)
+    assert summary["result"] == "VALID_INTERRUPTED_PREFIX"
+    assert summary["capture_complete"] is False
+    assert summary["stop_reason"] == "NETWORK"
+    assert summary["unknown_gap_count"] == 3
+    assert len(summary["unknown_gap_record_sequences"]) == 3

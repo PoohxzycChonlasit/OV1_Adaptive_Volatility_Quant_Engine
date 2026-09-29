@@ -19,6 +19,7 @@ from ov1.market.data import (
     OPTION_PRODUCT_SCOPE,
     PUBLIC_DERIBIT_METHOD_ALLOWLIST,
     ArtifactRef,
+    CaptureFinalizationMetadata,
     CaptureManifest,
     CausalOrderViolation,
     ContinuityLifecycleValidator,
@@ -63,6 +64,10 @@ class RawSessionStreamSummary:
     unknown_gap_count: int
     disconnect_count: int
     reconnect_count: int
+    last_record_sequence: int
+    gap_record_sequences: tuple[int, ...]
+    unknown_gap_record_sequences: tuple[int, ...]
+    capture_stop_details: dict[str, Any]
 
 
 _MAX_STREAMING_GAP_EVENTS = 8192
@@ -135,7 +140,10 @@ def _iter_verified_raw_records(directory: Path, manifest: CaptureManifest) -> An
 
 
 def verify_raw_session_stream(
-    directory: Path, *, resource_callback: Callable[[], str | None] | None = None
+    directory: Path,
+    *,
+    resource_callback: Callable[[], str | None] | None = None,
+    _candidate_manifest: CaptureManifest | None = None,
 ) -> RawSessionStreamSummary:
     """Verify a sealed session without retaining its history in process memory."""
     directory = directory.resolve()
@@ -145,11 +153,18 @@ def verify_raw_session_stream(
         names = ", ".join(path.name for path in partials + temporary)
         raise CaptureIntegrityError(f"session contains unsealed or temporary artifacts: {names}")
     manifest_path = directory / "capture-manifest.json"
-    _read_json(manifest_path)
-    try:
-        manifest = CaptureManifest.model_validate_json(manifest_path.read_bytes())
-    except ValidationError as exc:
-        raise CaptureIntegrityError(f"capture manifest failed validation: {exc}") from exc
+    if _candidate_manifest is None:
+        _read_json(manifest_path)
+        try:
+            manifest = CaptureManifest.model_validate_json(manifest_path.read_bytes())
+        except ValidationError as exc:
+            raise CaptureIntegrityError(f"capture manifest failed validation: {exc}") from exc
+    else:
+        if manifest_path.exists():
+            raise CaptureIntegrityError(
+                "candidate verification cannot replace an existing manifest"
+            )
+        manifest = _candidate_manifest
     if manifest.capture_session_id != directory.name:
         raise CaptureIntegrityError("capture manifest session ID does not match directory")
     actual_files = {path.name for path in directory.glob("chunk-*.jsonl")}
@@ -173,12 +188,15 @@ def verify_raw_session_stream(
     lifecycle_count = 0
     gap_count = 0
     unknown_gap_count = 0
+    gap_record_sequences: list[int] = []
+    unknown_gap_record_sequences: list[int] = []
     disconnect_count = 0
     reconnect_count = 0
     instrument_ids: set[str] = set()
     time_min: datetime | None = None
     time_max: datetime | None = None
     previous_record: RawCaptureRecord | None = None
+    capture_stop_details: dict[str, Any] = {}
     prior_connection_boundary = False
     requires_unknown_gap = False
 
@@ -309,10 +327,27 @@ def verify_raw_session_stream(
             lifecycle_counts[record.lifecycle_kind] = (
                 lifecycle_counts.get(record.lifecycle_kind, 0) + 1
             )
+            if record.lifecycle_kind == "CAPTURE_STOPPED":
+                try:
+                    payload = json.loads(
+                        record.raw_payload_text,
+                        object_pairs_hook=_strict_object,
+                        parse_constant=_reject_json_constant,
+                    )
+                except (json.JSONDecodeError, CaptureIntegrityError) as exc:
+                    raise CaptureIntegrityError(
+                        "capture stop lifecycle details are invalid"
+                    ) from exc
+                details = payload.get("details", {}) if isinstance(payload, dict) else {}
+                if not isinstance(details, dict):
+                    raise CaptureIntegrityError("capture stop lifecycle details must be an object")
+                capture_stop_details = details
             if record.lifecycle_kind == "GAP_DETECTED":
                 gap_count += 1
+                gap_record_sequences.append(record.record_sequence)
                 if record.gap_class == "GAP_UNKNOWN":
                     unknown_gap_count += 1
+                    unknown_gap_record_sequences.append(record.record_sequence)
                     unknown_gaps[record.record_sequence] = (record.connection_id, record.gap_class)
                 try:
                     payload = json.loads(
@@ -470,6 +505,28 @@ def verify_raw_session_stream(
     )
     if manifest.time_bounds != expected_time_bounds:
         raise CaptureIntegrityError("manifest market-data time bounds mismatch")
+    finalization = manifest.finalization_metadata
+    if finalization is not None:
+        if (
+            finalization.last_sequence != manifest.record_count
+            or finalization.gap_record_sequences != tuple(gap_record_sequences)
+            or finalization.unknown_gap_record_sequences != tuple(unknown_gap_record_sequences)
+        ):
+            raise CaptureIntegrityError("manifest finalization cursor or gap identities mismatch")
+        expected_stop_details = {
+            "requested_duration_seconds": finalization.target_duration_seconds,
+            "actual_duration_seconds": format(finalization.actual_duration_seconds, ".6f"),
+            "completion_state": finalization.completion_state,
+            "stop_reason": finalization.stop_reason,
+            "last_sequence": manifest.record_count,
+            "gap_record_sequences": list(finalization.gap_record_sequences),
+            "unknown_gap_record_sequences": list(finalization.unknown_gap_record_sequences),
+            "gap_sequence_list_complete": finalization.gap_sequence_list_complete,
+        }
+        if any(
+            capture_stop_details.get(key) != value for key, value in expected_stop_details.items()
+        ):
+            raise CaptureIntegrityError("capture stop event disagrees with manifest finalization")
     return RawSessionStreamSummary(
         directory=directory,
         capture_manifest=manifest,
@@ -482,6 +539,10 @@ def verify_raw_session_stream(
         unknown_gap_count=unknown_gap_count,
         disconnect_count=disconnect_count,
         reconnect_count=reconnect_count,
+        last_record_sequence=manifest.record_count,
+        gap_record_sequences=tuple(gap_record_sequences),
+        unknown_gap_record_sequences=tuple(unknown_gap_record_sequences),
+        capture_stop_details=capture_stop_details,
     )
 
 
@@ -663,6 +724,14 @@ class CaptureSessionWriter:
         self._ended_at: datetime | None = None
         self._sealed = False
         self._stopped = False
+        self._raw_writer_closed = False
+        self._chunks_hashed = False
+        self._raw_prefix_validated = False
+        self._manifest_written = False
+        self._finalization_stage = "CAPTURING"
+        self._finalization_metadata: CaptureFinalizationMetadata | None = None
+        self._gap_record_sequences: list[int] = []
+        self._unknown_gap_record_sequences: list[int] = []
         self.append_lifecycle(
             "SESSION_STARTED",
             details={"endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
@@ -693,6 +762,27 @@ class CaptureSessionWriter:
     def unknown_gap_count(self) -> int:
         return self._unknown_gap_count
 
+    @property
+    def gap_record_sequences(self) -> tuple[int, ...]:
+        return tuple(self._gap_record_sequences)
+
+    @property
+    def unknown_gap_record_sequences(self) -> tuple[int, ...]:
+        return tuple(self._unknown_gap_record_sequences)
+
+    @property
+    def finalization_progress(self) -> dict[str, bool]:
+        return {
+            "raw_writer_closed": self._raw_writer_closed,
+            "chunks_hashed": self._chunks_hashed,
+            "raw_prefix_validated": self._raw_prefix_validated,
+            "manifest_written": self._manifest_written,
+        }
+
+    @property
+    def finalization_stage(self) -> str:
+        return self._finalization_stage
+
     def set_source_channels(self, channels: tuple[str, ...]) -> None:
         self._ensure_open()
         selected = tuple(sorted(set(channels)))
@@ -715,6 +805,8 @@ class CaptureSessionWriter:
     def _open_chunk(self) -> None:
         if self._current_stream is not None:
             return
+        self._raw_writer_closed = False
+        self._chunks_hashed = False
         number = len(self._artifacts) + 1
         self._current_partial = self.directory / f"chunk-{number:05d}.jsonl.partial"
         self._current_stream = self._current_partial.open("xb")
@@ -1009,8 +1101,12 @@ class CaptureSessionWriter:
             self._lifecycle_event_count += 1
         if record.lifecycle_kind == "GAP_DETECTED":
             self._gap_count += 1
+            if len(self._gap_record_sequences) < _MAX_STREAMING_GAP_EVENTS:
+                self._gap_record_sequences.append(record.record_sequence)
             if record.gap_class == "GAP_UNKNOWN":
                 self._unknown_gap_count += 1
+                if len(self._unknown_gap_record_sequences) < _MAX_STREAMING_GAP_EVENTS:
+                    self._unknown_gap_record_sequences.append(record.record_sequence)
         elif record.lifecycle_kind == "DISCONNECTED":
             self._disconnect_count += 1
         elif record.lifecycle_kind == "RECONNECTED":
@@ -1027,6 +1123,7 @@ class CaptureSessionWriter:
         os.fsync(self._current_stream.fileno())
         self._current_stream.close()
         self._current_stream = None
+        self._raw_writer_closed = True
         final_path = self._current_partial.with_suffix("")
         os.rename(self._current_partial, final_path)
         assert self._current_hasher is not None
@@ -1049,12 +1146,20 @@ class CaptureSessionWriter:
         self._current_first_sequence = None
         self._current_last_sequence = None
 
-    def stop(self, *, continuity_id: str = "continuity-000") -> datetime:
+    def stop(
+        self,
+        *,
+        continuity_id: str = "continuity-000",
+        details: dict[str, Any] | None = None,
+        finalization_metadata: CaptureFinalizationMetadata | None = None,
+    ) -> datetime:
         if self._stopped:
             raise CaptureIntegrityError("capture stop was already recorded")
-        self.append_lifecycle("CAPTURE_STOPPED", continuity_id=continuity_id)
+        self.append_lifecycle("CAPTURE_STOPPED", details=details, continuity_id=continuity_id)
+        self._finalization_metadata = finalization_metadata
         self._stopped = True
         self._ended_at = datetime.now(UTC)
+        self._finalization_stage = "CAPTURE_STOPPED"
         return self._ended_at
 
     def seal(self, *, ended_at_utc: datetime | None = None) -> CaptureManifest:
@@ -1064,15 +1169,19 @@ class CaptureSessionWriter:
         elif ended_at_utc is None:
             ended_at_utc = self._ended_at
         assert ended_at_utc is not None
+        self._finalization_stage = "SESSION_SEAL_REQUESTED"
         self.append_lifecycle(
             "SESSION_SEAL_REQUESTED",
             details={"raw_chunks_will_be_sealed": True},
             continuity_id="continuity-000",
         )
+        self._finalization_stage = "RAW_CHUNK_CLOSE_AND_HASH"
         self._finish_chunk()
+        self._chunks_hashed = True
         sealed_at = datetime.now(UTC)
         if not self._artifacts:
             raise CaptureIntegrityError("cannot seal a session without a durable raw artifact")
+        self._finalization_stage = "LIFECYCLE_VALIDATION"
         self._lifecycle_validator.finish()
         values: dict[str, Any] = {
             "capture_session_id": self.session_id,
@@ -1101,20 +1210,28 @@ class CaptureSessionWriter:
                 if self._time_min is not None and self._time_max is not None
                 else None
             ),
+            "finalization_metadata": self._finalization_metadata,
         }
         unvalidated = CaptureManifest.model_construct(
             **values,
             manifest_sha256="0" * 64,
         )
         manifest_hash = sha256_text(
-            canonical_json(unvalidated.model_dump(mode="json", exclude={"manifest_sha256"}))
+            canonical_json(unvalidated.canonical_payload(include_hash=False))
         )
         manifest = CaptureManifest(**values, manifest_sha256=manifest_hash)
+        # Publish a raw manifest only after a bounded read-back check accepts every chunk.
+        self._finalization_stage = "RAW_READBACK_VALIDATION"
+        verify_raw_session_stream(self.directory, _candidate_manifest=manifest)
+        self._raw_prefix_validated = True
+        self._finalization_stage = "MANIFEST_ATOMIC_WRITE"
         _atomic_create(
             self.directory / "capture-manifest.json",
             (canonical_json(manifest) + "\n").encode("utf-8"),
         )
+        self._manifest_written = True
         self._sealed = True
+        self._finalization_stage = "RAW_PREFIX_SEALED"
         return manifest
 
 

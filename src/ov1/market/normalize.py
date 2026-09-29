@@ -598,6 +598,7 @@ def _final_manifest(
     values = base.model_dump(mode="python")
     values.pop("manifest_sha256")
     values["raw_artifacts"] = base.raw_artifacts
+    values["finalization_metadata"] = base.finalization_metadata
     values.update(
         normalized_record_count=len(records),
         normalized_counts_by_type=dict(sorted(counts.items())),
@@ -606,7 +607,7 @@ def _final_manifest(
         raw_capture_manifest_sha256=hashlib.sha256(raw_manifest_bytes).hexdigest(),
     )
     draft = CaptureManifest.model_construct(**values, manifest_sha256="0" * 64)
-    digest = sha256_text(canonical_json(draft.model_dump(mode="json", exclude={"manifest_sha256"})))
+    digest = sha256_text(canonical_json(draft.canonical_payload(include_hash=False)))
     return CaptureManifest(**values, manifest_sha256=digest)
 
 
@@ -703,6 +704,7 @@ def _final_manifest_from_counts(
     values = base.model_dump(mode="python")
     values.pop("manifest_sha256")
     values["raw_artifacts"] = base.raw_artifacts
+    values["finalization_metadata"] = base.finalization_metadata
     values.update(
         normalized_record_count=record_count,
         normalized_counts_by_type=dict(sorted(counts_by_type.items())),
@@ -711,7 +713,7 @@ def _final_manifest_from_counts(
         raw_capture_manifest_sha256=hashlib.sha256(raw_manifest_bytes).hexdigest(),
     )
     draft = CaptureManifest.model_construct(**values, manifest_sha256="0" * 64)
-    digest = sha256_text(canonical_json(draft.model_dump(mode="json", exclude={"manifest_sha256"})))
+    digest = sha256_text(canonical_json(draft.canonical_payload(include_hash=False)))
     return CaptureManifest(**values, manifest_sha256=digest)
 
 
