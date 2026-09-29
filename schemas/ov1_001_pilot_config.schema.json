@@ -1,0 +1,269 @@
+{
+  "$id": "https://ov1.local/schemas/ov1_001_pilot_config.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authenticated": {
+      "const": false,
+      "title": "Authenticated",
+      "type": "boolean"
+    },
+    "book_depth": {
+      "const": 10,
+      "title": "Book Depth",
+      "type": "integer"
+    },
+    "channel_interval": {
+      "const": "100ms",
+      "title": "Channel Interval",
+      "type": "string"
+    },
+    "endpoint_class": {
+      "const": "PRODUCTION_PUBLIC_READ_ONLY",
+      "title": "Endpoint Class",
+      "type": "string"
+    },
+    "expiry_selection": {
+      "const": "NEAREST_SAFE_ELIGIBLE_EXPIRIES",
+      "title": "Expiry Selection",
+      "type": "string"
+    },
+    "expiry_shutdown_margin_seconds": {
+      "minimum": 1,
+      "title": "Expiry Shutdown Margin Seconds",
+      "type": "integer"
+    },
+    "future_catalog_query": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "title": "Future Catalog Query",
+      "type": "object"
+    },
+    "heartbeat_seconds": {
+      "maximum": 60,
+      "minimum": 5,
+      "title": "Heartbeat Seconds",
+      "type": "integer"
+    },
+    "index_name": {
+      "const": "btc_usdc",
+      "title": "Index Name",
+      "type": "string"
+    },
+    "index_stale_seconds": {
+      "minimum": 10,
+      "title": "Index Stale Seconds",
+      "type": "integer"
+    },
+    "live_trading_enabled": {
+      "const": false,
+      "title": "Live Trading Enabled",
+      "type": "boolean"
+    },
+    "matching_future_rule": {
+      "const": "EXACT_EXPIRATION_TIMESTAMP_IF_OPEN_AND_COMPLETE",
+      "title": "Matching Future Rule",
+      "type": "string"
+    },
+    "max_channels": {
+      "const": 64,
+      "title": "Max Channels",
+      "type": "integer"
+    },
+    "max_duration_seconds": {
+      "maximum": 14400,
+      "minimum": 60,
+      "title": "Max Duration Seconds",
+      "type": "integer"
+    },
+    "max_instruments": {
+      "const": 15,
+      "title": "Max Instruments",
+      "type": "integer"
+    },
+    "max_records": {
+      "const": 600000,
+      "title": "Max Records",
+      "type": "integer"
+    },
+    "minimum_available_ram_bytes": {
+      "const": 12884901888,
+      "title": "Minimum Available Ram Bytes",
+      "type": "integer"
+    },
+    "minimum_expiry_remaining_seconds": {
+      "minimum": 1,
+      "title": "Minimum Expiry Remaining Seconds",
+      "type": "integer"
+    },
+    "minimum_free_disk_bytes": {
+      "const": 6442450944,
+      "title": "Minimum Free Disk Bytes",
+      "type": "integer"
+    },
+    "option_catalog_query": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "title": "Option Catalog Query",
+      "type": "object"
+    },
+    "option_expiry_count": {
+      "const": 2,
+      "title": "Option Expiry Count",
+      "type": "integer"
+    },
+    "orders_enabled": {
+      "const": false,
+      "title": "Orders Enabled",
+      "type": "boolean"
+    },
+    "owner_live_authorized": {
+      "const": false,
+      "title": "Owner Live Authorized",
+      "type": "boolean"
+    },
+    "paired_strikes_per_expiry": {
+      "const": 3,
+      "title": "Paired Strikes Per Expiry",
+      "type": "integer"
+    },
+    "paper_execution_enabled": {
+      "const": false,
+      "title": "Paper Execution Enabled",
+      "type": "boolean"
+    },
+    "perpetual_instrument": {
+      "const": "BTC_USDC-PERPETUAL",
+      "title": "Perpetual Instrument",
+      "type": "string"
+    },
+    "private_api_allowed": {
+      "const": false,
+      "title": "Private Api Allowed",
+      "type": "boolean"
+    },
+    "product_scope": {
+      "const": "BTC_LINEAR_USDC_DERIVATIVES",
+      "title": "Product Scope",
+      "type": "string"
+    },
+    "profile_id": {
+      "const": "OV1-001-PUBLIC-READONLY-FOUR-HOUR",
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "ov1.ov1_001_public_data_pilot.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "selected_ticker_stale_seconds": {
+      "minimum": 30,
+      "title": "Selected Ticker Stale Seconds",
+      "type": "integer"
+    },
+    "session_hard_limit_bytes": {
+      "const": 4294967296,
+      "title": "Session Hard Limit Bytes",
+      "type": "integer"
+    },
+    "session_soft_limit_bytes": {
+      "const": 3758096384,
+      "title": "Session Soft Limit Bytes",
+      "type": "integer"
+    },
+    "smoke_max_seconds": {
+      "maximum": 120,
+      "minimum": 60,
+      "title": "Smoke Max Seconds",
+      "type": "integer"
+    },
+    "smoke_min_seconds": {
+      "maximum": 120,
+      "minimum": 60,
+      "title": "Smoke Min Seconds",
+      "type": "integer"
+    },
+    "smoke_target_seconds": {
+      "maximum": 120,
+      "minimum": 60,
+      "title": "Smoke Target Seconds",
+      "type": "integer"
+    },
+    "startup_market_data_timeout_seconds": {
+      "maximum": 300,
+      "minimum": 60,
+      "title": "Startup Market Data Timeout Seconds",
+      "type": "integer"
+    },
+    "strike_selection": {
+      "const": "ABS_LOG_MONEYNESS_THEN_ASCENDING_STRIKE",
+      "title": "Strike Selection",
+      "type": "string"
+    },
+    "venue": {
+      "const": "DERIBIT",
+      "title": "Venue",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "profile_id",
+    "endpoint_class",
+    "venue",
+    "product_scope",
+    "max_duration_seconds",
+    "smoke_target_seconds",
+    "smoke_min_seconds",
+    "smoke_max_seconds",
+    "expiry_shutdown_margin_seconds",
+    "minimum_expiry_remaining_seconds",
+    "option_expiry_count",
+    "paired_strikes_per_expiry",
+    "strike_selection",
+    "expiry_selection",
+    "matching_future_rule",
+    "index_name",
+    "perpetual_instrument",
+    "option_catalog_query",
+    "future_catalog_query",
+    "book_depth",
+    "channel_interval",
+    "index_stale_seconds",
+    "selected_ticker_stale_seconds",
+    "startup_market_data_timeout_seconds",
+    "heartbeat_seconds",
+    "max_channels",
+    "max_instruments",
+    "max_records",
+    "session_soft_limit_bytes",
+    "session_hard_limit_bytes",
+    "minimum_free_disk_bytes",
+    "minimum_available_ram_bytes",
+    "private_api_allowed",
+    "authenticated",
+    "orders_enabled",
+    "paper_execution_enabled",
+    "live_trading_enabled",
+    "owner_live_authorized"
+  ],
+  "title": "OV1 Ov1 001 Pilot Config",
+  "type": "object"
+}

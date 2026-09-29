@@ -112,6 +112,21 @@ def main() -> None:
     )
     capture.add_argument("--duration-seconds", type=int, required=True)
     capture.add_argument("--output-dir", required=True)
+    pilot = data_sub.add_parser(
+        "pilot", help="run the bounded public-only OV1-001 derivative data pilot"
+    )
+    pilot.add_argument("--duration-seconds", type=int, required=True)
+    pilot.add_argument("--output-dir", required=True)
+    pilot.add_argument("--config", default="configs/research/ov1_001_minimum_data_pilot.yaml")
+    pilot_config = data_sub.add_parser("pilot-config", help="validate OV1-001 pilot configuration")
+    pilot_config.add_argument(
+        "--config", default="configs/research/ov1_001_minimum_data_pilot.yaml"
+    )
+    pilot_validate = data_sub.add_parser(
+        "pilot-validate", help="validate a sealed OV1-001 pilot session"
+    )
+    pilot_validate.add_argument("session_dir")
+    pilot_validate.add_argument("--smoke", action="store_true", required=True)
     for command in ("validate", "normalize", "replay", "inspect"):
         command_parser = data_sub.add_parser(command)
         command_parser.add_argument("session_dir")

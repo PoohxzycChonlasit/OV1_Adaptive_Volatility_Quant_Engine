@@ -99,8 +99,11 @@
       "type": "integer"
     },
     "manifest_schema_version": {
-      "const": "ov1.capture_manifest.v1",
       "default": "ov1.capture_manifest.v1",
+      "enum": [
+        "ov1.capture_manifest.v1",
+        "ov1.capture_manifest.v2"
+      ],
       "title": "Manifest Schema Version",
       "type": "string"
     },
@@ -153,14 +156,20 @@
       "type": "integer"
     },
     "normalizer_version": {
-      "const": "ov1.deribit_btc_usdc_normalizer.v1",
       "default": "ov1.deribit_btc_usdc_normalizer.v1",
+      "enum": [
+        "ov1.deribit_btc_usdc_normalizer.v1",
+        "ov1.deribit_btc_usdc_normalizer.v2"
+      ],
       "title": "Normalizer Version",
       "type": "string"
     },
     "product_scope": {
-      "const": "BTC_LINEAR_USDC_OPTIONS",
       "default": "BTC_LINEAR_USDC_OPTIONS",
+      "enum": [
+        "BTC_LINEAR_USDC_OPTIONS",
+        "BTC_LINEAR_USDC_DERIVATIVES"
+      ],
       "title": "Product Scope",
       "type": "string"
     },

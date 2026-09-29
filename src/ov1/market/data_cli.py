@@ -106,6 +106,68 @@ def run_data_command(args: Namespace) -> int:
             }
         )
         return 0 if outcome.status == "PASS" else 3
+    if args.data_cmd == "pilot-config":
+        from ov1.market.deribit.ov1_001_pilot import load_pilot_config
+
+        try:
+            config, config_sha256 = load_pilot_config(Path(args.config))
+        except (OSError, ValueError) as exc:
+            _print({"result": "FAIL", "error": str(exc)})
+            return 2
+        _print(
+            {
+                "result": "PASS",
+                "configuration_sha256": config_sha256,
+                "configuration": config.model_dump(mode="json"),
+                "four_hour_run_started": False,
+            }
+        )
+        return 0
+    if args.data_cmd == "pilot":
+        from ov1.market.deribit.ov1_001_pilot import (
+            PilotResourcePreflightBlocked,
+            capture_public_pilot_session_sync,
+        )
+
+        try:
+            pilot_outcome = capture_public_pilot_session_sync(
+                output_root=Path(args.output_dir),
+                duration_seconds=args.duration_seconds,
+                config_path=Path(args.config),
+            )
+        except PilotResourcePreflightBlocked as exc:
+            _print({"result": "RESOURCE_PREFLIGHT_BLOCKED", "error": str(exc)})
+            return 3
+        _print(
+            {
+                "result": pilot_outcome.status,
+                "capture_session_id": pilot_outcome.session_id,
+                "session_directory": str(pilot_outcome.session_directory.resolve()),
+                "manifest_sha256": pilot_outcome.manifest_sha256,
+                "normalized_record_count": pilot_outcome.normalized_record_count,
+                "elapsed_seconds": round(pilot_outcome.elapsed_seconds, 3),
+                "selection": pilot_outcome.selection.to_dict() if pilot_outcome.selection else None,
+                "channel_count": pilot_outcome.channel_count,
+                "error": pilot_outcome.error,
+                "private_api_allowed": False,
+                "authenticated": False,
+                "orders_enabled": False,
+                "paper_execution_enabled": False,
+                "live_trading_enabled": False,
+                "owner_live_authorized": False,
+            }
+        )
+        return 0 if pilot_outcome.status == "PASS" else 3
+    if args.data_cmd == "pilot-validate":
+        from ov1.market.deribit.ov1_001_pilot import validate_pilot_session
+
+        try:
+            summary = validate_pilot_session(Path(args.session_dir), smoke_only=args.smoke)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _print({"result": "FAIL", "error": str(exc)})
+            return 3
+        _print(summary)
+        return 0
     session_path = Path(args.session_dir)
     if args.data_cmd == "validate":
         raw = verify_raw_session(session_path)

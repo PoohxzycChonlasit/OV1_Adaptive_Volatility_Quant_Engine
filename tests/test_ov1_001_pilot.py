@@ -1,0 +1,376 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import threading
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from ov1.market.data import (
+    DERIVATIVE_PRODUCT_SCOPE,
+    MANIFEST_SCHEMA_VERSION_V2,
+    NORMALIZER_VERSION_V2,
+    NormalizedFutureBook,
+    NormalizedInstrumentState,
+    canonical_json,
+)
+from ov1.market.deribit import public_capture
+from ov1.market.deribit.ov1_001_pilot import (
+    load_pilot_config,
+    select_pilot_instruments,
+    validate_pilot_startup_resources,
+)
+from ov1.market.deribit.public_capture import (
+    PublicIntegrationBlocked,
+    build_public_pilot_channels,
+    validate_public_pilot_channels,
+)
+from ov1.market.normalize import normalize_session
+from ov1.market.storage import CaptureSessionWriter, verify_raw_session
+
+OPTION_METHODS = (
+    "public/get_index_price",
+    "public/get_instrument",
+    "public/get_instruments",
+    "public/subscribe",
+    "public/test",
+)
+
+
+def _timestamp(day: int) -> int:
+    return int(datetime(2026, 10, day, tzinfo=UTC).timestamp() * 1000)
+
+
+def _instrument(
+    name: str,
+    *,
+    kind: str,
+    expiration: int | None,
+    option_type: str | None = None,
+    strike: int | None = None,
+) -> dict[str, Any]:
+    value: dict[str, Any] = {
+        "instrument_name": name,
+        "kind": kind,
+        "base_currency": "BTC",
+        "quote_currency": "USDC",
+        "settlement_currency": "USDC",
+        "contract_size": 1,
+        "min_trade_amount": 0.1,
+        "tick_size": 0.0001,
+        "state": "open",
+        "is_active": True,
+    }
+    if expiration is not None:
+        value["expiration_timestamp"] = expiration
+    if option_type is not None:
+        value["option_type"] = option_type
+    if strike is not None:
+        value["strike"] = strike
+    return value
+
+
+def _catalogs() -> tuple[
+    list[dict[str, Any]], list[dict[str, Any]], dict[str, Any], dict[str, Any]
+]:
+    options: list[dict[str, Any]] = []
+    futures: list[dict[str, Any]] = []
+    for day in (2, 9):
+        expiry = _timestamp(day)
+        date_code = datetime(2026, 10, day, tzinfo=UTC).strftime("%d%b%y").upper()
+        for strike in (95_000, 100_000, 105_000, 110_000):
+            for side, suffix in (("call", "C"), ("put", "P")):
+                name = f"BTC_USDC-{date_code}-{strike}-{suffix}"
+                options.append(
+                    _instrument(
+                        name,
+                        kind="option",
+                        expiration=expiry,
+                        option_type=side,
+                        strike=strike,
+                    )
+                )
+        futures.append(_instrument(f"BTC_USDC-{date_code}", kind="future", expiration=expiry))
+    index = {"index_name": "btc_usdc", "index_price": 100_000}
+    perpetual = _instrument("BTC_USDC-PERPETUAL", kind="future", expiration=None)
+    return options, futures, index, perpetual
+
+
+def test_pilot_selector_chooses_nearest_safe_expiries_and_moneyness_pairs() -> None:
+    options, futures, index, perpetual = _catalogs()
+    as_of = datetime(2026, 9, 29, tzinfo=UTC)
+    selected = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=as_of,
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    reversed_selection = select_pilot_instruments(
+        list(reversed(options)),
+        list(reversed(futures)),
+        index,
+        perpetual,
+        now_utc=as_of,
+        minimum_expiry_remaining_seconds=100_800,
+    )
+
+    assert selected == reversed_selection
+    assert len(selected.expiries) == 2
+    assert len(selected.option_ids) == 12
+    assert selected.future_ids == ("BTC_USDC-02OCT26", "BTC_USDC-09OCT26")
+    assert all(len(expiry.paired_strikes) == 3 for expiry in selected.expiries)
+    assert all(
+        [pair["strike_usdc_per_btc"] for pair in expiry.paired_strikes][:3]
+        == ["100000", "105000", "95000"]
+        for expiry in selected.expiries
+    )
+    assert selected.perpetual_metadata["expiration_timestamp_ms"] is None
+
+
+def test_pilot_selector_rejects_incomplete_or_unsafe_expiry_universe() -> None:
+    options, futures, index, perpetual = _catalogs()
+    only_one_expiry = [item for item in options if "02OCT26" in item["instrument_name"]]
+    with pytest.raises(PublicIntegrationBlocked, match="two safe active expiries"):
+        select_pilot_instruments(
+            only_one_expiry,
+            futures,
+            index,
+            perpetual,
+            now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+            minimum_expiry_remaining_seconds=100_800,
+        )
+
+
+def test_pilot_channel_set_is_bounded_and_public() -> None:
+    options, futures, index, perpetual = _catalogs()
+    selected = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    channels = build_public_pilot_channels(selected.option_ids, selected.future_ids)
+    validate_public_pilot_channels(channels, selected.option_ids, selected.future_ids)
+    assert len(channels) == 50
+    assert any(channel.startswith("instrument.state.option.") for channel in channels)
+    assert any(channel.startswith("instrument.state.future.") for channel in channels)
+    assert all("private" not in channel for channel in channels)
+
+
+def test_pilot_configuration_loads_and_binds_four_hour_expiry_cutoff() -> None:
+    config, digest = load_pilot_config()
+    assert len(digest) == 64
+    assert config.max_duration_seconds == 14_400
+    assert config.minimum_expiry_remaining_seconds == 100_800
+    assert config.max_records == 600_000
+    assert config.session_hard_limit_bytes == 4_294_967_296
+    assert config.minimum_available_ram_bytes == 12_884_901_888
+    assert config.private_api_allowed is False
+    assert config.live_trading_enabled is False
+
+
+def test_four_hour_launch_fails_closed_below_measured_ram_reserve() -> None:
+    config, _ = load_pilot_config()
+    validate_pilot_startup_resources(
+        config,
+        duration_seconds=90,
+        free_disk_bytes=config.minimum_free_disk_bytes,
+        available_ram=6 * 1024**3,
+    )
+    with pytest.raises(RuntimeError, match="requires at least"):
+        validate_pilot_startup_resources(
+            config,
+            duration_seconds=config.max_duration_seconds,
+            free_disk_bytes=config.minimum_free_disk_bytes,
+            available_ram=6 * 1024**3,
+        )
+    validate_pilot_startup_resources(
+        config,
+        duration_seconds=config.max_duration_seconds,
+        free_disk_bytes=config.minimum_free_disk_bytes,
+        available_ram=config.minimum_available_ram_bytes,
+    )
+
+
+def test_public_pilot_owner_stop_seals_a_causal_prefix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    options, futures, index, perpetual = _catalogs()
+    selection = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    channels = build_public_pilot_channels(selection.option_ids, selection.future_ids)
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-stop-test-0001",
+        capture_config_hash="b" * 64,
+        capture_software_commit="test-commit",
+        source_methods=OPTION_METHODS,
+        source_channels=channels,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+    )
+    writer.set_instrument_ids(selection.instrument_ids)
+    stop_event = threading.Event()
+
+    class FakeWebSocket:
+        async def send(self, _message: str) -> None:
+            return None
+
+        async def recv(self) -> str:
+            stop_event.set()
+            return json.dumps({"jsonrpc": "2.0", "id": 1, "result": list(channels)})
+
+    class FakeConnection:
+        async def __aenter__(self) -> FakeWebSocket:
+            return FakeWebSocket()
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    monkeypatch.setattr(
+        public_capture.websockets,
+        "connect",
+        lambda *_args, **_kwargs: FakeConnection(),
+    )
+    confirmed, _got_data, reason = asyncio.run(
+        public_capture._receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=selection.option_ids,
+            future_ids=selection.future_ids,
+            include_perpetual=True,
+            deadline=time.monotonic() + 10,
+            pilot_mode=True,
+            selected_instrument_ids=selection.instrument_ids,
+            stop_event=stop_event,
+        )
+    )
+    assert confirmed is True
+    assert reason == "OWNER_STOP_REQUESTED"
+    writer.stop()
+    writer.seal()
+    session = verify_raw_session(writer.directory)
+    assert any(record.lifecycle_kind == "OWNER_STOP_REQUESTED" for record in session.records)
+    assert session.records[-2].lifecycle_kind == "CAPTURE_STOPPED"
+    assert session.records[-1].lifecycle_kind == "SESSION_SEAL_REQUESTED"
+
+
+def test_derivative_v2_future_book_and_instrument_state_normalize(tmp_path: Path) -> None:
+    option_id = "BTC_USDC-30JUN30-60000-C"
+    perp_id = "BTC_USDC-PERPETUAL"
+    channels = tuple(
+        sorted(
+            (
+                "deribit_price_index.btc_usdc",
+                "instrument.state.future.USDC",
+                f"book.{option_id}.none.10.100ms",
+                f"book.{perp_id}.none.10.100ms",
+                f"ticker.{option_id}.100ms",
+                f"ticker.{perp_id}.100ms",
+            )
+        )
+    )
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-v2-test-0001",
+        capture_config_hash="a" * 64,
+        capture_software_commit="test-commit",
+        source_methods=OPTION_METHODS,
+        source_channels=channels,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+    )
+    writer.set_instrument_ids((option_id, perp_id))
+    writer.append_lifecycle("CONNECTING", continuity_id="continuity-001", connection_id="ws-test")
+    writer.append_lifecycle("CONNECTED", continuity_id="continuity-001", connection_id="ws-test")
+    writer.append_lifecycle(
+        "SUBSCRIPTION_REQUESTED",
+        details={"channels": list(channels)},
+        continuity_id="continuity-001",
+        connection_id="ws-test",
+    )
+    writer.append_lifecycle(
+        "SUBSCRIPTION_CONFIRMED",
+        details={"channels": list(channels)},
+        continuity_id="continuity-001",
+        connection_id="ws-test",
+    )
+    for instrument in (option_id, perp_id):
+        for channel, body in (
+            (
+                f"book.{instrument}.none.10.100ms",
+                {
+                    "instrument_name": instrument,
+                    "bids": [[1.2, 0.5]],
+                    "asks": [[1.4, 0.4]],
+                    "change_id": 4,
+                },
+            ),
+            (
+                f"ticker.{instrument}.100ms",
+                {"instrument_name": instrument, "best_bid_price": 1.2, "best_ask_price": 1.4},
+            ),
+        ):
+            writer.append_market_message(
+                raw_payload_text=canonical_json(
+                    {
+                        "jsonrpc": "2.0",
+                        "method": "subscription",
+                        "params": {"channel": channel, "data": body},
+                    }
+                ),
+                channel_or_method=channel,
+                transport="websocket",
+                received_time=datetime.now(UTC),
+                continuity_id="continuity-001",
+                connection_id="ws-test",
+                instrument_id=instrument,
+            )
+    state_channel = "instrument.state.future.USDC"
+    writer.append_market_message(
+        raw_payload_text=canonical_json(
+            {
+                "jsonrpc": "2.0",
+                "method": "subscription",
+                "params": {
+                    "channel": state_channel,
+                    "data": {
+                        "instrument_name": perp_id,
+                        "state": "open",
+                        "timestamp": 1_800_000_000_000,
+                    },
+                },
+            }
+        ),
+        channel_or_method=state_channel,
+        transport="websocket",
+        received_time=datetime.now(UTC),
+        continuity_id="continuity-001",
+        connection_id="ws-test",
+        instrument_id=perp_id,
+    )
+    writer.stop(continuity_id="continuity-001")
+    writer.seal()
+
+    normalized = normalize_session(writer.directory)
+    assert any(isinstance(item.payload, NormalizedFutureBook) for item in normalized)
+    assert any(isinstance(item.payload, NormalizedInstrumentState) for item in normalized)
+    verified = verify_raw_session(writer.directory)
+    assert verified.capture_manifest.normalizer_version == NORMALIZER_VERSION_V2
+    assert all(item.normalizer_version == NORMALIZER_VERSION_V2 for item in normalized)

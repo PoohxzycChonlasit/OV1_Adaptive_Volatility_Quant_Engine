@@ -1,0 +1,45 @@
+schema_version: ov1.ov1_001_public_data_pilot.v1
+profile_id: OV1-001-PUBLIC-READONLY-FOUR-HOUR
+endpoint_class: PRODUCTION_PUBLIC_READ_ONLY
+venue: DERIBIT
+product_scope: BTC_LINEAR_USDC_DERIVATIVES
+max_duration_seconds: 14400
+smoke_target_seconds: 90
+smoke_min_seconds: 60
+smoke_max_seconds: 120
+expiry_shutdown_margin_seconds: 86400
+minimum_expiry_remaining_seconds: 100800
+option_expiry_count: 2
+paired_strikes_per_expiry: 3
+strike_selection: ABS_LOG_MONEYNESS_THEN_ASCENDING_STRIKE
+expiry_selection: NEAREST_SAFE_ELIGIBLE_EXPIRIES
+matching_future_rule: EXACT_EXPIRATION_TIMESTAMP_IF_OPEN_AND_COMPLETE
+index_name: btc_usdc
+perpetual_instrument: BTC_USDC-PERPETUAL
+option_catalog_query:
+  currency: USDC
+  kind: option
+  expired: false
+future_catalog_query:
+  currency: USDC
+  kind: future
+  expired: false
+book_depth: 10
+channel_interval: 100ms
+index_stale_seconds: 60
+selected_ticker_stale_seconds: 120
+startup_market_data_timeout_seconds: 120
+heartbeat_seconds: 30
+max_channels: 64
+max_instruments: 15
+max_records: 600000
+session_soft_limit_bytes: 3758096384
+session_hard_limit_bytes: 4294967296
+minimum_free_disk_bytes: 6442450944
+minimum_available_ram_bytes: 12884901888
+private_api_allowed: false
+authenticated: false
+orders_enabled: false
+paper_execution_enabled: false
+live_trading_enabled: false
+owner_live_authorized: false

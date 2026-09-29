@@ -9,6 +9,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 from ov1.market.data import CaptureManifest, NormalizedMarketRecord, RawCaptureRecord
+from ov1.market.deribit.ov1_001_pilot import Ov1001PilotConfig
 from ov1.market.normalize import verify_normalized_session
 from ov1.market.storage import load_session_manifest, verify_raw_session
 
@@ -17,6 +18,7 @@ SCHEMAS = {
     "raw_capture.schema.json": RawCaptureRecord,
     "normalized_market.schema.json": NormalizedMarketRecord,
     "capture_manifest.schema.json": CaptureManifest,
+    "ov1_001_pilot_config.schema.json": Ov1001PilotConfig,
 }
 PYDANTIC_DECIMAL_PATTERN = r"^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$"
 JSON_DECIMAL_PATTERN = r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$"
@@ -65,11 +67,15 @@ def main() -> None:
         ROOT / name for name in tracked_paths if (ROOT / name).suffix.lower() in {".yaml", ".yml"}
     )
     yaml_count = 0
+    pilot_config_validator = schema_validators["ov1_001_pilot_config.schema.json"]
     for path in yaml_paths:
         first = yaml.safe_load(path.read_text(encoding="utf-8"))
         second = yaml.safe_load(path.read_text(encoding="utf-8"))
         if first != second:
             raise SystemExit(f"nondeterministic YAML load: {path.relative_to(ROOT)}")
+        if path == ROOT / "configs/research/ov1_001_minimum_data_pilot.yaml":
+            pilot_config_validator.validate(first)
+            Ov1001PilotConfig.model_validate(first)
         yaml_count += 1
     raw_count = 0
     normalized_count = 0

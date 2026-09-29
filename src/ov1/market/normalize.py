@@ -14,16 +14,21 @@ from pydantic import ValidationError
 
 from ov1.market.data import (
     CAUSAL_ORDERING_CONTRACT_VERSION,
+    DERIVATIVE_PRODUCT_SCOPE,
     MAX_BOOK_LEVELS_PER_SIDE,
     NORMALIZED_SCHEMA_VERSION,
+    NORMALIZED_SCHEMA_VERSION_V2,
     NORMALIZER_VERSION,
+    NORMALIZER_VERSION_V2,
     BookLevel,
     CaptureManifest,
     NormalizedCaptureEvent,
     NormalizedFunding,
+    NormalizedFutureBook,
     NormalizedFuturePerpState,
     NormalizedIndexPrice,
     NormalizedInstrument,
+    NormalizedInstrumentState,
     NormalizedMarketRecord,
     NormalizedOptionBook,
     NormalizedOptionTicker,
@@ -32,7 +37,9 @@ from ov1.market.data import (
     PayloadUnion,
     RawCaptureRecord,
     canonical_json,
+    is_allowlisted_future_id,
     is_allowlisted_instrument_id,
+    is_allowlisted_option_id,
     normalized_record_id,
     require_utc,
     sha256_text,
@@ -113,14 +120,18 @@ def _data_from_message(payload: Any) -> Any:
 
 def _instrument_is_in_scope(item: dict[str, Any]) -> bool:
     name = item.get("instrument_name")
+    kind = item.get("kind")
     return (
-        item.get("kind") == "option"
+        kind in {"option", "future"}
         and item.get("base_currency") == "BTC"
         and item.get("quote_currency") == "USDC"
         and item.get("settlement_currency") == "USDC"
         and isinstance(name, str)
         and is_allowlisted_instrument_id(name)
-        and name != "BTC_USDC-PERPETUAL"
+        and (
+            (kind == "option" and is_allowlisted_option_id(name))
+            or (kind == "future" and is_allowlisted_future_id(name))
+        )
     )
 
 
@@ -197,10 +208,24 @@ def _make_record(
         raw_record_sequence=raw.record_sequence,
         raw_record_sha256=raw_record_hash,
         item_index=item_index,
+        normalizer_version=session.capture_manifest.normalizer_version,
+        normalized_schema_version=(
+            NORMALIZED_SCHEMA_VERSION_V2
+            if session.capture_manifest.normalizer_version == NORMALIZER_VERSION_V2
+            else NORMALIZED_SCHEMA_VERSION
+        ),
+    )
+    schema_version = (
+        NORMALIZED_SCHEMA_VERSION_V2
+        if session.capture_manifest.normalizer_version == NORMALIZER_VERSION_V2
+        else NORMALIZED_SCHEMA_VERSION
     )
     normalized = NormalizedMarketRecord(
+        normalized_schema_version=schema_version,
+        normalizer_version=session.capture_manifest.normalizer_version,
         record_id=record_id,
         capture_session_id=raw.capture_session_id,
+        product_scope=session.capture_manifest.product_scope,
         source_channel_or_method=raw.channel_or_method,
         instrument_id=instrument_id,
         raw_artifact_id=artifact_id,
@@ -320,21 +345,67 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
             body_name = body.get("instrument_name")
             if isinstance(body_name, str) and body_name != raw.instrument_id:
                 raise NormalizationError("book payload instrument does not match its channel")
-            book = NormalizedOptionBook(
-                record_type="option_book",
-                instrument_id=raw.instrument_id,
-                bids=_levels(body["bids"]),
-                asks=_levels(body["asks"]),
-                change_id=body.get("change_id")
-                if isinstance(body.get("change_id"), int)
-                and not isinstance(body.get("change_id"), bool)
-                else None,
-                prev_change_id=body.get("prev_change_id")
-                if isinstance(body.get("prev_change_id"), int)
-                and not isinstance(body.get("prev_change_id"), bool)
-                else None,
+            change_id = body.get("change_id")
+            previous_change_id = body.get("prev_change_id")
+            change_id = (
+                change_id
+                if isinstance(change_id, int) and not isinstance(change_id, bool)
+                else None
             )
+            previous_change_id = (
+                previous_change_id
+                if isinstance(previous_change_id, int) and not isinstance(previous_change_id, bool)
+                else None
+            )
+            bids = _levels(body["bids"])
+            asks = _levels(body["asks"])
+            if is_allowlisted_option_id(raw.instrument_id):
+                book: NormalizedOptionBook | NormalizedFutureBook = NormalizedOptionBook(
+                    record_type="option_book",
+                    instrument_id=raw.instrument_id,
+                    bids=bids,
+                    asks=asks,
+                    change_id=change_id,
+                    prev_change_id=previous_change_id,
+                )
+            elif session.capture_manifest.product_scope == DERIVATIVE_PRODUCT_SCOPE:
+                book = NormalizedFutureBook(
+                    record_type="future_book",
+                    instrument_id=raw.instrument_id,
+                    bids=bids,
+                    asks=asks,
+                    change_id=change_id,
+                    prev_change_id=previous_change_id,
+                )
+            else:
+                continue
             result.append(_make_record(session, raw, book, instrument_id=raw.instrument_id))
+            continue
+        if raw.channel_or_method.startswith("instrument.state."):
+            body = _dict(data)
+            if body is None:
+                continue
+            name = body.get("instrument_name")
+            state = body.get("state")
+            if (
+                not isinstance(name, str)
+                or name != raw.instrument_id
+                or not isinstance(state, str)
+                or not state
+            ):
+                continue
+            timestamp = body.get("timestamp")
+            state_record = NormalizedInstrumentState(
+                record_type="instrument_state",
+                instrument_id=name,
+                state=state,
+                venue_timestamp_utc=(
+                    utc_from_epoch_ms(timestamp)
+                    if isinstance(timestamp, int) and not isinstance(timestamp, bool)
+                    else None
+                ),
+            )
+            result.append(_make_record(session, raw, state_record, instrument_id=name))
             continue
         if raw.channel_or_method.startswith("ticker."):
             body = _dict(data)
@@ -358,7 +429,21 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                 )
                 result.append(_make_record(session, raw, state, instrument_id=name))
                 continue
-            if not is_allowlisted_instrument_id(name) or name == "BTC_USDC-PERPETUAL":
+            if not is_allowlisted_instrument_id(name):
+                continue
+            if is_allowlisted_future_id(name):
+                state = NormalizedFuturePerpState(
+                    record_type="future_perp_state",
+                    instrument_id=name,
+                    best_bid_price=_decimal(body.get("best_bid_price")),
+                    best_ask_price=_decimal(body.get("best_ask_price")),
+                    mark_price=_decimal(body.get("mark_price")),
+                    last_price=_decimal(body.get("last_price")),
+                    index_price=_decimal(body.get("index_price")),
+                )
+                result.append(_make_record(session, raw, state, instrument_id=name))
+                continue
+            if not is_allowlisted_option_id(name):
                 continue
             ticker_values = _greeks(body)
             ticker = NormalizedOptionTicker(
@@ -411,11 +496,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                 if trade is None:
                     continue
                 name = trade.get("instrument_name")
-                if (
-                    not isinstance(name, str)
-                    or not is_allowlisted_instrument_id(name)
-                    or name == "BTC_USDC-PERPETUAL"
-                ):
+                if not isinstance(name, str) or not is_allowlisted_instrument_id(name):
                     continue
                 if name != raw.instrument_id:
                     raise NormalizationError("trade payload instrument does not match its channel")

@@ -1,0 +1,15 @@
+{
+  "peak_working_set_bytes": 90132480,
+  "peak_paged_mib": 73.3,
+  "smoke_exit_code": 0,
+  "peak_working_set_mib": 86.0,
+  "measurement": "Windows process-tree peak counters",
+  "root_process_id": 58088,
+  "poll_samples": 28,
+  "cumulative_python_cpu_seconds": 4.47,
+  "peak_paged_bytes": 76840960,
+  "python_process_ids": [
+    "46452",
+    "53580"
+  ]
+}

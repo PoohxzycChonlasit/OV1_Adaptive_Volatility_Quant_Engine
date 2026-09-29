@@ -12,6 +12,10 @@ from typing import Any
 from pydantic import ValidationError
 
 from ov1.market.data import (
+    DERIVATIVE_PRODUCT_SCOPE,
+    MANIFEST_SCHEMA_VERSION_V2,
+    NORMALIZER_VERSION_V2,
+    OPTION_PRODUCT_SCOPE,
     PUBLIC_DERIBIT_METHOD_ALLOWLIST,
     ArtifactRef,
     CaptureManifest,
@@ -151,17 +155,38 @@ class CaptureSessionWriter:
         source_channels: tuple[str, ...] = (),
         max_chunk_bytes: int = 32 * 1024 * 1024,
         max_records: int = 50_000,
+        max_session_bytes: int = _MAX_SESSION_BYTES,
+        product_scope: str = OPTION_PRODUCT_SCOPE,
+        manifest_schema_version: str = "ov1.capture_manifest.v1",
+        normalizer_version: str = "ov1.deribit_btc_usdc_normalizer.v1",
     ) -> None:
         if not _SESSION_ID.fullmatch(session_id):
             raise ValueError("session_id must be 8-80 ASCII letters, digits, '_' or '-'")
-        if max_chunk_bytes < 1024 or max_records < 1:
+        if max_chunk_bytes < 1024 or max_records < 1 or max_session_bytes < 1024:
             raise ValueError("capture bounds must allow at least one record and 1 KiB")
+        if max_session_bytes > 8 * 1024 * 1024 * 1024:
+            raise ValueError("capture session byte bound exceeds the absolute 8 GiB safety cap")
+        if product_scope == DERIVATIVE_PRODUCT_SCOPE and (
+            manifest_schema_version != MANIFEST_SCHEMA_VERSION_V2
+            or normalizer_version != NORMALIZER_VERSION_V2
+        ):
+            raise ValueError("derivative capture requires manifest and normalizer v2")
+        if product_scope == OPTION_PRODUCT_SCOPE and (
+            manifest_schema_version != "ov1.capture_manifest.v1"
+            or normalizer_version != "ov1.deribit_btc_usdc_normalizer.v1"
+        ):
+            raise ValueError("the original options capture requires manifest and normalizer v1")
+        if product_scope not in {OPTION_PRODUCT_SCOPE, DERIVATIVE_PRODUCT_SCOPE}:
+            raise ValueError("capture product scope is not supported")
         output_root.mkdir(parents=True, exist_ok=True)
         self.directory = output_root / session_id
         self.directory.mkdir(parents=True, exist_ok=False)
         self.session_id = session_id
         self.capture_config_hash = capture_config_hash
         self.capture_software_commit = capture_software_commit
+        self.product_scope = product_scope
+        self.manifest_schema_version = manifest_schema_version
+        self.normalizer_version = normalizer_version
         self.source_methods = tuple(sorted(set(source_methods)))
         self.source_channels = tuple(sorted(set(source_channels)))
         if not set(self.source_methods) <= PUBLIC_DERIBIT_METHOD_ALLOWLIST:
@@ -171,8 +196,15 @@ class CaptureSessionWriter:
         self._instrument_ids: set[str] = set()
         self.max_chunk_bytes = max_chunk_bytes
         self.max_records = max_records
+        self.max_session_bytes = max_session_bytes
         self._sequence = 0
+        self._written_record_count = 0
         self._total_bytes = 0
+        self._market_channel_counts: dict[str, int] = {}
+        self._gap_count = 0
+        self._unknown_gap_count = 0
+        self._disconnect_count = 0
+        self._reconnect_count = 0
         self._current_stream: Any = None
         self._current_partial: Path | None = None
         self._current_size = 0
@@ -195,6 +227,26 @@ class CaptureSessionWriter:
     @property
     def next_sequence(self) -> int:
         return self._sequence + 1
+
+    @property
+    def raw_record_count(self) -> int:
+        return self._written_record_count
+
+    @property
+    def total_bytes_written(self) -> int:
+        return self._total_bytes
+
+    @property
+    def market_channel_counts(self) -> dict[str, int]:
+        return dict(self._market_channel_counts)
+
+    @property
+    def gap_count(self) -> int:
+        return self._gap_count
+
+    @property
+    def unknown_gap_count(self) -> int:
+        return self._unknown_gap_count
 
     def set_source_channels(self, channels: tuple[str, ...]) -> None:
         self._ensure_open()
@@ -469,8 +521,8 @@ class CaptureSessionWriter:
             raise CaptureIntegrityError("raw capture record exceeds the configured chunk bound")
         if self._sequence > self.max_records:
             raise CaptureIntegrityError("capture exceeded its configured record-count bound")
-        if self._total_bytes + len(data) > _MAX_SESSION_BYTES:
-            raise CaptureIntegrityError("capture exceeded the 512 MiB session safety bound")
+        if self._total_bytes + len(data) > self.max_session_bytes:
+            raise CaptureIntegrityError("capture exceeded its configured session byte bound")
         if (
             self._current_stream is not None
             and self._current_size + len(data) > self.max_chunk_bytes
@@ -484,6 +536,19 @@ class CaptureSessionWriter:
         self._current_size += len(data)
         self._total_bytes += len(data)
         self._current_records.append(record)
+        self._written_record_count += 1
+        if record.record_type == "market_data":
+            self._market_channel_counts[record.channel_or_method] = (
+                self._market_channel_counts.get(record.channel_or_method, 0) + 1
+            )
+        if record.lifecycle_kind == "GAP_DETECTED":
+            self._gap_count += 1
+            if record.gap_class == "GAP_UNKNOWN":
+                self._unknown_gap_count += 1
+        elif record.lifecycle_kind == "DISCONNECTED":
+            self._disconnect_count += 1
+        elif record.lifecycle_kind == "RECONNECTED":
+            self._reconnect_count += 1
 
     def _finish_chunk(self) -> None:
         if (
@@ -550,6 +615,9 @@ class CaptureSessionWriter:
         time_bounds = (min(times), max(times)) if times else None
         values: dict[str, Any] = {
             "capture_session_id": self.session_id,
+            "manifest_schema_version": self.manifest_schema_version,
+            "product_scope": self.product_scope,
+            "normalizer_version": self.normalizer_version,
             "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY",
             "source_methods": self.source_methods,
             "source_channels": self.source_channels,

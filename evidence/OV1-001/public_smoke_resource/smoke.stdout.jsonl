@@ -1,0 +1,147 @@
+{"authenticated":false,"estimated_completion_utc":"2026-09-29T12:41:06.996184Z","event":"OV1_001_PILOT_STARTED","health":"DISCOVERING_PUBLIC_INSTRUMENTS","live_trading_enabled":false,"requested_duration_seconds":60,"run_id":"20260929T124006Z-23c6fc37e8","started_at_utc":"2026-09-29T12:40:06.996184Z"}
+{"counts_by_channel_class":{"index":29,"instrument_state":0,"option_book":456,"ticker":495,"trades":24},"elapsed_seconds":35.3,"estimated_completion_utc":"2026-09-29T12:41:06.996184Z","event":"OV1_001_PILOT_HEARTBEAT","gap_count":4,"health":"RUNNING_PUBLIC_READ_ONLY","normalized_records":"available_after_seal","raw_bytes":5748016,"raw_records":1384,"run_id":"20260929T124006Z-23c6fc37e8","selected_instruments":["BTC_USDC-1OCT26","BTC_USDC-1OCT26-84000-C","BTC_USDC-1OCT26-84000-P","BTC_USDC-1OCT26-84500-C","BTC_USDC-1OCT26-84500-P","BTC_USDC-1OCT26-85000-C","BTC_USDC-1OCT26-85000-P","BTC_USDC-2OCT26","BTC_USDC-2OCT26-84000-C","BTC_USDC-2OCT26-84000-P","BTC_USDC-2OCT26-84500-C","BTC_USDC-2OCT26-84500-P","BTC_USDC-2OCT26-85000-C","BTC_USDC-2OCT26-85000-P","BTC_USDC-PERPETUAL"],"unknown_gap_count":4}
+{
+  "authenticated": false,
+  "capture_session_id": "20260929T124006Z-23c6fc37e8",
+  "channel_count": 50,
+  "elapsed_seconds": 62.828,
+  "error": null,
+  "live_trading_enabled": false,
+  "manifest_sha256": "07c60e6cf5afc01e2263b2c83b6e49f2a7a07671cba35c459fc8d812e7436770",
+  "normalized_record_count": 2320,
+  "orders_enabled": false,
+  "owner_live_authorized": false,
+  "paper_execution_enabled": false,
+  "private_api_allowed": false,
+  "result": "PASS",
+  "selection": {
+    "all_instrument_ids": [
+      "BTC_USDC-1OCT26",
+      "BTC_USDC-1OCT26-84000-C",
+      "BTC_USDC-1OCT26-84000-P",
+      "BTC_USDC-1OCT26-84500-C",
+      "BTC_USDC-1OCT26-84500-P",
+      "BTC_USDC-1OCT26-85000-C",
+      "BTC_USDC-1OCT26-85000-P",
+      "BTC_USDC-2OCT26",
+      "BTC_USDC-2OCT26-84000-C",
+      "BTC_USDC-2OCT26-84000-P",
+      "BTC_USDC-2OCT26-84500-C",
+      "BTC_USDC-2OCT26-84500-P",
+      "BTC_USDC-2OCT26-85000-C",
+      "BTC_USDC-2OCT26-85000-P",
+      "BTC_USDC-PERPETUAL"
+    ],
+    "expiries": [
+      {
+        "expiration_timestamp_ms": 1790841600000,
+        "expiration_utc": "2026-10-01T08:00:00Z",
+        "matching_future_id": "BTC_USDC-1OCT26",
+        "option_ids": [
+          "BTC_USDC-1OCT26-84500-C",
+          "BTC_USDC-1OCT26-84500-P",
+          "BTC_USDC-1OCT26-84000-C",
+          "BTC_USDC-1OCT26-84000-P",
+          "BTC_USDC-1OCT26-85000-C",
+          "BTC_USDC-1OCT26-85000-P"
+        ],
+        "paired_strikes": [
+          {
+            "call_id": "BTC_USDC-1OCT26-84500-C",
+            "log_moneyness_ln_k_over_index": "0.001880346626",
+            "put_id": "BTC_USDC-1OCT26-84500-P",
+            "strike_usdc_per_btc": "84500"
+          },
+          {
+            "call_id": "BTC_USDC-1OCT26-84000-C",
+            "log_moneyness_ln_k_over_index": "-0.004054388894",
+            "put_id": "BTC_USDC-1OCT26-84000-P",
+            "strike_usdc_per_btc": "84000"
+          },
+          {
+            "call_id": "BTC_USDC-1OCT26-85000-C",
+            "log_moneyness_ln_k_over_index": "0.007780068753",
+            "put_id": "BTC_USDC-1OCT26-85000-P",
+            "strike_usdc_per_btc": "85000"
+          }
+        ]
+      },
+      {
+        "expiration_timestamp_ms": 1790928000000,
+        "expiration_utc": "2026-10-02T08:00:00Z",
+        "matching_future_id": "BTC_USDC-2OCT26",
+        "option_ids": [
+          "BTC_USDC-2OCT26-84500-C",
+          "BTC_USDC-2OCT26-84500-P",
+          "BTC_USDC-2OCT26-84000-C",
+          "BTC_USDC-2OCT26-84000-P",
+          "BTC_USDC-2OCT26-85000-C",
+          "BTC_USDC-2OCT26-85000-P"
+        ],
+        "paired_strikes": [
+          {
+            "call_id": "BTC_USDC-2OCT26-84500-C",
+            "log_moneyness_ln_k_over_index": "0.001880346626",
+            "put_id": "BTC_USDC-2OCT26-84500-P",
+            "strike_usdc_per_btc": "84500"
+          },
+          {
+            "call_id": "BTC_USDC-2OCT26-84000-C",
+            "log_moneyness_ln_k_over_index": "-0.004054388894",
+            "put_id": "BTC_USDC-2OCT26-84000-P",
+            "strike_usdc_per_btc": "84000"
+          },
+          {
+            "call_id": "BTC_USDC-2OCT26-85000-C",
+            "log_moneyness_ln_k_over_index": "0.007780068753",
+            "put_id": "BTC_USDC-2OCT26-85000-P",
+            "strike_usdc_per_btc": "85000"
+          }
+        ]
+      }
+    ],
+    "expiry_safety_rule": "expiry at least four-hour cap plus 24-hour shutdown margin after selection time",
+    "future_ids": [
+      "BTC_USDC-1OCT26",
+      "BTC_USDC-2OCT26"
+    ],
+    "minimum_expiry_remaining_seconds": 100800,
+    "option_ids": [
+      "BTC_USDC-1OCT26-84500-C",
+      "BTC_USDC-1OCT26-84500-P",
+      "BTC_USDC-1OCT26-84000-C",
+      "BTC_USDC-1OCT26-84000-P",
+      "BTC_USDC-1OCT26-85000-C",
+      "BTC_USDC-1OCT26-85000-P",
+      "BTC_USDC-2OCT26-84500-C",
+      "BTC_USDC-2OCT26-84500-P",
+      "BTC_USDC-2OCT26-84000-C",
+      "BTC_USDC-2OCT26-84000-P",
+      "BTC_USDC-2OCT26-85000-C",
+      "BTC_USDC-2OCT26-85000-P"
+    ],
+    "perpetual_id": "BTC_USDC-PERPETUAL",
+    "perpetual_metadata": {
+      "base_currency": "BTC",
+      "contract_size": "0.0001",
+      "expiration_timestamp_ms": "32503708800000",
+      "expiration_utc": "3000-01-01T08:00:00Z",
+      "instrument_name": "BTC_USDC-PERPETUAL",
+      "is_active": true,
+      "kind": "future",
+      "min_trade_amount": "0.0001",
+      "option_type": null,
+      "quote_currency": "USDC",
+      "settlement_currency": "USDC",
+      "state": "open",
+      "strike": null,
+      "tick_size": "0.1"
+    },
+    "q_cross_section_design": "READY",
+    "q_distribution_status": "NOT_CLAIMED_BEFORE_COLLECTION_AND_TAIL_RULE_RESOLUTION",
+    "selection_as_of_utc": "2026-09-29T12:40:12.280007Z",
+    "selection_index_price_usdc_per_btc": "84341.26",
+    "selector_version": "ov1_001_nearest_safe_paired_moneyness.v1"
+  },
+  "session_directory": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\public_smoke_resource\\20260929T124006Z-23c6fc37e8"
+}

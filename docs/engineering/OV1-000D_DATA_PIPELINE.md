@@ -42,7 +42,9 @@ Every normalized item links to a raw chunk ID and SHA-256, raw record sequence a
 
 ## Files and sealing
 
-Each session has create-only `chunk-*.jsonl.partial` files while open. Appends are flushed and synced. A completed chunk is atomically renamed to `.jsonl` and hashed. Records are capped at 24 MiB, chunks at 32 MiB, and a session at 512 MiB. `capture-manifest.json` seals the raw chunks and records counts, scope, endpoints/channels, time bounds, gaps, disconnects, reconnects, and the manifest hash. Normalization creates `normalized.jsonl` and a separate immutable `session-manifest.json` linked to the raw capture manifest. The finalized manifest carries normalized counts and hash for the OV1-000C dataset identity bridge.
+Each session has create-only `chunk-*.jsonl.partial` files while open. Appends are flushed and synced. A completed chunk is atomically renamed to `.jsonl` and hashed. Records are capped at 24 MiB and chunks at 32 MiB. The original options profile defaults to a 512 MiB session cap. The bounded OV1-001 derivative profile uses its explicit 4 GiB session cap, below the writer's absolute 8 GiB ceiling. `capture-manifest.json` seals the raw chunks and records counts, scope, endpoints/channels, time bounds, gaps, disconnects, reconnects, and the manifest hash. Normalization creates `normalized.jsonl` and a separate immutable `session-manifest.json` linked to the raw capture manifest. The finalized manifest carries normalized counts and hash for the OV1-000C dataset identity bridge.
+
+OV1-001 is an additive `BTC_LINEAR_USDC_DERIVATIVES` profile using capture manifest v2 and normalizer v2. The original options-only capture remains manifest v1 / normalizer v1 with the same defaults and bounds. The derivative profile records future books and instrument-state updates alongside options, perpetual, index, funding, and lifecycle data, while reusing the same immutable raw writer, arrival sequence, continuity checks, verified replay, and raw-to-normalized lineage. Its pilot validator is limited to short smoke sessions; this profile does not add dataset materialization or strategy/promotion evidence.
 
 Validation rejects partial or temporary files, a missing/truncated final newline, duplicate, omitted, reordered, or cross-session record sequences, invalid connection lifecycle transitions, unestablished or mismatched continuity references, raw payload hash mismatch, changed raw chunk bytes, changed normalized bytes, and manifest mismatch. Dataset identity binds the causal-order transformation contract and the finalized dataset bridge verifies normalized bytes by deterministic replay before materializing identity. Restart creates a new session directory; it never appends to an old partial session. A disconnect starts a fresh continuity and creates an explicit `GAP_UNKNOWN` event unless reliable venue sequence fields support exact missing bounds.
 
@@ -56,6 +58,11 @@ ov1 data validate <session-directory>
 ov1 data normalize <session-directory>
 ov1 data replay <session-directory> --decision-time 2026-09-27T12:00:00Z --max-arrival-sequence 120
 ov1 data inspect <session-directory>
+ov1 data pilot --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour --config configs/research/ov1_001_minimum_data_pilot.yaml
+ov1 data pilot-config
+ov1 data pilot-validate <session-directory> --smoke
 ```
+
+The four-hour `pilot` command is an owner-only manual launch. Its startup resource gate runs before a session directory or writer is created. `pilot-validate` requires `--smoke` and rejects sessions longer than the configured smoke ceiling; it verifies schema, raw integrity, normalization, and deterministic replay without claiming Q distribution sufficiency or strategy evidence.
 
 The replay command’s arbitrary sequence/time query is always `INSPECTION_ONLY`. Session and materialized dataset identities prove data provenance only; they do not establish strategy evidence, profitability, or promotion eligibility.
