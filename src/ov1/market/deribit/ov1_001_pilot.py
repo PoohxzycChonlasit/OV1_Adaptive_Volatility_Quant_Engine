@@ -10,6 +10,7 @@ import shutil
 import signal
 import threading
 import time
+from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
@@ -23,7 +24,8 @@ from ov1.market.data import (
     DERIVATIVE_PRODUCT_SCOPE,
     MANIFEST_SCHEMA_VERSION_V2,
     NORMALIZER_VERSION_V2,
-    NormalizedMarketRecord,
+    CaptureIntegrityError,
+    CaptureManifest,
     canonical_json,
     is_allowlisted_future_id,
     is_allowlisted_option_id,
@@ -44,15 +46,17 @@ from ov1.market.deribit.public_capture import (
 )
 from ov1.market.normalize import (
     NormalizationError,
-    normalize_session,
+    normalize_session_streaming,
     normalized_bytes,
     replay_session,
     verify_normalized_session,
+    verify_normalized_session_streaming,
 )
 from ov1.market.storage import (
     CaptureSessionWriter,
     load_session_manifest,
     verify_raw_session,
+    verify_raw_session_stream,
 )
 
 MAX_OV1_001_PILOT_SECONDS = 14_400
@@ -91,11 +95,13 @@ class Ov1001PilotConfig(BaseModel):
     heartbeat_seconds: int = Field(ge=5, le=60)
     max_channels: Literal[64]
     max_instruments: Literal[15]
-    max_records: Literal[600_000]
-    session_soft_limit_bytes: Literal[3_758_096_384]
-    session_hard_limit_bytes: Literal[4_294_967_296]
-    minimum_free_disk_bytes: Literal[6_442_450_944]
-    minimum_available_ram_bytes: Literal[12_884_901_888]
+    max_records: int = Field(ge=500_000, le=2_000_000)
+    max_chunk_bytes: int = Field(ge=1024, le=24 * 1024 * 1024)
+    session_soft_limit_bytes: int = Field(ge=1024**3, le=8 * 1024**3)
+    session_hard_limit_bytes: int = Field(ge=1024**3, le=8 * 1024**3)
+    minimum_free_disk_bytes: int = Field(ge=1024**3, le=64 * 1024**3)
+    minimum_available_ram_bytes: int = Field(ge=512 * 1024**2, le=16 * 1024**3)
+    max_process_tree_rss_bytes: int = Field(ge=256 * 1024**2, le=4 * 1024**3)
     private_api_allowed: Literal[False]
     authenticated: Literal[False]
     orders_enabled: Literal[False]
@@ -128,7 +134,9 @@ class Ov1001PilotConfig(BaseModel):
         if self.session_soft_limit_bytes >= self.session_hard_limit_bytes:
             raise ValueError("pilot soft storage limit must be below the hard limit")
         if self.minimum_free_disk_bytes < self.session_hard_limit_bytes + 2 * 1024**3:
-            raise ValueError("pilot must preserve at least 2 GiB above its hard storage limit")
+            raise ValueError("pilot must preserve at least 2 GiB above its raw session hard limit")
+        if self.max_chunk_bytes > self.session_hard_limit_bytes:
+            raise ValueError("capture chunk bound must be below the session byte hard limit")
         return self
 
 
@@ -235,12 +243,247 @@ def available_memory_bytes() -> int | None:
     return None
 
 
+def process_tree_resource_snapshot(root_pid: int | None = None) -> dict[str, Any]:
+    """Return per-process RSS and aggregate CPU/RSS for the capture process tree."""
+    if os.name != "nt":
+        raise OSError("complete process-tree telemetry is implemented for Windows only")
+    root = os.getpid() if root_pid is None else root_pid
+
+    class ProcessEntry32W(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD),
+            ("cntUsage", wintypes.DWORD),
+            ("th32ProcessID", wintypes.DWORD),
+            ("th32DefaultHeapID", ctypes.c_size_t),
+            ("th32ModuleID", wintypes.DWORD),
+            ("cntThreads", wintypes.DWORD),
+            ("th32ParentProcessID", wintypes.DWORD),
+            ("pcPriClassBase", ctypes.c_long),
+            ("dwFlags", wintypes.DWORD),
+            ("szExeFile", wintypes.WCHAR * 260),
+        ]
+
+    class ProcessMemoryCountersEx(ctypes.Structure):
+        _fields_ = [
+            ("cb", wintypes.DWORD),
+            ("PageFaultCount", wintypes.DWORD),
+            ("PeakWorkingSetSize", ctypes.c_size_t),
+            ("WorkingSetSize", ctypes.c_size_t),
+            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+            ("PagefileUsage", ctypes.c_size_t),
+            ("PeakPagefileUsage", ctypes.c_size_t),
+            ("PrivateUsage", ctypes.c_size_t),
+        ]
+
+    class FileTime(ctypes.Structure):
+        _fields_ = [("dwLowDateTime", wintypes.DWORD), ("dwHighDateTime", wintypes.DWORD)]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    psapi = ctypes.WinDLL("psapi", use_last_error=True)
+    snapshot_fn = kernel32.CreateToolhelp32Snapshot
+    snapshot_fn.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    snapshot_fn.restype = wintypes.HANDLE
+    first_fn = kernel32.Process32FirstW
+    first_fn.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry32W)]
+    first_fn.restype = wintypes.BOOL
+    next_fn = kernel32.Process32NextW
+    next_fn.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry32W)]
+    next_fn.restype = wintypes.BOOL
+    open_process = kernel32.OpenProcess
+    open_process.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    open_process.restype = wintypes.HANDLE
+    get_times = kernel32.GetProcessTimes
+    get_times.argtypes = [
+        wintypes.HANDLE,
+        ctypes.POINTER(FileTime),
+        ctypes.POINTER(FileTime),
+        ctypes.POINTER(FileTime),
+        ctypes.POINTER(FileTime),
+    ]
+    get_times.restype = wintypes.BOOL
+    close_handle = kernel32.CloseHandle
+    close_handle.argtypes = [wintypes.HANDLE]
+    close_handle.restype = wintypes.BOOL
+    get_memory = psapi.GetProcessMemoryInfo
+    get_memory.argtypes = [
+        wintypes.HANDLE,
+        ctypes.POINTER(ProcessMemoryCountersEx),
+        wintypes.DWORD,
+    ]
+    get_memory.restype = wintypes.BOOL
+
+    snapshot = snapshot_fn(0x00000002, 0)
+    if snapshot == ctypes.c_void_p(-1).value:
+        raise OSError(ctypes.get_last_error(), "cannot enumerate process tree")
+    parents: dict[int, int] = {}
+    names: dict[int, str] = {}
+    try:
+        entry = ProcessEntry32W()
+        entry.dwSize = ctypes.sizeof(ProcessEntry32W)
+        has_entry = first_fn(snapshot, ctypes.byref(entry))
+        while has_entry:
+            pid = int(entry.th32ProcessID)
+            parents[pid] = int(entry.th32ParentProcessID)
+            names[pid] = str(entry.szExeFile)
+            has_entry = next_fn(snapshot, ctypes.byref(entry))
+    finally:
+        close_handle(snapshot)
+    if root not in parents:
+        raise OSError(f"capture process {root} disappeared during resource sampling")
+    process_ids = {root}
+    changed = True
+    while changed:
+        changed = False
+        for pid, parent_pid in parents.items():
+            if parent_pid in process_ids and pid not in process_ids:
+                process_ids.add(pid)
+                changed = True
+
+    process_rows: list[dict[str, Any]] = []
+    total_rss = 0
+    total_cpu = 0.0
+    for pid in sorted(process_ids):
+        handle = open_process(0x1000 | 0x0010, False, pid)
+        if not handle:
+            error_code = ctypes.get_last_error()
+            if error_code in {6, 87}:  # The enumerated process exited before sampling.
+                continue
+            raise OSError(error_code, f"cannot read capture child process {pid}")
+        try:
+            counters = ProcessMemoryCountersEx()
+            counters.cb = ctypes.sizeof(ProcessMemoryCountersEx)
+            if not get_memory(handle, ctypes.byref(counters), counters.cb):
+                continue
+            created, exited, kernel, user = FileTime(), FileTime(), FileTime(), FileTime()
+            cpu_seconds = 0.0
+            if get_times(
+                handle,
+                ctypes.byref(created),
+                ctypes.byref(exited),
+                ctypes.byref(kernel),
+                ctypes.byref(user),
+            ):
+                kernel_ticks = (int(kernel.dwHighDateTime) << 32) | int(kernel.dwLowDateTime)
+                user_ticks = (int(user.dwHighDateTime) << 32) | int(user.dwLowDateTime)
+                cpu_seconds = (kernel_ticks + user_ticks) / 10_000_000
+            rss = int(counters.WorkingSetSize)
+            total_rss += rss
+            total_cpu += cpu_seconds
+            process_rows.append(
+                {
+                    "pid": pid,
+                    "parent_pid": parents[pid],
+                    "name": names.get(pid, ""),
+                    "rss_bytes": rss,
+                    "cpu_seconds": round(cpu_seconds, 4),
+                }
+            )
+        finally:
+            close_handle(handle)
+    if not process_rows:
+        raise OSError("cannot read RSS for any process in the capture tree")
+    return {
+        "root_pid": root,
+        "parent_pid": parents[root],
+        "processes": process_rows,
+        "tree_rss_bytes": total_rss,
+        "tree_cpu_seconds": round(total_cpu, 4),
+        "available_ram_bytes": available_memory_bytes(),
+    }
+
+
+class PilotResourceObserver:
+    def __init__(
+        self, path: Path, config: Ov1001PilotConfig, *, sample_interval_seconds: float = 5.0
+    ):
+        self.path = path
+        self.config = config
+        self.sample_interval_seconds = sample_interval_seconds
+        self.started_monotonic = time.monotonic()
+        self.last_sample_monotonic = float("-inf")
+        self.peak_tree_rss_bytes = 0
+        self.minimum_available_ram_bytes: int | None = None
+        self.sample_count = 0
+        self._previous_cpu_seconds: float | None = None
+
+    def sample(
+        self,
+        *,
+        record_count: int,
+        raw_bytes: int,
+        queue_depth: int | None,
+        force: bool = False,
+    ) -> str | None:
+        now = time.monotonic()
+        if not force and now - self.last_sample_monotonic < self.sample_interval_seconds:
+            return None
+        snapshot = process_tree_resource_snapshot()
+        disk_free = shutil.disk_usage(_nearest_existing_directory(self.path.parent)).free
+        cpu_total = float(snapshot["tree_cpu_seconds"])
+        cpu_delta = (
+            0.0
+            if self._previous_cpu_seconds is None
+            else max(0.0, cpu_total - self._previous_cpu_seconds)
+        )
+        self._previous_cpu_seconds = cpu_total
+        tree_rss = int(snapshot["tree_rss_bytes"])
+        available_ram = snapshot["available_ram_bytes"]
+        self.peak_tree_rss_bytes = max(self.peak_tree_rss_bytes, tree_rss)
+        if available_ram is not None:
+            self.minimum_available_ram_bytes = (
+                available_ram
+                if self.minimum_available_ram_bytes is None
+                else min(self.minimum_available_ram_bytes, available_ram)
+            )
+        row = {
+            "sample": self.sample_count,
+            "elapsed_seconds": round(now - self.started_monotonic, 3),
+            "sampled_at_utc": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+            "root_pid": snapshot["root_pid"],
+            "parent_pid": snapshot["parent_pid"],
+            "child_pids": [
+                item["pid"] for item in snapshot["processes"] if item["pid"] != snapshot["root_pid"]
+            ],
+            "per_process": snapshot["processes"],
+            "total_process_tree_rss_bytes": tree_rss,
+            "peak_total_process_tree_rss_bytes": self.peak_tree_rss_bytes,
+            "system_available_ram_bytes": available_ram,
+            "tree_cpu_total_seconds": cpu_total,
+            "tree_cpu_delta_seconds": round(cpu_delta, 4),
+            "raw_records": record_count,
+            "raw_bytes_written": raw_bytes,
+            "receive_queue_depth": queue_depth,
+            "receive_queue_bound": 32,
+            "session_artifact_bytes": sum(
+                item.stat().st_size for item in self.path.parent.iterdir() if item.is_file()
+            ),
+            "free_disk_bytes": disk_free,
+        }
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n")
+            stream.flush()
+        self.sample_count += 1
+        self.last_sample_monotonic = now
+        if tree_rss > self.config.max_process_tree_rss_bytes:
+            return "PROCESS_TREE_RSS_LIMIT"
+        if available_ram is None or available_ram < self.config.minimum_available_ram_bytes:
+            return "SYSTEM_AVAILABLE_RAM_FLOOR"
+        if disk_free < self.config.minimum_free_disk_bytes:
+            return "DISK_FREE_SPACE_FLOOR"
+        return None
+
+
 def validate_pilot_startup_resources(
     config: Ov1001PilotConfig,
     *,
     duration_seconds: int,
     free_disk_bytes: int,
     available_ram: int | None,
+    process_tree_rss_bytes: int | None = None,
 ) -> None:
     if free_disk_bytes < config.minimum_free_disk_bytes:
         raise PilotResourcePreflightBlocked(
@@ -252,8 +495,16 @@ def validate_pilot_startup_resources(
     ):
         observed = "unavailable" if available_ram is None else str(available_ram)
         raise PilotResourcePreflightBlocked(
-            "four-hour normalization requires at least "
+            "four-hour pilot requires at least "
             f"{config.minimum_available_ram_bytes} available RAM bytes; observed {observed}"
+        )
+    if duration_seconds > config.smoke_max_seconds and (
+        process_tree_rss_bytes is None or process_tree_rss_bytes > config.max_process_tree_rss_bytes
+    ):
+        observed = "unavailable" if process_tree_rss_bytes is None else str(process_tree_rss_bytes)
+        raise PilotResourcePreflightBlocked(
+            "four-hour pilot process-tree RSS is above its measured safety cap "
+            f"{config.max_process_tree_rss_bytes} bytes; observed {observed}"
         )
 
 
@@ -516,11 +767,13 @@ async def capture_public_pilot_session(
     if duration_seconds > config.max_duration_seconds:
         raise ValueError("pilot duration exceeds the validated configuration cap")
     disk = shutil.disk_usage(_nearest_existing_directory(output_root))
+    startup_tree = process_tree_resource_snapshot()
     validate_pilot_startup_resources(
         config,
         duration_seconds=duration_seconds,
         free_disk_bytes=disk.free,
         available_ram=available_memory_bytes(),
+        process_tree_rss_bytes=int(startup_tree["tree_rss_bytes"]),
     )
 
     started_monotonic = time.monotonic()
@@ -559,10 +812,20 @@ async def capture_public_pilot_session(
         capture_software_commit=_commit_id(),
         source_methods=source_methods,
         max_records=config.max_records,
+        max_chunk_bytes=config.max_chunk_bytes,
         max_session_bytes=config.session_hard_limit_bytes,
         product_scope=DERIVATIVE_PRODUCT_SCOPE,
         manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
         normalizer_version=NORMALIZER_VERSION_V2,
+    )
+    resource_observer = PilotResourceObserver(
+        writer.directory / "resource-observation.jsonl", config
+    )
+    initial_resource_failure = resource_observer.sample(
+        record_count=writer.raw_record_count,
+        raw_bytes=writer.total_bytes_written,
+        queue_depth=0,
+        force=True,
     )
     _emit(
         {
@@ -606,7 +869,22 @@ async def capture_public_pilot_session(
             continuity_id="continuity-000",
         )
 
+    def sample_runtime_resources(queue_depth: int | None, *, force: bool = False) -> str | None:
+        return resource_observer.sample(
+            record_count=writer.raw_record_count,
+            raw_bytes=writer.total_bytes_written,
+            queue_depth=queue_depth,
+            force=force,
+        )
+
+    def sample_postcapture_resources(*, force: bool = False) -> str | None:
+        return sample_runtime_resources(None, force=force)
+
     try:
+        if initial_resource_failure is not None:
+            raise PilotResourcePreflightBlocked(
+                f"resource guard failed before public discovery: {initial_resource_failure}"
+            )
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise CaptureDeadlineReached("pilot deadline elapsed before public discovery")
@@ -653,6 +931,17 @@ async def capture_public_pilot_session(
             )
         writer.set_instrument_ids(selection.instrument_ids)
         writer.set_source_channels(channels)
+        selected_instrument_ids = set(selection.instrument_ids)
+        selected_metadata: list[dict[str, str | bool | None]] = []
+        for catalog_response in (options_response, futures_response):
+            for item in _instrument_result(catalog_response):
+                instrument_name = item.get("instrument_name") if isinstance(item, dict) else None
+                if (
+                    isinstance(instrument_name, str)
+                    and instrument_name in selected_instrument_ids
+                    and instrument_name != config.perpetual_instrument
+                ):
+                    selected_metadata.append(_metadata_summary(item))
         selection_payload = selection.to_dict()
         selection_payload.update(
             {
@@ -665,16 +954,7 @@ async def capture_public_pilot_session(
                     "futures": future_catalog_sequence,
                     "perpetual": perpetual_sequence,
                 },
-                "selected_instrument_metadata": [
-                    _metadata_summary(item)
-                    for item in (
-                        *_instrument_result(options_response),
-                        *_instrument_result(futures_response),
-                    )
-                    if isinstance(item, dict)
-                    and item.get("instrument_name") in set(selection.instrument_ids)
-                    and item.get("instrument_name") != config.perpetual_instrument
-                ],
+                "selected_instrument_metadata": selected_metadata,
                 "expiry_safety_margin_assumption": (
                     "24 hours after the four-hour maximum capture window"
                 ),
@@ -688,6 +968,8 @@ async def capture_public_pilot_session(
             details=selection_payload,
             continuity_id="continuity-000",
         )
+        del options_response, futures_response, index_response, perpetual_response
+        del selected_metadata, selected_instrument_ids, selection_payload
         expected_completion = started_utc + timedelta(seconds=duration_seconds)
 
         def report_progress() -> None:
@@ -744,6 +1026,7 @@ async def capture_public_pilot_session(
             pilot_mode=True,
             selected_instrument_ids=selection.instrument_ids,
             progress_callback=report_progress,
+            resource_callback=sample_runtime_resources,
             stop_event=stop_event,
             startup_timeout_seconds=float(config.startup_market_data_timeout_seconds),
             index_stale_seconds=float(config.index_stale_seconds),
@@ -760,6 +1043,7 @@ async def capture_public_pilot_session(
                 "INDEX_DATA_STALE",
                 "REQUIRED_",
                 "SELECTED_",
+                "RESOURCE_SAFETY:",
             )
             result_status = (
                 "STOPPED_FAIL_CLOSED"
@@ -778,6 +1062,18 @@ async def capture_public_pilot_session(
             details={"reason": error_text, "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
             continuity_id="continuity-000",
         )
+    except PilotResourcePreflightBlocked as exc:
+        result_status = "STOPPED_FAIL_CLOSED"
+        error_text = str(exc)
+        writer.append_lifecycle(
+            "CAPTURE_ERROR",
+            details={
+                "exception_type": type(exc).__name__,
+                "reason": str(exc),
+                "failure_class": "RESOURCE_SAFETY",
+            },
+            continuity_id="continuity-000",
+        )
     except Exception as exc:
         result_status = "CAPTURE_ERROR"
         error_text = f"{type(exc).__name__}: {exc}"
@@ -788,14 +1084,38 @@ async def capture_public_pilot_session(
         )
 
     ended_at = writer.stop(continuity_id="continuity-000")
-    writer.seal(ended_at_utc=ended_at)
-    normalized: tuple[NormalizedMarketRecord, ...] = ()
+    manifest = writer.seal(ended_at_utc=ended_at)
+    normalized_count = 0
+    normalized_counts: dict[str, int] = {}
+    normalized_instruments: dict[str, tuple[str, ...]] = {}
     try:
-        normalized = normalize_session(writer.directory)
-    except NormalizationError as exc:
+        resource_failure = sample_postcapture_resources(force=True)
+        if resource_failure is not None:
+            raise CaptureIntegrityError(
+                f"resource guard stopped post-capture validation: {resource_failure}"
+            )
+        normalize_session_streaming(
+            writer.directory, resource_callback=sample_postcapture_resources
+        )
+        streamed_validation = verify_normalized_session_streaming(
+            writer.directory,
+            replay_runs=2,
+            resource_callback=sample_postcapture_resources,
+        )
+        resource_failure = sample_postcapture_resources(force=True)
+        if resource_failure is not None:
+            raise CaptureIntegrityError(
+                f"resource guard stopped post-capture validation: {resource_failure}"
+            )
+        normalized_count = streamed_validation.normalized_record_count
+        normalized_counts = streamed_validation.normalized_counts_by_type
+        normalized_instruments = streamed_validation.instrument_ids_by_type
+        manifest = CaptureManifest.model_validate_json(
+            (writer.directory / "session-manifest.json").read_bytes()
+        )
+    except (NormalizationError, OSError, ValueError) as exc:
         result_status = "STOPPED_FAIL_CLOSED"
         error_text = f"normalized schema or causal validation failed: {exc}"
-    manifest = load_session_manifest(writer.directory)
     if result_status == "PASS":
         required_types = {
             "option_book",
@@ -804,31 +1124,26 @@ async def capture_public_pilot_session(
             "future_perp_state",
             "index_price",
         }
-        observed_types = set(manifest.normalized_counts_by_type)
+        observed_types = set(normalized_counts)
         if not required_types <= observed_types:
             result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
             error_text = (
                 "pilot did not observe required selected books, tickers, and BTC USDC index data"
             )
         elif selection is not None:
-            coverage: dict[str, set[str]] = {}
-            for record in normalized:
-                kind = record.payload.record_type
-                instrument = getattr(record.payload, "instrument_id", None)
-                if isinstance(instrument, str):
-                    coverage.setdefault(kind, set()).add(instrument)
+            coverage = normalized_instruments
             selected_options = set(selection.option_ids)
             selected_derivatives = set(selection.future_ids) | {"BTC_USDC-PERPETUAL"}
-            if not selected_options <= coverage.get("option_book", set()):
+            if not selected_options <= set(coverage.get("option_book", ())):
                 result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
                 error_text = "one or more selected options produced no normalized book"
-            elif not selected_options <= coverage.get("option_ticker", set()):
+            elif not selected_options <= set(coverage.get("option_ticker", ())):
                 result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
                 error_text = "one or more selected options produced no normalized ticker"
-            elif not selected_derivatives <= coverage.get("future_book", set()):
+            elif not selected_derivatives <= set(coverage.get("future_book", ())):
                 result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
                 error_text = "one or more selected futures/perpetual produced no normalized book"
-            elif not selected_derivatives <= coverage.get("future_perp_state", set()):
+            elif not selected_derivatives <= set(coverage.get("future_perp_state", ())):
                 result_status = "PUBLIC_INTEGRATION_BLOCKED_EXTERNAL"
                 error_text = "one or more selected futures/perpetual produced no normalized ticker"
     return PilotCaptureOutcome(
@@ -836,7 +1151,7 @@ async def capture_public_pilot_session(
         session_directory=writer.directory,
         session_id=session_id,
         manifest_sha256=manifest.manifest_sha256,
-        normalized_record_count=len(normalized),
+        normalized_record_count=normalized_count,
         error=error_text,
         elapsed_seconds=time.monotonic() - started_monotonic,
         selection=selection,
@@ -873,10 +1188,18 @@ def capture_public_pilot_session_sync(
 
 
 def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict[str, Any]:
-    if not smoke_only:
-        raise ValueError("pilot-validate is limited to bounded 60–120 second smoke sessions")
-    raw = verify_raw_session(directory)
-    manifest = load_session_manifest(directory)
+    if smoke_only:
+        raw = verify_raw_session(directory)
+        raw_records = raw.records
+        raw_record_count = len(raw_records)
+        manifest = load_session_manifest(directory)
+    else:
+        raw_stream = verify_raw_session_stream(directory)
+        raw_records = raw_stream.first_records
+        raw_record_count = raw_stream.record_count
+        manifest = CaptureManifest.model_validate_json(
+            (directory / "session-manifest.json").read_bytes()
+        )
     if (
         manifest.product_scope != DERIVATIVE_PRODUCT_SCOPE
         or manifest.manifest_schema_version != MANIFEST_SCHEMA_VERSION_V2
@@ -884,7 +1207,7 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
     ):
         raise ValueError("session is not an OV1-001 derivative v2 capture")
     selection_events = [
-        record for record in raw.records if record.lifecycle_kind == "PILOT_SELECTION_RESOLVED"
+        record for record in raw_records if record.lifecycle_kind == "PILOT_SELECTION_RESOLVED"
     ]
     if len(selection_events) != 1:
         raise ValueError("session must contain exactly one resolved pilot selection")
@@ -988,26 +1311,34 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
         "perpetual": {"instrument_name": "BTC_USDC-PERPETUAL"},
     }
     discovery_results: dict[str, Any] = {}
+
+    def raw_at(sequence: int) -> Any:
+        if sequence < 1 or sequence > raw_record_count:
+            raise ValueError("discovery sequence is outside the verified raw session")
+        if not smoke_only and sequence > len(raw_records):
+            raise ValueError("discovery inputs are outside the bounded verification prefix")
+        return raw_records[sequence - 1]
+
     for key, method in expected_methods.items():
         sequence = response_sequences.get(key)
         if (
             isinstance(sequence, bool)
             or not isinstance(sequence, int)
             or sequence < 1
-            or sequence > len(raw.records)
-            or raw.records[sequence - 1].record_type != "market_data"
-            or raw.records[sequence - 1].channel_or_method != method
+            or sequence > raw_record_count
+            or raw_at(sequence).record_type != "market_data"
+            or raw_at(sequence).channel_or_method != method
         ):
             raise ValueError(f"{key} discovery is not bound to its raw arrival sequence")
         response = json.loads(
-            raw.records[sequence - 1].raw_payload_text,
+            raw_at(sequence).raw_payload_text,
             parse_float=Decimal,
             parse_int=int,
         )
         if not isinstance(response, dict) or "result" not in response:
             raise ValueError(f"{key} discovery response is malformed")
         discovery_results[key] = response["result"]
-        request_record = raw.records[sequence - 2] if sequence >= 2 else None
+        request_record = raw_at(sequence - 1) if sequence >= 2 else None
         if (
             request_record is None
             or request_record.lifecycle_kind != "PUBLIC_REQUEST_SENT"
@@ -1045,19 +1376,28 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
         )
     }:
         raise ValueError("selection does not deterministically follow its immutable public inputs")
-    normalized = verify_normalized_session(directory)
-    replay_one = replay_session(directory)
-    replay_two = replay_session(directory)
-    if normalized_bytes(replay_one) != normalized_bytes(replay_two):
-        raise ValueError("two independent normalized replays do not produce identical bytes")
-    ids_by_type: dict[str, set[str]] = {}
-    counts_by_type: dict[str, int] = {}
-    for record in normalized:
-        kind = record.payload.record_type
-        counts_by_type[kind] = counts_by_type.get(kind, 0) + 1
-        instrument = getattr(record.payload, "instrument_id", None)
-        if isinstance(instrument, str):
-            ids_by_type.setdefault(kind, set()).add(instrument)
+    if smoke_only:
+        normalized = verify_normalized_session(directory)
+        replay_one = replay_session(directory)
+        replay_two = replay_session(directory)
+        if normalized_bytes(replay_one) != normalized_bytes(replay_two):
+            raise ValueError("two independent normalized replays do not produce identical bytes")
+        normalized_count = len(normalized)
+        ids_by_type: dict[str, set[str]] = {}
+        counts_by_type: dict[str, int] = {}
+        for record in normalized:
+            kind = record.payload.record_type
+            counts_by_type[kind] = counts_by_type.get(kind, 0) + 1
+            instrument = getattr(record.payload, "instrument_id", None)
+            if isinstance(instrument, str):
+                ids_by_type.setdefault(kind, set()).add(instrument)
+    else:
+        streamed = verify_normalized_session_streaming(directory, replay_runs=2)
+        normalized_count = streamed.normalized_record_count
+        counts_by_type = streamed.normalized_counts_by_type
+        ids_by_type = {
+            kind: set(values) for kind, values in streamed.instrument_ids_by_type.items()
+        }
     option_set = set(option_ids)
     derivative_set = set(futures) | {"BTC_USDC-PERPETUAL"}
     if not option_set <= ids_by_type.get("option_book", set()):
@@ -1073,19 +1413,22 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
     if not counts_by_type.get("index_price", 0):
         raise ValueError("smoke session contains no BTC USDC index record")
     duration = (manifest.ended_at_utc - manifest.started_at_utc).total_seconds()
-    if not config.smoke_min_seconds <= duration <= config.smoke_max_seconds:
-        raise ValueError("smoke capture duration is outside the configured 60–120 second bound")
+    if smoke_only:
+        if not config.smoke_min_seconds <= duration <= config.smoke_max_seconds:
+            raise ValueError("smoke capture duration is outside the configured 60–120 second bound")
+    elif not config.max_duration_seconds - 2 <= duration <= config.max_duration_seconds:
+        raise ValueError("four-hour capture duration is outside the configured completion bound")
     trade_count = counts_by_type.get("trade", 0)
     return {
         "result": "PASS",
         "capture_session_id": manifest.capture_session_id,
         "manifest_sha256": manifest.manifest_sha256,
         "duration_seconds": round(duration, 3),
-        "raw_record_count": len(raw.records),
+        "raw_record_count": raw_record_count,
         "raw_bytes": sum(
             (directory / item.file_name).stat().st_size for item in manifest.raw_artifacts
         ),
-        "normalized_record_count": len(normalized),
+        "normalized_record_count": normalized_count,
         "normalized_counts_by_type": dict(sorted(counts_by_type.items())),
         "gap_count": manifest.gap_count,
         "unknown_gap_count": manifest.unknown_gap_count,

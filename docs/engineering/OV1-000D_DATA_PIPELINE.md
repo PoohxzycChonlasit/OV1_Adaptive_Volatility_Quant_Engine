@@ -61,8 +61,11 @@ ov1 data inspect <session-directory>
 ov1 data pilot --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour --config configs/research/ov1_001_minimum_data_pilot.yaml
 ov1 data pilot-config
 ov1 data pilot-validate <session-directory> --smoke
+ov1 data pilot-validate <session-directory> --full
 ```
 
-The four-hour `pilot` command is an owner-only manual launch. Its startup resource gate runs before a session directory or writer is created. `pilot-validate` requires `--smoke` and rejects sessions longer than the configured smoke ceiling; it verifies schema, raw integrity, normalization, and deterministic replay without claiming Q distribution sufficiency or strategy evidence.
+The pilot accepts only the configured public, unauthenticated Deribit scope and a duration no longer than 14,400 seconds. Startup and runtime guards check disk, system-available RAM, and aggregate capture process-tree RSS. WebSocket messages are capped at 4 MiB; the receive high-water mark is 32 frames and pauses transport reads under backpressure. Queue depth is sampled through the installed client's frame queue. Raw records are written and hashed incrementally, and normalization plus deterministic replay stream bounded raw chunks. The pilot writes compact resource observations alongside the sealed session.
+
+`pilot-validate` requires exactly one of `--smoke` or `--full`. Both modes verify schema, raw integrity, normalized hashes, and two deterministic replays. Full mode streams the session and does not materialize all raw or normalized records in memory. Validation reports provenance and coverage only; it does not claim Q distribution sufficiency or strategy evidence.
 
 The replay command’s arbitrary sequence/time query is always `INSPECTION_ONLY`. Session and materialized dataset identities prove data provenance only; they do not establish strategy evidence, profitability, or promotion eligibility.

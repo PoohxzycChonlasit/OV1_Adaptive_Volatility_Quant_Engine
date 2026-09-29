@@ -40,15 +40,18 @@ from ov1.market.normalize import (
     VerifiedReplaySession,
     materialize_dataset_identity,
     normalize_session,
+    normalize_session_streaming,
     normalized_bytes,
     replay_session,
     verify_normalized_session,
+    verify_normalized_session_streaming,
 )
 from ov1.market.storage import (
     CaptureIntegrityError,
     CaptureSessionWriter,
     load_session_manifest,
     verify_raw_session,
+    verify_raw_session_stream,
 )
 from ov1.research.models import DatasetSpec, TimeRange
 
@@ -63,6 +66,39 @@ CAPTURE_METHODS = (
 )
 CHANNELS = public_capture.build_public_channels((OPTION_ID,), include_perpetual=True)
 CONFIG_HASH = "a" * 64
+
+
+def test_streaming_seal_normalization_and_two_replays_are_chunk_bounded(
+    tmp_path: Path,
+) -> None:
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="streaming-chunks-0001",
+        capture_config_hash=CONFIG_HASH,
+        capture_software_commit="test-commit",
+        source_methods=CAPTURE_METHODS,
+        max_chunk_bytes=2048,
+    )
+    for index in range(12):
+        writer.append_lifecycle(
+            "BOUNDED_STREAM_TEST", details={"index": index, "padding": "x" * 80}
+        )
+    writer.stop()
+    sealed = writer.seal()
+    assert len(sealed.raw_artifacts) > 1
+
+    raw_summary = verify_raw_session_stream(writer.directory)
+    assert raw_summary.record_count == sealed.record_count
+    normalized_summary = normalize_session_streaming(writer.directory)
+    replay_summary = verify_normalized_session_streaming(writer.directory, replay_runs=2)
+    materialized = verify_normalized_session(writer.directory)
+
+    assert replay_summary == normalized_summary
+    assert replay_summary.normalized_record_count == len(materialized)
+    assert (
+        replay_summary.normalized_sha256
+        == hashlib.sha256(normalized_bytes(materialized)).hexdigest()
+    )
 
 
 def _new_writer(

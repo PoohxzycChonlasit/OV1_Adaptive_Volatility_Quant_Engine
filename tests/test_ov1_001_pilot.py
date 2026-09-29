@@ -18,8 +18,9 @@ from ov1.market.data import (
     NormalizedInstrumentState,
     canonical_json,
 )
-from ov1.market.deribit import public_capture
+from ov1.market.deribit import ov1_001_pilot, public_capture
 from ov1.market.deribit.ov1_001_pilot import (
+    PilotResourceObserver,
     load_pilot_config,
     select_pilot_instruments,
     validate_pilot_startup_resources,
@@ -170,9 +171,11 @@ def test_pilot_configuration_loads_and_binds_four_hour_expiry_cutoff() -> None:
     assert len(digest) == 64
     assert config.max_duration_seconds == 14_400
     assert config.minimum_expiry_remaining_seconds == 100_800
-    assert config.max_records == 600_000
-    assert config.session_hard_limit_bytes == 4_294_967_296
-    assert config.minimum_available_ram_bytes == 12_884_901_888
+    assert config.max_records == 1_200_000
+    assert config.max_chunk_bytes == 25_165_824
+    assert config.session_hard_limit_bytes == 4_831_838_208
+    assert config.minimum_available_ram_bytes == 2_147_483_648
+    assert config.max_process_tree_rss_bytes == 1_073_741_824
     assert config.private_api_allowed is False
     assert config.live_trading_enabled is False
 
@@ -190,14 +193,61 @@ def test_four_hour_launch_fails_closed_below_measured_ram_reserve() -> None:
             config,
             duration_seconds=config.max_duration_seconds,
             free_disk_bytes=config.minimum_free_disk_bytes,
-            available_ram=6 * 1024**3,
+            available_ram=1 * 1024**3,
+            process_tree_rss_bytes=config.max_process_tree_rss_bytes,
         )
     validate_pilot_startup_resources(
         config,
         duration_seconds=config.max_duration_seconds,
         free_disk_bytes=config.minimum_free_disk_bytes,
         available_ram=config.minimum_available_ram_bytes,
+        process_tree_rss_bytes=config.max_process_tree_rss_bytes,
     )
+    with pytest.raises(RuntimeError, match="process-tree RSS"):
+        validate_pilot_startup_resources(
+            config,
+            duration_seconds=config.max_duration_seconds,
+            free_disk_bytes=config.minimum_free_disk_bytes,
+            available_ram=config.minimum_available_ram_bytes,
+            process_tree_rss_bytes=config.max_process_tree_rss_bytes + 1,
+        )
+
+
+def test_runtime_resource_observer_enforces_tree_rss_and_available_ram(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config, _ = load_pilot_config()
+    current = {
+        "root_pid": 123,
+        "parent_pid": 1,
+        "processes": [{"pid": 123, "parent_pid": 1, "name": "python.exe", "rss_bytes": 0}],
+        "tree_rss_bytes": config.max_process_tree_rss_bytes + 1,
+        "tree_cpu_seconds": 1.0,
+        "available_ram_bytes": config.minimum_available_ram_bytes,
+    }
+    monkeypatch.setattr(ov1_001_pilot, "process_tree_resource_snapshot", lambda: current)
+    observer = PilotResourceObserver(tmp_path / "resource-observation.jsonl", config)
+    assert (
+        observer.sample(record_count=0, raw_bytes=0, queue_depth=0, force=True)
+        == "PROCESS_TREE_RSS_LIMIT"
+    )
+
+    current["tree_rss_bytes"] = config.max_process_tree_rss_bytes
+    current["available_ram_bytes"] = config.minimum_available_ram_bytes - 1
+    observer = PilotResourceObserver(tmp_path / "resource-observation.jsonl", config)
+    assert (
+        observer.sample(record_count=0, raw_bytes=0, queue_depth=0, force=True)
+        == "SYSTEM_AVAILABLE_RAM_FLOOR"
+    )
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / "resource-observation.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    assert len(rows) == 2
+    assert rows[0]["total_process_tree_rss_bytes"] == config.max_process_tree_rss_bytes + 1
+    assert rows[1]["system_available_ram_bytes"] == config.minimum_available_ram_bytes - 1
 
 
 def test_public_pilot_owner_stop_seals_a_causal_prefix(

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -45,6 +46,443 @@ class VerifiedSession:
     capture_manifest: CaptureManifest
     records: tuple[RawCaptureRecord, ...]
     artifact_hash_by_sequence: dict[int, tuple[str, str]]
+
+
+@dataclass(frozen=True, slots=True)
+class RawSessionStreamSummary:
+    """Bounded-memory verification facts for a sealed capture session."""
+
+    directory: Path
+    capture_manifest: CaptureManifest
+    first_records: tuple[RawCaptureRecord, ...]
+    record_count: int
+    market_message_count: int
+    lifecycle_event_count: int
+    instrument_ids: tuple[str, ...]
+    gap_count: int
+    unknown_gap_count: int
+    disconnect_count: int
+    reconnect_count: int
+
+
+_MAX_STREAMING_GAP_EVENTS = 8192
+
+
+def _iter_verified_raw_records(directory: Path, manifest: CaptureManifest) -> Any:
+    expected_sequence = 1
+    for artifact in manifest.raw_artifacts:
+        path = directory / artifact.file_name
+        hasher = hashlib.sha256()
+        count = 0
+        first_sequence: int | None = None
+        last_sequence: int | None = None
+        try:
+            with path.open("rb") as stream:
+                for line_number, line in enumerate(stream, start=1):
+                    hasher.update(line)
+                    if not line.endswith(b"\n"):
+                        raise CaptureIntegrityError(
+                            f"sealed raw chunk {artifact.file_name} is truncated"
+                        )
+                    body = line[:-1]
+                    try:
+                        json.loads(
+                            body.decode("utf-8"),
+                            object_pairs_hook=_strict_object,
+                            parse_constant=_reject_json_constant,
+                        )
+                        record = RawCaptureRecord.model_validate_json(body)
+                    except (
+                        UnicodeError,
+                        json.JSONDecodeError,
+                        ValidationError,
+                        CaptureIntegrityError,
+                    ) as exc:
+                        raise CaptureIntegrityError(
+                            f"invalid raw record in {artifact.file_name} line {line_number}: {exc}"
+                        ) from exc
+                    if canonical_json(record).encode("utf-8") + b"\n" != line:
+                        raise CaptureIntegrityError(
+                            f"noncanonical raw record at {artifact.file_name}:{line_number}"
+                        )
+                    if record.record_sequence != expected_sequence:
+                        raise CaptureIntegrityError(
+                            "raw record sequences contain a duplicate, omission, or reordering"
+                        )
+                    if record.capture_session_id != manifest.capture_session_id:
+                        raise CaptureIntegrityError("raw record belongs to a different session")
+                    count += 1
+                    first_sequence = (
+                        record.record_sequence if first_sequence is None else first_sequence
+                    )
+                    last_sequence = record.record_sequence
+                    expected_sequence += 1
+                    yield artifact, record
+        except OSError as exc:
+            raise CaptureIntegrityError(
+                f"cannot read raw chunk {artifact.file_name}: {exc}"
+            ) from exc
+        if hasher.hexdigest() != artifact.sha256:
+            raise CaptureIntegrityError(f"raw artifact hash mismatch: {artifact.file_name}")
+        if count != artifact.record_count:
+            raise CaptureIntegrityError(f"record count mismatch in {artifact.file_name}")
+        if (
+            count == 0
+            or first_sequence != artifact.first_record_sequence
+            or last_sequence != artifact.last_record_sequence
+        ):
+            raise CaptureIntegrityError(f"sequence bounds mismatch in {artifact.file_name}")
+
+
+def verify_raw_session_stream(
+    directory: Path, *, resource_callback: Callable[[], str | None] | None = None
+) -> RawSessionStreamSummary:
+    """Verify a sealed session without retaining its history in process memory."""
+    directory = directory.resolve()
+    partials = sorted(directory.glob("*.partial"))
+    temporary = sorted(directory.glob("*.tmp"))
+    if partials or temporary:
+        names = ", ".join(path.name for path in partials + temporary)
+        raise CaptureIntegrityError(f"session contains unsealed or temporary artifacts: {names}")
+    manifest_path = directory / "capture-manifest.json"
+    _read_json(manifest_path)
+    try:
+        manifest = CaptureManifest.model_validate_json(manifest_path.read_bytes())
+    except ValidationError as exc:
+        raise CaptureIntegrityError(f"capture manifest failed validation: {exc}") from exc
+    if manifest.capture_session_id != directory.name:
+        raise CaptureIntegrityError("capture manifest session ID does not match directory")
+    actual_files = {path.name for path in directory.glob("chunk-*.jsonl")}
+    expected_files = {artifact.file_name for artifact in manifest.raw_artifacts}
+    if actual_files != expected_files:
+        raise CaptureIntegrityError("raw chunk set does not match the sealed manifest")
+
+    lifecycle = ContinuityLifecycleValidator()
+    first_records: list[RawCaptureRecord] = []
+    lifecycle_counts: dict[str, int] = {}
+    channel_scope = set(manifest.source_channels)
+    native_gaps: dict[tuple[Any, ...], list[int]] = {}
+    trade_gaps: dict[tuple[Any, ...], list[int]] = {}
+    unknown_gaps: dict[int, tuple[str | None, str | None]] = {}
+    closed_gaps: set[int] = set()
+    previous_native: dict[tuple[str, str, str], int] = {}
+    previous_native_record_sequence: dict[tuple[str, str, str], int] = {}
+    previous_trade: dict[tuple[str, str, str], int] = {}
+    previous_trade_record_sequence: dict[tuple[str, str, str], int] = {}
+    market_count = 0
+    lifecycle_count = 0
+    gap_count = 0
+    unknown_gap_count = 0
+    disconnect_count = 0
+    reconnect_count = 0
+    instrument_ids: set[str] = set()
+    time_min: datetime | None = None
+    time_max: datetime | None = None
+    previous_record: RawCaptureRecord | None = None
+    prior_connection_boundary = False
+    requires_unknown_gap = False
+
+    def has_gap(
+        index: dict[tuple[Any, ...], list[int]], key: tuple[Any, ...], lower: int, upper: int
+    ) -> bool:
+        return any(lower < candidate < upper for candidate in index.get(key, ()))
+
+    for verified_count, (_artifact, record) in enumerate(
+        _iter_verified_raw_records(directory, manifest), start=1
+    ):
+        if resource_callback is not None and verified_count % 1024 == 0:
+            resource_failure = resource_callback()
+            if resource_failure is not None:
+                raise CaptureIntegrityError(
+                    f"resource guard stopped raw verification: {resource_failure}"
+                )
+        lifecycle.accept(record)
+        if len(first_records) < 64:
+            first_records.append(record)
+        if record.instrument_id is not None:
+            instrument_ids.add(record.instrument_id)
+        if requires_unknown_gap:
+            if record.lifecycle_kind != "GAP_DETECTED" or record.gap_class != "GAP_UNKNOWN":
+                raise CaptureIntegrityError(
+                    "connection interruption is not followed by GAP_UNKNOWN"
+                )
+            requires_unknown_gap = False
+        if record.lifecycle_kind in {"DISCONNECTED", "CONNECTION_FAILED"}:
+            requires_unknown_gap = True
+            prior_connection_boundary = True
+        elif record.lifecycle_kind == "RECONNECTED":
+            if not prior_connection_boundary:
+                raise CaptureIntegrityError("reconnect lacks a preceding connection boundary")
+            reconnect_count += 1
+
+        if record.record_type == "market_data":
+            market_count += 1
+            if (
+                record.channel_or_method not in PUBLIC_DERIBIT_METHOD_ALLOWLIST
+                and record.channel_or_method
+                not in {"heartbeat.heartbeat", "heartbeat.test_request"}
+                and record.channel_or_method not in channel_scope
+            ):
+                raise CaptureIntegrityError("raw record channel is absent from the sealed manifest")
+            observed = record.available_to_strategy_time
+            if observed is not None:
+                time_min = observed if time_min is None else min(time_min, observed)
+                time_max = observed if time_max is None else max(time_max, observed)
+            source_key = (
+                record.continuity_id,
+                record.channel_or_method,
+                record.instrument_id or "",
+            )
+            if record.native_change_id is not None:
+                previous = previous_native.get(source_key)
+                prior_sequence = previous_native_record_sequence.get(source_key, 0)
+                expected_class: str | None = None
+                first_missing: int | None = None
+                last_missing: int | None = None
+                if previous is not None:
+                    if record.native_change_id <= previous:
+                        expected_class = "GAP_UNKNOWN"
+                    elif (
+                        record.native_prev_change_id is not None
+                        and record.native_prev_change_id != previous
+                    ):
+                        if record.native_prev_change_id > previous:
+                            expected_class = "GAP_EXACT"
+                            first_missing = previous + 1
+                            last_missing = record.native_prev_change_id
+                        else:
+                            expected_class = "GAP_UNKNOWN"
+                if expected_class is not None:
+                    key = (
+                        record.continuity_id,
+                        record.connection_id,
+                        record.instrument_id,
+                        record.channel_or_method,
+                        previous,
+                        record.native_change_id,
+                        expected_class,
+                        first_missing,
+                        last_missing,
+                    )
+                    if not has_gap(native_gaps, key, prior_sequence, record.record_sequence):
+                        raise CaptureIntegrityError(
+                            "native sequence discontinuity lacks its matching gap evidence"
+                        )
+                previous_native[source_key] = record.native_change_id
+                previous_native_record_sequence[source_key] = record.record_sequence
+            if record.native_sequence_values:
+                previous = previous_trade.get(source_key)
+                prior_sequence = previous_trade_record_sequence.get(source_key, 0)
+                for sequence in record.native_sequence_values:
+                    expected_class = None
+                    first_missing = None
+                    last_missing = None
+                    if previous is not None:
+                        if sequence <= previous:
+                            expected_class = "GAP_UNKNOWN"
+                        elif sequence > previous + 1:
+                            expected_class = "GAP_EXACT"
+                            first_missing = previous + 1
+                            last_missing = sequence - 1
+                    if expected_class is not None:
+                        key = (
+                            record.continuity_id,
+                            record.connection_id,
+                            record.instrument_id,
+                            record.channel_or_method,
+                            previous,
+                            sequence,
+                            expected_class,
+                            first_missing,
+                            last_missing,
+                        )
+                        if not has_gap(trade_gaps, key, prior_sequence, record.record_sequence):
+                            raise CaptureIntegrityError(
+                                "trade sequence discontinuity lacks matching gap evidence"
+                            )
+                    previous = sequence
+                previous_trade[source_key] = record.native_sequence_values[-1]
+                previous_trade_record_sequence[source_key] = record.record_sequence
+        else:
+            lifecycle_count += 1
+            assert record.lifecycle_kind is not None
+            lifecycle_counts[record.lifecycle_kind] = (
+                lifecycle_counts.get(record.lifecycle_kind, 0) + 1
+            )
+            if record.lifecycle_kind == "GAP_DETECTED":
+                gap_count += 1
+                if record.gap_class == "GAP_UNKNOWN":
+                    unknown_gap_count += 1
+                    unknown_gaps[record.record_sequence] = (record.connection_id, record.gap_class)
+                try:
+                    payload = json.loads(
+                        record.raw_payload_text,
+                        object_pairs_hook=_strict_object,
+                        parse_constant=_reject_json_constant,
+                    )
+                except (json.JSONDecodeError, CaptureIntegrityError) as exc:
+                    raise CaptureIntegrityError("gap event has invalid lifecycle details") from exc
+                details = payload.get("details", {}) if isinstance(payload, dict) else {}
+                if isinstance(details, dict) and isinstance(details.get("affected_channel"), str):
+                    channel = details["affected_channel"]
+                    if details.get("sequence_type") == "trade_seq":
+                        previous_id = details.get("previous_trade_sequence")
+                        observed_id = details.get("observed_trade_sequence")
+                        if (
+                            isinstance(previous_id, int)
+                            and not isinstance(previous_id, bool)
+                            and isinstance(observed_id, int)
+                            and not isinstance(observed_id, bool)
+                        ):
+                            key = (
+                                record.continuity_id,
+                                record.connection_id,
+                                record.instrument_id,
+                                channel,
+                                previous_id,
+                                observed_id,
+                                record.gap_class,
+                                record.gap_first_missing_id,
+                                record.gap_last_missing_id,
+                            )
+                            trade_gaps.setdefault(key, []).append(record.record_sequence)
+                    else:
+                        previous_id = details.get(
+                            "previous_observed_change_id", details.get("previous_change_id")
+                        )
+                        observed_id = details.get("observed_change_id")
+                        if (
+                            isinstance(previous_id, int)
+                            and not isinstance(previous_id, bool)
+                            and isinstance(observed_id, int)
+                            and not isinstance(observed_id, bool)
+                        ):
+                            key = (
+                                record.continuity_id,
+                                record.connection_id,
+                                record.instrument_id,
+                                channel,
+                                previous_id,
+                                observed_id,
+                                record.gap_class,
+                                record.gap_first_missing_id,
+                                record.gap_last_missing_id,
+                            )
+                            native_gaps.setdefault(key, []).append(record.record_sequence)
+                if gap_count > _MAX_STREAMING_GAP_EVENTS:
+                    raise CaptureIntegrityError("session exceeds the bounded lifecycle gap index")
+            elif record.lifecycle_kind == "GAP_CLOSED":
+                try:
+                    payload = json.loads(
+                        record.raw_payload_text,
+                        object_pairs_hook=_strict_object,
+                        parse_constant=_reject_json_constant,
+                    )
+                    details = payload.get("details", {}) if isinstance(payload, dict) else {}
+                    gap_sequence = (
+                        details.get("gap_record_sequence") if isinstance(details, dict) else None
+                    )
+                    prior_connection = (
+                        details.get("gap_connection_id") if isinstance(details, dict) else None
+                    )
+                    resumed_connection = (
+                        details.get("resumed_connection_id") if isinstance(details, dict) else None
+                    )
+                except (json.JSONDecodeError, CaptureIntegrityError) as exc:
+                    raise CaptureIntegrityError("gap closure event has invalid details") from exc
+                gap_fact = unknown_gaps.get(gap_sequence) if isinstance(gap_sequence, int) else None
+                if (
+                    isinstance(gap_sequence, bool)
+                    or not isinstance(gap_sequence, int)
+                    or gap_fact is None
+                    or gap_fact[0] != prior_connection
+                    or record.connection_id != resumed_connection
+                    or gap_sequence in closed_gaps
+                    or gap_sequence >= record.record_sequence
+                ):
+                    raise CaptureIntegrityError(
+                        "gap closure does not match a unique earlier unknown gap"
+                    )
+                closed_gaps.add(gap_sequence)
+            elif record.lifecycle_kind == "DISCONNECTED":
+                disconnect_count += 1
+            elif record.lifecycle_kind == "PUBLIC_REQUEST_SENT" and record.transport in {
+                "https",
+                "websocket",
+            }:
+                try:
+                    request = json.loads(
+                        record.raw_payload_text,
+                        object_pairs_hook=_strict_object,
+                        parse_constant=_reject_json_constant,
+                    )
+                except (json.JSONDecodeError, CaptureIntegrityError) as exc:
+                    raise CaptureIntegrityError(
+                        "stored outbound request is not strict JSON"
+                    ) from exc
+                if (
+                    not isinstance(request, dict)
+                    or set(request) != {"jsonrpc", "id", "method", "params"}
+                    or request.get("jsonrpc") != "2.0"
+                    or isinstance(request.get("id"), bool)
+                    or not isinstance(request.get("id"), int)
+                    or request.get("method") != record.channel_or_method
+                    or record.channel_or_method not in manifest.source_methods
+                ):
+                    raise CaptureIntegrityError(
+                        "stored outbound request exceeds the sealed method scope"
+                    )
+                try:
+                    validate_capture_request_params(
+                        record.channel_or_method, request.get("params"), manifest.source_channels
+                    )
+                except ValueError as exc:
+                    raise CaptureIntegrityError(
+                        "stored outbound request exceeds the sealed scope"
+                    ) from exc
+        previous_record = record
+
+    lifecycle.finish()
+    if requires_unknown_gap:
+        raise CaptureIntegrityError("connection interruption is missing its gap record")
+    if previous_record is None or previous_record.lifecycle_kind != "SESSION_SEAL_REQUESTED":
+        raise CaptureIntegrityError("session seal request is not the final raw record")
+    if previous_record.record_sequence != manifest.record_count:
+        raise CaptureIntegrityError("manifest total record count mismatch")
+    for required_kind in ("SESSION_STARTED", "CAPTURE_STOPPED", "SESSION_SEAL_REQUESTED"):
+        if lifecycle_counts.get(required_kind, 0) != 1:
+            raise CaptureIntegrityError(f"session lacks a unique {required_kind} lifecycle event")
+    if not first_records or first_records[0].lifecycle_kind != "SESSION_STARTED":
+        raise CaptureIntegrityError("session start is not the first raw record")
+    if lifecycle_counts.get("CAPTURE_STOPPED") != 1 or manifest.record_count < 2:
+        raise CaptureIntegrityError("capture stop lifecycle event is missing")
+    if (
+        market_count != manifest.market_message_count
+        or lifecycle_count != manifest.lifecycle_event_count
+        or gap_count != manifest.gap_count
+        or unknown_gap_count != manifest.unknown_gap_count
+        or disconnect_count != manifest.disconnect_count
+        or reconnect_count != manifest.reconnect_count
+    ):
+        raise CaptureIntegrityError("manifest message, lifecycle, or gap summary mismatch")
+    expected_time_bounds = (
+        (time_min, time_max) if time_min is not None and time_max is not None else None
+    )
+    if manifest.time_bounds != expected_time_bounds:
+        raise CaptureIntegrityError("manifest market-data time bounds mismatch")
+    return RawSessionStreamSummary(
+        directory=directory,
+        capture_manifest=manifest,
+        first_records=tuple(first_records),
+        record_count=manifest.record_count,
+        market_message_count=market_count,
+        lifecycle_event_count=lifecycle_count,
+        instrument_ids=tuple(sorted(instrument_ids)),
+        gap_count=gap_count,
+        unknown_gap_count=unknown_gap_count,
+        disconnect_count=disconnect_count,
+        reconnect_count=reconnect_count,
+    )
 
 
 def _strict_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -208,11 +646,18 @@ class CaptureSessionWriter:
         self._current_stream: Any = None
         self._current_partial: Path | None = None
         self._current_size = 0
-        self._current_records: list[RawCaptureRecord] = []
+        self._current_hasher: Any = None
+        self._current_record_count = 0
+        self._current_first_sequence: int | None = None
+        self._current_last_sequence: int | None = None
         self._artifacts: list[dict[str, Any]] = []
         self._last_native_by_source: dict[tuple[str, str, str], int] = {}
         self._last_trade_sequence_by_source: dict[tuple[str, str, str], int] = {}
         self._lifecycle_validator = ContinuityLifecycleValidator()
+        self._market_message_count = 0
+        self._lifecycle_event_count = 0
+        self._time_min: datetime | None = None
+        self._time_max: datetime | None = None
         self._session_invalid = False
         self._started_at = datetime.now(UTC)
         self._ended_at: datetime | None = None
@@ -273,8 +718,11 @@ class CaptureSessionWriter:
         number = len(self._artifacts) + 1
         self._current_partial = self.directory / f"chunk-{number:05d}.jsonl.partial"
         self._current_stream = self._current_partial.open("xb")
+        self._current_hasher = hashlib.sha256()
         self._current_size = 0
-        self._current_records = []
+        self._current_record_count = 0
+        self._current_first_sequence = None
+        self._current_last_sequence = None
 
     def append_market_message(
         self,
@@ -533,14 +981,32 @@ class CaptureSessionWriter:
         self._current_stream.write(data)
         self._current_stream.flush()
         os.fsync(self._current_stream.fileno())
+        assert self._current_hasher is not None
+        self._current_hasher.update(data)
         self._current_size += len(data)
         self._total_bytes += len(data)
-        self._current_records.append(record)
+        self._current_record_count += 1
+        if self._current_first_sequence is None:
+            self._current_first_sequence = record.record_sequence
+        self._current_last_sequence = record.record_sequence
         self._written_record_count += 1
+        if record.instrument_id is not None:
+            self._instrument_ids.add(record.instrument_id)
         if record.record_type == "market_data":
+            self._market_message_count += 1
             self._market_channel_counts[record.channel_or_method] = (
                 self._market_channel_counts.get(record.channel_or_method, 0) + 1
             )
+            observed = record.available_to_strategy_time
+            if observed is not None:
+                self._time_min = (
+                    observed if self._time_min is None else min(self._time_min, observed)
+                )
+                self._time_max = (
+                    observed if self._time_max is None else max(self._time_max, observed)
+                )
+        else:
+            self._lifecycle_event_count += 1
         if record.lifecycle_kind == "GAP_DETECTED":
             self._gap_count += 1
             if record.gap_class == "GAP_UNKNOWN":
@@ -554,7 +1020,7 @@ class CaptureSessionWriter:
         if (
             self._current_stream is None
             or self._current_partial is None
-            or not self._current_records
+            or self._current_record_count == 0
         ):
             return
         self._current_stream.flush()
@@ -563,20 +1029,25 @@ class CaptureSessionWriter:
         self._current_stream = None
         final_path = self._current_partial.with_suffix("")
         os.rename(self._current_partial, final_path)
-        content = final_path.read_bytes()
+        assert self._current_hasher is not None
+        assert self._current_first_sequence is not None
+        assert self._current_last_sequence is not None
         self._artifacts.append(
             {
                 "artifact_id": final_path.stem,
                 "file_name": final_path.name,
-                "sha256": hashlib.sha256(content).hexdigest(),
-                "record_count": len(self._current_records),
-                "first_record_sequence": self._current_records[0].record_sequence,
-                "last_record_sequence": self._current_records[-1].record_sequence,
+                "sha256": self._current_hasher.hexdigest(),
+                "record_count": self._current_record_count,
+                "first_record_sequence": self._current_first_sequence,
+                "last_record_sequence": self._current_last_sequence,
             }
         )
         self._current_partial = None
-        self._current_records = []
         self._current_size = 0
+        self._current_hasher = None
+        self._current_record_count = 0
+        self._current_first_sequence = None
+        self._current_last_sequence = None
 
     def stop(self, *, continuity_id: str = "continuity-000") -> datetime:
         if self._stopped:
@@ -602,17 +1073,7 @@ class CaptureSessionWriter:
         sealed_at = datetime.now(UTC)
         if not self._artifacts:
             raise CaptureIntegrityError("cannot seal a session without a durable raw artifact")
-        all_records = _read_records_from_chunks(self.directory, self._artifacts)
-        validate_causal_order(all_records)
-        market_records = [record for record in all_records if record.record_type == "market_data"]
-        gaps = [record for record in all_records if record.lifecycle_kind == "GAP_DETECTED"]
-        lifecycle = [record for record in all_records if record.record_type == "lifecycle"]
-        times = [
-            record.available_to_strategy_time
-            for record in market_records
-            if record.available_to_strategy_time is not None
-        ]
-        time_bounds = (min(times), max(times)) if times else None
+        self._lifecycle_validator.finish()
         values: dict[str, Any] = {
             "capture_session_id": self.session_id,
             "manifest_schema_version": self.manifest_schema_version,
@@ -627,20 +1088,19 @@ class CaptureSessionWriter:
             "ended_at_utc": ended_at_utc,
             "sealed_at_utc": sealed_at,
             "raw_artifacts": tuple(ArtifactRef.model_validate(item) for item in self._artifacts),
-            "record_count": len(all_records),
-            "market_message_count": len(market_records),
-            "lifecycle_event_count": len(lifecycle),
-            "instrument_ids": tuple(
-                sorted(
-                    self._instrument_ids
-                    | {record.instrument_id for record in all_records if record.instrument_id}
-                )
+            "record_count": self._written_record_count,
+            "market_message_count": self._market_message_count,
+            "lifecycle_event_count": self._lifecycle_event_count,
+            "instrument_ids": tuple(sorted(self._instrument_ids)),
+            "gap_count": self._gap_count,
+            "unknown_gap_count": self._unknown_gap_count,
+            "disconnect_count": self._disconnect_count,
+            "reconnect_count": self._reconnect_count,
+            "time_bounds": (
+                (self._time_min, self._time_max)
+                if self._time_min is not None and self._time_max is not None
+                else None
             ),
-            "gap_count": len(gaps),
-            "unknown_gap_count": sum(gap.gap_class == "GAP_UNKNOWN" for gap in gaps),
-            "disconnect_count": sum(event.lifecycle_kind == "DISCONNECTED" for event in lifecycle),
-            "reconnect_count": sum(event.lifecycle_kind == "RECONNECTED" for event in lifecycle),
-            "time_bounds": time_bounds,
         }
         unvalidated = CaptureManifest.model_construct(
             **values,

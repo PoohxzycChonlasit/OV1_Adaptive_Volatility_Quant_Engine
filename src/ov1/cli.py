@@ -126,7 +126,9 @@ def main() -> None:
         "pilot-validate", help="validate a sealed OV1-001 pilot session"
     )
     pilot_validate.add_argument("session_dir")
-    pilot_validate.add_argument("--smoke", action="store_true", required=True)
+    pilot_validate_mode = pilot_validate.add_mutually_exclusive_group(required=True)
+    pilot_validate_mode.add_argument("--smoke", action="store_true")
+    pilot_validate_mode.add_argument("--full", dest="smoke", action="store_false")
     for command in ("validate", "normalize", "replay", "inspect"):
         command_parser = data_sub.add_parser(command)
         command_parser.add_argument("session_dir")

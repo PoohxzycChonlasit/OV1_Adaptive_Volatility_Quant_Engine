@@ -78,6 +78,12 @@
       "title": "Max Channels",
       "type": "integer"
     },
+    "max_chunk_bytes": {
+      "maximum": 25165824,
+      "minimum": 1024,
+      "title": "Max Chunk Bytes",
+      "type": "integer"
+    },
     "max_duration_seconds": {
       "maximum": 14400,
       "minimum": 60,
@@ -89,13 +95,21 @@
       "title": "Max Instruments",
       "type": "integer"
     },
+    "max_process_tree_rss_bytes": {
+      "maximum": 4294967296,
+      "minimum": 268435456,
+      "title": "Max Process Tree Rss Bytes",
+      "type": "integer"
+    },
     "max_records": {
-      "const": 600000,
+      "maximum": 2000000,
+      "minimum": 500000,
       "title": "Max Records",
       "type": "integer"
     },
     "minimum_available_ram_bytes": {
-      "const": 12884901888,
+      "maximum": 17179869184,
+      "minimum": 536870912,
       "title": "Minimum Available Ram Bytes",
       "type": "integer"
     },
@@ -105,7 +119,8 @@
       "type": "integer"
     },
     "minimum_free_disk_bytes": {
-      "const": 6442450944,
+      "maximum": 68719476736,
+      "minimum": 1073741824,
       "title": "Minimum Free Disk Bytes",
       "type": "integer"
     },
@@ -179,12 +194,14 @@
       "type": "integer"
     },
     "session_hard_limit_bytes": {
-      "const": 4294967296,
+      "maximum": 8589934592,
+      "minimum": 1073741824,
       "title": "Session Hard Limit Bytes",
       "type": "integer"
     },
     "session_soft_limit_bytes": {
-      "const": 3758096384,
+      "maximum": 8589934592,
+      "minimum": 1073741824,
       "title": "Session Soft Limit Bytes",
       "type": "integer"
     },
@@ -253,10 +270,12 @@
     "max_channels",
     "max_instruments",
     "max_records",
+    "max_chunk_bytes",
     "session_soft_limit_bytes",
     "session_hard_limit_bytes",
     "minimum_free_disk_bytes",
     "minimum_available_ram_bytes",
+    "max_process_tree_rss_bytes",
     "private_api_allowed",
     "authenticated",
     "orders_enabled",

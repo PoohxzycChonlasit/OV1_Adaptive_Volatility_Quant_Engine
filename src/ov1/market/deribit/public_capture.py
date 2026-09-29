@@ -39,6 +39,7 @@ PREFERRED_CAPTURE_SECONDS = 30
 MAX_OPTION_INSTRUMENTS = 2
 OPTION_DEPTH = 10
 MAX_HTTP_RESPONSE_BYTES = 16 * 1024 * 1024
+MAX_WS_MESSAGE_BYTES = 4 * 1024 * 1024
 PUBLIC_CAPTURE_METHODS = PUBLIC_DERIBIT_METHOD_ALLOWLIST
 
 
@@ -387,6 +388,7 @@ async def _receive_public_stream(
     pilot_mode: bool = False,
     selected_instrument_ids: tuple[str, ...] = (),
     progress_callback: Callable[[], None] | None = None,
+    resource_callback: Callable[[int | None], str | None] | None = None,
     stop_event: Event | None = None,
     startup_timeout_seconds: float = 120.0,
     index_stale_seconds: float = 60.0,
@@ -409,6 +411,7 @@ async def _receive_public_stream(
     stream_started = time.monotonic()
     last_index_seen = stream_started
     last_progress = stream_started
+    last_resource_check = stream_started
     last_ticker_by_instrument: dict[str, float] = {}
     last_book_by_instrument: dict[str, float] = {}
     books_seen: set[str] = set()
@@ -484,7 +487,7 @@ async def _receive_public_stream(
                 close_timeout=2,
                 ping_interval=20,
                 ping_timeout=10,
-                max_size=MAX_HTTP_RESPONSE_BYTES,
+                max_size=MAX_WS_MESSAGE_BYTES,
                 max_queue=32,
             ) as websocket:
                 connected = True
@@ -579,6 +582,39 @@ async def _receive_public_stream(
                                 connection_id=connection_id,
                             )
                             return subscription_confirmed, received_subscription_data, stop_reason
+                    if (
+                        pilot_mode
+                        and resource_callback is not None
+                        and now_monotonic - last_resource_check >= 1.0
+                    ):
+                        queue_depth: int | None = None
+                        receive_messages = getattr(websocket, "recv_messages", None)
+                        frames = getattr(receive_messages, "frames", None)
+                        qsize = getattr(frames, "qsize", None)
+                        if callable(qsize):
+                            try:
+                                queue_depth = int(qsize())
+                            except (TypeError, ValueError):
+                                queue_depth = None
+                        elif frames is not None:
+                            try:
+                                queue_depth = len(frames)
+                            except (TypeError, ValueError):
+                                queue_depth = None
+                        resource_reason = resource_callback(queue_depth)
+                        last_resource_check = now_monotonic
+                        if resource_reason is not None:
+                            writer.append_lifecycle(
+                                "PILOT_STOP_RESOURCE_LIMIT",
+                                details={"reason": resource_reason},
+                                continuity_id=continuity_id,
+                                connection_id=connection_id,
+                            )
+                            return (
+                                subscription_confirmed,
+                                received_subscription_data,
+                                f"RESOURCE_SAFETY:{resource_reason}",
+                            )
                     if progress_callback is not None and now_monotonic - last_progress >= 30.0:
                         progress_callback()
                         last_progress = now_monotonic

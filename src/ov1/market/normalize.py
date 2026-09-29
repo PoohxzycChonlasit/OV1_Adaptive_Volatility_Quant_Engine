@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import os
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -50,8 +53,11 @@ from ov1.market.storage import (
     CaptureIntegrityError,
     VerifiedSession,
     _atomic_create,
+    _reject_json_constant,
+    _strict_object,
     load_session_manifest,
     verify_raw_session,
+    verify_raw_session_stream,
 )
 from ov1.research.governance import make_materialized_dataset
 from ov1.research.models import (
@@ -242,7 +248,7 @@ def _make_record(
         available_to_strategy_time=raw.available_to_strategy_time or raw.event_time,
         payload=payload,
     )
-    object.__setattr__(normalized, "_causal_raw_records", session.records)
+    object.__setattr__(normalized, "_causal_raw_record", raw)
     return normalized
 
 
@@ -287,9 +293,9 @@ def _greeks(data: dict[str, Any]) -> dict[str, Decimal | None]:
     return {name: _decimal(greeks.get(name)) for name in ("delta", "gamma", "theta", "vega", "rho")}
 
 
-def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMarketRecord, ...]:
-    validate_causal_order(session.records)
-    result: list[NormalizedMarketRecord] = []
+def iter_normalized_records(session: VerifiedSession, *, validate_raw_order: bool = True) -> Any:
+    if validate_raw_order:
+        validate_causal_order(session.records)
     for raw in session.records:
         if raw.record_type != "market_data":
             lifecycle_payload = _strict_json(raw.raw_payload_text)
@@ -298,7 +304,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
             )
             if isinstance(lifecycle_payload, dict) and "details" not in lifecycle_payload:
                 details = lifecycle_payload
-            result.append(
+            yield (
                 _make_record(
                     session,
                     raw,
@@ -320,17 +326,17 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
         payload = _strict_json(raw.raw_payload_text)
         data = _data_from_message(payload)
         if raw.channel_or_method == "public/get_instruments":
-            result.extend(_instrument_messages(session, raw, payload))
+            yield from _instrument_messages(session, raw, payload)
             continue
         if raw.channel_or_method == "public/get_index_price":
             result_payload = _index_payload(data)
             if result_payload is not None:
-                result.append(_make_record(session, raw, result_payload))
+                yield (_make_record(session, raw, result_payload))
             continue
         if raw.channel_or_method.startswith("deribit_price_index."):
             result_payload = _index_payload(data)
             if result_payload is not None:
-                result.append(_make_record(session, raw, result_payload))
+                yield (_make_record(session, raw, result_payload))
             continue
         if raw.channel_or_method.startswith("book."):
             if raw.instrument_id is None or not raw.instrument_id.startswith("BTC_USDC-"):
@@ -379,7 +385,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                 )
             else:
                 continue
-            result.append(_make_record(session, raw, book, instrument_id=raw.instrument_id))
+            yield (_make_record(session, raw, book, instrument_id=raw.instrument_id))
             continue
         if raw.channel_or_method.startswith("instrument.state."):
             body = _dict(data)
@@ -405,7 +411,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                     else None
                 ),
             )
-            result.append(_make_record(session, raw, state_record, instrument_id=name))
+            yield (_make_record(session, raw, state_record, instrument_id=name))
             continue
         if raw.channel_or_method.startswith("ticker."):
             body = _dict(data)
@@ -427,7 +433,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                     funding_8h=_decimal(body.get("funding_8h")),
                     funding_interest=_decimal(body.get("interest_value")),
                 )
-                result.append(_make_record(session, raw, state, instrument_id=name))
+                yield (_make_record(session, raw, state, instrument_id=name))
                 continue
             if not is_allowlisted_instrument_id(name):
                 continue
@@ -441,7 +447,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                     last_price=_decimal(body.get("last_price")),
                     index_price=_decimal(body.get("index_price")),
                 )
-                result.append(_make_record(session, raw, state, instrument_id=name))
+                yield (_make_record(session, raw, state, instrument_id=name))
                 continue
             if not is_allowlisted_option_id(name):
                 continue
@@ -466,7 +472,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                 vega=ticker_values["vega"],
                 rho=ticker_values["rho"],
             )
-            result.append(_make_record(session, raw, ticker, instrument_id=name))
+            yield (_make_record(session, raw, ticker, instrument_id=name))
             continue
         if raw.channel_or_method.startswith("perpetual."):
             body = _dict(data)
@@ -475,7 +481,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
             body_name = body.get("instrument_name")
             if isinstance(body_name, str) and body_name != raw.instrument_id:
                 raise NormalizationError("perpetual payload instrument does not match its channel")
-            result.append(
+            yield (
                 _make_record(
                     session,
                     raw,
@@ -525,7 +531,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                     implied_volatility=_decimal(trade.get("iv")),
                     item_index=item_index,
                 )
-                result.append(
+                yield (
                     _make_record(
                         session,
                         raw,
@@ -549,7 +555,7 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                     for key, value in body.items()
                     if isinstance(value, (str, int, bool)) or value is None
                 }
-                result.append(
+                yield (
                     _make_record(
                         session,
                         raw,
@@ -565,12 +571,13 @@ def normalize_verified_session(session: VerifiedSession) -> tuple[NormalizedMark
                         ),
                     )
                 )
-    return tuple(
-        sorted(
-            result,
-            key=lambda record: (record.raw_record_sequence, record.item_index, record.record_id),
-        )
-    )
+
+
+def normalize_verified_session(
+    session: VerifiedSession, *, validate_raw_order: bool = True
+) -> tuple[NormalizedMarketRecord, ...]:
+    """Materialize normalized records for callers that explicitly require a tuple."""
+    return tuple(iter_normalized_records(session, validate_raw_order=validate_raw_order))
 
 
 def normalized_bytes(records: tuple[NormalizedMarketRecord, ...]) -> bytes:
@@ -601,6 +608,253 @@ def _final_manifest(
     draft = CaptureManifest.model_construct(**values, manifest_sha256="0" * 64)
     digest = sha256_text(canonical_json(draft.model_dump(mode="json", exclude={"manifest_sha256"})))
     return CaptureManifest(**values, manifest_sha256=digest)
+
+
+@dataclass(frozen=True, slots=True)
+class StreamingNormalizationSummary:
+    normalized_record_count: int
+    normalized_counts_by_type: dict[str, int]
+    instrument_ids_by_type: dict[str, tuple[str, ...]]
+    normalized_sha256: str
+
+
+def _verified_artifact_records(
+    directory: Path, manifest: CaptureManifest, artifact: Any
+) -> tuple[RawCaptureRecord, ...]:
+    path = directory / artifact.file_name
+    try:
+        content = path.read_bytes()
+    except OSError as exc:
+        raise CaptureIntegrityError(f"cannot read raw chunk {artifact.file_name}: {exc}") from exc
+    if hashlib.sha256(content).hexdigest() != artifact.sha256:
+        raise CaptureIntegrityError(f"raw artifact hash mismatch: {artifact.file_name}")
+    if not content.endswith(b"\n"):
+        raise CaptureIntegrityError(f"sealed raw chunk {artifact.file_name} is truncated")
+    records: list[RawCaptureRecord] = []
+    for line_number, line in enumerate(io.BytesIO(content), start=1):
+        try:
+            json.loads(
+                line[:-1].decode("utf-8"),
+                object_pairs_hook=_strict_object,
+                parse_constant=_reject_json_constant,
+            )
+            record = RawCaptureRecord.model_validate_json(line[:-1])
+        except (UnicodeError, json.JSONDecodeError, ValidationError, CaptureIntegrityError) as exc:
+            raise CaptureIntegrityError(
+                f"invalid raw record in {artifact.file_name} line {line_number}: {exc}"
+            ) from exc
+        expected_sequence = artifact.first_record_sequence + line_number - 1
+        if (
+            canonical_json(record).encode("utf-8") + b"\n" != line
+            or record.capture_session_id != manifest.capture_session_id
+            or record.record_sequence != expected_sequence
+        ):
+            raise CaptureIntegrityError(
+                "raw record identity or canonical form mismatch in "
+                f"{artifact.file_name}:{line_number}"
+            )
+        records.append(record)
+    if (
+        len(records) != artifact.record_count
+        or not records
+        or records[0].record_sequence != artifact.first_record_sequence
+        or records[-1].record_sequence != artifact.last_record_sequence
+    ):
+        raise CaptureIntegrityError(
+            f"record count or sequence bounds mismatch in {artifact.file_name}"
+        )
+    return tuple(records)
+
+
+def _chunk_normalized_records(
+    directory: Path,
+    manifest: CaptureManifest,
+    resource_callback: Callable[[], str | None] | None = None,
+) -> Any:
+    for artifact in manifest.raw_artifacts:
+        if resource_callback is not None:
+            resource_failure = resource_callback()
+            if resource_failure is not None:
+                raise CaptureIntegrityError(
+                    f"resource guard stopped chunk normalization: {resource_failure}"
+                )
+        raw_records = _verified_artifact_records(directory, manifest, artifact)
+        session = VerifiedSession(
+            directory=directory,
+            capture_manifest=manifest,
+            records=raw_records,
+            artifact_hash_by_sequence={
+                record.record_sequence: (artifact.artifact_id, artifact.sha256)
+                for record in raw_records
+            },
+        )
+        yield from iter_normalized_records(session, validate_raw_order=False)
+
+
+def _final_manifest_from_counts(
+    directory: Path,
+    base: CaptureManifest,
+    *,
+    record_count: int,
+    counts_by_type: dict[str, int],
+    normalized_sha256: str,
+) -> CaptureManifest:
+    raw_manifest_bytes = (directory / "capture-manifest.json").read_bytes()
+    values = base.model_dump(mode="python")
+    values.pop("manifest_sha256")
+    values["raw_artifacts"] = base.raw_artifacts
+    values.update(
+        normalized_record_count=record_count,
+        normalized_counts_by_type=dict(sorted(counts_by_type.items())),
+        normalized_artifact_id="normalized-records",
+        normalized_artifact_sha256=normalized_sha256,
+        raw_capture_manifest_sha256=hashlib.sha256(raw_manifest_bytes).hexdigest(),
+    )
+    draft = CaptureManifest.model_construct(**values, manifest_sha256="0" * 64)
+    digest = sha256_text(canonical_json(draft.model_dump(mode="json", exclude={"manifest_sha256"})))
+    return CaptureManifest(**values, manifest_sha256=digest)
+
+
+def normalize_session_streaming(
+    directory: Path,
+    *,
+    resource_callback: Callable[[], str | None] | None = None,
+) -> StreamingNormalizationSummary:
+    """Normalize a sealed session in raw-chunk-sized batches with incremental output hashing."""
+    raw_summary = verify_raw_session_stream(directory, resource_callback=resource_callback)
+    manifest = raw_summary.capture_manifest
+    normalized_path = raw_summary.directory / "normalized.jsonl"
+    final_manifest_path = raw_summary.directory / "session-manifest.json"
+    temporary_path = raw_summary.directory / "normalized.jsonl.tmp"
+    if normalized_path.exists() or final_manifest_path.exists() or temporary_path.exists():
+        raise CaptureIntegrityError("refusing to replace an existing normalized session artifact")
+    digest = hashlib.sha256()
+    counts: dict[str, int] = {}
+    instruments: dict[str, set[str]] = {}
+    count = 0
+    try:
+        with temporary_path.open("xb") as stream:
+            for record in _chunk_normalized_records(
+                raw_summary.directory, manifest, resource_callback
+            ):
+                line = (canonical_json(record) + "\n").encode("utf-8")
+                stream.write(line)
+                digest.update(line)
+                kind = record.payload.record_type
+                counts[kind] = counts.get(kind, 0) + 1
+                instrument_id = getattr(record.payload, "instrument_id", None)
+                if isinstance(instrument_id, str):
+                    instruments.setdefault(kind, set()).add(instrument_id)
+                count += 1
+            stream.flush()
+            os.fsync(stream.fileno())
+        normalized_hash = digest.hexdigest()
+        final_manifest = _final_manifest_from_counts(
+            raw_summary.directory,
+            manifest,
+            record_count=count,
+            counts_by_type=counts,
+            normalized_sha256=normalized_hash,
+        )
+        os.rename(temporary_path, normalized_path)
+        _atomic_create(
+            final_manifest_path,
+            (canonical_json(final_manifest) + "\n").encode("utf-8"),
+        )
+    except Exception:
+        temporary_path.unlink(missing_ok=True)
+        raise
+    return StreamingNormalizationSummary(
+        normalized_record_count=count,
+        normalized_counts_by_type=dict(sorted(counts.items())),
+        instrument_ids_by_type={
+            kind: tuple(sorted(values)) for kind, values in sorted(instruments.items())
+        },
+        normalized_sha256=normalized_hash,
+    )
+
+
+def verify_normalized_session_streaming(
+    directory: Path,
+    *,
+    replay_runs: int = 2,
+    resource_callback: Callable[[], str | None] | None = None,
+) -> StreamingNormalizationSummary:
+    """Verify normalized lineage and reproduce exact bytes in bounded independent replays."""
+    if isinstance(replay_runs, bool) or replay_runs < 1 or replay_runs > 2:
+        raise ValueError("streaming replay count must be one or two")
+    raw_summary = verify_raw_session_stream(directory, resource_callback=resource_callback)
+    raw_manifest_path = raw_summary.directory / "capture-manifest.json"
+    raw_manifest_sha = hashlib.sha256(raw_manifest_path.read_bytes()).hexdigest()
+    final_manifest_path = raw_summary.directory / "session-manifest.json"
+    if not final_manifest_path.exists():
+        raise CaptureIntegrityError("session has no finalized normalized manifest")
+    try:
+        final_manifest = CaptureManifest.model_validate_json(final_manifest_path.read_bytes())
+    except (OSError, ValidationError) as exc:
+        raise CaptureIntegrityError(f"session manifest failed validation: {exc}") from exc
+    if (
+        final_manifest.capture_session_id != raw_summary.capture_manifest.capture_session_id
+        or final_manifest.raw_capture_manifest_sha256 != raw_manifest_sha
+        or final_manifest.raw_artifacts != raw_summary.capture_manifest.raw_artifacts
+        or final_manifest.capture_config_hash != raw_summary.capture_manifest.capture_config_hash
+        or final_manifest.normalized_artifact_id != "normalized-records"
+        or final_manifest.normalized_artifact_sha256 is None
+    ):
+        raise CaptureIntegrityError("final manifest changes or omits sealed session identity")
+
+    normalized_path = raw_summary.directory / "normalized.jsonl"
+    first_summary: StreamingNormalizationSummary | None = None
+    previous_digest: str | None = None
+    for _ in range(replay_runs):
+        digest = hashlib.sha256()
+        counts: dict[str, int] = {}
+        instruments: dict[str, set[str]] = {}
+        count = 0
+        try:
+            with normalized_path.open("rb") as stored:
+                for record in _chunk_normalized_records(
+                    raw_summary.directory, raw_summary.capture_manifest, resource_callback
+                ):
+                    expected = (canonical_json(record) + "\n").encode("utf-8")
+                    observed = stored.readline()
+                    if observed != expected:
+                        raise CaptureIntegrityError(
+                            "stored normalized data differs from deterministic streaming replay"
+                        )
+                    digest.update(observed)
+                    kind = record.payload.record_type
+                    counts[kind] = counts.get(kind, 0) + 1
+                    instrument_id = getattr(record.payload, "instrument_id", None)
+                    if isinstance(instrument_id, str):
+                        instruments.setdefault(kind, set()).add(instrument_id)
+                    count += 1
+                if stored.readline():
+                    raise CaptureIntegrityError("normalized artifact has extra trailing records")
+        except OSError as exc:
+            raise CaptureIntegrityError(f"cannot read normalized artifact: {exc}") from exc
+        replay_digest = digest.hexdigest()
+        if (
+            replay_digest != final_manifest.normalized_artifact_sha256
+            or count != final_manifest.normalized_record_count
+            or dict(sorted(counts.items())) != final_manifest.normalized_counts_by_type
+        ):
+            raise CaptureIntegrityError("normalized manifest count, type summary, or hash mismatch")
+        if previous_digest is not None and replay_digest != previous_digest:
+            raise CaptureIntegrityError("independent streaming replays are not deterministic")
+        previous_digest = replay_digest
+        if first_summary is None:
+            first_summary = StreamingNormalizationSummary(
+                normalized_record_count=count,
+                normalized_counts_by_type=dict(sorted(counts.items())),
+                instrument_ids_by_type={
+                    kind: tuple(sorted(values)) for kind, values in sorted(instruments.items())
+                },
+                normalized_sha256=replay_digest,
+            )
+    if first_summary is None:
+        raise CaptureIntegrityError("no normalized replay was executed")
+    return first_summary
 
 
 def normalize_session(directory: Path) -> tuple[NormalizedMarketRecord, ...]:
