@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml  # type: ignore[import-untyped]
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from ov1.market.data import (
     DERIVATIVE_PRODUCT_SCOPE,
@@ -769,7 +769,7 @@ class PilotFinalizationReport(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    schema_version: Literal["ov1.ov1_001_finalization.v1"]
+    schema_version: Literal["ov1.ov1_001_finalization.v1", "ov1.ov1_001_finalization.v2"]
     capture_session_id: str = Field(min_length=8, max_length=80)
     running_commit: str = Field(min_length=1, max_length=80)
     config_file_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
@@ -782,7 +782,32 @@ class PilotFinalizationReport(BaseModel):
         "CAPTURE_ERROR",
     ]
     target_duration_seconds: int = Field(ge=60, le=MAX_OV1_001_PILOT_SECONDS)
-    actual_duration_seconds: float = Field(ge=0)
+    actual_duration_seconds: float = Field(ge=0, allow_inf_nan=False)
+    capture_started_at_utc: datetime | None = None
+    data_admission_end_at_utc: datetime | None = None
+    data_admission_end_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    data_admission_closed_at_utc: datetime | None = None
+    data_admission_closed_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    data_admission_close_reason: (
+        Literal["DURATION_ELAPSED", "OWNER_STOP", "CAPTURE_STOP", "ADMISSION_FAILURE"] | None
+    ) = None
+    late_market_data_rejections: int = Field(default=0, ge=0)
+    process_capture_stop_at_utc: datetime | None = None
+    process_capture_stop_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    finalization_started_at_utc: datetime | None = None
+    finalization_started_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    finalization_ended_at_utc: datetime | None = None
+    finalization_ended_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
     completion_state: Literal["DURATION_COMPLETE", "INTERRUPTED"]
     stop_reason: Literal[
         "DURATION_ELAPSED",
@@ -817,15 +842,82 @@ class PilotFinalizationReport(BaseModel):
     failure: PilotFinalizationFailure | None = None
     report_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
+    @field_validator(
+        "capture_started_at_utc",
+        "data_admission_end_at_utc",
+        "data_admission_closed_at_utc",
+        "process_capture_stop_at_utc",
+        "finalization_started_at_utc",
+        "finalization_ended_at_utc",
+    )
+    @classmethod
+    def phase_timestamps_are_utc(cls, value: datetime | None, info: object) -> datetime | None:
+        if value is None:
+            return None
+        return require_utc(value, getattr(info, "field_name", "timestamp"))
+
     @model_validator(mode="after")
     def report_integrity(self) -> PilotFinalizationReport:
-        if self.completion_state == "DURATION_COMPLETE" and not (
-            self.stop_reason == "DURATION_ELAPSED"
-            and self.actual_duration_seconds >= self.target_duration_seconds
-        ):
-            raise ValueError("duration completion requires the measured target duration")
+        if self.completion_state == "DURATION_COMPLETE":
+            if self.schema_version == "ov1.ov1_001_finalization.v1":
+                if not (
+                    self.stop_reason == "DURATION_ELAPSED"
+                    and self.actual_duration_seconds >= self.target_duration_seconds
+                ):
+                    raise ValueError("legacy duration completion lacks measured target duration")
+            elif not (
+                self.capture_status == "PASS"
+                and self.stop_reason == "DURATION_ELAPSED"
+                and self.data_admission_end_elapsed_seconds == self.target_duration_seconds
+                and self.data_admission_close_reason == "DURATION_ELAPSED"
+                and self.process_capture_stop_elapsed_seconds is not None
+                and self.process_capture_stop_elapsed_seconds >= self.target_duration_seconds
+                and self.actual_duration_seconds == self.process_capture_stop_elapsed_seconds
+            ):
+                raise ValueError("duration completion conflicts with measured admission phases")
         if self.completion_state == "INTERRUPTED" and self.stop_reason == "DURATION_ELAPSED":
             raise ValueError("an interrupted capture cannot claim duration completion")
+        if self.schema_version == "ov1.ov1_001_finalization.v2":
+            required_phase_values = (
+                self.capture_started_at_utc,
+                self.data_admission_end_at_utc,
+                self.data_admission_end_elapsed_seconds,
+                self.data_admission_closed_at_utc,
+                self.data_admission_closed_elapsed_seconds,
+                self.data_admission_close_reason,
+                self.process_capture_stop_at_utc,
+                self.process_capture_stop_elapsed_seconds,
+                self.finalization_started_at_utc,
+                self.finalization_started_elapsed_seconds,
+            )
+            if any(value is None for value in required_phase_values):
+                raise ValueError("v2 finalization receipt lacks required phase timing")
+            assert self.data_admission_end_elapsed_seconds is not None
+            assert self.data_admission_closed_elapsed_seconds is not None
+            assert self.process_capture_stop_elapsed_seconds is not None
+            assert self.finalization_started_elapsed_seconds is not None
+            if self.data_admission_end_elapsed_seconds > self.target_duration_seconds:
+                raise ValueError("data admission end exceeds configured duration")
+            if not (
+                self.data_admission_end_elapsed_seconds
+                <= self.data_admission_closed_elapsed_seconds
+                <= self.process_capture_stop_elapsed_seconds
+                <= self.finalization_started_elapsed_seconds
+            ):
+                raise ValueError("monotonic capture phases are not ordered")
+            if self.finalization_state in {
+                "REPLAY_VALIDATED",
+                "FINALIZATION_FAILED",
+                "UNSEALABLE",
+            } and (
+                self.finalization_ended_at_utc is None
+                or self.finalization_ended_elapsed_seconds is None
+            ):
+                raise ValueError("completed finalization lacks its measured end time")
+            if self.finalization_ended_elapsed_seconds is not None and (
+                self.finalization_ended_elapsed_seconds < self.finalization_started_elapsed_seconds
+            ):
+                raise ValueError("finalization end precedes its start")
         if tuple(sorted(set(self.gap_record_sequences))) != self.gap_record_sequences:
             raise ValueError("gap record sequence identities must be unique and sorted")
         if tuple(sorted(set(self.unknown_gap_record_sequences))) != (
@@ -852,6 +944,14 @@ class PilotFinalizationReport(BaseModel):
         if expected != self.report_sha256:
             raise ValueError("pilot finalization report SHA-256 does not match its fields")
         return self
+
+    @property
+    def data_admission_within_bound(self) -> bool:
+        return (
+            self.schema_version == "ov1.ov1_001_finalization.v2"
+            and self.data_admission_end_elapsed_seconds is not None
+            and self.data_admission_end_elapsed_seconds <= self.target_duration_seconds
+        )
 
 
 def _build_finalization_report(values: dict[str, Any]) -> PilotFinalizationReport:
@@ -904,6 +1004,7 @@ def _capture_stop_details(
     *,
     actual_duration_seconds: float,
     target_duration_seconds: int,
+    data_admission_complete: bool,
 ) -> tuple[
     Literal["DURATION_COMPLETE", "INTERRUPTED"],
     Literal[
@@ -928,7 +1029,11 @@ def _capture_stop_details(
         else:
             exception_message = _safe_error_message(error)
 
-    complete = status == "PASS" and actual_duration_seconds >= target_duration_seconds
+    complete = (
+        status == "PASS"
+        and data_admission_complete
+        and actual_duration_seconds >= target_duration_seconds
+    )
     if complete:
         return "DURATION_COMPLETE", "DURATION_ELAPSED", exception_type, exception_message
     reason: Literal[
@@ -976,13 +1081,30 @@ def _finalize_pilot_capture(
     channel_count: int,
     resource_callback: Any,
 ) -> PilotCaptureOutcome:
-    actual_duration = max(0.0, time.monotonic() - started_monotonic)
+    close_reason = (
+        "DURATION_ELAPSED"
+        if capture_status == "PASS"
+        else ("OWNER_STOP" if capture_status == "STOPPED_BY_OWNER" else "CAPTURE_STOP")
+    )
+    timing = writer.close_data_admission(reason=close_reason)
+    if timing is None:
+        raise CaptureIntegrityError("OV1-001 finalization lacks an enforced data-admission gate")
+    process_stop_monotonic = time.monotonic()
+    process_stop_at_utc = datetime.now(UTC)
+    actual_duration = process_stop_monotonic - started_monotonic
+    finalization_started_monotonic = time.monotonic()
+    finalization_started_at_utc = datetime.now(UTC)
+    data_admission_complete = (
+        timing["data_admission_close_reason"] == "DURATION_ELAPSED"
+        and timing["data_admission_end_elapsed_seconds"] == duration_seconds
+    )
     completion_state, stop_reason, capture_error_type, capture_error_message = (
         _capture_stop_details(
             capture_status,
             capture_error,
             actual_duration_seconds=actual_duration,
             target_duration_seconds=duration_seconds,
+            data_admission_complete=data_admission_complete,
         )
     )
     report_path = writer.directory / "pilot-finalization.json"
@@ -997,10 +1119,18 @@ def _finalize_pilot_capture(
         gap_record_sequences=known_gaps,
         unknown_gap_record_sequences=unknown_gaps,
         gap_sequence_list_complete=len(known_gaps) == writer.gap_count,
+        data_admission_end_at_utc=timing["data_admission_end_at_utc"],
+        data_admission_end_elapsed_seconds=timing["data_admission_end_elapsed_seconds"],
+        data_admission_closed_at_utc=timing["data_admission_closed_at_utc"],
+        data_admission_closed_elapsed_seconds=timing["data_admission_closed_elapsed_seconds"],
+        process_capture_stop_at_utc=process_stop_at_utc,
+        process_capture_stop_elapsed_seconds=actual_duration,
+        data_admission_close_reason=timing["data_admission_close_reason"],
+        late_market_data_rejections=timing["late_market_data_rejections"],
     )
     report = _build_finalization_report(
         {
-            "schema_version": "ov1.ov1_001_finalization.v1",
+            "schema_version": "ov1.ov1_001_finalization.v2",
             "capture_session_id": writer.session_id,
             "running_commit": writer.capture_software_commit,
             "config_file_sha256": config_file_sha256,
@@ -1008,6 +1138,23 @@ def _finalize_pilot_capture(
             "capture_status": capture_status,
             "target_duration_seconds": duration_seconds,
             "actual_duration_seconds": actual_duration,
+            "capture_started_at_utc": writer._started_at,
+            "data_admission_end_at_utc": timing["data_admission_end_at_utc"],
+            "data_admission_end_elapsed_seconds": timing["data_admission_end_elapsed_seconds"],
+            "data_admission_closed_at_utc": timing["data_admission_closed_at_utc"],
+            "data_admission_closed_elapsed_seconds": timing[
+                "data_admission_closed_elapsed_seconds"
+            ],
+            "data_admission_close_reason": timing["data_admission_close_reason"],
+            "late_market_data_rejections": timing["late_market_data_rejections"],
+            "process_capture_stop_at_utc": process_stop_at_utc,
+            "process_capture_stop_elapsed_seconds": actual_duration,
+            "finalization_started_at_utc": finalization_started_at_utc,
+            "finalization_started_elapsed_seconds": (
+                finalization_started_monotonic - started_monotonic
+            ),
+            "finalization_ended_at_utc": None,
+            "finalization_ended_elapsed_seconds": None,
             "completion_state": completion_state,
             "stop_reason": stop_reason,
             "capture_error_type": capture_error_type,
@@ -1045,12 +1192,29 @@ def _finalize_pilot_capture(
             "gap_record_sequences": known_gaps,
             "unknown_gap_record_sequences": unknown_gaps,
             "gap_sequence_list_complete": finalization_metadata.gap_sequence_list_complete,
+            "data_admission_end_at_utc": timing["data_admission_end_at_utc"]
+            .isoformat()
+            .replace("+00:00", "Z"),
+            "data_admission_end_elapsed_seconds": format(
+                timing["data_admission_end_elapsed_seconds"], ".17g"
+            ),
+            "data_admission_closed_at_utc": timing["data_admission_closed_at_utc"]
+            .isoformat()
+            .replace("+00:00", "Z"),
+            "data_admission_closed_elapsed_seconds": format(
+                timing["data_admission_closed_elapsed_seconds"], ".17g"
+            ),
+            "data_admission_close_reason": timing["data_admission_close_reason"],
+            "late_market_data_rejections": timing["late_market_data_rejections"],
+            "process_capture_stop_at_utc": process_stop_at_utc.isoformat().replace("+00:00", "Z"),
+            "process_capture_stop_elapsed_seconds": format(actual_duration, ".17g"),
         }
         stage = "CAPTURE_STOPPED"
         ended_at = writer.stop(
             details=terminal_details,
             continuity_id="continuity-000",
             finalization_metadata=finalization_metadata,
+            stopped_at_utc=process_stop_at_utc,
         )
         report = _updated_finalization_report(
             report,
@@ -1113,11 +1277,15 @@ def _finalize_pilot_capture(
         )
         if replayed.normalized_sha256 != normalized.normalized_sha256:
             raise CaptureIntegrityError("two normalized replay runs changed output identity")
+        finalization_ended_elapsed = time.monotonic() - started_monotonic
+        finalization_ended_at_utc = datetime.now(UTC)
         report = _updated_finalization_report(
             report,
             replay_runs_completed=2,
             normalized_sha256=replayed.normalized_sha256,
             finalization_state="REPLAY_VALIDATED",
+            finalization_ended_at_utc=finalization_ended_at_utc,
+            finalization_ended_elapsed_seconds=finalization_ended_elapsed,
         )
         _replace_finalization_report(report_path, report)
         final_manifest = CaptureManifest.model_validate_json(
@@ -1179,6 +1347,8 @@ def _finalize_pilot_capture(
             occurred_at_utc=datetime.now(UTC),
             traceback_sha256=hashlib.sha256(traceback_text.encode("utf-8")).hexdigest(),
         )
+        finalization_ended_elapsed = time.monotonic() - started_monotonic
+        finalization_ended_at_utc = datetime.now(UTC)
         report = _updated_finalization_report(
             report,
             last_sequence=writer.raw_record_count,
@@ -1193,6 +1363,8 @@ def _finalize_pilot_capture(
             normalization_state=normalization_state,
             finalization_state=finalization_state,
             failure=failure,
+            finalization_ended_at_utc=finalization_ended_at_utc,
+            finalization_ended_elapsed_seconds=finalization_ended_elapsed,
         )
         report_write_error: Exception | None = None
         try:
@@ -1334,6 +1506,9 @@ async def capture_public_pilot_session(
         product_scope=DERIVATIVE_PRODUCT_SCOPE,
         manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
         normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=started_monotonic,
+        data_admission_duration_seconds=duration_seconds,
+        data_admission_start_utc=started_utc,
     )
     resource_observer = PilotResourceObserver(
         writer.directory / "resource-observation.jsonl", config
@@ -1746,26 +1921,94 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
             != finalization_report.gap_sequence_list_complete
         ):
             raise ValueError("finalization report disagrees with sealed manifest metadata")
-        stop_details = raw_stream.capture_stop_details
-        if any(
-            stop_details.get(key) != value
-            for key, value in (
-                ("requested_duration_seconds", finalization_report.target_duration_seconds),
-                (
-                    "actual_duration_seconds",
-                    format(finalization_report.actual_duration_seconds, ".6f"),
-                ),
-                ("completion_state", finalization_report.completion_state),
-                ("stop_reason", finalization_report.stop_reason),
-                ("last_sequence", finalization_report.last_sequence),
-                ("capture_status", finalization_report.capture_status),
-                ("gap_record_sequences", list(finalization_report.gap_record_sequences)),
-                (
-                    "unknown_gap_record_sequences",
-                    list(finalization_report.unknown_gap_record_sequences),
-                ),
-            )
+        if finalization_report.schema_version == "ov1.ov1_001_finalization.v2" and (
+            raw_manifest.started_at_utc != finalization_report.capture_started_at_utc
+            or raw_manifest.ended_at_utc != finalization_report.process_capture_stop_at_utc
+            or raw_finalization.data_admission_end_at_utc
+            != finalization_report.data_admission_end_at_utc
+            or raw_finalization.data_admission_end_elapsed_seconds
+            != finalization_report.data_admission_end_elapsed_seconds
+            or raw_finalization.data_admission_closed_at_utc
+            != finalization_report.data_admission_closed_at_utc
+            or raw_finalization.data_admission_closed_elapsed_seconds
+            != finalization_report.data_admission_closed_elapsed_seconds
+            or raw_finalization.process_capture_stop_at_utc
+            != finalization_report.process_capture_stop_at_utc
+            or raw_finalization.process_capture_stop_elapsed_seconds
+            != finalization_report.process_capture_stop_elapsed_seconds
+            or raw_finalization.data_admission_close_reason
+            != finalization_report.data_admission_close_reason
+            or raw_finalization.late_market_data_rejections
+            != finalization_report.late_market_data_rejections
         ):
+            raise ValueError("finalization report disagrees with sealed phase timing")
+        stop_details = raw_stream.capture_stop_details
+        expected_stop_details: list[tuple[str, Any]] = [
+            ("requested_duration_seconds", finalization_report.target_duration_seconds),
+            (
+                "actual_duration_seconds",
+                format(finalization_report.actual_duration_seconds, ".6f"),
+            ),
+            ("completion_state", finalization_report.completion_state),
+            ("stop_reason", finalization_report.stop_reason),
+            ("last_sequence", finalization_report.last_sequence),
+            ("capture_status", finalization_report.capture_status),
+            ("gap_record_sequences", list(finalization_report.gap_record_sequences)),
+            (
+                "unknown_gap_record_sequences",
+                list(finalization_report.unknown_gap_record_sequences),
+            ),
+        ]
+        if finalization_report.schema_version == "ov1.ov1_001_finalization.v2":
+            assert finalization_report.data_admission_end_at_utc is not None
+            assert finalization_report.data_admission_end_elapsed_seconds is not None
+            assert finalization_report.data_admission_closed_at_utc is not None
+            assert finalization_report.data_admission_closed_elapsed_seconds is not None
+            assert finalization_report.process_capture_stop_at_utc is not None
+            assert finalization_report.process_capture_stop_elapsed_seconds is not None
+            expected_stop_details.extend(
+                [
+                    (
+                        "data_admission_end_at_utc",
+                        finalization_report.data_admission_end_at_utc.isoformat().replace(
+                            "+00:00", "Z"
+                        ),
+                    ),
+                    (
+                        "data_admission_end_elapsed_seconds",
+                        format(finalization_report.data_admission_end_elapsed_seconds, ".17g"),
+                    ),
+                    (
+                        "data_admission_closed_at_utc",
+                        finalization_report.data_admission_closed_at_utc.isoformat().replace(
+                            "+00:00", "Z"
+                        ),
+                    ),
+                    (
+                        "data_admission_closed_elapsed_seconds",
+                        format(finalization_report.data_admission_closed_elapsed_seconds, ".17g"),
+                    ),
+                    (
+                        "data_admission_close_reason",
+                        finalization_report.data_admission_close_reason,
+                    ),
+                    (
+                        "late_market_data_rejections",
+                        finalization_report.late_market_data_rejections,
+                    ),
+                    (
+                        "process_capture_stop_at_utc",
+                        finalization_report.process_capture_stop_at_utc.isoformat().replace(
+                            "+00:00", "Z"
+                        ),
+                    ),
+                    (
+                        "process_capture_stop_elapsed_seconds",
+                        format(finalization_report.process_capture_stop_elapsed_seconds, ".17g"),
+                    ),
+                ]
+            )
+        if any(stop_details.get(key) != value for key, value in expected_stop_details):
             raise ValueError("pilot finalization report conflicts with the raw stop event")
         if finalization_report.finalization_state != "REPLAY_VALIDATED":
             failure_text = (
@@ -1984,7 +2227,17 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
         if not counts_by_type.get("index_price", 0):
             raise ValueError("smoke session contains no BTC USDC index record")
     duration = (manifest.ended_at_utc - manifest.started_at_utc).total_seconds()
-    if finalization_report is not None and finalization_report.completion_state == "INTERRUPTED":
+    if (
+        finalization_report is not None
+        and finalization_report.schema_version == "ov1.ov1_001_finalization.v2"
+    ):
+        if finalization_report.completion_state == "DURATION_COMPLETE":
+            if not finalization_report.data_admission_within_bound:
+                raise ValueError("duration-complete receipt exceeds the data-admission bound")
+            result = "PASS"
+        else:
+            result = "VALID_INTERRUPTED_PREFIX"
+    elif finalization_report is not None and finalization_report.completion_state == "INTERRUPTED":
         result = "VALID_INTERRUPTED_PREFIX"
         if abs(duration - finalization_report.actual_duration_seconds) > 2.0:
             raise ValueError("reported interrupted duration differs from the sealed raw interval")
@@ -2002,6 +2255,21 @@ def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict
         "capture_session_id": manifest.capture_session_id,
         "manifest_sha256": manifest.manifest_sha256,
         "duration_seconds": round(duration, 3),
+        "data_admission_within_bound": (
+            finalization_report.data_admission_within_bound
+            if finalization_report is not None
+            else None
+        ),
+        "process_capture_stop_elapsed_seconds": (
+            finalization_report.process_capture_stop_elapsed_seconds
+            if finalization_report is not None
+            else None
+        ),
+        "finalization_end_elapsed_seconds": (
+            finalization_report.finalization_ended_elapsed_seconds
+            if finalization_report is not None
+            else None
+        ),
         "completion_state": (
             finalization_report.completion_state
             if finalization_report is not None

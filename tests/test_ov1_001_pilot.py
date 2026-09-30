@@ -23,6 +23,7 @@ from ov1.market.data import (
     CaptureIntegrityError,
     NormalizedFutureBook,
     NormalizedInstrumentState,
+    RawCaptureRecord,
     canonical_json,
 )
 from ov1.market.data_cli import run_data_command
@@ -343,6 +344,8 @@ def test_public_pilot_owner_stop_seals_a_causal_prefix(
         minimum_expiry_remaining_seconds=100_800,
     )
     channels = build_public_pilot_channels(selection.option_ids, selection.future_ids)
+    started = time.monotonic()
+    started_at_utc = datetime.now(UTC)
     writer = CaptureSessionWriter(
         tmp_path,
         session_id="pilot-stop-test-0001",
@@ -353,6 +356,9 @@ def test_public_pilot_owner_stop_seals_a_causal_prefix(
         product_scope=DERIVATIVE_PRODUCT_SCOPE,
         manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
         normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=started,
+        data_admission_duration_seconds=60,
+        data_admission_start_utc=started_at_utc,
     )
     writer.set_instrument_ids(selection.instrument_ids)
     stop_event = threading.Event()
@@ -397,6 +403,192 @@ def test_public_pilot_owner_stop_seals_a_causal_prefix(
     assert any(record.lifecycle_kind == "OWNER_STOP_REQUESTED" for record in session.records)
     assert session.records[-2].lifecycle_kind == "CAPTURE_STOPPED"
     assert session.records[-1].lifecycle_kind == "SESSION_SEAL_REQUESTED"
+
+
+def test_deadline_during_receive_rejects_frame_before_delayed_socket_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    options, futures, index, perpetual = _catalogs()
+    selection = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    channels = build_public_pilot_channels(selection.option_ids, selection.future_ids)
+    started = time.monotonic()
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-deadline-receive-0001",
+        capture_config_hash="f" * 64,
+        capture_software_commit="synthetic-running-commit",
+        source_methods=OPTION_METHODS,
+        source_channels=channels,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=started,
+        data_admission_duration_seconds=1,
+        data_admission_start_utc=datetime.now(UTC),
+    )
+    writer.set_instrument_ids(selection.instrument_ids)
+    late_frame = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "method": "subscription",
+            "params": {
+                "channel": "deribit_price_index.btc_usdc",
+                "data": {"price": 100_000},
+            },
+        }
+    )
+    close_completed: float | None = None
+
+    class FakeWebSocket:
+        receives = 0
+
+        async def send(self, _message: str) -> None:
+            return None
+
+        async def recv(self) -> str:
+            self.receives += 1
+            if self.receives == 1:
+                return json.dumps({"jsonrpc": "2.0", "id": 1, "result": list(channels)})
+            try:
+                await asyncio.sleep(1.05)
+            except asyncio.CancelledError:
+                await asyncio.sleep(0.05)
+            return late_frame
+
+    class FakeConnection:
+        async def __aenter__(self) -> FakeWebSocket:
+            return FakeWebSocket()
+
+        async def __aexit__(self, *_args: object) -> None:
+            nonlocal close_completed
+            await asyncio.sleep(0.1)
+            close_completed = time.monotonic()
+
+    monkeypatch.setattr(
+        "ov1.market.deribit.public_capture.websockets.connect",
+        lambda *_args, **_kwargs: FakeConnection(),
+    )
+    confirmed, got_data, error = asyncio.run(
+        public_capture._receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=selection.option_ids,
+            future_ids=selection.future_ids,
+            include_perpetual=True,
+            deadline=started + 1,
+            pilot_mode=True,
+            selected_instrument_ids=selection.instrument_ids,
+        )
+    )
+    timing = writer.data_admission_timing
+    assert confirmed is True
+    assert got_data is False
+    assert error is None
+    assert timing is not None
+    assert timing["data_admission_end_elapsed_seconds"] == 1.0
+    assert timing["data_admission_closed_elapsed_seconds"] > 1.0
+    assert timing["late_market_data_rejections"] == 1
+    assert writer.market_channel_counts == {"public/subscribe": 1}
+    assert close_completed is not None and close_completed > started + 1
+
+
+def test_deadline_during_message_handling_rejects_without_backdating(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    options, futures, index, perpetual = _catalogs()
+    selection = select_pilot_instruments(
+        options,
+        futures,
+        index,
+        perpetual,
+        now_utc=datetime(2026, 9, 29, tzinfo=UTC),
+        minimum_expiry_remaining_seconds=100_800,
+    )
+    channels = build_public_pilot_channels(selection.option_ids, selection.future_ids)
+    started = time.monotonic()
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-deadline-handler-0001",
+        capture_config_hash="a" * 64,
+        capture_software_commit="synthetic-running-commit",
+        source_methods=OPTION_METHODS,
+        source_channels=channels,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=started,
+        data_admission_duration_seconds=1,
+        data_admission_start_utc=datetime.now(UTC),
+    )
+    writer.set_instrument_ids(selection.instrument_ids)
+    late_frame = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "method": "subscription",
+            "params": {
+                "channel": "deribit_price_index.btc_usdc",
+                "data": {"price": 100_000},
+            },
+        }
+    )
+
+    class FakeWebSocket:
+        receives = 0
+
+        async def send(self, _message: str) -> None:
+            return None
+
+        async def recv(self) -> str:
+            self.receives += 1
+            if self.receives == 1:
+                return json.dumps({"jsonrpc": "2.0", "id": 1, "result": list(channels)})
+            return late_frame
+
+    class FakeConnection:
+        async def __aenter__(self) -> FakeWebSocket:
+            return FakeWebSocket()
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    original_loads = json.loads
+
+    def slow_loads(raw_text: str, *args: Any, **kwargs: Any) -> Any:
+        if raw_text == late_frame:
+            time.sleep(1.05)
+        return original_loads(raw_text, *args, **kwargs)
+
+    monkeypatch.setattr(
+        "ov1.market.deribit.public_capture.websockets.connect", lambda *_a, **_k: FakeConnection()
+    )
+    monkeypatch.setattr(json, "loads", slow_loads)
+    confirmed, got_data, error = asyncio.run(
+        public_capture._receive_public_stream(
+            writer,
+            channels=channels,
+            option_ids=selection.option_ids,
+            future_ids=selection.future_ids,
+            include_perpetual=True,
+            deadline=started + 1,
+            pilot_mode=True,
+            selected_instrument_ids=selection.instrument_ids,
+        )
+    )
+    timing = writer.data_admission_timing
+    assert confirmed is True
+    assert got_data is False
+    assert error is None
+    assert timing is not None
+    assert timing["data_admission_end_elapsed_seconds"] == 1.0
+    assert timing["late_market_data_rejections"] == 1
+    assert writer.market_channel_counts == {"public/subscribe": 1}
 
 
 def test_public_pilot_recovers_after_repeated_transient_disconnects(
@@ -498,6 +690,8 @@ def test_public_pilot_bounds_consecutive_transport_failures(
         minimum_expiry_remaining_seconds=100_800,
     )
     channels = build_public_pilot_channels(selection.option_ids, selection.future_ids)
+    started = time.monotonic()
+    started_at_utc = datetime.now(UTC)
     writer = CaptureSessionWriter(
         tmp_path,
         session_id="pilot-reconnect-cap-0001",
@@ -508,6 +702,9 @@ def test_public_pilot_bounds_consecutive_transport_failures(
         product_scope=DERIVATIVE_PRODUCT_SCOPE,
         manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
         normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=started,
+        data_admission_duration_seconds=60,
+        data_admission_start_utc=started_at_utc,
     )
     writer.set_instrument_ids(selection.instrument_ids)
     connection_attempts = 0
@@ -551,7 +748,6 @@ def test_public_pilot_bounds_consecutive_transport_failures(
     assert received_data is False
     assert reason == "OSError: [Errno 9] Bad file descriptor"
     config, config_sha256 = load_pilot_config()
-    started = time.monotonic()
     outcome = ov1_001_pilot._finalize_pilot_capture(
         writer,
         config=config,
@@ -878,7 +1074,11 @@ def test_derivative_v2_future_book_and_instrument_state_normalize(tmp_path: Path
     assert all(item.normalizer_version == NORMALIZER_VERSION_V2 for item in normalized)
 
 
-def _synthetic_pilot_writer(tmp_path: Path, session_id: str) -> CaptureSessionWriter:
+def _synthetic_pilot_writer(
+    tmp_path: Path, session_id: str, *, start_elapsed_seconds: float = 0.0
+) -> CaptureSessionWriter:
+    started_monotonic = time.monotonic() - start_elapsed_seconds
+    started_at_utc = datetime.now(UTC) - timedelta(seconds=start_elapsed_seconds)
     return CaptureSessionWriter(
         tmp_path,
         session_id=session_id,
@@ -888,6 +1088,9 @@ def _synthetic_pilot_writer(tmp_path: Path, session_id: str) -> CaptureSessionWr
         product_scope=DERIVATIVE_PRODUCT_SCOPE,
         manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
         normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=started_monotonic,
+        data_admission_duration_seconds=60,
+        data_admission_start_utc=started_at_utc,
     )
 
 
@@ -899,12 +1102,15 @@ def _run_synthetic_finalizer(
     started_monotonic: float | None = None,
 ) -> ov1_001_pilot.PilotCaptureOutcome:
     config, config_sha256 = load_pilot_config()
+    if started_monotonic is None:
+        started_monotonic = writer._data_admission_start_monotonic
+    assert started_monotonic is not None
     return ov1_001_pilot._finalize_pilot_capture(
         writer,
         config=config,
         config_file_sha256=config_sha256,
         duration_seconds=60,
-        started_monotonic=time.monotonic() if started_monotonic is None else started_monotonic,
+        started_monotonic=started_monotonic,
         capture_status=status,
         capture_error=error,
         selection=None,
@@ -913,10 +1119,114 @@ def _run_synthetic_finalizer(
     )
 
 
+def test_writer_enforces_half_open_monotonic_admission_boundary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = 100.0
+    monkeypatch.setattr("ov1.market.storage.time.monotonic", lambda: clock)
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-deadline-writer-0001",
+        capture_config_hash="d" * 64,
+        capture_software_commit="synthetic-running-commit",
+        source_methods=OPTION_METHODS,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=100.0,
+        data_admission_duration_seconds=60,
+        data_admission_start_utc=datetime(2026, 10, 1, tzinfo=UTC),
+    )
+
+    def append_at(value: float) -> Any:
+        nonlocal clock
+        clock = value
+        return writer.append_market_message(
+            raw_payload_text='{"jsonrpc":"2.0","id":1,"result":{"index_price":100000}}',
+            channel_or_method="public/get_index_price",
+            transport="https",
+            received_time=datetime(2026, 10, 1, tzinfo=UTC),
+            continuity_id="continuity-000",
+            connection_id="https-public",
+        )
+
+    before = append_at(159.999)
+    assert before.market_data_admission_elapsed_seconds == pytest.approx(59.999)
+    with pytest.raises(storage_module.CaptureAdmissionClosed):
+        append_at(160.0)
+    assert writer.data_admission_timing is not None
+    assert writer.data_admission_timing["data_admission_end_elapsed_seconds"] == 60.0
+    assert writer.data_admission_timing["data_admission_closed_elapsed_seconds"] == 60.0
+    with pytest.raises(storage_module.CaptureAdmissionClosed):
+        append_at(160.001)
+    assert writer.data_admission_timing["late_market_data_rejections"] == 2
+    assert writer.market_channel_counts == {"public/get_index_price": 1}
+
+
+def test_writer_rechecks_deadline_at_raw_admission_after_record_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = 100.0
+    monkeypatch.setattr("ov1.market.storage.time.monotonic", lambda: clock)
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-deadline-final-admission-0001",
+        capture_config_hash="d" * 64,
+        capture_software_commit="synthetic-running-commit",
+        source_methods=OPTION_METHODS,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=100.0,
+        data_admission_duration_seconds=60,
+        data_admission_start_utc=datetime(2026, 10, 1, tzinfo=UTC),
+    )
+    original_make_record = writer._make_record
+
+    def cross_deadline_after_build(**values: Any) -> RawCaptureRecord:
+        nonlocal clock
+        record = original_make_record(**values)
+        clock = 160.0
+        return record
+
+    monkeypatch.setattr(writer, "_make_record", cross_deadline_after_build)
+    clock = 159.999
+    with pytest.raises(storage_module.CaptureAdmissionClosed):
+        writer.append_market_message(
+            raw_payload_text='{"jsonrpc":"2.0","id":1,"result":{"index_price":100000}}',
+            channel_or_method="public/get_index_price",
+            transport="https",
+            received_time=datetime(2026, 10, 1, tzinfo=UTC),
+            continuity_id="continuity-000",
+            connection_id="https-public",
+        )
+    assert writer.raw_record_count == 1
+    assert writer.next_sequence == 2
+    assert writer.market_channel_counts == {}
+    assert writer.data_admission_timing is not None
+    assert writer.data_admission_timing["late_market_data_rejections"] == 1
+
+
 def test_normal_duration_completion_writes_manifest_and_replay_receipt(tmp_path: Path) -> None:
-    writer = _synthetic_pilot_writer(tmp_path, "pilot-finalize-complete-0001")
     started = time.monotonic() - 60.25
-    writer._started_at = datetime.now(UTC) - timedelta(seconds=60.25)
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="pilot-finalize-complete-0001",
+        capture_config_hash="e" * 64,
+        capture_software_commit="synthetic-running-commit",
+        source_methods=OPTION_METHODS,
+        product_scope=DERIVATIVE_PRODUCT_SCOPE,
+        manifest_schema_version=MANIFEST_SCHEMA_VERSION_V2,
+        normalizer_version=NORMALIZER_VERSION_V2,
+        data_admission_start_monotonic=started,
+        data_admission_duration_seconds=60,
+        data_admission_start_utc=datetime.now(UTC) - timedelta(seconds=60.25),
+    )
+    writer.append_lifecycle(
+        "GAP_DETECTED",
+        details={"reason": "synthetic gap identity parser coverage"},
+        gap_class="GAP_UNKNOWN",
+    )
     outcome = _run_synthetic_finalizer(
         writer,
         status="PASS",
@@ -944,12 +1254,236 @@ def test_normal_duration_completion_writes_manifest_and_replay_receipt(tmp_path:
         json.loads((schema_root / "ov1_001_finalization.schema.json").read_text(encoding="utf-8"))
     ).validate(report.model_dump(mode="json"))
     assert report.replay_runs_completed == 2
+    assert report.actual_duration_seconds > report.target_duration_seconds
+    assert report.data_admission_end_elapsed_seconds is not None
+    assert report.data_admission_closed_elapsed_seconds is not None
+    assert report.process_capture_stop_elapsed_seconds is not None
+    assert report.data_admission_end_elapsed_seconds == report.target_duration_seconds
+    assert report.data_admission_closed_elapsed_seconds > report.target_duration_seconds
+    assert report.process_capture_stop_elapsed_seconds == report.actual_duration_seconds
+    assert report.finalization_ended_elapsed_seconds is not None
+    assert report.finalization_ended_elapsed_seconds > report.target_duration_seconds
+    assert report.gap_record_sequences == (2,)
+    assert report.unknown_gap_record_sequences == (2,)
     assert report.raw_validation_state == "PASS"
     assert report.normalization_state == "PASS"
     assert (
         report.capture_manifest_sha256
         == verify_raw_session(writer.directory).capture_manifest.manifest_sha256
     )
+    _, config_sha256 = load_pilot_config()
+    launch = {
+        "capture_output_root": str(tmp_path),
+        "session_id": writer.session_id,
+        "source_commit": writer.capture_software_commit,
+        "config_sha256": config_sha256,
+        "requested_duration_seconds": 60,
+    }
+    wrapper_finalization = process_lifetime._pilot_finalization(launch, tmp_path)
+    assert wrapper_finalization["integrity"] == "PASS"
+    assert wrapper_finalization["state"] == "REPLAY_VALIDATED"
+    assert wrapper_finalization["data_admission_within_bound"] is True
+
+    original_report_bytes = outcome.finalization_report_path.read_bytes()
+    tampered = json.loads(original_report_bytes)
+    tampered["gap_record_sequences"] = [999]
+    outcome.finalization_report_path.write_text(json.dumps(tampered), encoding="utf-8")
+    rejected = process_lifetime._pilot_finalization(launch, tmp_path)
+    assert rejected["integrity"] == "FAIL"
+    outcome.finalization_report_path.write_bytes(original_report_bytes)
+
+    altered_report = report.model_dump(mode="python", exclude={"report_sha256"})
+    altered_report["capture_manifest_sha256"] = "0" * 64
+    mismatched_report = ov1_001_pilot._build_finalization_report(altered_report)
+    ov1_001_pilot._replace_finalization_report(outcome.finalization_report_path, mismatched_report)
+    mismatch = process_lifetime._pilot_finalization(launch, tmp_path)
+    assert mismatch["state"] == "INVALID"
+
+
+def test_complete_capture_finalizer_wrapper_and_validator_agree_locally(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = 100.0
+    base_utc = datetime(2026, 9, 29, tzinfo=UTC)
+
+    class SyntheticDatetime(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> Any:
+            current = base_utc + timedelta(seconds=clock - 100.0)
+            return current if tz is None else current.astimezone(tz)
+
+    monkeypatch.setattr("ov1.market.storage.time.monotonic", lambda: clock)
+    monkeypatch.setattr(storage_module, "datetime", SyntheticDatetime)
+    monkeypatch.setattr(ov1_001_pilot, "datetime", SyntheticDatetime)
+    config, config_sha256 = load_pilot_config()
+    options, futures, index, perpetual = _catalogs()
+    responses: dict[str, Any] = {
+        "public/get_index_price": index,
+        "public/get_instrument": perpetual,
+    }
+    request_count = 0
+
+    async def no_wait(_seconds: float) -> None:
+        return None
+
+    monkeypatch.setattr(asyncio, "sleep", no_wait)
+    monkeypatch.setattr(
+        shutil,
+        "disk_usage",
+        lambda _path: SimpleNamespace(free=config.minimum_startup_free_disk_bytes),
+    )
+    monkeypatch.setattr(
+        ov1_001_pilot, "available_memory_bytes", lambda: config.minimum_available_ram_bytes
+    )
+    monkeypatch.setattr(
+        ov1_001_pilot, "process_tree_resource_snapshot", lambda: {"tree_rss_bytes": 0}
+    )
+    monkeypatch.setattr(ov1_001_pilot, "validate_pilot_startup_resources", lambda *_a, **_k: None)
+    monkeypatch.setattr(PilotResourceObserver, "sample", lambda *_a, **_k: None)
+
+    def fake_http(
+        writer: CaptureSessionWriter,
+        *,
+        method: str,
+        params: dict[str, Any],
+        timeout: float,
+        continuity_id: str,
+    ) -> tuple[str, Any]:
+        nonlocal request_count
+        del timeout
+        request_count += 1
+        request = {
+            "jsonrpc": "2.0",
+            "id": request_count,
+            "method": method,
+            "params": params,
+        }
+        writer.append_outbound_request(
+            method=method,
+            raw_request_text=canonical_json(request),
+            transport="https",
+            continuity_id=continuity_id,
+            connection_id="https-public",
+        )
+        if method == "public/get_instruments":
+            result: Any = options if params.get("kind") == "option" else futures
+        else:
+            result = responses[method]
+        response = {"jsonrpc": "2.0", "id": request_count, "result": result}
+        raw_text = canonical_json(response)
+        writer.append_market_message(
+            raw_payload_text=raw_text,
+            channel_or_method=method,
+            transport="https",
+            received_time=SyntheticDatetime.now(UTC),
+            continuity_id=continuity_id,
+            connection_id="https-public",
+        )
+        return raw_text, response
+
+    monkeypatch.setattr(ov1_001_pilot, "_http_call", fake_http)
+
+    async def fake_receive(
+        writer: CaptureSessionWriter, **kwargs: Any
+    ) -> tuple[bool, bool, str | None]:
+        nonlocal clock
+        channels = tuple(kwargs["channels"])
+        option_ids = tuple(kwargs["option_ids"])
+        future_ids = tuple(kwargs["future_ids"])
+        continuity_id = "continuity-001"
+        connection_id = "ws-synthetic-complete"
+        writer.append_lifecycle(
+            "CONNECTING", continuity_id=continuity_id, connection_id=connection_id
+        )
+        writer.append_lifecycle(
+            "CONNECTED", continuity_id=continuity_id, connection_id=connection_id
+        )
+        for lifecycle_kind in ("SUBSCRIPTION_REQUESTED", "SUBSCRIPTION_CONFIRMED"):
+            writer.append_lifecycle(
+                lifecycle_kind,
+                details={"channels": list(channels)},
+                continuity_id=continuity_id,
+                connection_id=connection_id,
+            )
+
+        def append_frame(channel: str, data: dict[str, Any], instrument_id: str | None) -> None:
+            payload = {
+                "jsonrpc": "2.0",
+                "method": "subscription",
+                "params": {"channel": channel, "data": data},
+            }
+            writer.append_market_message(
+                raw_payload_text=canonical_json(payload),
+                channel_or_method=channel,
+                transport="websocket",
+                received_time=SyntheticDatetime.now(UTC),
+                continuity_id=continuity_id,
+                connection_id=connection_id,
+                instrument_id=instrument_id,
+            )
+
+        append_frame(
+            "deribit_price_index.btc_usdc",
+            {"index_name": "btc_usdc", "price": 100_000, "timestamp": _timestamp(1)},
+            None,
+        )
+        for instrument_id in (*option_ids, *future_ids, "BTC_USDC-PERPETUAL"):
+            append_frame(
+                f"book.{instrument_id}.none.10.100ms",
+                {
+                    "instrument_name": instrument_id,
+                    "bids": [[1.2, 0.5]],
+                    "asks": [[1.4, 0.4]],
+                    "change_id": 1,
+                },
+                instrument_id,
+            )
+            append_frame(
+                f"ticker.{instrument_id}.100ms",
+                {
+                    "instrument_name": instrument_id,
+                    "best_bid_price": 1.2,
+                    "best_ask_price": 1.4,
+                },
+                instrument_id,
+            )
+        clock = 160.25
+        return True, True, None
+
+    monkeypatch.setattr(ov1_001_pilot, "_receive_public_stream", fake_receive)
+    outcome = asyncio.run(
+        ov1_001_pilot.capture_public_pilot_session(
+            output_root=tmp_path,
+            duration_seconds=60,
+            session_id="pilot-full-validator-v2-0001",
+        )
+    )
+
+    assert request_count == 4
+    assert outcome.status == "PASS"
+    report = ov1_001_pilot.PilotFinalizationReport.model_validate_json(
+        outcome.finalization_report_path.read_bytes()
+    )
+    assert report.completion_state == "DURATION_COMPLETE"
+    assert report.data_admission_within_bound is True
+    assert report.actual_duration_seconds > report.target_duration_seconds
+    launch = {
+        "capture_output_root": str(tmp_path),
+        "session_id": outcome.session_id,
+        "source_commit": report.running_commit,
+        "config_sha256": config_sha256,
+        "requested_duration_seconds": 60,
+    }
+    wrapper_result = process_lifetime._pilot_finalization(launch, tmp_path)
+    assert wrapper_result["integrity"] == "PASS"
+    assert wrapper_result["completion_state"] == "DURATION_COMPLETE"
+    assert wrapper_result["data_admission_within_bound"] is True
+    validator_result = ov1_001_pilot.validate_pilot_session(
+        outcome.session_directory, smoke_only=True
+    )
+    assert validator_result["result"] == "PASS"
+    assert validator_result["capture_complete"] is True
+    assert validator_result["data_admission_within_bound"] is True
 
 
 def test_owner_interruption_is_an_honest_valid_prefix(tmp_path: Path) -> None:

@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +29,7 @@ from ov1.market.data import (
     RawCaptureRecord,
     canonical_json,
     is_allowlisted_public_channel,
+    require_utc,
     sha256_text,
     utc_from_epoch_ms,
     validate_capture_request_params,
@@ -71,6 +74,14 @@ class RawSessionStreamSummary:
 
 
 _MAX_STREAMING_GAP_EVENTS = 8192
+
+
+class CaptureAdmissionClosed(TimeoutError):
+    """A market message reached the writer after its configured authority ended."""
+
+    def __init__(self, elapsed_seconds: float) -> None:
+        self.elapsed_seconds = elapsed_seconds
+        super().__init__("market-data admission deadline has closed")
 
 
 def _iter_verified_raw_records(directory: Path, manifest: CaptureManifest) -> Any:
@@ -197,6 +208,7 @@ def verify_raw_session_stream(
     time_max: datetime | None = None
     previous_record: RawCaptureRecord | None = None
     capture_stop_details: dict[str, Any] = {}
+    timed_market_count = 0
     prior_connection_boundary = False
     requires_unknown_gap = False
 
@@ -235,6 +247,21 @@ def verify_raw_session_stream(
 
         if record.record_type == "market_data":
             market_count += 1
+            finalization = manifest.finalization_metadata
+            if (
+                finalization is not None
+                and finalization.data_admission_end_elapsed_seconds is not None
+            ):
+                offset = record.market_data_admission_elapsed_seconds
+                if (
+                    offset is None
+                    or offset >= finalization.target_duration_seconds
+                    or offset >= finalization.data_admission_end_elapsed_seconds
+                ):
+                    raise CaptureIntegrityError(
+                        "market data lacks a strictly within-bound admission offset"
+                    )
+                timed_market_count += 1
             if (
                 record.channel_or_method not in PUBLIC_DERIBIT_METHOD_ALLOWLIST
                 and record.channel_or_method
@@ -513,6 +540,44 @@ def verify_raw_session_stream(
             or finalization.unknown_gap_record_sequences != tuple(unknown_gap_record_sequences)
         ):
             raise CaptureIntegrityError("manifest finalization cursor or gap identities mismatch")
+        if finalization.data_admission_end_elapsed_seconds is not None:
+            if timed_market_count != market_count:
+                raise CaptureIntegrityError("not every market record has admission timing")
+            expected_phase_details = {
+                "data_admission_end_at_utc": (
+                    finalization.data_admission_end_at_utc.isoformat().replace("+00:00", "Z")
+                    if finalization.data_admission_end_at_utc is not None
+                    else None
+                ),
+                "data_admission_end_elapsed_seconds": format(
+                    finalization.data_admission_end_elapsed_seconds, ".17g"
+                ),
+                "data_admission_closed_at_utc": (
+                    finalization.data_admission_closed_at_utc.isoformat().replace("+00:00", "Z")
+                    if finalization.data_admission_closed_at_utc is not None
+                    else None
+                ),
+                "data_admission_closed_elapsed_seconds": format(
+                    finalization.data_admission_closed_elapsed_seconds, ".17g"
+                ),
+                "process_capture_stop_at_utc": (
+                    finalization.process_capture_stop_at_utc.isoformat().replace("+00:00", "Z")
+                    if finalization.process_capture_stop_at_utc is not None
+                    else None
+                ),
+                "process_capture_stop_elapsed_seconds": format(
+                    finalization.process_capture_stop_elapsed_seconds, ".17g"
+                ),
+                "data_admission_close_reason": finalization.data_admission_close_reason,
+                "late_market_data_rejections": finalization.late_market_data_rejections,
+            }
+            if any(
+                capture_stop_details.get(key) != value
+                for key, value in expected_phase_details.items()
+            ):
+                raise CaptureIntegrityError(
+                    "capture stop event disagrees with measured phase timing"
+                )
         expected_stop_details = {
             "requested_duration_seconds": finalization.target_duration_seconds,
             "actual_duration_seconds": format(finalization.actual_duration_seconds, ".6f"),
@@ -658,6 +723,9 @@ class CaptureSessionWriter:
         product_scope: str = OPTION_PRODUCT_SCOPE,
         manifest_schema_version: str = "ov1.capture_manifest.v1",
         normalizer_version: str = "ov1.deribit_btc_usdc_normalizer.v1",
+        data_admission_start_monotonic: float | None = None,
+        data_admission_duration_seconds: int | None = None,
+        data_admission_start_utc: datetime | None = None,
     ) -> None:
         if not _SESSION_ID.fullmatch(session_id):
             raise ValueError("session_id must be 8-80 ASCII letters, digits, '_' or '-'")
@@ -677,6 +745,31 @@ class CaptureSessionWriter:
             raise ValueError("the original options capture requires manifest and normalizer v1")
         if product_scope not in {OPTION_PRODUCT_SCOPE, DERIVATIVE_PRODUCT_SCOPE}:
             raise ValueError("capture product scope is not supported")
+        admission_values = (
+            data_admission_start_monotonic,
+            data_admission_duration_seconds,
+            data_admission_start_utc,
+        )
+        if any(value is not None for value in admission_values) and any(
+            value is None for value in admission_values
+        ):
+            raise ValueError("data-admission timing requires start clock, duration, and UTC time")
+        if data_admission_duration_seconds is not None and (
+            isinstance(data_admission_duration_seconds, bool)
+            or not isinstance(data_admission_duration_seconds, int)
+            or data_admission_duration_seconds < 1
+        ):
+            raise ValueError("data-admission duration must be a positive integer")
+        if data_admission_start_monotonic is not None and (
+            isinstance(data_admission_start_monotonic, bool)
+            or not isinstance(data_admission_start_monotonic, (int, float))
+            or not math.isfinite(data_admission_start_monotonic)
+        ):
+            raise ValueError("data-admission start clock must be finite")
+        if data_admission_start_utc is not None:
+            data_admission_start_utc = require_utc(
+                data_admission_start_utc, "capture_started_at_utc"
+            )
         output_root.mkdir(parents=True, exist_ok=True)
         self.directory = output_root / session_id
         self.directory.mkdir(parents=True, exist_ok=False)
@@ -720,7 +813,26 @@ class CaptureSessionWriter:
         self._time_min: datetime | None = None
         self._time_max: datetime | None = None
         self._session_invalid = False
-        self._started_at = datetime.now(UTC)
+        self._started_at = data_admission_start_utc or datetime.now(UTC)
+        self._data_admission_start_monotonic = data_admission_start_monotonic
+        self._data_admission_duration_seconds = data_admission_duration_seconds
+        self._data_admission_deadline_monotonic = (
+            data_admission_start_monotonic + data_admission_duration_seconds
+            if data_admission_start_monotonic is not None
+            and data_admission_duration_seconds is not None
+            else None
+        )
+        self._data_admission_deadline_utc = (
+            self._started_at + timedelta(seconds=data_admission_duration_seconds)
+            if data_admission_duration_seconds is not None
+            else None
+        )
+        self._data_admission_closed_at_utc: datetime | None = None
+        self._data_admission_closed_elapsed_seconds: float | None = None
+        self._data_admission_end_at_utc: datetime | None = None
+        self._data_admission_end_elapsed_seconds: float | None = None
+        self._data_admission_close_reason: str | None = None
+        self._late_market_data_rejections = 0
         self._ended_at: datetime | None = None
         self._sealed = False
         self._stopped = False
@@ -783,6 +895,84 @@ class CaptureSessionWriter:
     def finalization_stage(self) -> str:
         return self._finalization_stage
 
+    @property
+    def data_admission_timing(self) -> dict[str, Any] | None:
+        if self._data_admission_start_monotonic is None:
+            return None
+        if any(
+            value is None
+            for value in (
+                self._data_admission_deadline_utc,
+                self._data_admission_closed_at_utc,
+                self._data_admission_closed_elapsed_seconds,
+                self._data_admission_end_at_utc,
+                self._data_admission_end_elapsed_seconds,
+            )
+        ):
+            raise CaptureIntegrityError("configured data-admission gate was not durably closed")
+        return {
+            "data_admission_end_at_utc": self._data_admission_end_at_utc,
+            "data_admission_end_elapsed_seconds": self._data_admission_end_elapsed_seconds,
+            "data_admission_closed_at_utc": self._data_admission_closed_at_utc,
+            "data_admission_closed_elapsed_seconds": self._data_admission_closed_elapsed_seconds,
+            "late_market_data_rejections": self._late_market_data_rejections,
+            "data_admission_close_reason": self._data_admission_close_reason,
+        }
+
+    def close_data_admission(self, *, reason: str) -> dict[str, Any] | None:
+        if self._data_admission_start_monotonic is None:
+            return None
+        if self._data_admission_closed_at_utc is None:
+            now_monotonic = time.monotonic()
+            now_utc = datetime.now(UTC)
+            assert self._data_admission_start_monotonic is not None
+            elapsed = now_monotonic - self._data_admission_start_monotonic
+            assert self._data_admission_duration_seconds is not None
+            assert self._data_admission_deadline_monotonic is not None
+            assert self._data_admission_deadline_utc is not None
+            if now_monotonic >= self._data_admission_deadline_monotonic:
+                self._data_admission_end_at_utc = self._data_admission_deadline_utc
+                self._data_admission_end_elapsed_seconds = float(
+                    self._data_admission_duration_seconds
+                )
+            else:
+                self._data_admission_end_at_utc = now_utc
+                self._data_admission_end_elapsed_seconds = elapsed
+            self._data_admission_closed_at_utc = now_utc
+            self._data_admission_closed_elapsed_seconds = elapsed
+            self._data_admission_close_reason = reason
+        return self.data_admission_timing
+
+    def close_data_admission_if_deadline_elapsed(self) -> bool:
+        deadline = self._data_admission_deadline_monotonic
+        if deadline is None:
+            return False
+        if self._data_admission_closed_at_utc is not None:
+            return True
+        if time.monotonic() < deadline:
+            return False
+        self.close_data_admission(reason="DURATION_ELAPSED")
+        return True
+
+    def note_late_market_data_rejection(self) -> None:
+        if self._data_admission_start_monotonic is not None:
+            self._late_market_data_rejections += 1
+
+    def _market_data_admission_sample(self) -> tuple[datetime, float | None]:
+        if self._data_admission_start_monotonic is None:
+            return datetime.now(UTC), None
+        now_monotonic = time.monotonic()
+        assert self._data_admission_start_monotonic is not None
+        elapsed = now_monotonic - self._data_admission_start_monotonic
+        deadline = self._data_admission_deadline_monotonic
+        if self._data_admission_closed_at_utc is not None or (
+            deadline is not None and now_monotonic >= deadline
+        ):
+            self._late_market_data_rejections += 1
+            self.close_data_admission(reason="DURATION_ELAPSED")
+            raise CaptureAdmissionClosed(elapsed)
+        return datetime.now(UTC), elapsed
+
     def set_source_channels(self, channels: tuple[str, ...]) -> None:
         self._ensure_open()
         selected = tuple(sorted(set(channels)))
@@ -830,6 +1020,7 @@ class CaptureSessionWriter:
         self._ensure_open()
         if self._stopped:
             raise CaptureIntegrityError("cannot append market data after capture stop")
+        self._market_data_admission_sample()
         exchange_time, event_time, change_id, prev_change_id = venue_times_from_payload(
             raw_payload_text
         )
@@ -939,7 +1130,7 @@ class CaptureSessionWriter:
             native_prev_change_id=prev_change_id,
             native_sequence_values=trade_sequences,
         )
-        self._append(record)
+        record = self._append(record)
         if change_id is not None:
             self._last_native_by_source[source_key] = change_id
         if trade_sequences:
@@ -1029,8 +1220,12 @@ class CaptureSessionWriter:
         return record
 
     def _make_record(self, **values: Any) -> RawCaptureRecord:
+        admission_time: datetime | None = None
+        admission_elapsed: float | None = None
+        if values["record_type"] == "market_data":
+            admission_time, admission_elapsed = self._market_data_admission_sample()
         self._sequence += 1
-        now = datetime.now(UTC)
+        now = admission_time or datetime.now(UTC)
         return RawCaptureRecord(
             capture_session_id=self.session_id,
             record_sequence=self._sequence,
@@ -1040,15 +1235,29 @@ class CaptureSessionWriter:
             **values,
             ingested_time=now if values["record_type"] == "market_data" else None,
             available_to_strategy_time=(now if values["record_type"] == "market_data" else None),
+            market_data_admission_elapsed_seconds=admission_elapsed,
         )
 
-    def _append(self, record: RawCaptureRecord) -> None:
+    def _append(self, record: RawCaptureRecord) -> RawCaptureRecord:
         self._ensure_open()
         if (
             record.capture_session_id != self.session_id
             or record.record_sequence != self.next_sequence - 1
         ):
             raise CaptureIntegrityError("writer received a foreign or nonsequential record")
+        if record.record_type == "market_data" and self._data_admission_start_monotonic is not None:
+            try:
+                admission_time, admission_elapsed = self._market_data_admission_sample()
+            except CaptureAdmissionClosed:
+                self._sequence -= 1
+                raise
+            record = record.model_copy(
+                update={
+                    "ingested_time": admission_time,
+                    "available_to_strategy_time": admission_time,
+                    "market_data_admission_elapsed_seconds": admission_elapsed,
+                }
+            )
         try:
             self._lifecycle_validator.accept(record)
         except (CausalOrderViolation, ContinuityLifecycleViolation):
@@ -1111,6 +1320,7 @@ class CaptureSessionWriter:
             self._disconnect_count += 1
         elif record.lifecycle_kind == "RECONNECTED":
             self._reconnect_count += 1
+        return record
 
     def _finish_chunk(self) -> None:
         if (
@@ -1152,13 +1362,20 @@ class CaptureSessionWriter:
         continuity_id: str = "continuity-000",
         details: dict[str, Any] | None = None,
         finalization_metadata: CaptureFinalizationMetadata | None = None,
+        stopped_at_utc: datetime | None = None,
     ) -> datetime:
         if self._stopped:
             raise CaptureIntegrityError("capture stop was already recorded")
         self.append_lifecycle("CAPTURE_STOPPED", details=details, continuity_id=continuity_id)
         self._finalization_metadata = finalization_metadata
         self._stopped = True
-        self._ended_at = datetime.now(UTC)
+        self._ended_at = (
+            require_utc(stopped_at_utc, "process_capture_stop_at_utc")
+            if stopped_at_utc is not None
+            else datetime.now(UTC)
+        )
+        if self._ended_at < self._started_at:
+            raise CaptureIntegrityError("process capture stop precedes capture start")
         self._finalization_stage = "CAPTURE_STOPPED"
         return self._ended_at
 

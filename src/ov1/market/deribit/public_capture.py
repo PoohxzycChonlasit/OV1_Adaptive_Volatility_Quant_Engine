@@ -30,7 +30,11 @@ from ov1.market.data import (
 )
 from ov1.market.deribit.public_http import require_public_read_method
 from ov1.market.normalize import NormalizationError, normalize_session
-from ov1.market.storage import CaptureSessionWriter, load_session_manifest
+from ov1.market.storage import (
+    CaptureAdmissionClosed,
+    CaptureSessionWriter,
+    load_session_manifest,
+)
 
 PRODUCTION_HTTP_URL = "https://www.deribit.com/api/v2"
 PRODUCTION_WS_URL = "wss://www.deribit.com/ws/api/v2"
@@ -475,6 +479,7 @@ async def _receive_public_stream(
             retry_deadline = min(deadline, time.monotonic() + retry_delay_seconds)
             while time.monotonic() < retry_deadline:
                 if stop_event is not None and stop_event.is_set():
+                    writer.close_data_admission(reason="OWNER_STOP")
                     writer.append_lifecycle(
                         "OWNER_STOP_REQUESTED",
                         details={"safe_shutdown": True},
@@ -489,6 +494,7 @@ async def _receive_public_stream(
         if time.monotonic() >= deadline:
             break
         if stop_event is not None and stop_event.is_set():
+            writer.close_data_admission(reason="OWNER_STOP")
             writer.append_lifecycle(
                 "OWNER_STOP_REQUESTED",
                 details={"safe_shutdown": True},
@@ -687,6 +693,7 @@ async def _receive_public_stream(
                         resource_reason = resource_callback(queue_depth)
                         last_resource_check = now_monotonic
                         if resource_reason is not None:
+                            writer.close_data_admission(reason="CAPTURE_STOP")
                             writer.append_lifecycle(
                                 "PILOT_STOP_RESOURCE_LIMIT",
                                 details={"reason": resource_reason},
@@ -711,6 +718,9 @@ async def _receive_public_stream(
                         if pilot_mode and time.monotonic() < deadline:
                             continue
                         break
+                    if writer.close_data_admission_if_deadline_elapsed():
+                        writer.note_late_market_data_rejection()
+                        return subscription_confirmed, received_subscription_data, None
                     if not isinstance(raw_text, str):
                         raise PublicIntegrationBlocked(
                             "unexpected non-text Deribit WebSocket frame"
@@ -775,6 +785,7 @@ async def _receive_public_stream(
                             and data.get("state") != "open"
                         ):
                             state_value = data.get("state")
+                            writer.close_data_admission(reason="CAPTURE_STOP")
                             writer.append_lifecycle(
                                 "PILOT_STOP_INSTRUMENT_STATE_TRANSITION",
                                 details={"instrument_id": instrument_id, "state": state_value},
@@ -866,8 +877,12 @@ async def _receive_public_stream(
                             "unrecognized Deribit public WebSocket response"
                         )
                 if time.monotonic() >= deadline:
+                    writer.close_data_admission(reason="DURATION_ELAPSED")
                     return subscription_confirmed, received_subscription_data, None
                 return subscription_confirmed, received_subscription_data, None
+        except CaptureAdmissionClosed:
+            writer.close_data_admission(reason="DURATION_ELAPSED")
+            return subscription_confirmed, received_subscription_data, None
         except (
             OSError,
             TimeoutError,
@@ -904,12 +919,15 @@ async def _receive_public_stream(
             else:
                 consecutive_failures += 1
             if consecutive_failures >= MAX_CONSECUTIVE_WS_FAILURES or failed_at >= deadline:
+                if failed_at >= deadline:
+                    writer.close_data_admission(reason="DURATION_ELAPSED")
                 break
             retry_delay_seconds = min(
                 WS_RECONNECT_MAX_BACKOFF_SECONDS,
                 WS_RECONNECT_INITIAL_BACKOFF_SECONDS * (2 ** (consecutive_failures - 1)),
             )
             attempt += 1
+    writer.close_data_admission_if_deadline_elapsed()
     return subscription_confirmed, received_subscription_data, last_error
 
 

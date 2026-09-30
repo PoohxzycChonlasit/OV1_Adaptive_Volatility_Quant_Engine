@@ -102,6 +102,19 @@
       "title": "Capture Session Id",
       "type": "string"
     },
+    "capture_started_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Capture Started At Utc"
+    },
     "capture_status": {
       "enum": [
         "PASS",
@@ -130,6 +143,76 @@
       "title": "Config File Sha256",
       "type": "string"
     },
+    "data_admission_close_reason": {
+      "anyOf": [
+        {
+          "enum": [
+            "DURATION_ELAPSED",
+            "OWNER_STOP",
+            "CAPTURE_STOP",
+            "ADMISSION_FAILURE"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Admission Close Reason"
+    },
+    "data_admission_closed_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Admission Closed At Utc"
+    },
+    "data_admission_closed_elapsed_seconds": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Admission Closed Elapsed Seconds"
+    },
+    "data_admission_end_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Admission End At Utc"
+    },
+    "data_admission_end_elapsed_seconds": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Admission End Elapsed Seconds"
+    },
     "failure": {
       "anyOf": [
         {
@@ -140,6 +223,58 @@
         }
       ],
       "default": null
+    },
+    "finalization_ended_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finalization Ended At Utc"
+    },
+    "finalization_ended_elapsed_seconds": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finalization Ended Elapsed Seconds"
+    },
+    "finalization_started_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finalization Started At Utc"
+    },
+    "finalization_started_elapsed_seconds": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finalization Started Elapsed Seconds"
     },
     "finalization_state": {
       "enum": [
@@ -169,6 +304,12 @@
       "title": "Last Sequence",
       "type": "integer"
     },
+    "late_market_data_rejections": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Late Market Data Rejections",
+      "type": "integer"
+    },
     "manifest_written": {
       "title": "Manifest Written",
       "type": "boolean"
@@ -194,6 +335,32 @@
       ],
       "default": null,
       "title": "Normalized Sha256"
+    },
+    "process_capture_stop_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Process Capture Stop At Utc"
+    },
+    "process_capture_stop_elapsed_seconds": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Process Capture Stop Elapsed Seconds"
     },
     "raw_validation_state": {
       "enum": [
@@ -226,7 +393,10 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "ov1.ov1_001_finalization.v1",
+      "enum": [
+        "ov1.ov1_001_finalization.v1",
+        "ov1.ov1_001_finalization.v2"
+      ],
       "title": "Schema Version",
       "type": "string"
     },

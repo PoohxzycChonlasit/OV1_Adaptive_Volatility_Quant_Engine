@@ -158,6 +158,19 @@
       "default": null,
       "title": "Lifecycle Kind"
     },
+    "market_data_admission_elapsed_seconds": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Market Data Admission Elapsed Seconds"
+    },
     "native_change_id": {
       "anyOf": [
         {

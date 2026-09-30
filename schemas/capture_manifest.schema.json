@@ -61,6 +61,76 @@
           "title": "Completion State",
           "type": "string"
         },
+        "data_admission_close_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "DURATION_ELAPSED",
+                "OWNER_STOP",
+                "CAPTURE_STOP",
+                "ADMISSION_FAILURE"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission Close Reason"
+        },
+        "data_admission_closed_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission Closed At Utc"
+        },
+        "data_admission_closed_elapsed_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission Closed Elapsed Seconds"
+        },
+        "data_admission_end_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission End At Utc"
+        },
+        "data_admission_end_elapsed_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission End Elapsed Seconds"
+        },
         "gap_record_sequences": {
           "items": {
             "type": "integer"
@@ -77,6 +147,38 @@
           "minimum": 1,
           "title": "Last Sequence",
           "type": "integer"
+        },
+        "late_market_data_rejections": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Late Market Data Rejections",
+          "type": "integer"
+        },
+        "process_capture_stop_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Process Capture Stop At Utc"
+        },
+        "process_capture_stop_elapsed_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Process Capture Stop Elapsed Seconds"
         },
         "stop_reason": {
           "enum": [

@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE`
+- **Status ID:** `OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIRED_AWAITING_R2`
 - **Last update:** 2026-10-01
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. OV1-001 feasibility contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`.
@@ -13,6 +13,8 @@
 - **OV1-001 process identity repair:** `evidence/OV1-001/OV1-001_PROCESS_IDENTITY_REPAIR_EVIDENCE_RECEIPT.json`. The venv `python.exe` was proven to hand off from its Popen PID to a second base-interpreter PID. The wrapper and pilot now use the base executable directly, with a durable run-bound startup acknowledgement. The exact production pilot module startup passed its PID/creation, parent, executable, nonce, and receipt checks in a no-authorization synthetic integration; capture did not start.
 - **Earlier owner startup attempt:** `evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json`. Run `20260930T094459Z-bf539b1bf8` exited before collector startup; its authorization remains consumed and was not reused.
 - **Latest OV1-001 capture:** `evidence/OV1-001/OV1-001_FOUR_HOUR_CAPTURE_EVIDENCE_RECEIPT.json`. The sole new authorization was consumed by run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. The run sealed and replay-validated, but exceeded the 14,400-second maximum by 0.219 seconds; the wrapper terminal marked completion unproven because its finalization JSON parser rejected tuple fields. No second capture was started.
+- **Latest OV1-001 repair:** `evidence/OV1-001/OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIR_EVIDENCE_RECEIPT.json`. Local-only R1 now enforces strict half-open market-data admission against a monotonic deadline, records admission/stop/finalization phases separately, and parses serialized finalization JSON through typed JSON validation. The directly affected suites passed (106 tests in 60.33 seconds); Ruff, strict mypy, schema and repository checks are recorded in the receipt. The original run artifacts remain unchanged.
+- **Current OV1-001 gates:** `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. R1 is complete; R2 remains required. No capture was launched in R1.
 
 ## Gate status
 
@@ -28,7 +30,7 @@
 | Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs independently closed; tracked pilots remain insufficient at one hour | Owner-supplied Audit 003 PASS; P* remains research-only |
 | Cost/fill/hedge research model | **OV1-000F_VERIFIED_CLOSED**; tracked pilots remain incomplete | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; real pilot economics and executable edge remain incomplete |
 | Bankroll/treasury/risk-of-ruin research stack | **OV1-000G_VERIFIED_CLOSED** | Owner-supplied Independent Audit 001 PASS; closure receipt records provenance and P2 carry-forward; outputs remain research-only |
-| Minimum data pilot | **OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE** | Sole authorized run `20260930T120436Z-8d299d9396`; duration exceeded the maximum by 0.219 seconds; finalization report says `REPLAY_VALIDATED`, wrapper terminal says `CAPTURE_COMPLETION_UNPROVEN`; Q/000F feasibility incomplete. See the capture evidence receipt. |
+| Minimum data pilot | **OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIRED_AWAITING_R2** | R1 deadline and terminal-reader repairs qualified locally; no capture launched. R2 derivative materialization and downstream diagnostics remain required. See the R1 repair receipt and preserved capture receipt. |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Tracked strategy returns and complete real execution economics remain insufficient; empirical fractions and thresholds stay unset |
 | Hedge optimizer | NOT IMPLEMENTED | — |
@@ -39,7 +41,13 @@
 | Scaled production | BLOCKED | — |
 | Owner local no-order runtime | `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST` | Runtime smoke receipt and unlaunched owner run contract in `evidence/OV1-RUNTIME/` |
 
-## Current critical path
+## Current critical path after R1
+
+1. R1 repaired strict `[capture start, deadline)` market-data admission and JSON-aware typed terminal finalization parsing. Admission end, process capture stop, and finalization end are separately measured; cleanup may finish after the deadline without extending data authority.
+2. Exactly one next task: `OV1-001-R2_DERIVATIVE_MATERIALIZATION_AND_DOWNSTREAM_DIAGNOSTIC_QUALIFICATION`. R2 must close derivative dataset admission/version binding, downstream evaluator, materialization/replay resource qualification, and assess the still-unresolved Q terminal upper-support rule.
+3. Keep `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, and `LAUNCH_PERMITTED=NO`. R1 does not create owner authorization or qualify feasibility; no long capture is permitted by this status.
+
+## Historical critical path at the failed capture
 1. The sole newly authorized capture is run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. It recorded 671,670 raw records (1,138,396,986 bytes), 751,085 normalized records (1,349,330,750 bytes), 46 chunks, and two matching deterministic replay runs.
 2. Its measured duration was 14,400.219 seconds, 0.219 seconds above the configured and authorized maximum. Full `pilot-validate --full` returned FAIL at its duration-bound check. The wrapper observed child exit 0 but marked capture completion unproven because `_pilot_finalization` used a dict parser that rejected JSON arrays for tuple fields. Preserve the terminal receipt as written.
 3. Recorded extrema stayed within the resource gates: process-tree RSS 292,003,840 / 603,979,776 bytes; minimum available RAM 7,974,834,176 bytes; minimum free disk 323,454,894,080 bytes; queue peak 19 / 32. There were zero disconnects/reconnects and nine `GAP_UNKNOWN` records (sequences 204, 206, 208, 210, 212, 214, 216, 218, 220).

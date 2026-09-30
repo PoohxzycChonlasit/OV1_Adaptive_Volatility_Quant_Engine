@@ -1,6 +1,16 @@
 # Current Handoff
 
-## Current task: single owner-authorized four-hour public capture and feasibility evaluation
+## Current task: OV1-001 R1 duration and terminal validation repair
+
+- Exact status: `OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIRED_AWAITING_R2`; verdict `PASS_WITH_BLOCKERS`. Starting branch `task/ov1-001-historical-live-readonly-feasibility`, HEAD `d8daeca9625623c37331f9dbeac450c845411588`; main `9daab97bfa9952436a649cceec78319cba2cb8bb`.
+- Confirmed defects: the prior capture admitted until late shutdown/finalization and exceeded the 14,400-second bound by 0.219 seconds; the wrapper validated a decoded dict and rejected JSON arrays for tuple fields. R1 adds a strict half-open monotonic admission gate at final raw admission, honest rejection of late records, distinct admission/process-stop/finalization timing, cross-checked v2 receipts, and `model_validate_json` parsing with existing integrity checks retained.
+- Deadline semantics: market data is admissible only while monotonic elapsed time is `< target`; shutdown and finalization may continue afterward. The receipt distinguishes the effective data deadline, actual enforcement closure, process capture stop, and finalization end. No timestamp or duration is clamped or backdated.
+- Verification: `.venv\Scripts\python.exe -m pytest -o addopts='' -q tests/test_process_lifetime.py tests/test_market_data_capture.py tests/test_ov1_001_pilot.py` passed 106 tests in 60.33 seconds. Ruff check/format and strict mypy passed on the six touched Python files; schema/data-contract checks passed. Repository preflight and manifest results are in the R1 receipt.
+- The four preserved small artifacts from run `20260930T120436Z-8d299d9396` and session `20260930T120436Z-adc7adb1b7` were rehashed and unchanged. No network capture, fresh authorization, private API, credentials, orders, paper/shadow/live activity, or promotion occurred.
+- Exact gates remain `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. Next task: `OV1-001-R2_DERIVATIVE_MATERIALIZATION_AND_DOWNSTREAM_DIAGNOSTIC_QUALIFICATION`.
+- Durable evidence: `evidence/OV1-001/OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIR_EVIDENCE_RECEIPT.json`.
+
+## Historical task: single owner-authorized four-hour public capture and feasibility evaluation
 
 - Exact status: `OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE`; verdict `FAIL`. Starting HEAD was `4e84ea669c8b08ebe3447a3b042a70ec9e26b979`; main was `9daab97bfa9952436a649cceec78319cba2cb8bb`. Capture source commit was the starting HEAD. The final evidence commit is reported in the task completion handoff.
 - The explicit one-use authorization `OV1-001-FOUR-HOUR-PUBLIC-CAPTURE-20260930T120301Z-4e84ea6` was consumed exactly once by run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. Public unauthenticated Deribit data only; no credentials, private/account access, orders, transfers, paper/shadow/live trading, restart, or promotion. No second capture was started.

@@ -149,6 +149,10 @@ def canonical_json(value: object) -> str:
     if isinstance(value, BaseModel):
         if "CaptureManifest" in globals() and isinstance(value, CaptureManifest):
             value = value.canonical_payload()
+        elif "RawCaptureRecord" in globals() and isinstance(value, RawCaptureRecord):
+            value = value.model_dump(mode="json", exclude_none=False)
+            if value["market_data_admission_elapsed_seconds"] is None:
+                value.pop("market_data_admission_elapsed_seconds")
         else:
             value = value.model_dump(mode="json", exclude_none=False)
     return json.dumps(
@@ -178,6 +182,9 @@ class RawCaptureRecord(StrictDataModel):
     received_time: datetime | None = None
     ingested_time: datetime | None = None
     available_to_strategy_time: datetime | None = None
+    market_data_admission_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
     native_change_id: int | None = Field(default=None, ge=0)
     native_prev_change_id: int | None = Field(default=None, ge=0)
     native_sequence_values: tuple[Annotated[int, Field(ge=0)], ...] = ()
@@ -253,6 +260,7 @@ class RawCaptureRecord(StrictDataModel):
                         self.received_time,
                         self.ingested_time,
                         self.available_to_strategy_time,
+                        self.market_data_admission_elapsed_seconds,
                         self.native_change_id,
                         self.native_prev_change_id,
                     )
@@ -508,16 +516,79 @@ class CaptureFinalizationMetadata(StrictDataModel):
     gap_record_sequences: tuple[int, ...] = Field(max_length=8192)
     unknown_gap_record_sequences: tuple[int, ...] = Field(max_length=8192)
     gap_sequence_list_complete: bool
+    data_admission_end_at_utc: datetime | None = None
+    data_admission_end_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    data_admission_closed_at_utc: datetime | None = None
+    data_admission_closed_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    process_capture_stop_at_utc: datetime | None = None
+    process_capture_stop_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    data_admission_close_reason: (
+        Literal["DURATION_ELAPSED", "OWNER_STOP", "CAPTURE_STOP", "ADMISSION_FAILURE"] | None
+    ) = None
+    late_market_data_rejections: int = Field(default=0, ge=0)
+
+    @field_validator(
+        "data_admission_end_at_utc",
+        "data_admission_closed_at_utc",
+        "process_capture_stop_at_utc",
+    )
+    @classmethod
+    def phase_times_are_utc(cls, value: datetime | None, info: object) -> datetime | None:
+        if value is None:
+            return None
+        return require_utc(value, getattr(info, "field_name", "timestamp"))
 
     @model_validator(mode="after")
     def finalization_is_consistent(self) -> CaptureFinalizationMetadata:
-        if self.completion_state == "DURATION_COMPLETE" and not (
-            self.stop_reason == "DURATION_ELAPSED"
-            and self.actual_duration_seconds >= self.target_duration_seconds
+        phase_values = (
+            self.data_admission_end_at_utc,
+            self.data_admission_end_elapsed_seconds,
+            self.data_admission_closed_at_utc,
+            self.data_admission_closed_elapsed_seconds,
+            self.process_capture_stop_at_utc,
+            self.process_capture_stop_elapsed_seconds,
+            self.data_admission_close_reason,
+        )
+        if any(value is not None for value in phase_values) and any(
+            value is None for value in phase_values
         ):
-            raise ValueError("duration-complete metadata requires the measured target duration")
+            raise ValueError("capture phase timing must be complete when present")
+        if self.completion_state == "DURATION_COMPLETE":
+            if self.stop_reason != "DURATION_ELAPSED":
+                raise ValueError("duration-complete metadata requires an elapsed deadline")
+            if self.data_admission_end_elapsed_seconds is None:
+                if self.actual_duration_seconds < self.target_duration_seconds:
+                    raise ValueError(
+                        "legacy duration-complete metadata requires measured target duration"
+                    )
+            elif (
+                self.data_admission_end_elapsed_seconds != self.target_duration_seconds
+                or self.data_admission_close_reason != "DURATION_ELAPSED"
+                or self.process_capture_stop_elapsed_seconds is None
+                or self.process_capture_stop_elapsed_seconds < self.target_duration_seconds
+                or self.actual_duration_seconds != self.process_capture_stop_elapsed_seconds
+            ):
+                raise ValueError("duration completion conflicts with measured capture phases")
         if self.completion_state == "INTERRUPTED" and self.stop_reason == "DURATION_ELAPSED":
             raise ValueError("interrupted metadata cannot claim duration completion")
+        if self.data_admission_end_elapsed_seconds is not None:
+            assert self.data_admission_closed_elapsed_seconds is not None
+            assert self.process_capture_stop_elapsed_seconds is not None
+            if self.data_admission_end_elapsed_seconds > self.target_duration_seconds:
+                raise ValueError("data admission end exceeds its configured duration bound")
+            if self.data_admission_closed_elapsed_seconds < self.data_admission_end_elapsed_seconds:
+                raise ValueError("data admission enforcement closed before its authority end")
+            if (
+                self.process_capture_stop_elapsed_seconds
+                < self.data_admission_closed_elapsed_seconds
+            ):
+                raise ValueError("process capture stopped before data admission enforcement closed")
         if tuple(sorted(set(self.gap_record_sequences))) != self.gap_record_sequences:
             raise ValueError("finalization gap identities must be unique and sorted")
         if tuple(sorted(set(self.unknown_gap_record_sequences))) != (
@@ -603,6 +674,19 @@ class CaptureManifest(StrictDataModel):
                 or self.finalization_metadata.last_sequence != self.record_count
             ):
                 raise ValueError("finalization metadata is outside the pilot manifest scope")
+            timing = self.finalization_metadata
+            if timing.data_admission_end_elapsed_seconds is not None:
+                if (
+                    timing.process_capture_stop_at_utc != self.ended_at_utc
+                    or timing.process_capture_stop_elapsed_seconds != timing.actual_duration_seconds
+                ):
+                    raise ValueError("manifest end does not match measured process capture stop")
+                if timing.data_admission_end_elapsed_seconds == timing.target_duration_seconds:
+                    expected_data_end = self.started_at_utc + timedelta(
+                        seconds=timing.target_duration_seconds
+                    )
+                    if timing.data_admission_end_at_utc != expected_data_end:
+                        raise ValueError("data admission deadline differs from start plus duration")
             if self.finalization_metadata.gap_sequence_list_complete and (
                 len(self.finalization_metadata.gap_record_sequences) != self.gap_count
                 or len(self.finalization_metadata.unknown_gap_record_sequences)

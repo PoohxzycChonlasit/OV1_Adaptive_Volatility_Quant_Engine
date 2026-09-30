@@ -708,10 +708,11 @@ def _pilot_finalization(launch: dict[str, Any], run_dir: Path) -> dict[str, Any]
         from ov1.market.data import CaptureManifest
         from ov1.market.deribit.ov1_001_pilot import PilotFinalizationReport
 
+        report_bytes = report_path.read_bytes()
         raw_report = _read_json(report_path)
         reported_state = raw_report.get("finalization_state", "INVALID")
         try:
-            report = PilotFinalizationReport.model_validate(raw_report)
+            report = PilotFinalizationReport.model_validate_json(report_bytes)
         except ValueError as exc:
             return {
                 "state": reported_state if isinstance(reported_state, str) else "INVALID",
@@ -720,6 +721,19 @@ def _pilot_finalization(launch: dict[str, Any], run_dir: Path) -> dict[str, Any]
                 "sha256": _sha256(report_path),
                 "error": str(exc),
             }
+        launch_bindings = (
+            (report.capture_session_id, launch.get("session_id"), "session"),
+            (report.running_commit, launch.get("source_commit"), "source commit"),
+            (report.config_file_sha256, launch.get("config_sha256"), "configuration hash"),
+            (
+                report.target_duration_seconds,
+                launch.get("requested_duration_seconds"),
+                "requested duration",
+            ),
+        )
+        for observed, expected, label in launch_bindings:
+            if observed != expected:
+                raise ValueError(f"finalization report does not bind to launched {label}")
         if report.finalization_state in {"FINALIZATION_FAILED", "UNSEALABLE"}:
             return {
                 "state": report.finalization_state,
@@ -727,11 +741,40 @@ def _pilot_finalization(launch: dict[str, Any], run_dir: Path) -> dict[str, Any]
                 "path": str(report_path),
                 "sha256": _sha256(report_path),
                 "capture_manifest_sha256": report.capture_manifest_sha256,
+                "data_admission_within_bound": report.data_admission_within_bound,
             }
         raw_manifest_path = session_dir / "capture-manifest.json"
         manifest = CaptureManifest.model_validate_json(raw_manifest_path.read_bytes())
         if report.capture_manifest_sha256 != manifest.manifest_sha256:
             raise ValueError("finalization report does not bind to the raw capture manifest")
+        raw_finalization = manifest.finalization_metadata
+        if (
+            manifest.capture_session_id != report.capture_session_id
+            or manifest.capture_config_hash != report.capture_config_hash
+            or manifest.capture_software_commit != report.running_commit
+            or raw_finalization is None
+            or raw_finalization.target_duration_seconds != report.target_duration_seconds
+            or raw_finalization.actual_duration_seconds != report.actual_duration_seconds
+        ):
+            raise ValueError(
+                "finalization report disagrees with manifest capture identity or timing"
+            )
+        if report.schema_version == "ov1.ov1_001_finalization.v2" and (
+            manifest.started_at_utc != report.capture_started_at_utc
+            or manifest.ended_at_utc != report.process_capture_stop_at_utc
+            or raw_finalization.data_admission_end_at_utc != report.data_admission_end_at_utc
+            or raw_finalization.data_admission_end_elapsed_seconds
+            != report.data_admission_end_elapsed_seconds
+            or raw_finalization.data_admission_closed_at_utc != report.data_admission_closed_at_utc
+            or raw_finalization.data_admission_closed_elapsed_seconds
+            != report.data_admission_closed_elapsed_seconds
+            or raw_finalization.process_capture_stop_at_utc != report.process_capture_stop_at_utc
+            or raw_finalization.process_capture_stop_elapsed_seconds
+            != report.process_capture_stop_elapsed_seconds
+            or raw_finalization.data_admission_close_reason != report.data_admission_close_reason
+            or raw_finalization.late_market_data_rejections != report.late_market_data_rejections
+        ):
+            raise ValueError("finalization report disagrees with measured manifest phase timing")
         if (
             not (session_dir / "normalized.jsonl").is_file()
             or not (session_dir / "session-manifest.json").is_file()
@@ -743,6 +786,7 @@ def _pilot_finalization(launch: dict[str, Any], run_dir: Path) -> dict[str, Any]
         "state": report.finalization_state,
         "integrity": "PASS",
         "completion_state": report.completion_state,
+        "data_admission_within_bound": report.data_admission_within_bound,
         "path": str(report_path),
         "sha256": _sha256(report_path),
         "capture_manifest_sha256": report.capture_manifest_sha256,
@@ -929,6 +973,7 @@ def supervise_run(run_dir: Path, *, allow_synthetic: bool = False) -> int:
             return_code == 0
             and finalization.get("state") == "REPLAY_VALIDATED"
             and finalization.get("completion_state") == "DURATION_COMPLETE"
+            and finalization.get("data_admission_within_bound") is True
             and finalization.get("capture_manifest_sha256")
         )
         terminal = {

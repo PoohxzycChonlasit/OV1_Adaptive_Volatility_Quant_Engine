@@ -1,0 +1,133 @@
+{
+  "task_id": "OV1-001-R1_DURATION_BOUND_AND_TERMINAL_RECEIPT_VALIDATION_REPAIR",
+  "project": "OV1 — Adaptive Volatility Quant Engine",
+  "recorded_at_utc": "2026-09-30T19:31:47Z",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "repository": {
+    "root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "d8daeca9625623c37331f9dbeac450c845411588",
+    "main_head": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "starting_worktree_clean": true,
+    "main_changed": false
+  },
+  "confirmed_defects": [
+    "The previous capture admitted data through shutdown and finalization, producing a measured 14,400.219-second capture against a 14,400-second cap.",
+    "The owner wrapper passed a decoded Python dict to Pydantic; JSON arrays for tuple fields such as gap_record_sequences failed validation."
+  ],
+  "deadline_contract": {
+    "clock": "monotonic elapsed time anchored to capture start",
+    "interval": "half-open [capture start, capture start + target duration)",
+    "boundary": "Market data at or after the configured deadline is rejected; no tolerance is added.",
+    "admission_end": "The effective data-authority end is the configured monotonic deadline for duration completion, or the actual earlier owner/interruption stop.",
+    "enforcement_close": "The actual time and elapsed offset when the writer closes admission are recorded separately; scheduler delay may make this later than the effective deadline.",
+    "process_capture_stop": "Recorded separately from data admission closure, before raw sealing and downstream finalization.",
+    "finalization_end": "Recorded separately after sealing, validation, normalization and deterministic replay, or when a terminal finalization failure is written.",
+    "cleanup": "Shutdown and finalization may finish after the data deadline; the writer rechecks the deadline at raw admission and cannot admit late market data.",
+    "timestamp_policy": "Observed event and lifecycle timestamps are not clamped, backdated or rewritten; measured process duration is not clamped."
+  },
+  "parser_and_integrity": {
+    "parser": "Owner wrapper validates the serialized finalization receipt bytes with PilotFinalizationReport.model_validate_json.",
+    "valid_json_tuple_arrays": "PASS; synthetic completion receipt arrays parse as typed tuples.",
+    "tampered_gap_identities": "FAIL closed.",
+    "manifest_hash_mismatch": "INVALID / fail closed.",
+    "identity_bindings_retained": [
+      "launch session, source commit, config hash and requested duration",
+      "report hash and raw capture manifest identity",
+      "report/manifest session, config, software commit and measured phase timing",
+      "gap sequence identities",
+      "process identity, one-use authorization and no-automatic-restart behavior through existing regressions"
+    ]
+  },
+  "changed_files": [
+    {"path": "src/ov1/market/data.py", "reason": "Typed admission offsets and distinct measured finalization phase metadata; preserve legacy canonical raw-record bytes when the additive field is absent."},
+    {"path": "src/ov1/market/storage.py", "reason": "Monotonic half-open admission gate, final writer-boundary recheck, late-event rejection and raw-seal cross-checks."},
+    {"path": "src/ov1/market/deribit/public_capture.py", "reason": "Close data admission at deadline/owner/resource stop and discard late received frames before parsing or admission."},
+    {"path": "src/ov1/market/deribit/ov1_001_pilot.py", "reason": "V2 phase receipts, truthful completion classification, finalization and validator cross-binding."},
+    {"path": "src/ov1/market/process_lifetime.py", "reason": "JSON-aware typed receipt parsing and terminal completion bound to report/manifest timing and launch identity."},
+    {"path": "tests/test_ov1_001_pilot.py", "reason": "Synthetic deadline, shutdown-delay, final-admission race, wrapper, validator and integrity regressions."},
+    {"path": "schemas/raw_capture.schema.json", "reason": "Generated schema for optional market-data admission elapsed offset."},
+    {"path": "schemas/capture_manifest.schema.json", "reason": "Generated schema for measured admission and process-stop metadata."},
+    {"path": "schemas/ov1_001_finalization.schema.json", "reason": "Generated schema for v2 phase timing and finite numeric receipts."},
+    {"path": "PROJECT_STATUS.md", "reason": "Record exact R1 status, gates and single next task."},
+    {"path": "HANDOFF.md", "reason": "Record R1 result and preserve the prior capture as historical evidence."},
+    {"path": "evidence/OV1-001/OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIR_EVIDENCE_RECEIPT.json", "reason": "Durable implementation, validation, preservation, safety and deferred-blocker evidence."},
+    {"path": "MANIFEST_SHA256.json", "reason": "Regenerated and verified project integrity manifest after task files are staged."}
+  ],
+  "test_matrix": [
+    {"case": "Market record just before deadline", "expected": "Admitted with a monotonic elapsed offset below target.", "observed": "PASS."},
+    {"case": "Market record exactly at deadline and after deadline", "expected": "Rejected under the half-open rule; no raw market record added.", "observed": "PASS at equality and after; only the pre-deadline record was counted."},
+    {"case": "Deadline crossed after record construction but before raw admission", "expected": "Final writer-boundary check rejects it and preserves sequence continuity.", "observed": "PASS; no market record persisted and the next sequence remained available."},
+    {"case": "Deadline during receive with delayed socket close", "expected": "Late frame rejected; close may finish after target without extending authority.", "observed": "PASS; effective end stayed at target, actual close exceeded target, one late frame was rejected."},
+    {"case": "Deadline during message handling", "expected": "In-flight message does not enter the stream after deadline.", "observed": "PASS; no late market record entered and rejection was counted."},
+    {"case": "Scheduler overshoot with normal duration completion", "expected": "Actual process/finalization timing may exceed target while data admission remains within bound.", "observed": "PASS; synthetic process duration and finalization end exceeded target; admission end equaled target."},
+    {"case": "Owner stop", "expected": "Interrupted completion remains distinct from duration completion.", "observed": "PASS; owner stop remained INTERRUPTED / OWNER_STOP."},
+    {"case": "Finalizer, wrapper and full validator agreement", "expected": "All accept the same locally completed, within-bound synthetic capture.", "observed": "PASS; finalizer PASS, wrapper integrity PASS / DURATION_COMPLETE, validator PASS / capture_complete true."},
+    {"case": "JSON tuple fields, malformed/tampered report and manifest mismatch", "expected": "Valid arrays parse; tampered values and mismatches fail closed.", "observed": "PASS; arrays parsed, altered gap identities failed, manifest mismatch was INVALID."},
+    {"case": "Existing process lifetime and typed finalization failure regressions", "expected": "Identity, one-use, no-restart and finalization-failure protections remain intact.", "observed": "PASS within the process lifetime suite."}
+  ],
+  "verification": {
+    "focused_test_command": ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_process_lifetime.py tests/test_market_data_capture.py tests/test_ov1_001_pilot.py",
+    "focused_tests": {"result": "PASS", "passed": 106, "elapsed_seconds": 60.33},
+    "ruff_check": {"command": ".venv\\Scripts\\python.exe -m ruff check src/ov1/market/data.py src/ov1/market/storage.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/ov1_001_pilot.py src/ov1/market/process_lifetime.py tests/test_ov1_001_pilot.py", "result": "PASS"},
+    "ruff_format": {"command": ".venv\\Scripts\\python.exe -m ruff format --check src/ov1/market/data.py src/ov1/market/storage.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/ov1_001_pilot.py src/ov1/market/process_lifetime.py tests/test_ov1_001_pilot.py", "result": "PASS; six files already formatted"},
+    "strict_mypy": {"command": ".venv\\Scripts\\python.exe -m mypy src/ov1/market/data.py src/ov1/market/storage.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/ov1_001_pilot.py src/ov1/market/process_lifetime.py tests/test_ov1_001_pilot.py", "result": "PASS; no issues found in six source files"},
+    "schema_generation": {"command": ".venv\\Scripts\\python.exe tools/market_data/generate_schemas.py", "result": "PASS; exit code 0"},
+    "data_contracts": {"command": ".venv\\Scripts\\python.exe tools/market_data/validate_data_contracts.py", "result": "PASS; five Draft 2020-12 schemas and 14 YAML files loaded twice"},
+    "repository_preflight": {"command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py", "result": "PASS; live trading remains blocked, canonical context present, starter secrets blank"},
+    "manifest": {
+      "generate_command": ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py generate",
+      "generate_result": "GENERATED; 491 entries",
+      "verify_command": ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify",
+      "verify_result": "PASS; 491 expected files, no hash mismatches, missing entries/files, unexpected entries or untracked files"
+    },
+    "git_diff_check": {
+      "commands": ["git diff --cached --check", "git diff --check"],
+      "result": "PASS; staged and unstaged checks both returned zero with no whitespace errors"
+    }
+  },
+  "preserved_original_capture_artifacts": {
+    "run_id": "20260930T120436Z-8d299d9396",
+    "session_id": "20260930T120436Z-adc7adb1b7",
+    "hashes_before_and_after_match": true,
+    "artifacts": [
+      {"path": "evidence/OV1-001/owner_pilot_runs/20260930T120436Z-8d299d9396/terminal.json", "sha256": "1a0b5ab86ce16570829241889876ecb0eb2e1b70aad9ef870bc3fa6779c2aed8"},
+      {"path": "evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7/capture-manifest.json", "sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee"},
+      {"path": "evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7/session-manifest.json", "sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091"},
+      {"path": "evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7/pilot-finalization.json", "sha256": "22db3a61b8db353680c6e83d3789d80d1f4487ab10d1106b1286052017f253e7"}
+    ],
+    "preservation_method": "Four small terminal/manifest/finalization files were SHA-256 checked before and after. No original run/session artifacts were written or regenerated; no normalization or replay was run against the original session."
+  },
+  "safety": {
+    "public_network_capture_launched": false,
+    "fresh_authorization_created_or_used": false,
+    "private_api": false,
+    "credentials": false,
+    "account_access": false,
+    "orders": false,
+    "transfers": false,
+    "paper_trading": false,
+    "shadow_trading": false,
+    "live_trading": false,
+    "risk_or_strategy_promotion": false,
+    "automatic_restart_or_second_long_run": false
+  },
+  "deferred_blockers_for_r2": [
+    "Derivative dataset admission and version binding.",
+    "OV1-001 downstream evaluator qualification.",
+    "Materialization and replay resource qualification.",
+    "Q terminal upper-support rule remains unresolved for a full Q distribution."
+  ],
+  "exact_project_status": "OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIRED_AWAITING_R2",
+  "gates": {
+    "FOUR_HOUR_RERUN_READY": "NO",
+    "OWNER_CAPTURE_AUTHORIZATION_PRESENT": "NO",
+    "LAUNCH_PERMITTED": "NO"
+  },
+  "next_critical_path_task": "OV1-001-R2_DERIVATIVE_MATERIALIZATION_AND_DOWNSTREAM_DIAGNOSTIC_QUALIFICATION",
+  "git_hygiene": {
+    "push_performed": false,
+    "raw_or_normalized_capture_data_staged": false,
+    "task_commit": "single scoped commit; exact commit ID is recorded in the final task handoff"
+  }
+}
