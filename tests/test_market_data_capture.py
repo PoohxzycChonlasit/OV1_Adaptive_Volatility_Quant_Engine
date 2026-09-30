@@ -1713,6 +1713,87 @@ def test_manifest_mutation_and_final_dataset_manifest_hash_mismatch_fail(
         load_session_manifest(valid_directory)
 
 
+def test_legacy_v2_capture_manifest_hash_omits_r1_timing_fields() -> None:
+    from ov1.market.data import ArtifactRef, CaptureFinalizationMetadata
+
+    metadata = CaptureFinalizationMetadata(
+        target_duration_seconds=60,
+        actual_duration_seconds=60.0,
+        completion_state="DURATION_COMPLETE",
+        stop_reason="DURATION_ELAPSED",
+        last_sequence=1,
+        gap_record_sequences=(),
+        unknown_gap_record_sequences=(),
+        gap_sequence_list_complete=True,
+    )
+    draft = CaptureManifest.model_construct(
+        manifest_schema_version="ov1.capture_manifest.v2",
+        capture_session_id="legacy-v2-finalization-0001",
+        venue="DERIBIT",
+        product_scope="BTC_LINEAR_USDC_DERIVATIVES",
+        endpoint_class="PRODUCTION_PUBLIC_READ_ONLY",
+        source_methods=tuple(sorted(CAPTURE_METHODS)),
+        source_channels=(),
+        capture_config_hash="a" * 64,
+        capture_software_commit="legacy-source-commit",
+        raw_schema_version="ov1.raw_capture.v1",
+        normalizer_version="ov1.deribit_btc_usdc_normalizer.v2",
+        started_at_utc=datetime(2026, 9, 30, tzinfo=UTC),
+        ended_at_utc=datetime(2026, 9, 30, 0, 1, tzinfo=UTC),
+        sealed_at_utc=datetime(2026, 9, 30, 0, 1, 1, tzinfo=UTC),
+        sealed=True,
+        raw_artifacts=(
+            ArtifactRef(
+                artifact_id="chunk-00001",
+                file_name="chunk-00001.jsonl",
+                sha256="b" * 64,
+                record_count=1,
+                first_record_sequence=1,
+                last_record_sequence=1,
+            ),
+        ),
+        record_count=1,
+        market_message_count=0,
+        lifecycle_event_count=1,
+        normalized_record_count=0,
+        normalized_counts_by_type={},
+        normalized_artifact_id=None,
+        normalized_artifact_sha256=None,
+        raw_capture_manifest_sha256=None,
+        instrument_ids=(),
+        gap_count=0,
+        unknown_gap_count=0,
+        disconnect_count=0,
+        reconnect_count=0,
+        time_bounds=None,
+        finalization_metadata=metadata,
+        manifest_sha256="0" * 64,
+    )
+    legacy_payload = draft.canonical_payload(include_hash=False)
+    finalization_payload = legacy_payload["finalization_metadata"]
+    assert isinstance(finalization_payload, dict)
+    for field_name in (
+        "data_admission_end_at_utc",
+        "data_admission_end_elapsed_seconds",
+        "data_admission_closed_at_utc",
+        "data_admission_closed_elapsed_seconds",
+        "process_capture_stop_at_utc",
+        "process_capture_stop_elapsed_seconds",
+        "data_admission_close_reason",
+        "late_market_data_rejections",
+    ):
+        finalization_payload.pop(field_name, None)
+    manifest_hash = sha256_text(canonical_json(legacy_payload))
+    legacy_json = canonical_json({**legacy_payload, "manifest_sha256": manifest_hash})
+
+    parsed = CaptureManifest.model_validate_json(legacy_json)
+
+    assert parsed.manifest_sha256 == manifest_hash
+    parsed_payload = parsed.canonical_payload(include_hash=False)["finalization_metadata"]
+    assert isinstance(parsed_payload, dict)
+    assert "late_market_data_rejections" not in parsed_payload
+
+
 def test_operator_inspect_summary_is_valid_json(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

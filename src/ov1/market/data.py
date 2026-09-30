@@ -646,7 +646,28 @@ class CaptureManifest(StrictDataModel):
             excluded.add("manifest_sha256")
         if self.finalization_metadata is None:
             excluded.add("finalization_metadata")
-        return self.model_dump(mode="json", exclude=excluded)
+        payload = self.model_dump(mode="json", exclude=excluded)
+        if self.finalization_metadata is not None:
+            # R1 added optional timing fields to v2 finalization metadata. Preserve
+            # the hash of manifests written before those fields existed by omitting
+            # fields that were absent from the source document. Explicitly supplied
+            # values, including explicit nulls, remain part of the canonical hash.
+            added_timing_fields = (
+                "data_admission_end_at_utc",
+                "data_admission_end_elapsed_seconds",
+                "data_admission_closed_at_utc",
+                "data_admission_closed_elapsed_seconds",
+                "process_capture_stop_at_utc",
+                "process_capture_stop_elapsed_seconds",
+                "data_admission_close_reason",
+                "late_market_data_rejections",
+            )
+            metadata_payload = payload.get("finalization_metadata")
+            if isinstance(metadata_payload, dict):
+                for field_name in added_timing_fields:
+                    if field_name not in self.finalization_metadata.model_fields_set:
+                        metadata_payload.pop(field_name, None)
+        return payload
 
     @field_validator("started_at_utc", "ended_at_utc", "sealed_at_utc")
     @classmethod

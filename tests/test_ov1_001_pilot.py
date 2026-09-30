@@ -1682,6 +1682,13 @@ def test_local_pilot_capture_network_injection_preserves_unknown_gaps(
 ) -> None:
     config, _ = load_pilot_config()
     options, futures, index, perpetual = _catalogs()
+    original_select = ov1_001_pilot.select_pilot_instruments
+
+    def select_at_fixture_time(*args: Any, **kwargs: Any) -> Any:
+        kwargs["now_utc"] = datetime(2026, 9, 29, tzinfo=UTC)
+        return original_select(*args, **kwargs)
+
+    monkeypatch.setattr(ov1_001_pilot, "select_pilot_instruments", select_at_fixture_time)
     responses = {
         "public/get_index_price": {"index_price": 100_000},
         "public/get_instruments": None,
@@ -1779,6 +1786,9 @@ def test_local_pilot_capture_network_injection_preserves_unknown_gaps(
                 details={"reason": f"synthetic unknown gap {index_number + 1}"},
                 gap_class="GAP_UNKNOWN",
             )
+        # Keep the owner-stop cutoff strictly after the last admitted market
+        # record; the R1 contract rejects records exactly on that boundary.
+        time.sleep(0.002)
         return True, True, "OSError: [Errno 9] Bad file descriptor"
 
     monkeypatch.setattr(ov1_001_pilot, "_receive_public_stream", fake_receive)
