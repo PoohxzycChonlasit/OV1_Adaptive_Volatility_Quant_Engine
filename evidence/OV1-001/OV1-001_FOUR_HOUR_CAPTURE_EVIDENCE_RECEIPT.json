@@ -1,0 +1,259 @@
+{
+  "task_id": "OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE",
+  "recorded_at_utc": "2026-09-30T17:03:44Z",
+  "result": "FAIL",
+  "status_id": "OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE",
+  "repository": {
+    "root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "4e84ea669c8b08ebe3447a3b042a70ec9e26b979",
+    "main_head_at_start": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "worktree_clean_before_launch": true,
+    "source_commit_used_by_run": "4e84ea669c8b08ebe3447a3b042a70ec9e26b979",
+    "code_changed_for_this_capture": false,
+    "raw_and_normalized_session_data_tracked": false
+  },
+  "authorization": {
+    "authorization_id": "OV1-001-FOUR-HOUR-PUBLIC-CAPTURE-20260930T120301Z-4e84ea6",
+    "source": "Explicit owner authorization in the task request",
+    "local_receipt_path": "evidence/OV1-001/owner_authorization_claims/owner-authorization-20260930T120301Z-4e84ea6.json",
+    "local_receipt_sha256": "b664e4dc53959f4808e1d703a13098672fb3ac87f72bede0caaa60788213293c",
+    "one_use_claim_path": "evidence/OV1-001/owner_authorization_claims/b664e4dc53959f4808e1d703a13098672fb3ac87f72bede0caaa60788213293c.json",
+    "one_use_claim_file_sha256": "41f4cc4222de80c5cd9c9020311965b491120a2ad697e08540e108b6d5f4d534",
+    "maximum_captures": 1,
+    "maximum_duration_seconds": 14400,
+    "consumed": true,
+    "reused": false,
+    "second_long_capture_started": false
+  },
+  "prelaunch": {
+    "config_path": "configs/research/ov1_001_minimum_data_pilot.yaml",
+    "config_file_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38",
+    "competing_heavy_job_present": false,
+    "heavy_concurrency_limit": 1,
+    "startup_free_disk_bytes": 325945339904,
+    "startup_available_ram_bytes": 11040000000,
+    "wrapper_qualification_receipt": "evidence/OV1-001/OV1-001_PROCESS_IDENTITY_REPAIR_EVIDENCE_RECEIPT.json",
+    "wrapper_qualification": "PASS before launch"
+  },
+  "run": {
+    "run_id": "20260930T120436Z-8d299d9396",
+    "session_id": "20260930T120436Z-adc7adb1b7",
+    "run_directory": "evidence/OV1-001/owner_pilot_runs/20260930T120436Z-8d299d9396",
+    "session_directory": "evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7",
+    "requested_duration_seconds": 14400,
+    "capture_started_at_utc": "2026-09-30T12:04:38.784920Z",
+    "capture_ended_at_utc": "2026-09-30T16:04:38.995695Z",
+    "manifest_wall_interval_seconds": 14400.210775,
+    "finalization_actual_duration_seconds": 14400.219000000041,
+    "authorization_duration_exceeded_seconds": 0.219000000041,
+    "within_authorized_maximum": false,
+    "capture_status_in_finalization_report": "PASS",
+    "completion_state_in_finalization_report": "DURATION_COMPLETE",
+    "stop_reason": "DURATION_ELAPSED",
+    "automatic_restart": false
+  },
+  "process_identity_and_terminal": {
+    "wrapper_pid": 49996,
+    "wrapper_creation_filetime": "01dd50d3dc9e33fd",
+    "child_pid": 61000,
+    "child_creation_filetime": "01dd50d3dd246fce",
+    "launcher_pid": 55632,
+    "startup_ack_sha256": "785227c74778cc8754b3909e73032e2967f3bb231bd7a3f258006c4db415d9ee",
+    "terminal_receipt_path": "evidence/OV1-001/owner_pilot_runs/20260930T120436Z-8d299d9396/terminal.json",
+    "terminal_exit_code": 0,
+    "terminal_classification": "CHILD_EXIT_OBSERVED",
+    "terminal_capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+    "terminal_observed_at_utc": "2026-09-30T16:23:54.972682Z",
+    "terminal_integrity": "FAIL",
+    "terminal_integrity_error": "Wrapper _pilot_finalization called PilotFinalizationReport.model_validate on a decoded dict; JSON arrays for tuple fields gap_record_sequences and unknown_gap_record_sequences were rejected.",
+    "finalization_report_state": "REPLAY_VALIDATED",
+    "terminal_receipt_was_not_rewritten": true
+  },
+  "integrity_and_pipeline": {
+    "raw_chunk_count": 46,
+    "raw_record_count_including_lifecycle": 671670,
+    "raw_market_message_count": 671648,
+    "raw_lifecycle_event_count": 22,
+    "raw_bytes": 1138396986,
+    "raw_validation": "PASS in pilot-finalization report and full validator's preceding checks",
+    "capture_manifest_sha256": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+    "normalized_record_count": 751085,
+    "normalized_bytes": 1349330750,
+    "normalized_sha256": "28ce24798bcae1810692241a687126b98d85269776a8d7a9679d30c737065313",
+    "normalization": "PASS",
+    "deterministic_replay_runs": 2,
+    "deterministic_replay_identity_match": true,
+    "pilot_finalization_report_state": "REPLAY_VALIDATED",
+    "pilot_validate_full_command": ".venv/Scripts/python.exe -u -m ov1 data pilot-validate --full evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7",
+    "pilot_validate_full_result": "FAIL",
+    "pilot_validate_full_failure": "four-hour capture duration is outside the configured completion bound",
+    "pilot_validate_full_failure_stage": "final duration-bound check after raw, manifest, normalized, selected-instrument, and two-replay checks",
+    "dataset_materialization": "NOT_PERFORMED",
+    "dataset_materialization_blocker": "materialize_dataset_identity currently admits BTC_LINEAR_USDC_OPTIONS while this sealed session is BTC_LINEAR_USDC_DERIVATIVES"
+  },
+  "resource_and_feed": {
+    "resource_sample_count": 3010,
+    "peak_process_tree_rss_bytes": 292003840,
+    "process_tree_rss_cap_bytes": 603979776,
+    "minimum_available_ram_bytes": 7974834176,
+    "available_ram_floor_bytes": 1140850688,
+    "minimum_free_disk_bytes": 323454894080,
+    "runtime_free_disk_reserve_bytes": 1073741824,
+    "maximum_receive_queue_depth": 19,
+    "receive_queue_capacity": 32,
+    "disconnect_count": 0,
+    "reconnect_count": 0,
+    "gap_count": 9,
+    "unknown_gap_count": 9,
+    "unknown_gap_record_sequences": [204, 206, 208, 210, 212, 214, 216, 218, 220]
+  },
+  "normalized_record_counts": {
+    "capture_event": 22,
+    "funding": 17581,
+    "future_book": 108467,
+    "future_perp_state": 106631,
+    "index_price": 14163,
+    "instrument": 14,
+    "option_book": 220627,
+    "option_ticker": 185134,
+    "trade": 98291,
+    "venue_status": 155
+  },
+  "minimum_data_feasibility": {
+    "disposition": "INCOMPLETE_FAIL",
+    "q_input_coverage": {
+      "selected_expiries": 2,
+      "paired_strikes_per_expiry": 3,
+      "selected_options": 12,
+      "all_selected_options_have_book_and_ticker_observations": true,
+      "normalized_option_book_records": 220627,
+      "normalized_option_ticker_records": 185134,
+      "repeated_fresh_replay_cutoff_surface_slices": "NOT_EVALUATED",
+      "static_arbitrage_diagnostics": "NOT_EVALUATED",
+      "q_surface_feasibility": "NOT_DEMONSTRATED",
+      "q_distribution": "BLOCKED_UNRESOLVED_TERMINAL_UPPER_SUPPORT_RULE"
+    },
+    "pstar_one_hour_pairs": {
+      "diagnostic_qualifying_pair_count": 3,
+      "code_minimum": 3,
+      "alignment_tolerance_seconds": 1,
+      "pair_builder": "Existing _nonoverlapping_horizon_pairs; diagnostic calculation only",
+      "continuity_id": "continuity-000",
+      "connection_id": "ws-000-60fbd556",
+      "all_pairs_start_after_unknown_gap_sequences": true,
+      "replay_issued_pstar_distribution": false,
+      "empirical_sufficiency_claim": false,
+      "pairs": [
+        {
+          "start_sequence": 223,
+          "end_sequence": 149187,
+          "start_utc": "2026-09-30T12:04:43.489313Z",
+          "end_utc": "2026-09-30T13:04:43.346666Z",
+          "elapsed_seconds": 3599.857353,
+          "start_record_id": "293a462b06c5b9f2cfa27721871263ebc4a0de618a9399d7a7fb0c47a327d8d4",
+          "end_record_id": "bf46442090ca07e8ed25f3c23bd772141356810aa93b7a47551873699bacaf66"
+        },
+        {
+          "start_sequence": 149187,
+          "end_sequence": 318454,
+          "start_utc": "2026-09-30T13:04:43.346666Z",
+          "end_utc": "2026-09-30T14:04:43.593116Z",
+          "elapsed_seconds": 3600.24645,
+          "start_record_id": "bf46442090ca07e8ed25f3c23bd772141356810aa93b7a47551873699bacaf66",
+          "end_record_id": "9b3a669984810c8bf42203ea6df0d8d6164ca418679c436e3ba98f629c81007f"
+        },
+        {
+          "start_sequence": 318454,
+          "end_sequence": 515253,
+          "start_utc": "2026-09-30T14:04:43.593116Z",
+          "end_utc": "2026-09-30T15:04:43.198026Z",
+          "elapsed_seconds": 3599.60491,
+          "start_record_id": "9b3a669984810c8bf42203ea6df0d8d6164ca418679c436e3ba98f629c81007f",
+          "end_record_id": "8b56da5bd08a2b258919de29610f3354d47a4d9ad017547aea797c4aede32cb0"
+        }
+      ]
+    },
+    "public_market_trade_observations": {
+      "total": 98291,
+      "selected_option_trades": 7,
+      "matching_expiry_future_trades": 27,
+      "perpetual_trades": 98257,
+      "owner_fills": 0,
+      "execution_cost_assembly_outputs": "NOT_PRODUCED",
+      "complete_execution_economics": "NOT_ESTABLISHED",
+      "missing": [
+        "owner-specific fills and maker execution outcomes",
+        "owner-effective fee tier and applicable fee evidence",
+        "empirical market impact and adverse selection",
+        "complete hedge depth, funding/basis, delivery, and reserve cost outputs bound to repeated causal cutoffs"
+      ]
+    },
+    "missing_evidence": [
+      "replay-issued repeated Q surface-slice outputs with freshness and static-arbitrage diagnostics",
+      "replay-issued P* distribution (three diagnostic pairs meet only the code minimum)",
+      "derivatives-scope dataset materialization",
+      "000F per-cutoff exact-quote execution cost assembly outputs",
+      "capture within the configured and authorized 14,400-second maximum"
+    ]
+  },
+  "safety": {
+    "public_unauthenticated_deribit_data_only": true,
+    "private_api_calls": false,
+    "credentials_used": false,
+    "account_access": false,
+    "orders": false,
+    "transfers": false,
+    "paper_trading": false,
+    "shadow_trading": false,
+    "live_trading": false,
+    "risk_promotion": false,
+    "strategy_promotion": false,
+    "automatic_restart": false,
+    "additional_long_capture_started": false
+  },
+  "artifact_hashes": {
+    "authorization_receipt": "b664e4dc53959f4808e1d703a13098672fb3ac87f72bede0caaa60788213293c",
+    "authorization_one_use_claim_file": "41f4cc4222de80c5cd9c9020311965b491120a2ad697e08540e108b6d5f4d534",
+    "launch_receipt": "51d6c7df95679053ae28fc49f8f48e4f1ed8f0f465656fe0e87c04f905298c3a",
+    "wrapper_receipt": "2049dda54e512eeef40cf56d078040cc932d3ba56218d0b847c828f27a19aa64",
+    "child_receipt": "c588b5d0fcb41a977afba5cf538ec5779d063cad81642159c64d1acfcfb3cf46",
+    "child_startup_receipt": "785227c74778cc8754b3909e73032e2967f3bb231bd7a3f258006c4db415d9ee",
+    "terminal_receipt": "1a0b5ab86ce16570829241889876ecb0eb2e1b70aad9ef870bc3fa6779c2aed8",
+    "capture_manifest_file": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+    "session_manifest_file": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+    "pilot_finalization_file": "22db3a61b8db353680c6e83d3789d80d1f4487ab10d1106b1286052017f253e7",
+    "normalized_artifact": "28ce24798bcae1810692241a687126b98d85269776a8d7a9679d30c737065313",
+    "resource_observation_file": "bedfb913848f2cad508d7fa41e24ea3ada7b8c035bfe1a76f7cf392efff0b897",
+    "pilot_stdout": "29d93f1faf272085c1e9e88b194b9a620b0fc884a445398919c7c3c2bea02be7",
+    "pilot_stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture_manifest_embedded_sha256": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+    "session_manifest_embedded_sha256": "811287dab8089d8938759c2e0c0ba72bc0679ca958598df96fc5e5dd52c1c435",
+    "pilot_finalization_embedded_sha256": "b5d3710658575584f40e1ceb6eda060bf8975b0dac38fdefad81b860744f4bec"
+  },
+  "verification": {
+    "owner_wrapper_launch": "started and observed through the qualified wrapper",
+    "raw_seal_normalize_and_replay": "PASS according to capture finalization report",
+    "pilot_validate_full": "FAIL at configured duration upper bound",
+    "automated_code_tests_run_for_this_receipt": [],
+    "prior_wrapper_qualification": "41 local tests passed at source commit 4e84ea669c8b08ebe3447a3b042a70ec9e26b979; not rerun during capture task",
+    "repository_preflight_after_evidence_update": "PASS (python tools/ai_harness/preflight.py)",
+    "manifest_verification_after_evidence_update": "PASS (491 entries; no hash mismatches, missing entries/files, unexpected entries, or untracked files)"
+  },
+  "exact_project_status": {
+    "status_id": "OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE",
+    "four_hour_rerun_ready": false,
+    "owner_capture_authorization_present": false,
+    "launch_permitted": false,
+    "reason": "The sole authorization is consumed; the run exceeded its hard duration maximum and wrapper completion integrity failed."
+  },
+  "next_critical_path_task": {
+    "task_id": "OV1-001-R1_DURATION_BOUND_AND_TERMINAL_RECEIPT_VALIDATION_REPAIR",
+    "objective": "Bound capture stop time at or below the requested maximum and validate the finalization JSON through its JSON-aware typed parser; qualify both locally without a public long capture."
+  },
+  "git": {
+    "raw_capture_and_process_receipts_remain_local": true,
+    "session_directory_is_exactly_ignored": true,
+    "push_performed": false
+  }
+}

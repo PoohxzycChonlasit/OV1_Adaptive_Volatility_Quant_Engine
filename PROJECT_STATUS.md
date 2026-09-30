@@ -1,17 +1,18 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-001_OWNER_CHILD_IDENTITY_STARTUP_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION`
-- **Last update:** 2026-09-30
+- **Status ID:** `OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE`
+- **Last update:** 2026-10-01
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. OV1-001 feasibility contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`.
-- **Current runtime evidence:** `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` (bounded 90-second no-order smoke passed; owner 4-hour run not launched)
+- **Current runtime evidence:** `evidence/OV1-RUNTIME/OV1-RUNTIME_VERTICAL_SLICE_EVIDENCE_RECEIPT.json` (bounded 90-second no-order smoke passed; the separate owner runtime 4-hour test remains unlaunched)
 - **Live:** BLOCKED
 - **Private/order execution:** NOT IMPLEMENTED
 - **Validated profitable strategy:** NONE
 - **Owner live authorization:** NOT PRESENT
-- **Latest early-stop evidence:** `evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json` and the detailed hash/lifecycle inventory. The historical terminal cause remains UNKNOWN. No collector/finalizer repair was made; the new owner process boundary is qualified separately. Raw bytes remain local and are explicitly excluded from Git; their hashes and diagnostics are committed.
+- **Historical early-stop evidence:** `evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json` and its detailed hash/lifecycle inventory remain unchanged. That earlier run's terminal cause remains UNKNOWN. Raw bytes remain local and are explicitly excluded from Git; hashes and diagnostics are committed.
 - **OV1-001 process identity repair:** `evidence/OV1-001/OV1-001_PROCESS_IDENTITY_REPAIR_EVIDENCE_RECEIPT.json`. The venv `python.exe` was proven to hand off from its Popen PID to a second base-interpreter PID. The wrapper and pilot now use the base executable directly, with a durable run-bound startup acknowledgement. The exact production pilot module startup passed its PID/creation, parent, executable, nonce, and receipt checks in a no-authorization synthetic integration; capture did not start.
-- **OV1-001 fresh owner capture attempt:** `evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json`. The prior one-capture authorization remains consumed by run `20260930T094459Z-bf539b1bf8`; its child exited 3 before collector startup and created no capture session. Do not retry or reuse that authorization.
+- **Earlier owner startup attempt:** `evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json`. Run `20260930T094459Z-bf539b1bf8` exited before collector startup; its authorization remains consumed and was not reused.
+- **Latest OV1-001 capture:** `evidence/OV1-001/OV1-001_FOUR_HOUR_CAPTURE_EVIDENCE_RECEIPT.json`. The sole new authorization was consumed by run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. The run sealed and replay-validated, but exceeded the 14,400-second maximum by 0.219 seconds; the wrapper terminal marked completion unproven because its finalization JSON parser rejected tuple fields. No second capture was started.
 
 ## Gate status
 
@@ -27,7 +28,7 @@
 | Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs independently closed; tracked pilots remain insufficient at one hour | Owner-supplied Audit 003 PASS; P* remains research-only |
 | Cost/fill/hedge research model | **OV1-000F_VERIFIED_CLOSED**; tracked pilots remain incomplete | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; real pilot economics and executable edge remain incomplete |
 | Bankroll/treasury/risk-of-ruin research stack | **OV1-000G_VERIFIED_CLOSED** | Owner-supplied Independent Audit 001 PASS; closure receipt records provenance and P2 carry-forward; outputs remain research-only |
-| Minimum data pilot | **OV1-001_OWNER_CHILD_IDENTITY_STARTUP_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION** | Venv handoff diagnosis and exact pilot-module identity integration passed; historical early-stop prefix remains UNKNOWN and unsealed; fresh one-run owner authorization is required |
+| Minimum data pilot | **OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE** | Sole authorized run `20260930T120436Z-8d299d9396`; duration exceeded the maximum by 0.219 seconds; finalization report says `REPLAY_VALIDATED`, wrapper terminal says `CAPTURE_COMPLETION_UNPROVEN`; Q/000F feasibility incomplete. See the capture evidence receipt. |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Tracked strategy returns and complete real execution economics remain insufficient; empirical fractions and thresholds stay unset |
 | Hedge optimizer | NOT IMPLEMENTED | — |
@@ -39,19 +40,20 @@
 | Owner local no-order runtime | `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST` | Runtime smoke receipt and unlaunched owner run contract in `evidence/OV1-RUNTIME/` |
 
 ## Current critical path
-
-1. The owner child identity handoff repair and local qualification passed. See `evidence/OV1-001/OV1-001_PROCESS_IDENTITY_REPAIR_EVIDENCE_RECEIPT.json` and the updated process-lifetime runbook.
-2. `20260930T094459Z-bf539b1bf8` remains a failed pre-capture attempt: child exit 3 after 11.657 seconds, no session directory or raw capture. Its authorization is consumed; do not retry it.
-3. `FOUR_HOUR_RERUN_READY=YES`, `OWNER_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. The owner must provide a new explicit single-run authorization before a later four-hour public capture. This task did not create authorization or launch capture.
-4. Preserve session `20260930T004217Z-56cd5b165e` as `STRUCTURALLY_VALID_UNSEALED_FORENSIC_PREFIX`: 348,500 records / 581,999,556 raw bytes, 23 closed chunks and one unchanged `.partial`; its 11,814.517119-second raw span remains unsealed and its terminal time/cause/code UNKNOWN. Do not alter or promote it.
-5. Feasibility disposition for the current attempt is NOT EVALUATED. No Q, P*, execution-economics, strategy, risk, or promotion claim follows from it. The separate no-order owner runtime test remains unlaunched.
+1. The sole newly authorized capture is run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. It recorded 671,670 raw records (1,138,396,986 bytes), 751,085 normalized records (1,349,330,750 bytes), 46 chunks, and two matching deterministic replay runs.
+2. Its measured duration was 14,400.219 seconds, 0.219 seconds above the configured and authorized maximum. Full `pilot-validate --full` returned FAIL at its duration-bound check. The wrapper observed child exit 0 but marked capture completion unproven because `_pilot_finalization` used a dict parser that rejected JSON arrays for tuple fields. Preserve the terminal receipt as written.
+3. Recorded extrema stayed within the resource gates: process-tree RSS 292,003,840 / 603,979,776 bytes; minimum available RAM 7,974,834,176 bytes; minimum free disk 323,454,894,080 bytes; queue peak 19 / 32. There were zero disconnects/reconnects and nine `GAP_UNKNOWN` records (sequences 204, 206, 208, 210, 212, 214, 216, 218, 220).
+4. Three diagnostic non-overlapping one-hour index pairs meet the current three-pair code floor and avoid the early unknown gaps, but no replay-issued P* distribution was created. The selected Q inputs cover two expiries and three paired strikes per expiry; repeated Q surface diagnostics and 000F per-cutoff cost outputs remain unproduced. Derivatives-scope dataset materialization is not supported by the current options-only materialization helper.
+5. `FOUR_HOUR_RERUN_READY=NO`, `OWNER_AUTHORIZATION_PRESENT=NO`, and `LAUNCH_PERMITTED=NO`. The one-use authorization is consumed. Do not launch another long run automatically; fresh explicit owner authorization is required after the bounded duration-stop and terminal-reader repair closes.
+6. Preserve earlier session `20260930T004217Z-56cd5b165e` as `STRUCTURALLY_VALID_UNSEALED_FORENSIC_PREFIX`: 348,500 records / 581,999,556 raw bytes, 23 closed chunks and one unchanged `.partial`; its terminal time/cause/code remain UNKNOWN. Do not alter or promote it.
+7. The separate no-order owner runtime test remains unlaunched. No account access, paper/shadow/live trading, risk promotion, or strategy promotion occurred. OV1-000A through OV1-000G remain closed and unchanged.
 
 ## OV1-001 minimum-data pilot preparation
 
 - The task branch is based on the reconciled 000G closure. Implementation commit `27f7e6639608425cfe9452533edbb494d31652b3` adds a separate manifest-v2 / normalizer-v2 `BTC_LINEAR_USDC_DERIVATIVES` profile and deterministic public-only instrument selection, preserving the original 000D options-only v1 profile.
 - The committed-source smoke `20260929T132433Z-fc5744021e` ran for 60.186 seconds: 2,368 raw / 2,513 normalized records, 12 options, two matching expiry futures, perpetual and index, 175 total trades (one option, 174 perpetual), 77 funding observations, and 50 channels. One duplicate/out-of-order book change ID was recorded as `GAP_UNKNOWN`; no disconnect/reconnect occurred. Schemas and two deterministic replay runs passed.
 - Q cross-section design meets three paired strikes per expiry. Q distribution tails remain blocked pending the explicit terminal upper-support rule. P* code minimum remains three valid one-hour pairs; empirical sufficiency is unproven. Maker fills, owner fees and complete 000F costs remain unproven.
-- The four-hour capture gates and resource profile remain in `evidence/OV1-001/OV1-001_FOUR_HOUR_RERUN_PACKAGE.json`; the owner process commands are in `evidence/OV1-001/OV1-001_PROCESS_LIFETIME_RUNBOOK.md`. Technical readiness is YES, but no fresh authorization is present and no launch is permitted. The corrected finite raw-record cap is 1,100,000 from the observed 58.513 records/s ten-second peak and 25% headroom. The four-hour average-load projection is 476,386 raw records and 790,872,529 raw bytes with 25% headroom; the measured normalized/raw ratio projects 849,504,172 normalized bytes. Existing raw/normalized hard byte caps and measured memory gates are unchanged. No private API, authentication, orders, paper execution, or live authority is enabled.
+- The four-hour capture gates and resource profile remain in `evidence/OV1-001/OV1-001_FOUR_HOUR_RERUN_PACKAGE.json`; the owner process commands are in `evidence/OV1-001/OV1-001_PROCESS_LIFETIME_RUNBOOK.md`. The readiness assertion in this historical preparation section is superseded by the latest capture receipt: current rerun readiness is NO pending bounded duration-stop and terminal-reader repairs. The corrected finite raw-record cap is 1,100,000 from the observed 58.513 records/s ten-second peak and 25% headroom. The four-hour average-load projection is 476,386 raw records and 790,872,529 raw bytes with 25% headroom; the measured normalized/raw ratio projects 849,504,172 normalized bytes. Existing raw/normalized hard byte caps and measured memory gates are unchanged. No private API, authentication, orders, paper execution, or live authority is enabled.
 
 ## OV1 owner runtime vertical slice
 

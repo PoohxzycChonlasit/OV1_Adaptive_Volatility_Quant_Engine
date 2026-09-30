@@ -1,8 +1,8 @@
 # OV1-001 Historical and Live Read-Only Feasibility
 
-**Status:** `OV1-001_SEAL_FINALIZATION_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION`
-**Next task:** `OWNER_AUTHORIZATION_OV1_001_FOUR_HOUR_RERUN`; the prior four-hour authorization is consumed
-**Prepared:** 2026-09-30
+**Status:** `OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE`
+**Next task:** `OV1-001-R1_DURATION_BOUND_AND_TERMINAL_RECEIPT_VALIDATION_REPAIR`; any later capture requires separate fresh owner authorization
+**Prepared:** 2026-10-01
 **Scope:** BTC linear USDC options on Deribit; public market data only
 
 ## Objective and boundary
@@ -21,7 +21,7 @@ No strategy tournament, parameter selection, locked-OOS inspection, paper/shadow
 
 ## Resource engineering and four-hour pilot status
 
-The bounded public-data collector and measured low-memory profile are implemented. The resource engineering receipt is `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json`; it preserves both the initial diagnostic stop and the passing repeat soak. The single owner-authorized four-hour capture was consumed on 2026-09-29 and stopped early. Bounded reconnect and sealing/finalization repairs now pass local failure-injection, storage, schema, normalization, and replay checks. Its missing-manifest exit-1 operation cannot be identified retrospectively because no final stdout, stderr, or traceback was retained. The original directory remains unsealed and untouched; no historical manifest is synthesized. Technical rerun readiness is YES, but do not start a rerun before fresh explicit owner authorization and the package's prelaunch checks.
+The bounded public-data collector and measured low-memory profile are implemented. The resource engineering receipt is `evidence/OV1-001/OV1-001_RESOURCE_ENGINEERING_RECEIPT.json`; it preserves both the initial diagnostic stop and the passing repeat soak. Earlier stopped sessions and their missing-manifest evidence remain historical and untouched. The latest single owner-authorized capture and current readiness are recorded below; its outcome supersedes prior technical-readiness statements.
 
 The authoritative 60-second smoke remains `evidence/OV1-001/public_smoke_committed/20260929T132433Z-fc5744021e`. It ran for 60.186 seconds against public production endpoints, with no authentication, private calls, orders, or live authority. Its sealed `capture_software_commit` exactly matches the implementation commit. It selected 12 options (three paired strikes at each of 2026-10-01 08:00 UTC and 2026-10-02 08:00 UTC), the exact-expiry futures `BTC_USDC-1OCT26` and `BTC_USDC-2OCT26`, and `BTC_USDC-PERPETUAL`; the index was 84,442.31 USDC/BTC at selection time. Selection used `|ln(K/index)|`, then ascending strike, with selected log-moneyness values and discovery sequence IDs sealed in the `PILOT_SELECTION_RESOLVED` event. Both expiries were more than the configured 100,800-second four-hour-plus-24-hour safety minimum away.
 
@@ -238,7 +238,15 @@ OpenAI API access is owner-reported. No AI API call, key handling, SDK, or integ
 
 The prepared owner no-order 4-hour test in [`OWNER_4H_RUN_CONTRACT.md`](../../evidence/OV1-RUNTIME/OWNER_4H_RUN_CONTRACT.md) checks the local runtime, health persistence and public Deribit Test index polling. It is independent of production-public option-chain feasibility and can proceed separately as `PARALLEL_OWNER_TEST_AVAILABLE`. Do not launch or schedule it here; only the owner may initiate it. The repository's default heavy-concurrency limit is one, so do not overlap it with another heavy capture if both would consume that limit.
 
-## Current decision and sources
+## Current four-hour capture outcome — 2026-10-01
+
+The sole fresh authorization `OV1-001-FOUR-HOUR-PUBLIC-CAPTURE-20260930T120301Z-4e84ea6` was consumed once by run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. The capture was public unauthenticated Deribit data only. Its manifest interval was 14,400.210775 seconds and finalization reported 14,400.219 seconds, exceeding the 14,400-second configured and authorized maximum by 0.219 seconds. `pilot-validate --full` returned FAIL at the duration-bound check. The child exited 0, while the wrapper terminal integrity failed and classified completion as unproven: its dict-based Pydantic parse rejected JSON arrays for tuple fields. The terminal receipt was preserved unchanged.
+
+Raw sealing, normalization, and two deterministic replays completed: 46 chunks, 671,670 raw records (1,138,396,986 bytes), and 751,085 normalized records (1,349,330,750 bytes); replay identities matched. Resource maxima remained under their limits (process-tree RSS 292,003,840/603,979,776 bytes, queue 19/32); minimum available RAM was 7,974,834,176 bytes and minimum free disk 323,454,894,080 bytes. There were no disconnects or reconnects and nine `GAP_UNKNOWN` records. Three diagnostic one-hour P* pairs meet the code minimum but produced no replay-issued distribution. Q surface feasibility and 000F execution economics remain unproven; derivatives-scope dataset materialization was not performed. The detailed receipt includes selected-instrument coverage, pair identities, all evidence hashes, and explicit missing evidence: `evidence/OV1-001/OV1-001_FOUR_HOUR_CAPTURE_EVIDENCE_RECEIPT.json`.
+
+Current state is `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. The one-use authorization is consumed; no second capture was started. The next critical-path task is `OV1-001-R1_DURATION_BOUND_AND_TERMINAL_RECEIPT_VALIDATION_REPAIR`, qualified locally without another long run. A future capture requires separate fresh explicit owner authorization.
+
+## Historical decision for earlier early-stop session and sources
 
 **Decision:** `OV1-001_4H_EARLY_STOP_ROOT_CAUSE_UNKNOWN_BLOCKED`. The single authorized rerun ended with no durable stop/seal/exit artifacts. Preserved raw record structure and arrival sequence pass prefix inspection, but the `.partial` and absent manifests prevent trusted normalization/replay. Root cause and exit code are UNKNOWN. No speculative collector repair was made. `FOUR_HOUR_RERUN_READY=NO`; next gate is `OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION` using bounded local synthetic checks. Fresh owner authorization is required only after that gate closes. No second long capture or empirical-feasibility promotion occurred. See `evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json`.
 

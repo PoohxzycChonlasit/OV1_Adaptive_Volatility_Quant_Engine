@@ -1,6 +1,15 @@
 # Current Handoff
 
-## Current task: owner child identity startup repair and local qualification
+## Current task: single owner-authorized four-hour public capture and feasibility evaluation
+
+- Exact status: `OV1-001_CAPTURE_DURATION_BOUND_BREACH_AND_FEASIBILITY_INCOMPLETE`; verdict `FAIL`. Starting HEAD was `4e84ea669c8b08ebe3447a3b042a70ec9e26b979`; main was `9daab97bfa9952436a649cceec78319cba2cb8bb`. Capture source commit was the starting HEAD. The final evidence commit is reported in the task completion handoff.
+- The explicit one-use authorization `OV1-001-FOUR-HOUR-PUBLIC-CAPTURE-20260930T120301Z-4e84ea6` was consumed exactly once by run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. Public unauthenticated Deribit data only; no credentials, private/account access, orders, transfers, paper/shadow/live trading, restart, or promotion. No second capture was started.
+- Manifest interval was 14,400.210775 seconds and finalization reports 14,400.219 seconds: 0.219 seconds beyond the authorized/configured maximum. `pilot-validate --full` returned FAIL at the duration-bound check. The child exit code was 0, but the wrapper terminal state is `CAPTURE_COMPLETION_UNPROVEN` / integrity FAIL: its dict-based Pydantic parser rejected JSON arrays in tuple fields. Terminal receipt remains unchanged.
+- The capture finalized its raw seal, normalization, and two deterministic replay runs: 46 chunks, 671,670 raw records / 1,138,396,986 bytes, 751,085 normalized records / 1,349,330,750 bytes. Replay identities matched. Full details and hashes are in `evidence/OV1-001/OV1-001_FOUR_HOUR_CAPTURE_EVIDENCE_RECEIPT.json`; run data remain local and ignored.
+- Resource extrema: process-tree RSS 292,003,840 / 603,979,776 bytes; minimum available RAM 7,974,834,176 bytes; minimum free disk 323,454,894,080 bytes; queue peak 19 / 32. Disconnect/reconnect counts were zero; nine `GAP_UNKNOWN` records remain. Q surface feasibility and execution economics were not established. Three diagnostic one-hour P* pairs meet the code floor only; no replay-issued P* distribution exists.
+- Exact current gate: `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. The one-use authorization is consumed. Do not launch another long capture. Exactly one next task: `OV1-001-R1_DURATION_BOUND_AND_TERMINAL_RECEIPT_VALIDATION_REPAIR`, using bounded local qualification; another capture requires separate fresh owner authorization.
+
+## Historical task: owner child identity startup repair and local qualification
 
 - Exact status: `OV1-001_OWNER_CHILD_IDENTITY_STARTUP_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION`; verdict `PASS`. `FOUR_HOUR_RERUN_READY=YES`, `OWNER_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`.
 - Starting repository state: branch `task/ov1-001-historical-live-readonly-feasibility`, HEAD `3de0997a0b2f1aaed360d9ad82528baa27d2d02c`, main `9daab97bfa9952436a649cceec78319cba2cb8bb`, clean worktree.
