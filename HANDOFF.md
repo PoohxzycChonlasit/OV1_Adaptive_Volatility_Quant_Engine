@@ -1,19 +1,16 @@
 # Current Handoff
 
-## Current task: OV1-001 four-hour early-stop forensic closure
+## Current task: OV1-001 process-lifetime and exit-observability qualification
 
-- Status: `OV1-001_4H_EARLY_STOP_ROOT_CAUSE_UNKNOWN_BLOCKED`. Verdict `PASS_WITH_BLOCKERS`; the forensic task closed, the capture did not complete.
-- Starting branch/HEAD: `task/ov1-001-historical-live-readonly-feasibility` / `8401109edf7d992cd3d26ca3e189d5301a6c8ae0`. Main remains `9daab97bfa9952436a649cceec78319cba2cb8bb`.
-- Failed authorized session: `20260930T004217Z-56cd5b165e`; 14,400-second target, 11,814.517119-second observed raw span, 348,500 complete records, 581,999,556 bytes, 23 closed chunks and unchanged final `.partial`. No stop/seal record, manifests, normalized output, finalization report or wrapper exit receipt exists.
-- Exact termination cause/time/exit code UNKNOWN. Abrupt process/launcher interruption is an inference only. No proven bounded implementation defect; source/config/test code unchanged. Do not apply another speculative finalizer repair.
-- One disconnect at 02:06:26.959644Z recovered at 02:06:28.705911Z. Ten GAP_UNKNOWN identities are preserved in the detailed inventory. Last market availability: 03:59:11.790121Z (10:59:11.790121 Asia/Bangkok).
-- Resource samples stayed within existing caps: peak RSS 106,700,800 bytes; RAM minimum 10,423,693,312; disk minimum 325,950,423,040; queue maximum 20/32. No recorded resource/size guard fired.
-- Raw domain/canonical/sequence/lifecycle prefix checks passed. Sealed validator correctly rejects `.partial`. No retroactive manifest, normalization, or replay was attempted. UTC nonincrease diagnostics are descriptive under the existing arrival-sequence contract.
-- 82 focused pilot/capture tests passed; preflight passed. Full hash inventory and forensic reproduction command are committed. Large raw chunks remain locally at their original paths under a narrow Git exclusion; no remote raw backup is asserted.
-- Receipt: `evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json`; details: `OV1-001_4H_EARLY_STOP_FORENSIC_DETAILS.json`.
-- `FOUR_HOUR_RERUN_READY=NO`, `OWNER_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. The authorization is consumed; no second capture occurred.
-- Exact next bounded task: `OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION`. Qualify lifecycle independence and durable exit records using local synthetic tests before asking for a new long-run authorization. Collector, causal authority, reconnect policy and resource limits are preserved.
-- Live blocked, private execution unimplemented, no credentials/orders/paper/shadow/promotion. Final commit/push state is reported in the final handoff; older sections below are historical.
+- Status: `OV1-001_PROCESS_LIFETIME_QUALIFIED_READY_FOR_OWNER_RERUN_AUTHORIZATION`; verdict `PASS`. The process boundary passed local Windows qualification. This does not complete or reinterpret the earlier capture.
+- Starting branch/HEAD: `task/ov1-001-historical-live-readonly-feasibility` / `a75d127a5206cbd00f3482134e246ad23003c6d2`. Starting main: `9daab97bfa9952436a649cceec78319cba2cb8bb`.
+- The owner wrapper writes and reads back a launch receipt before starting one child, records PID plus Windows creation identity, keeps separate stdout/stderr, flushes a 15-second heartbeat, records observed exits atomically, and never restarts. A one-use claim prevents reusing an authorization file hash. Direct `ov1 data pilot` launch is blocked unless the current process matches the live wrapper receipt and authorization claim.
+- Windows synthetic tests covered normal/nonzero/abrupt exit, initiating subprocess exit, wrapper disappearance, PID/start identity mismatch, Ctrl+C handler, actual owner `CTRL_BREAK` stop, finalization failure, launch/terminal receipt failure, incomplete terminal temp, one-use authorization, direct worker rejection without a claim, and no restart. The lifecycle module passed 15 tests; the full affected pilot/capture/public-client batch passed 99 tests.
+- Ruff check, Ruff format check, and strict mypy passed for the touched scope. Synthetic receipts and logs are preserved under `evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/`; the owner commands and limits are in `evidence/OV1-001/OV1-001_PROCESS_LIFETIME_RUNBOOK.md`.
+- The earlier session `20260930T004217Z-56cd5b165e` remains unsealed forensic evidence. Its exact termination time, cause, and exit code remain UNKNOWN; no historical raw evidence was changed, sealed, normalized, or replayed.
+- `FOUR_HOUR_RERUN_READY=YES` means only the technical process-lifetime gate passed. `OWNER_AUTHORIZATION_PRESENT=NO` and `LAUNCH_PERMITTED=NO`; the prior authorization remains consumed. No public capture was run during this qualification.
+- Exact next task: `OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE`. Start only after the owner issues fresh explicit authorization; launch at most one run through `pilot-owner`.
+- Live remains blocked; private execution, credentials, orders, paper/shadow execution, and promotion remain absent. OV1-000A–000G remain closed and unchanged. Final commit/push state is recorded below when complete.
 
 ## Historical task: OV1-001 seal finalization closure (superseded readiness)
 

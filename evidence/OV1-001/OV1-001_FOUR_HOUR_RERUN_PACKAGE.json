@@ -1,52 +1,33 @@
 {
-  "task_id": "OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT-RERUN-PACKAGE",
-  "status": "BLOCKED_ROOT_CAUSE_UNKNOWN",
-  "four_hour_rerun_ready": false,
-  "blocking_task": "OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION",
-  "blocking_reason": "Authorized session 20260930T004217Z-56cd5b165e ended without terminal/seal/exit evidence. Root cause unknown. Qualify process lifetime and exit observability before new authorization.",
   "authorization": {
-    "prior_authorization_consumed_by_session": "20260930T004217Z-56cd5b165e",
-    "fresh_owner_authorization_required": true,
     "fresh_authorization_present": false,
-    "launch_permitted": false
+    "fresh_owner_authorization_required": true,
+    "launch_permitted": false,
+    "prior_authorization_consumed_by_session": "20260930T004217Z-56cd5b165e",
+    "technical_qualification_passed": true
   },
-  "prepared_command": ".\\.venv\\Scripts\\python.exe -u -m ov1 data pilot --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour_rerun --config configs/research/ov1_001_minimum_data_pilot.yaml",
-  "source_state_at_preparation": {
-    "branch": "task/ov1-001-historical-live-readonly-feasibility",
-    "source_commit": "8dd4af512e24f0bedbb9e587d61b012abbc61ad8",
-    "config_path": "configs/research/ov1_001_minimum_data_pilot.yaml",
-    "config_file_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38"
-  },
-  "resource_profile": {
-    "max_duration_seconds": 14400,
-    "max_process_tree_rss_bytes": 603979776,
-    "minimum_available_ram_bytes": 1140850688,
-    "minimum_startup_free_disk_bytes": 5905580032,
-    "minimum_runtime_free_disk_bytes": 1073741824,
-    "max_records": 1100000,
-    "session_soft_limit_bytes": 2415919104,
-    "session_hard_limit_bytes": 2684354560,
-    "normalized_hard_limit_bytes": 1610612736,
-    "receive_queue_bound": 32,
-    "record_cap_derivation": "ceil_to_100000(58.513 observed records/s over 10.032 s \u0e23\u2014 14400 s \u0e23\u2014 1.25) = 1100000",
-    "four_hour_average_projection_with_25pct": {
-      "raw_records": 476386,
-      "raw_bytes": 790872529,
-      "normalized_bytes_estimated_from_passing_soak_ratio": 849504172
-    }
-  },
-  "selection_policy": {
-    "deterministic_selector_unchanged": true,
-    "selection_occurs_at_run_time": true,
-    "must_recheck_expiry_margin_and_matching_futures": true,
-    "must_not_silently_replace_selected_instruments_mid_session": true
+  "blocking_reason": "Windows process-lifetime and exit-observability qualification passed. The previous one-run authorization was consumed; fresh explicit owner authorization is absent. No capture is launched by this task.",
+  "blocking_task": "OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE",
+  "current_launch_state": "NOT_LAUNCHED_AFTER_QUALIFICATION",
+  "four_hour_rerun_ready": true,
+  "latest_forensic_receipt": "evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json",
+  "launch_state": "AUTHORIZED_RUN_ENDED_UNSEALED",
+  "prepared_command": ".\\.venv\\Scripts\\python.exe -u -m ov1 data pilot-owner launch --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour_rerun --config configs/research/ov1_001_minimum_data_pilot.yaml --authorization-receipt evidence/OV1-001/owner-authorization.json",
+  "process_lifetime_qualification": {
+    "authorization_claim_single_use": true,
+    "automatic_restart": false,
+    "direct_pilot_cli_requires_owner_wrapper": true,
+    "evidence_receipt": "evidence/OV1-001/OV1-001_PROCESS_LIFETIME_EVIDENCE_RECEIPT.json",
+    "owner_runbook": "evidence/OV1-001/OV1-001_PROCESS_LIFETIME_RUNBOOK.md",
+    "synthetic_artifacts": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/",
+    "worker_verifies_exact_child_command_and_claim": true
   },
   "reconnect_policy": {
     "bounded_by_capture_deadline": true,
+    "failure_streak_reset_after_stable_connection_seconds": 60,
     "initial_backoff_seconds": 1,
     "maximum_backoff_seconds": 30,
     "maximum_consecutive_transport_failures": 8,
-    "failure_streak_reset_after_stable_connection_seconds": 60,
     "nontransport_public_contract_failures_retried": false,
     "unknown_gaps_preserved": true
   },
@@ -60,27 +41,58 @@
     "Capture stdout and stderr written to separate durable files while retaining 30-second progress and resource telemetry",
     "Seal, normalize, validate, and perform two deterministic replay passes before marking any session complete"
   ],
+  "resource_profile": {
+    "four_hour_average_projection_with_25pct": {
+      "normalized_bytes_estimated_from_passing_soak_ratio": 849504172,
+      "raw_bytes": 790872529,
+      "raw_records": 476386
+    },
+    "max_duration_seconds": 14400,
+    "max_process_tree_rss_bytes": 603979776,
+    "max_records": 1100000,
+    "minimum_available_ram_bytes": 1140850688,
+    "minimum_runtime_free_disk_bytes": 1073741824,
+    "minimum_startup_free_disk_bytes": 5905580032,
+    "normalized_hard_limit_bytes": 1610612736,
+    "receive_queue_bound": 32,
+    "record_cap_derivation": "ceil_to_100000(58.513 observed records/s over 10.032 s \u0e23\u2014 14400 s \u0e23\u2014 1.25) = 1100000",
+    "session_hard_limit_bytes": 2684354560,
+    "session_soft_limit_bytes": 2415919104
+  },
   "security": {
-    "private_api_allowed": false,
     "authenticated": false,
-    "orders_enabled": false,
-    "paper_execution_enabled": false,
     "live_trading_enabled": false,
-    "owner_live_authorized": false
+    "orders_enabled": false,
+    "owner_live_authorized": false,
+    "paper_execution_enabled": false,
+    "private_api_allowed": false
   },
-  "launch_state": "AUTHORIZED_RUN_ENDED_UNSEALED",
+  "selection_policy": {
+    "deterministic_selector_unchanged": true,
+    "must_not_silently_replace_selected_instruments_mid_session": true,
+    "must_recheck_expiry_margin_and_matching_futures": true,
+    "selection_occurs_at_run_time": true
+  },
+  "source_state_at_preparation": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "config_file_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38",
+    "config_path": "configs/research/ov1_001_minimum_data_pilot.yaml",
+    "source_commit": "PENDING_COMMIT_RECORDING"
+  },
+  "status": "TECHNICALLY_READY_AWAITING_FRESH_OWNER_AUTHORIZATION",
+  "task_id": "OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT-RERUN-PACKAGE",
   "technical_readiness_verification": {
-    "task_id": "OV1-001-SEAL-FINALIZATION-EXIT1-DIAGNOSIS",
-    "source_commit": "8dd4af512e24f0bedbb9e587d61b012abbc61ad8",
-    "validated_on": "2026-09-30",
-    "finalization_stages": "PASS",
-    "valid_interrupted_prefix": "PASS",
-    "corrupt_prefix_fail_closed": "PASS",
-    "network_reconnect_regressions": "PASS",
-    "bounded_memory_streaming": "PASS",
-    "record_disk_limits_unchanged": true,
+    "affected_pilot_capture_public_client_tests": "PASS: 99",
+    "fresh_owner_authorization_required": true,
+    "historical_termination_cause": "UNKNOWN",
+    "mypy_touched_scope": "PASS: 7 files",
     "owner_four_hour_run_started": false,
-    "fresh_owner_authorization_required": true
-  },
-  "latest_forensic_receipt": "evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json"
+    "process_lifetime_synthetic_tests": "PASS: 15",
+    "repository_preflight": "PASS",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "source_commit": "PENDING_COMMIT_RECORDING",
+    "task_id": "OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION",
+    "validated_on": "2026-09-30"
+  }
 }

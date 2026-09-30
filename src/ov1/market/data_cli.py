@@ -77,6 +77,30 @@ def _manifest_summary(path: Path) -> dict[str, Any]:
 
 
 def run_data_command(args: Namespace) -> int:
+    if args.data_cmd == "pilot-owner":
+        from ov1.market.process_lifetime import (
+            inspect_and_print,
+            launch_owner_pilot,
+            stop_and_print,
+        )
+
+        if args.pilot_owner_cmd == "inspect":
+            return inspect_and_print(Path(args.run_dir))
+        if args.pilot_owner_cmd == "stop":
+            return stop_and_print(Path(args.run_dir))
+        try:
+            result = launch_owner_pilot(
+                authorization_path=Path(args.authorization_receipt),
+                duration_seconds=args.duration_seconds,
+                output_root=Path(args.output_dir),
+                config_path=Path(args.config),
+                run_root=Path(args.run_root),
+            )
+        except (OSError, ValueError, TypeError) as exc:
+            _print({"result": "LAUNCH_BLOCKED", "error": str(exc), "child_spawned": False})
+            return 3
+        _print(result)
+        return 0
     if args.data_cmd == "capture":
         if not 1 <= args.duration_seconds <= MAX_CAPTURE_SECONDS:
             _print(
@@ -128,12 +152,45 @@ def run_data_command(args: Namespace) -> int:
             PilotResourcePreflightBlocked,
             capture_public_pilot_session_sync,
         )
+        from ov1.market.process_lifetime import validate_owner_pilot_child
 
+        owner_run_dir = getattr(args, "owner_run_dir", None)
+        if owner_run_dir is None:
+            _print(
+                {
+                    "result": "OWNER_WRAPPER_REQUIRED",
+                    "error": "public OV1-001 pilot capture must be launched by pilot-owner",
+                    "four_hour_run_started": False,
+                }
+            )
+            return 3
+        try:
+            validate_owner_pilot_child(
+                Path(owner_run_dir),
+                duration_seconds=args.duration_seconds,
+                output_root=Path(args.output_dir),
+                config_path=Path(args.config),
+                session_id=getattr(args, "session_id", None),
+            )
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _print(
+                {
+                    "result": "OWNER_LAUNCH_VALIDATION_FAILED",
+                    "error": str(exc),
+                    "four_hour_run_started": False,
+                }
+            )
+            return 3
         try:
             pilot_outcome = capture_public_pilot_session_sync(
                 output_root=Path(args.output_dir),
                 duration_seconds=args.duration_seconds,
                 config_path=Path(args.config),
+                **(
+                    {"session_id": args.session_id}
+                    if getattr(args, "session_id", None) is not None
+                    else {}
+                ),
             )
         except PilotResourcePreflightBlocked as exc:
             _print({"result": "RESOURCE_PREFLIGHT_BLOCKED", "error": str(exc)})

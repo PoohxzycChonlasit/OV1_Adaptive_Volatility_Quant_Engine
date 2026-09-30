@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 
+from ov1.market import process_lifetime
 from ov1.market import storage as storage_module
 from ov1.market.data import (
     DERIVATIVE_PRODUCT_SCOPE,
@@ -1105,6 +1106,7 @@ def test_cli_returns_typed_nonzero_for_finalization_failure(
         "capture_public_pilot_session_sync",
         lambda **_kwargs: outcome,
     )
+    monkeypatch.setattr(process_lifetime, "validate_owner_pilot_child", lambda *_a, **_k: None)
 
     result = run_data_command(
         Namespace(
@@ -1112,6 +1114,7 @@ def test_cli_returns_typed_nonzero_for_finalization_failure(
             duration_seconds=60,
             output_dir=str(tmp_path),
             config="unused-test-config.yaml",
+            owner_run_dir=str(tmp_path / "owner-run"),
         )
     )
 
@@ -1121,6 +1124,23 @@ def test_cli_returns_typed_nonzero_for_finalization_failure(
     assert payload["result"] == "FINALIZATION_FAILED"
     assert payload["finalization_state"] == "FINALIZATION_FAILED"
     assert "Traceback" not in output
+
+
+def test_cli_blocks_direct_pilot_without_owner_wrapper(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    result = run_data_command(
+        Namespace(
+            data_cmd="pilot",
+            duration_seconds=14_400,
+            output_dir=str(tmp_path),
+            config="configs/research/ov1_001_minimum_data_pilot.yaml",
+        )
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert result == 3
+    assert payload["result"] == "OWNER_WRAPPER_REQUIRED"
+    assert payload["four_hour_run_started"] is False
 
 
 def test_local_pilot_capture_network_injection_preserves_unknown_gaps(

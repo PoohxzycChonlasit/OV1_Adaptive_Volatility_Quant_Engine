@@ -1,0 +1,9 @@
+{
+  "synthetic_test_only": true,
+  "test": "test_one_capture_authorization_cannot_launch_twice",
+  "first_launch_accepted": true,
+  "second_launch_blocked_as_already_consumed": true,
+  "wrapper_spawn_count": 1,
+  "owner_authorization_present_for_project": false,
+  "result": "PASS"
+}

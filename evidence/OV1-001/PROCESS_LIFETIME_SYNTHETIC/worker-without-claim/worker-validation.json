@@ -1,0 +1,8 @@
+{
+  "synthetic_test_only": true,
+  "test": "test_worker_rejects_public_launch_without_one_use_claim",
+  "valid_synthetic_authorization_fixture": true,
+  "one_use_claim_present": false,
+  "child_spawned": false,
+  "result": "PASS"
+}

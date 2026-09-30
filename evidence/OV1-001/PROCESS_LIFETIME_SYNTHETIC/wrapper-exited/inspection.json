@@ -1,0 +1,34 @@
+{
+  "child_alive": false,
+  "child_identity": {
+    "creation_filetime": "01dd50bc7308b16d",
+    "pid": 60868
+  },
+  "last_heartbeat": {
+    "child_identity": {
+      "creation_filetime": "01dd50bc7308b16d",
+      "pid": 60868
+    },
+    "child_state": "RUNNING",
+    "monotonic_elapsed_ns": 31000000,
+    "observed_at_utc": "2026-09-30T09:17:00.520112Z",
+    "run_id": "test-20da5e2660a64aa09f46842f2fd89564",
+    "stop_requested": false,
+    "wrapper_identity": {
+      "creation_filetime": "01dd50bc72320a62",
+      "pid": 59508
+    },
+    "wrapper_state": "RUNNING"
+  },
+  "process_state": "EXIT_UNOBSERVED",
+  "run_id": "test-20da5e2660a64aa09f46842f2fd89564",
+  "state": "EXIT_UNOBSERVED",
+  "stop_requested": false,
+  "terminal_receipt_missing": true,
+  "terminal_receipt_present": false,
+  "wrapper_alive": false,
+  "wrapper_identity": {
+    "creation_filetime": "01dd50bc72320a62",
+    "pid": 59508
+  }
+}

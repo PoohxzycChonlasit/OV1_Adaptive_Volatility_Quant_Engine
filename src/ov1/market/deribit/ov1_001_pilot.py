@@ -1229,6 +1229,24 @@ def _emit(payload: dict[str, Any]) -> None:
     )
 
 
+def install_owner_stop_handlers(stop_event: threading.Event) -> dict[int, Any]:
+    """Route qualified console stop signals through the pilot's graceful stop event."""
+    signals = [signal.SIGINT]
+    sigbreak = getattr(signal, "SIGBREAK", None)
+    if sigbreak is not None:
+        signals.append(sigbreak)
+    previous: dict[int, Any] = {int(signum): signal.getsignal(signum) for signum in signals}
+
+    def handle_interrupt(_signum: int, _frame: object) -> None:
+        if not stop_event.is_set():
+            stop_event.set()
+            _emit({"event": "OWNER_STOP_REQUESTED", "safe_shutdown": "sealing current raw prefix"})
+
+    for signum in signals:
+        signal.signal(signum, handle_interrupt)
+    return previous
+
+
 def _nearest_existing_directory(path: Path) -> Path:
     candidate = path.resolve()
     while not candidate.exists():
@@ -1247,6 +1265,7 @@ async def capture_public_pilot_session(
     duration_seconds: int,
     config_path: Path = PILOT_CONFIG_DEFAULT,
     stop_event: threading.Event | None = None,
+    session_id: str | None = None,
 ) -> PilotCaptureOutcome:
     if isinstance(duration_seconds, bool) or not isinstance(duration_seconds, int):
         raise ValueError("pilot duration must be an integer")
@@ -1268,7 +1287,16 @@ async def capture_public_pilot_session(
     started_monotonic = time.monotonic()
     deadline = started_monotonic + duration_seconds
     started_utc = datetime.now(UTC)
-    session_id = _session_id()
+    session_id = _session_id() if session_id is None else session_id
+    if (
+        not isinstance(session_id, str)
+        or not 8 <= len(session_id) <= 80
+        or not all(
+            character in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
+            for character in session_id
+        )
+    ):
+        raise ValueError("pilot session ID must be 8-80 ASCII letters, digits, '_' or '-'")
     source_methods = (
         "public/get_instruments",
         "public/get_index_price",
@@ -1648,16 +1676,10 @@ def capture_public_pilot_session_sync(
     output_root: Path,
     duration_seconds: int,
     config_path: Path = PILOT_CONFIG_DEFAULT,
+    session_id: str | None = None,
 ) -> PilotCaptureOutcome:
     stop_event = threading.Event()
-    previous_handler = signal.getsignal(signal.SIGINT)
-
-    def handle_interrupt(_signum: int, _frame: object) -> None:
-        if not stop_event.is_set():
-            stop_event.set()
-            _emit({"event": "OWNER_STOP_REQUESTED", "safe_shutdown": "sealing current raw prefix"})
-
-    signal.signal(signal.SIGINT, handle_interrupt)
+    previous_handlers = install_owner_stop_handlers(stop_event)
     try:
         return asyncio.run(
             capture_public_pilot_session(
@@ -1665,10 +1687,12 @@ def capture_public_pilot_session_sync(
                 duration_seconds=duration_seconds,
                 config_path=config_path,
                 stop_event=stop_event,
+                session_id=session_id,
             )
         )
     finally:
-        signal.signal(signal.SIGINT, previous_handler)
+        for signum, previous_handler in previous_handlers.items():
+            signal.signal(signum, previous_handler)
 
 
 def validate_pilot_session(directory: Path, *, smoke_only: bool = False) -> dict[str, Any]:

@@ -1,0 +1,2 @@
+{"event":"OWNER_STOP_REQUESTED","safe_shutdown":"sealing current raw prefix"}
+sigint_handled=True

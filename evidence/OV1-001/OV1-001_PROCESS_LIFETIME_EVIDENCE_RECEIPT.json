@@ -1,0 +1,798 @@
+{
+  "configuration": {
+    "max_duration_seconds": 14400,
+    "path": "configs/research/ov1_001_minimum_data_pilot.yaml",
+    "sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38"
+  },
+  "historical_capture": {
+    "cause": "UNKNOWN",
+    "details": {
+      "path": "evidence/OV1-001/OV1-001_4H_EARLY_STOP_FORENSIC_DETAILS.json",
+      "sha256": "285484fe39785be7cc7ea51ff1e1040d4018d7ae857e1e5bbd810492e01c5965"
+    },
+    "historical_raw_evidence_modified": false,
+    "observed_raw_span_seconds": 11814.517119,
+    "raw_bytes": 581999556,
+    "raw_records": 348500,
+    "receipt": {
+      "path": "evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json",
+      "sha256": "b64ccedb20f17c692550d6304182f3d8780819d06d862d176ecd8e7c7e5d5892"
+    },
+    "sealed": false,
+    "session_id": "20260930T004217Z-56cd5b165e",
+    "target_duration_seconds": 14400
+  },
+  "implementation_file_sha256": {
+    ".gitignore": "551b971540f3d5501d5ca902d51583d668ba12ae51825f45db6d75c285e239c9",
+    "src/ov1/cli.py": "610da5e65d0dee0d1c70fb8deb175434daede9404e8ee80eb95d905877e41a15",
+    "src/ov1/market/data_cli.py": "efffa1ca5beaafd41a79ab10307d5483f4a09e1a71bc21d0b38a25163ca3ee6e",
+    "src/ov1/market/deribit/ov1_001_pilot.py": "b836427ca6a8caea40cf2ee6140ba34930ffc39f85d5111a0b201ea148c55525",
+    "src/ov1/market/process_lifetime.py": "9c00c5e27430b9f88e52b8c6e8e7314063f988f1a6a1bd163f86eeb46fe3ee86",
+    "tests/process_lifetime_helpers.py": "1db810878a26335c3aab85eaeeeb154656aab0cc7662729dd96ceab8fcfa74ba",
+    "tests/test_ov1_001_pilot.py": "19ee0a6f4ab7fb151d2a624c84d0ac285dfca78d7696f0fef2d0317ace9522cd",
+    "tests/test_process_lifetime.py": "fae32e1b3640b9d6c51f93e5534038e4358ee05d5e1ea09aa762d5c96961ca65"
+  },
+  "limits": [
+    "Simultaneous wrapper and child loss can leave no terminal receipt; inspection must remain EXIT_UNOBSERVED.",
+    "OS crash, power loss, hardware failure, or storage loss may destroy writes not yet committed by the platform.",
+    "Qualification verifies the owner CTRL_BREAK signal and pilot event handler separately from the existing synthetic pilot graceful-finalization regression; it does not claim an end-to-end public capture."
+  ],
+  "next_task": "OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE",
+  "project_status": {
+    "four_hour_rerun_ready": true,
+    "launch_permitted": false,
+    "owner_authorization_present": false,
+    "status_id": "OV1-001_PROCESS_LIFETIME_QUALIFIED_READY_FOR_OWNER_RERUN_AUTHORIZATION"
+  },
+  "qualification_result": "PASS",
+  "qualified_at_utc": "2026-09-30T09:24:03.660112Z",
+  "repository": {
+    "base_commit": "a75d127a5206cbd00f3482134e246ad23003c6d2",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "main_commit_at_start": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "qualified_implementation_commit": "PENDING_COMMIT_RECORDING",
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine"
+  },
+  "safety": {
+    "account_access": false,
+    "credentials": false,
+    "deribit_connection_opened": false,
+    "launch_permitted": false,
+    "live_trading": false,
+    "network_capture_attempted": false,
+    "orders": false,
+    "owner_authorization_present": false,
+    "paper_execution": false,
+    "private_api": false,
+    "risk_promotion": false,
+    "strategy_promotion": false,
+    "transfers": false
+  },
+  "scenario_matrix": {
+    "abrupt_child_termination": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 162,
+          "sha256": "935f831b60cd0a24d68145038990ed0323b97a15ad25024cb3ee053b799f04e3"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/abrupt-child",
+        "heartbeat.json": {
+          "bytes": 346,
+          "sha256": "d989fc2dba3ed1441745040d122bd052b24627bbae563d040614309d27a4301a"
+        },
+        "launch.json": {
+          "bytes": 2022,
+          "sha256": "57737ac566c2e4dff2d776ea78cf31620f759fae3b0ae09571d51233648ca97e"
+        },
+        "terminal.json": {
+          "bytes": 958,
+          "sha256": "353df3d0c79bab88c46463a81bb49d8a9387884ea5c7fa5e8334d7fd09597aae"
+        },
+        "wrapper.json": {
+          "bytes": 162,
+          "sha256": "e5eb5c62b1d27b0bbb8414299251a080572882f979ed3324513a0509815499a9"
+        }
+      },
+      "child_identity": {
+        "creation_filetime": "01dd50bc6ff3dc1b",
+        "pid": 48988
+      },
+      "expected": "wrapper observes OS termination and preserves the exact observed status",
+      "observed": {
+        "capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+        "child_identity": {
+          "creation_filetime": "01dd50bc6ff3dc1b",
+          "pid": 48988
+        },
+        "classification": "CHILD_EXIT_OBSERVED",
+        "elapsed_monotonic_ns": 266000000,
+        "exit_code": 3221225786,
+        "finalization": {
+          "state": "NOT_APPLICABLE"
+        },
+        "finalization_state": "NOT_APPLICABLE",
+        "observed_at_utc": "2026-09-30T09:16:55.586996Z",
+        "run_id": "test-365d32e7201a4d378f3c2ed5737295f6",
+        "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_abrupt_child_termination_0\\abrupt-child\\pilot-stderr.log",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_abrupt_child_termination_0\\abrupt-child\\pilot-stdout.log",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stop_request": null,
+        "wrapper_identity": {
+          "creation_filetime": "01dd50bc6ef854d1",
+          "pid": 55328
+        }
+      },
+      "test": "test_abrupt_child_termination_is_observed_without_inventing_cause",
+      "wrapper_identity": {
+        "creation_filetime": "01dd50bc6ef854d1",
+        "pid": 55328
+      }
+    },
+    "authorization_one_use": {
+      "artifacts": {
+        "authorization-one-use.json": {
+          "bytes": 284,
+          "sha256": "4bc6d1aa298e82228c3e1172dcb03d8693691b87f3bd4822afa96a5e72883ef1"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC"
+      },
+      "observed": {
+        "first_launch_accepted": true,
+        "owner_authorization_present_for_project": false,
+        "result": "PASS",
+        "second_launch_blocked_as_already_consumed": true,
+        "synthetic_test_only": true,
+        "test": "test_one_capture_authorization_cannot_launch_twice",
+        "wrapper_spawn_count": 1
+      },
+      "test": "test_one_capture_authorization_cannot_launch_twice"
+    },
+    "ctrl_c_handler": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 162,
+          "sha256": "ac62eb7eb08a4e7370d11e9e3e50576d3317ccea4c76199c50ae4e4212162752"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/ctrl-c",
+        "launch.json": {
+          "bytes": 2231,
+          "sha256": "7a9327511aa10b0f29e47469ce944ec447e9b8a6edf9088182df83409ff3c292"
+        },
+        "pilot-stdout.log": {
+          "bytes": 100,
+          "sha256": "3baed8d2478cd08a934684a25d4ca2b823b704eca1069a9b1bd8286984e2b794"
+        },
+        "terminal.json": {
+          "bytes": 938,
+          "sha256": "0abba627a7ca92e31d17fc9672960449e8e540ce7bbde8e4729609b21d34654a"
+        }
+      },
+      "expected": "SIGINT is handled as an owner stop event in the pilot child",
+      "observed": {
+        "exit_code": 0,
+        "stdout": "{\"event\":\"OWNER_STOP_REQUESTED\",\"safe_shutdown\":\"sealing current raw prefix\"}\nsigint_handled=True\n"
+      },
+      "test": "test_ctrl_c_handler_records_graceful_stop_in_child"
+    },
+    "direct_worker_without_claim": {
+      "artifacts": {
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/worker-without-claim",
+        "launch.json": {
+          "bytes": 2762,
+          "sha256": "2c315012d6838a4a840bb1b11377ae138e41219871fe434c341f0ab1b524fca0"
+        },
+        "worker-validation.json": {
+          "bytes": 232,
+          "sha256": "13c0ba44e484bbe0ec0af389a4c1432199631ede6e4603221aa45ad0f0ed57fd"
+        },
+        "wrapper.json": {
+          "bytes": 162,
+          "sha256": "7e26d5a4166082bce5917a31536016816e8291da798fe53ec888d6863e4e32f2"
+        }
+      },
+      "observed": {
+        "child_spawned": false,
+        "one_use_claim_present": false,
+        "result": "PASS",
+        "synthetic_test_only": true,
+        "test": "test_worker_rejects_public_launch_without_one_use_claim",
+        "valid_synthetic_authorization_fixture": true
+      },
+      "test": "test_worker_rejects_public_launch_without_one_use_claim"
+    },
+    "finalization_failure": {
+      "artifacts": {
+        "capture/synthetic-finalize-0001/pilot-finalization.json": {
+          "bytes": 211,
+          "sha256": "1817ccbf1baed011d2ce0d9a9f180afb4b23788a5a74c555c81cb362eecbe9e1"
+        },
+        "child.json": {
+          "bytes": 162,
+          "sha256": "40c581f17f8d8ea06ba51e9058f4e6dca728e06090d4e7fbd9260675062d6491"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/finalization-failure",
+        "launch.json": {
+          "bytes": 2083,
+          "sha256": "2472a8cbb71e27fe7bf4b179c3a0e7be9d4b87c414f1fe27bbf31b7bacecf472"
+        },
+        "terminal.json": {
+          "bytes": 5182,
+          "sha256": "13fc866b645e1e828c8114a11943bcf7d5df39b5387cf0db43d98564d7a34b10"
+        }
+      },
+      "expected": "process exit is recorded independently of failed pilot finalization",
+      "observed": {
+        "capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+        "exit_code": 4,
+        "finalization_state": "FINALIZATION_FAILED"
+      },
+      "test": "test_finalization_failure_remains_separate_from_observed_exit"
+    },
+    "incomplete_terminal_temp": {
+      "artifacts": {
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/incomplete-receipt",
+        "inspection.json": {
+          "bytes": 118,
+          "sha256": "b7dbc821100dccf407b0cc2bd3c1faa83807f289c0863609cdf5365eb76826cc"
+        },
+        "launch.json": {
+          "bytes": 2014,
+          "sha256": "a7d68c553644dd348cb765476d4f1c204eae4770c6abc4166b115c4026a284d3"
+        },
+        "terminal.json.partial.tmp": {
+          "bytes": 14,
+          "sha256": "0abb97e655814f245818cec6a74a190455acf13bd55f6d4ce352b048609170cc"
+        }
+      },
+      "expected": "inspector reports missing terminal and the incomplete temp filename",
+      "observed": {
+        "incomplete_terminal_files": [
+          "terminal.json.partial.tmp"
+        ],
+        "state": "TERMINAL_RECEIPT_MISSING"
+      },
+      "test": "test_incomplete_terminal_temp_is_not_interpreted_as_an_exit_receipt"
+    },
+    "initiating_subprocess_exit": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 162,
+          "sha256": "9dc34ab890f9b870380c75690b942891e775f179eee615e86e21c91481e3bb7a"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/initiator-exited",
+        "heartbeat.json": {
+          "bytes": 346,
+          "sha256": "30d501f0245a82ac26634e09c5dd64367f9cd072b216c5529c75b030ff1c6518"
+        },
+        "launch.json": {
+          "bytes": 2047,
+          "sha256": "1fd9393dbd6303cd8e1bfbe487702bac9c61e600127ec69c4b99e9634d1bd730"
+        },
+        "terminal.json": {
+          "bytes": 957,
+          "sha256": "04fdd35c570f7c421a973e740eb48dd61e7d777680e143144ac821468dc832a0"
+        },
+        "wrapper.json": {
+          "bytes": 162,
+          "sha256": "ebcc0ddd60b25e3be75211c0a7111673dbbdb3f3c0235470614e86d2989cd7a3"
+        }
+      },
+      "child_identity": {
+        "creation_filetime": "01dd50bc719caa49",
+        "pid": 47808
+      },
+      "expected": "initiating launcher subprocess exits; detached wrapper observes child completion",
+      "observed": {
+        "capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+        "child_identity": {
+          "creation_filetime": "01dd50bc719caa49",
+          "pid": 47808
+        },
+        "classification": "CHILD_EXIT_OBSERVED",
+        "elapsed_monotonic_ns": 875000000,
+        "exit_code": 0,
+        "finalization": {
+          "state": "NOT_APPLICABLE"
+        },
+        "finalization_state": "NOT_APPLICABLE",
+        "observed_at_utc": "2026-09-30T09:16:58.980616Z",
+        "run_id": "test-9ce4fa4d237e428fa621a672e1ff9e0c",
+        "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_supervisor_and_child_surv0\\initiator-exited\\pilot-stderr.log",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_supervisor_and_child_surv0\\initiator-exited\\pilot-stdout.log",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stop_request": null,
+        "wrapper_identity": {
+          "creation_filetime": "01dd50bc70cef1c7",
+          "pid": 53960
+        }
+      },
+      "test": "test_supervisor_and_child_survive_initiating_shell_exit",
+      "wrapper_identity": {
+        "creation_filetime": "01dd50bc70cef1c7",
+        "pid": 53960
+      }
+    },
+    "launch_receipt_write_failure": {
+      "artifacts": {
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC",
+        "launch-write-failure.json": {
+          "bytes": 242,
+          "sha256": "161a0ba4a6329e6e0c38bcc8b9aef0bd157b29d1760033fcae7e74e916d8cba6"
+        }
+      },
+      "observed": {
+        "child_spawned": false,
+        "injected_failure": "OSError: injected durable write failure",
+        "result": "PASS",
+        "synthetic_test_only": true,
+        "test": "test_launch_receipt_write_failure_fails_before_spawning",
+        "wrapper_spawned": false
+      },
+      "test": "test_launch_receipt_write_failure_fails_before_spawning"
+    },
+    "no_automatic_restart": {
+      "artifacts": {
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/no-restart",
+        "no-restart/child.json": {
+          "bytes": 162,
+          "sha256": "a6233a1afb2279d61263a9c7286aa4cf01ed2c9cae23fe0694aaf72c5849e6bd"
+        },
+        "no-restart/launch.json": {
+          "bytes": 2238,
+          "sha256": "c323f1b080205e694d170657a63f29c4a43a565f5cc52a1de7a897e148f9c671"
+        },
+        "no-restart/terminal.json": {
+          "bytes": 945,
+          "sha256": "abe75f9e4e4118e61d3162ad9df79d56426ca60eeb67fd0739eda36d0210d756"
+        },
+        "start-count.txt": {
+          "bytes": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+        }
+      },
+      "expected": "one child launch after a nonzero exit; no retry/restart",
+      "observed": {
+        "start_count_marker": "x",
+        "terminal": {
+          "capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+          "child_identity": {
+            "creation_filetime": "01dd50bc7e4a2cd6",
+            "pid": 58884
+          },
+          "classification": "CHILD_EXIT_OBSERVED",
+          "elapsed_monotonic_ns": 235000000,
+          "exit_code": 9,
+          "finalization": {
+            "state": "NOT_APPLICABLE"
+          },
+          "finalization_state": "NOT_APPLICABLE",
+          "observed_at_utc": "2026-09-30T09:17:19.615639Z",
+          "run_id": "test-9a25f757b7fd4a16afe1ffdcf41023f1",
+          "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_supervisor_does_not_resta0\\no-restart\\pilot-stderr.log",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_supervisor_does_not_resta0\\no-restart\\pilot-stdout.log",
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stop_request": null,
+          "wrapper_identity": {
+            "creation_filetime": "01dd50bc7d6aef2c",
+            "pid": 57020
+          }
+        }
+      },
+      "test": "test_supervisor_does_not_restart_after_child_failure"
+    },
+    "nonzero_exit": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 162,
+          "sha256": "8055acc4ecf32b78ffc8c724e1a3faa7c2f27774d76f774398aa92920513e292"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/nonzero",
+        "heartbeat.json": {
+          "bytes": 346,
+          "sha256": "7fd7daf31e6e77d043f0e922762663db22500e6b16efbeee2853761fa7218fac"
+        },
+        "launch.json": {
+          "bytes": 1985,
+          "sha256": "a838fc4490b7feb6e142f60f1f46e48ac357cbfd29427a885ca39d05bd425446"
+        },
+        "pilot-stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "pilot-stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "terminal.json": {
+          "bytes": 940,
+          "sha256": "e189081442c183a0436761ce5a961163c20756f16544a48430970265cc6f1331"
+        },
+        "wrapper.json": {
+          "bytes": 162,
+          "sha256": "660d49fa64309073ef01f8c5eddf1f82bd9ba633db9f10e1de9ad383cc0613f4"
+        }
+      },
+      "child_identity": {
+        "creation_filetime": "01dd50bc6e99e0dd",
+        "pid": 54332
+      },
+      "expected": "exact nonzero exit 23; no capture success",
+      "observed": {
+        "capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+        "child_identity": {
+          "creation_filetime": "01dd50bc6e99e0dd",
+          "pid": 54332
+        },
+        "classification": "CHILD_EXIT_OBSERVED",
+        "elapsed_monotonic_ns": 250000000,
+        "exit_code": 23,
+        "finalization": {
+          "state": "NOT_APPLICABLE"
+        },
+        "finalization_state": "NOT_APPLICABLE",
+        "observed_at_utc": "2026-09-30T09:16:53.312707Z",
+        "run_id": "test-9d5cdaa56c75467bb6c7c198e8a997ec",
+        "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_nonzero_child_exit_is_rec0\\nonzero\\pilot-stderr.log",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_nonzero_child_exit_is_rec0\\nonzero\\pilot-stdout.log",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stop_request": null,
+        "wrapper_identity": {
+          "creation_filetime": "01dd50bc6d509666",
+          "pid": 58636
+        }
+      },
+      "test": "test_nonzero_child_exit_is_recorded_exactly_and_never_succeeds",
+      "wrapper_identity": {
+        "creation_filetime": "01dd50bc6d509666",
+        "pid": 58636
+      }
+    },
+    "normal_exit": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 162,
+          "sha256": "214b031e4498f12572fe3148860d1c51566ebd93d9244ae85dc0c2512972b19c"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/normal",
+        "heartbeat.json": {
+          "bytes": 346,
+          "sha256": "f933b873faeab906351ceab77af7b005072479341563054aaa26c7e3d743d279"
+        },
+        "launch.json": {
+          "bytes": 1991,
+          "sha256": "9b659f705e5c1d360aebb311231a6fcf53691c593c2c6e40e2788b4420906b0f"
+        },
+        "pilot-stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "pilot-stdout.log": {
+          "bytes": 13,
+          "sha256": "6798c173a31d3353bba64720c961fed3edac8986113766b0a646876d74784515"
+        },
+        "terminal.json": {
+          "bytes": 937,
+          "sha256": "105c6ee3f51ace962546d9f7904774599399eae2def04b336453ceb477bdb719"
+        },
+        "wrapper.json": {
+          "bytes": 162,
+          "sha256": "8810504569fdaf709cc4467af00242e9333d0b32d276b61b96c1751b9a3b2c07"
+        }
+      },
+      "child_identity": {
+        "creation_filetime": "01dd50bc6ceaec87",
+        "pid": 53468
+      },
+      "expected": "wrapper records exit code 0; capture completion remains unproven without finalization",
+      "observed": {
+        "capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+        "child_identity": {
+          "creation_filetime": "01dd50bc6ceaec87",
+          "pid": 53468
+        },
+        "classification": "CHILD_EXIT_OBSERVED",
+        "elapsed_monotonic_ns": 469000000,
+        "exit_code": 0,
+        "finalization": {
+          "state": "NOT_APPLICABLE"
+        },
+        "finalization_state": "NOT_APPLICABLE",
+        "observed_at_utc": "2026-09-30T09:16:50.699962Z",
+        "run_id": "test-fc1e88c0564f47dba4d16d97b9efe813",
+        "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_normal_child_exit_is_obse0\\normal\\pilot-stderr.log",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_normal_child_exit_is_obse0\\normal\\pilot-stdout.log",
+        "stdout_sha256": "6798c173a31d3353bba64720c961fed3edac8986113766b0a646876d74784515",
+        "stop_request": null,
+        "wrapper_identity": {
+          "creation_filetime": "01dd50bc6be6d6e5",
+          "pid": 59072
+        }
+      },
+      "test": "test_normal_child_exit_is_observed_but_does_not_prove_capture_completion",
+      "wrapper_identity": {
+        "creation_filetime": "01dd50bc6be6d6e5",
+        "pid": 59072
+      }
+    },
+    "owner_ctrl_break_stop": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 162,
+          "sha256": "99032b1bd8a91cf45ccd4c18d07ccd1ad411ac06683d9fb01fbdcf0526761f67"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/owner-stop",
+        "heartbeat.json": {
+          "bytes": 346,
+          "sha256": "988f63bd8da7a2a6b662187f6c84f2e1bac7d13ac1b559b67b308260e252f60c"
+        },
+        "launch.json": {
+          "bytes": 2356,
+          "sha256": "5af13cd21c4223a64d08e5094bde5e327f6e749d317574164186777512013b88"
+        },
+        "pilot-stdout.log": {
+          "bytes": 100,
+          "sha256": "cc90bc3c86e781718fa72fe612d8653679e4b4df5501d9c647b1401976ddc281"
+        },
+        "stop-request.json": {
+          "bytes": 202,
+          "sha256": "852f865d2555f45d268438538a82e7baad99e33f6a1a0c742acd1b0b44a3415d"
+        },
+        "terminal.json": {
+          "bytes": 1148,
+          "sha256": "04a594226a94cc34f6c8a3d9b7e221f0253af8a984960e965adf050f3baa7dc0"
+        },
+        "wrapper.json": {
+          "bytes": 162,
+          "sha256": "ffd7106fd05ed0ec5c6605db7f1af42a47addb44deec915ca7a19005ab3ffda9"
+        }
+      },
+      "expected": "actual Windows CTRL_BREAK reaches the pilot stop handler; durable request and owner-stop exit classification",
+      "observed": {
+        "capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+        "child_identity": {
+          "creation_filetime": "01dd50bc750ecdcf",
+          "pid": 51508
+        },
+        "classification": "OWNER_STOP_EXIT_OBSERVED",
+        "elapsed_monotonic_ns": 3454000000,
+        "exit_code": 0,
+        "finalization": {
+          "state": "NOT_APPLICABLE"
+        },
+        "finalization_state": "NOT_APPLICABLE",
+        "observed_at_utc": "2026-09-30T09:17:07.334172Z",
+        "run_id": "test-47875d9b22354e69b3f458f4350e2c50",
+        "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_owner_stop_uses_windows_c0\\owner-stop\\pilot-stderr.log",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14734\\test_owner_stop_uses_windows_c0\\owner-stop\\pilot-stdout.log",
+        "stdout_sha256": "cc90bc3c86e781718fa72fe612d8653679e4b4df5501d9c647b1401976ddc281",
+        "stop_request": {
+          "child_identity": {
+            "creation_filetime": "01dd50bc750ecdcf",
+            "pid": 51508
+          },
+          "request": "GRACEFUL_CTRL_BREAK",
+          "requested_at_utc": "2026-09-30T09:17:05.033364Z",
+          "run_id": "test-47875d9b22354e69b3f458f4350e2c50"
+        },
+        "wrapper_identity": {
+          "creation_filetime": "01dd50bc7411b26c",
+          "pid": 60576
+        }
+      },
+      "stop_request": {
+        "child_identity": {
+          "creation_filetime": "01dd50bc750ecdcf",
+          "pid": 51508
+        },
+        "request": "GRACEFUL_CTRL_BREAK",
+        "requested_at_utc": "2026-09-30T09:17:05.033364Z",
+        "run_id": "test-47875d9b22354e69b3f458f4350e2c50"
+      },
+      "test": "test_owner_stop_uses_windows_ctrl_break_and_pilot_handler"
+    },
+    "pid_creation_identity_mismatch": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 169,
+          "sha256": "08a50a512818f1f55641128b929993331efff346e43c9cf8f09af54598083710"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/identity-mismatch",
+        "identity-mismatch-inspection.json": {
+          "bytes": 792,
+          "sha256": "b8d162a50baca5a33a4d680d4550475a9c179b7183827ce60afd696c463147ea"
+        },
+        "launch.json": {
+          "bytes": 2051,
+          "sha256": "fdd7e114982b1e0fb1779af5092d5414a6e0a462d77789687a07665b96f9b483"
+        }
+      },
+      "expected": "same PID with a mismatched creation FILETIME is not accepted as the recorded child",
+      "note": "Synthetic identity mismatch; the Windows kernel did not need to reuse this PID.",
+      "observed": {
+        "child_alive": false,
+        "child_identity": {
+          "creation_filetime": "0000000000000000",
+          "pid": 55696
+        },
+        "last_heartbeat": {
+          "child_identity": {
+            "creation_filetime": "01dd50bc73fd75d3",
+            "pid": 55696
+          },
+          "child_state": "RUNNING",
+          "monotonic_elapsed_ns": 16000000,
+          "observed_at_utc": "2026-09-30T09:17:02.126088Z",
+          "run_id": "test-4f2c8bf0b7164dab98d09cf6bd34f12d",
+          "stop_requested": false,
+          "wrapper_identity": {
+            "creation_filetime": "01dd50bc732146e1",
+            "pid": 58028
+          },
+          "wrapper_state": "RUNNING"
+        },
+        "process_state": "EXIT_UNOBSERVED",
+        "run_id": "test-4f2c8bf0b7164dab98d09cf6bd34f12d",
+        "state": "EXIT_UNOBSERVED",
+        "stop_requested": false,
+        "terminal_receipt_missing": true,
+        "terminal_receipt_present": false,
+        "wrapper_alive": true,
+        "wrapper_identity": {
+          "creation_filetime": "01dd50bc732146e1",
+          "pid": 58028
+        }
+      },
+      "test": "test_pid_start_identity_mismatch_is_not_treated_as_the_child"
+    },
+    "terminal_receipt_write_failure": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 162,
+          "sha256": "466ad7bd25aa0289652d12dd13f0af0515ec7943f77e6bae8ac3dadf9c8982bc"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/terminal-write-failure",
+        "heartbeat.json": {
+          "bytes": 820,
+          "sha256": "7cf8f04fdb8c4d3177461ee2704a3fe3f0f291dc462fc4b3659227956ee5cbf9"
+        },
+        "inspection.json": {
+          "bytes": 1234,
+          "sha256": "602bc6738f8ea5545dcb1eecd8b6bac3210978aad2213e520b291e8b7f3480e3"
+        },
+        "launch.json": {
+          "bytes": 2080,
+          "sha256": "fbdac87c0a4e882b31d1344b455e16489f9299ce12cd0fabae04f615a9a17e07"
+        },
+        "terminal.json/WRITE_BLOCK_INJECTED.txt": {
+          "bytes": 105,
+          "sha256": "ecf3b7e04f1810a5cb6848bb5600c84a68b14c90a142e11b721ac47b94b15ee3"
+        }
+      },
+      "expected": "terminal write obstruction produces explicit failure in durable heartbeat",
+      "observed": {
+        "error": "PermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-POOHXYZ\\\\pytest-14734\\\\test_terminal_receipt_write_fa0\\\\terminal-write-failure\\\\terminal.json.bc5435eb197b4dfc95fa72d33656475c.tmp' -> 'C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-POOHXYZ\\\\pytest-14734\\\\test_terminal_receipt_write_fa0\\\\terminal-write-failure\\\\terminal.json'",
+        "inspection_state": "TERMINAL_RECEIPT_MISSING",
+        "wrapper_state": "TERMINAL_RECEIPT_WRITE_FAILED"
+      },
+      "test": "test_terminal_receipt_write_failure_is_explicit_in_last_heartbeat"
+    },
+    "wrapper_disappearance": {
+      "artifacts": {
+        "child.json": {
+          "bytes": 162,
+          "sha256": "fdd87a7bd081db5d61584a8900c2923a10ede74fd3644632d8d2fae09571abd2"
+        },
+        "directory": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/wrapper-exited",
+        "heartbeat.json": {
+          "bytes": 346,
+          "sha256": "8069efae4feae511a1e133c8878efe84d08ff6db9bc7b2e96edf2a3204da6031"
+        },
+        "inspection.json": {
+          "bytes": 948,
+          "sha256": "9d9f411fabb79e008df060c1ff562ed867a053557d3d7ed98e52f28930189e97"
+        },
+        "launch.json": {
+          "bytes": 2035,
+          "sha256": "93c94726d744a0df2efe54442b90dd8ea436f4317e31d848252146c02a1bddd1"
+        },
+        "wrapper.json": {
+          "bytes": 162,
+          "sha256": "4bec5c0ce9950d1b90435a1e210bec23f5b1ed9e470672d98af3f8ab8d891189"
+        }
+      },
+      "expected": "no terminal receipt; inspect honestly reports EXIT_UNOBSERVED and retains heartbeat/child identity",
+      "observed": {
+        "child_alive": false,
+        "child_identity": {
+          "creation_filetime": "01dd50bc7308b16d",
+          "pid": 60868
+        },
+        "last_heartbeat": {
+          "child_identity": {
+            "creation_filetime": "01dd50bc7308b16d",
+            "pid": 60868
+          },
+          "child_state": "RUNNING",
+          "monotonic_elapsed_ns": 31000000,
+          "observed_at_utc": "2026-09-30T09:17:00.520112Z",
+          "run_id": "test-20da5e2660a64aa09f46842f2fd89564",
+          "stop_requested": false,
+          "wrapper_identity": {
+            "creation_filetime": "01dd50bc72320a62",
+            "pid": 59508
+          },
+          "wrapper_state": "RUNNING"
+        },
+        "process_state": "EXIT_UNOBSERVED",
+        "run_id": "test-20da5e2660a64aa09f46842f2fd89564",
+        "state": "EXIT_UNOBSERVED",
+        "stop_requested": false,
+        "terminal_receipt_missing": true,
+        "terminal_receipt_present": false,
+        "wrapper_alive": false,
+        "wrapper_identity": {
+          "creation_filetime": "01dd50bc72320a62",
+          "pid": 59508
+        }
+      },
+      "test": "test_wrapper_disappearance_leaves_child_unobserved_not_restarted"
+    }
+  },
+  "schema_version": "ov1.ov1_001_process_lifetime_evidence.v1",
+  "synthetic_evidence_bundle": {
+    "file_count": 113,
+    "manifest_path": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/MANIFEST_SHA256.json",
+    "manifest_sha256": "a3e0dd76fef8ca32399f332073456eaa9f0e30c05428acb5bb0294f4c4842035",
+    "path": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC"
+  },
+  "task_id": "OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION",
+  "verification": {
+    "affected_regression_batch": {
+      "duration_seconds": 57.73,
+      "failed": 0,
+      "module_counts": {
+        "test_market_data_capture.py": 60,
+        "test_ov1_001_pilot.py": 23,
+        "test_process_lifetime.py": 15,
+        "test_public_client_safety.py": 1
+      },
+      "passed": 99,
+      "result": "PASS",
+      "same_command": true,
+      "total_tests": 99
+    },
+    "git_diff_check": {
+      "command": "git diff --check",
+      "line_ending_warnings": "Git reported CRLF-to-LF normalization notices for edited Markdown/.gitignore; no whitespace errors.",
+      "result": "PASS"
+    },
+    "mypy": {
+      "checked_files": 7,
+      "command": ".venv\\Scripts\\mypy.exe src/ov1/cli.py src/ov1/market/data_cli.py src/ov1/market/deribit/ov1_001_pilot.py src/ov1/market/process_lifetime.py tests/test_process_lifetime.py tests/process_lifetime_helpers.py tests/test_ov1_001_pilot.py",
+      "result": "PASS"
+    },
+    "preflight": {
+      "command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      "result": "PASS"
+    },
+    "process_lifetime_tests": {
+      "command": ".venv\\Scripts\\python.exe -m pytest -x -vv tests/test_process_lifetime.py tests/test_ov1_001_pilot.py tests/test_market_data_capture.py tests/test_public_client_safety.py",
+      "result": "PASS",
+      "test_module_count": 15
+    },
+    "ruff_check": {
+      "command": ".venv\\Scripts\\ruff.exe check src/ov1/cli.py src/ov1/market/data_cli.py src/ov1/market/deribit/ov1_001_pilot.py src/ov1/market/process_lifetime.py tests/test_process_lifetime.py tests/process_lifetime_helpers.py tests/test_ov1_001_pilot.py",
+      "result": "PASS"
+    },
+    "ruff_format": {
+      "command": ".venv\\Scripts\\ruff.exe format --check src/ov1/cli.py src/ov1/market/data_cli.py src/ov1/market/deribit/ov1_001_pilot.py src/ov1/market/process_lifetime.py tests/test_process_lifetime.py tests/process_lifetime_helpers.py tests/test_ov1_001_pilot.py",
+      "result": "PASS"
+    }
+  }
+}

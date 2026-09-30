@@ -1,0 +1,1 @@
+Synthetic test obstruction: terminal.json is a directory, so atomic terminal receipt replacement fails.
