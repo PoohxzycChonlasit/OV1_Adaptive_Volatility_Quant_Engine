@@ -1,0 +1,18 @@
+{
+  "authorized_at_utc": "2026-09-30T00:42:16.3867135Z",
+  "authorization_source": "Explicit owner message in current chat",
+  "maximum_long_captures": 1,
+  "config_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38",
+  "process_tree_rss_bytes": 42008576,
+  "free_disk_bytes": 326534377472,
+  "preflight": "PASS",
+  "available_ram_bytes": 12813742080,
+  "orders_enabled": false,
+  "task_id": "OV1-001-CONTROLLED-RERUN-AND-MINIMUM-FEASIBILITY-VERIFICATION",
+  "public_unauthenticated_only": true,
+  "source_commit": "8401109edf7d992cd3d26ca3e189d5301a6c8ae0",
+  "manifest": "PASS",
+  "live_enabled": false,
+  "automatic_second_run_allowed": false,
+  "duration_seconds": 14400
+}

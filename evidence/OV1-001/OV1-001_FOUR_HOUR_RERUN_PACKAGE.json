@@ -1,11 +1,11 @@
 {
   "task_id": "OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT-RERUN-PACKAGE",
-  "status": "READY_PENDING_FRESH_OWNER_AUTHORIZATION",
-  "four_hour_rerun_ready": true,
-  "blocking_task": "OWNER_AUTHORIZATION_OV1_001_FOUR_HOUR_RERUN",
-  "blocking_reason": "Technical readiness gates passed. The previous authorization was consumed by the preserved 2026-09-29 capture; fresh explicit owner authorization is required before launch.",
+  "status": "BLOCKED_ROOT_CAUSE_UNKNOWN",
+  "four_hour_rerun_ready": false,
+  "blocking_task": "OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION",
+  "blocking_reason": "Authorized session 20260930T004217Z-56cd5b165e ended without terminal/seal/exit evidence. Root cause unknown. Qualify process lifetime and exit observability before new authorization.",
   "authorization": {
-    "prior_authorization_consumed_by_session": "20260929T191042Z-a566789cde",
+    "prior_authorization_consumed_by_session": "20260930T004217Z-56cd5b165e",
     "fresh_owner_authorization_required": true,
     "fresh_authorization_present": false,
     "launch_permitted": false
@@ -28,7 +28,7 @@
     "session_hard_limit_bytes": 2684354560,
     "normalized_hard_limit_bytes": 1610612736,
     "receive_queue_bound": 32,
-    "record_cap_derivation": "ceil_to_100000(58.513 observed records/s over 10.032 s × 14400 s × 1.25) = 1100000",
+    "record_cap_derivation": "ceil_to_100000(58.513 observed records/s over 10.032 s \u0e23\u2014 14400 s \u0e23\u2014 1.25) = 1100000",
     "four_hour_average_projection_with_25pct": {
       "raw_records": 476386,
       "raw_bytes": 790872529,
@@ -68,7 +68,7 @@
     "live_trading_enabled": false,
     "owner_live_authorized": false
   },
-  "launch_state": "NOT_LAUNCHED",
+  "launch_state": "AUTHORIZED_RUN_ENDED_UNSEALED",
   "technical_readiness_verification": {
     "task_id": "OV1-001-SEAL-FINALIZATION-EXIT1-DIAGNOSIS",
     "source_commit": "8dd4af512e24f0bedbb9e587d61b012abbc61ad8",
@@ -81,5 +81,6 @@
     "record_disk_limits_unchanged": true,
     "owner_four_hour_run_started": false,
     "fresh_owner_authorization_required": true
-  }
+  },
+  "latest_forensic_receipt": "evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json"
 }

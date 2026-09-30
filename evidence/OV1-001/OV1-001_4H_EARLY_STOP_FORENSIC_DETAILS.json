@@ -1,0 +1,1497 @@
+{
+  "session_id": "20260930T004217Z-56cd5b165e",
+  "files": [
+    {
+      "file": "chunk-00001.jsonl",
+      "bytes": 25165280,
+      "sha256": "067e2b80e86236725e7894fa4c4261da121fabbca80bdcbbd92cdc846c9cad72",
+      "records": 13054,
+      "first_sequence": 1,
+      "last_sequence": 13054
+    },
+    {
+      "file": "chunk-00002.jsonl",
+      "bytes": 25164614,
+      "sha256": "e262e7a31392aa180abfc2a265fa5bb71e752679a8da2fe04c5ad1964586d1d3",
+      "records": 15128,
+      "first_sequence": 13055,
+      "last_sequence": 28182
+    },
+    {
+      "file": "chunk-00003.jsonl",
+      "bytes": 25164042,
+      "sha256": "83a0e3ce62320bc2e2cffdc4075784a85e04bfce727d605e70e71c3108c8ac3e",
+      "records": 15160,
+      "first_sequence": 28183,
+      "last_sequence": 43342
+    },
+    {
+      "file": "chunk-00004.jsonl",
+      "bytes": 25165304,
+      "sha256": "031c52f78d1af96ea7080296600de9417eeb3b11906b657b57d7ef3dbe4baa44",
+      "records": 15106,
+      "first_sequence": 43343,
+      "last_sequence": 58448
+    },
+    {
+      "file": "chunk-00005.jsonl",
+      "bytes": 25164430,
+      "sha256": "cfd0c6ba7a3d1b9e4940b6ce418f5e263a4233e0d752ab17d71017a3ffdee5eb",
+      "records": 15219,
+      "first_sequence": 58449,
+      "last_sequence": 73667
+    },
+    {
+      "file": "chunk-00006.jsonl",
+      "bytes": 25164510,
+      "sha256": "1cdb72428ae489c9640939271dca690ab5dcc734c012d8aa6de5003f2ad56bf8",
+      "records": 15186,
+      "first_sequence": 73668,
+      "last_sequence": 88853
+    },
+    {
+      "file": "chunk-00007.jsonl",
+      "bytes": 25165286,
+      "sha256": "cb24a5f55a4c4d0649ef34157bc76a6b5009444f79569471be6812bc6ad0c9e7",
+      "records": 15109,
+      "first_sequence": 88854,
+      "last_sequence": 103962
+    },
+    {
+      "file": "chunk-00008.jsonl",
+      "bytes": 25164437,
+      "sha256": "67bd9df3214633bd307010327d2997006b6422596c48aad34c04a97e14fef1fc",
+      "records": 15085,
+      "first_sequence": 103963,
+      "last_sequence": 119047
+    },
+    {
+      "file": "chunk-00009.jsonl",
+      "bytes": 25164455,
+      "sha256": "18ad4078f137ce8aa821a1e1ae97a5efe4aec5f509e36013bd978817444c5df9",
+      "records": 15078,
+      "first_sequence": 119048,
+      "last_sequence": 134125
+    },
+    {
+      "file": "chunk-00010.jsonl",
+      "bytes": 25165187,
+      "sha256": "cedab1cd195c9d926bb4ae82d72ae297ace93f3b0d8d0bde6c5699c46c48e95b",
+      "records": 15024,
+      "first_sequence": 134126,
+      "last_sequence": 149149
+    },
+    {
+      "file": "chunk-00011.jsonl",
+      "bytes": 25165712,
+      "sha256": "7a0b687a9624762aff54de1bd5a089261a65f5acd0e6fed12c4b7e48e9d68f5b",
+      "records": 15158,
+      "first_sequence": 149150,
+      "last_sequence": 164307
+    },
+    {
+      "file": "chunk-00012.jsonl",
+      "bytes": 25165071,
+      "sha256": "dacba3b0cb969dec4ac208a8ea4912637669b8c800f70a817e28c896bd5894ee",
+      "records": 15088,
+      "first_sequence": 164308,
+      "last_sequence": 179395
+    },
+    {
+      "file": "chunk-00013.jsonl",
+      "bytes": 25165332,
+      "sha256": "2cce9c7e059351d6da89671a36992deb10a367508fc2f6d25889854ec200bf58",
+      "records": 15091,
+      "first_sequence": 179396,
+      "last_sequence": 194486
+    },
+    {
+      "file": "chunk-00014.jsonl",
+      "bytes": 25165423,
+      "sha256": "c223b4d4b4b5def8ad7f7bbf074a06eeecc61f09803bc8e3c5ef86bbad41ff90",
+      "records": 15038,
+      "first_sequence": 194487,
+      "last_sequence": 209524
+    },
+    {
+      "file": "chunk-00015.jsonl",
+      "bytes": 25165087,
+      "sha256": "f1e3598e39ea721d25fa2aaa71c8a861c84d9e5c674091b256cd0e4776e8186b",
+      "records": 15219,
+      "first_sequence": 209525,
+      "last_sequence": 224743
+    },
+    {
+      "file": "chunk-00016.jsonl",
+      "bytes": 25165657,
+      "sha256": "088d5e6f05ed153e3c7db38348573fc70d62fb8d0f839d9f4ed519bd0253a06f",
+      "records": 15314,
+      "first_sequence": 224744,
+      "last_sequence": 240057
+    },
+    {
+      "file": "chunk-00017.jsonl",
+      "bytes": 25164766,
+      "sha256": "66d247802a5b073a91e4ff7900eb543418d6dbc4673302f48b15c649ab4b6ae8",
+      "records": 15158,
+      "first_sequence": 240058,
+      "last_sequence": 255215
+    },
+    {
+      "file": "chunk-00018.jsonl",
+      "bytes": 25164825,
+      "sha256": "77f3bf5127e5d197f8f568fc8df639906d133ca27b7b85adbd4d10f02084e71f",
+      "records": 15187,
+      "first_sequence": 255216,
+      "last_sequence": 270402
+    },
+    {
+      "file": "chunk-00019.jsonl",
+      "bytes": 25164360,
+      "sha256": "767152efd75530d4b75588eaefbc681ee1385e2b5edac52fb1d7b35e827f9edc",
+      "records": 15153,
+      "first_sequence": 270403,
+      "last_sequence": 285555
+    },
+    {
+      "file": "chunk-00020.jsonl",
+      "bytes": 25165274,
+      "sha256": "fcd80009a9173b5b5044b67db7fd6270d93d86c6fcc5091042c86b2bcbe70760",
+      "records": 15219,
+      "first_sequence": 285556,
+      "last_sequence": 300774
+    },
+    {
+      "file": "chunk-00021.jsonl",
+      "bytes": 25165157,
+      "sha256": "52f91ce90f22e4d8a12e0e38e2c24d75461282fd194e65c569421ef25933633e",
+      "records": 15267,
+      "first_sequence": 300775,
+      "last_sequence": 316041
+    },
+    {
+      "file": "chunk-00022.jsonl",
+      "bytes": 25164353,
+      "sha256": "86603e4020ea718ba17aa51a74df248e4eb4c21d2f3d27eac653502fea0b640a",
+      "records": 15281,
+      "first_sequence": 316042,
+      "last_sequence": 331322
+    },
+    {
+      "file": "chunk-00023.jsonl",
+      "bytes": 25164786,
+      "sha256": "075ebbe89d13b4a113dc69c41e0b8648a3bca0e0e598034c62a317be7d4fa309",
+      "records": 15225,
+      "first_sequence": 331323,
+      "last_sequence": 346547
+    },
+    {
+      "file": "chunk-00024.jsonl.partial",
+      "bytes": 3206208,
+      "sha256": "16f10463454889fcb0aec7c58a75e80c8befd1ab370ff7bd5fa5651e919866a7",
+      "records": 1953,
+      "first_sequence": 346548,
+      "last_sequence": 348500
+    }
+  ],
+  "errors": [],
+  "lifecycle": [
+    {
+      "sequence": 1,
+      "time": "2026-09-30 00:42:17.273002+00:00",
+      "kind": "SESSION_STARTED",
+      "connection": null,
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"
+        },
+        "lifecycle_kind": "SESSION_STARTED"
+      }
+    },
+    {
+      "sequence": 2,
+      "time": "2026-09-30 00:42:17.290383+00:00",
+      "kind": "PUBLIC_REQUEST_SENT",
+      "connection": "https-public",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "public/get_index_price",
+        "params": {
+          "index_name": "btc_usdc"
+        }
+      }
+    },
+    {
+      "sequence": 4,
+      "time": "2026-09-30 00:42:18.337853+00:00",
+      "kind": "PUBLIC_REQUEST_SENT",
+      "connection": "https-public",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "public/get_instruments",
+        "params": {
+          "currency": "USDC",
+          "expired": false,
+          "kind": "option"
+        }
+      }
+    },
+    {
+      "sequence": 6,
+      "time": "2026-09-30 00:42:19.388907+00:00",
+      "kind": "PUBLIC_REQUEST_SENT",
+      "connection": "https-public",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "method": "public/get_instruments",
+        "params": {
+          "currency": "USDC",
+          "expired": false,
+          "kind": "future"
+        }
+      }
+    },
+    {
+      "sequence": 8,
+      "time": "2026-09-30 00:42:20.458792+00:00",
+      "kind": "PUBLIC_REQUEST_SENT",
+      "connection": "https-public",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "id": 8,
+        "jsonrpc": "2.0",
+        "method": "public/get_instrument",
+        "params": {
+          "instrument_name": "BTC_USDC-PERPETUAL"
+        }
+      }
+    },
+    {
+      "sequence": 10,
+      "time": "2026-09-30 00:42:20.722977+00:00",
+      "kind": "PILOT_SELECTION_RESOLVED",
+      "connection": null,
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "all_instrument_ids": [
+            "BTC_USDC-1OCT26",
+            "BTC_USDC-1OCT26-83000-C",
+            "BTC_USDC-1OCT26-83000-P",
+            "BTC_USDC-1OCT26-83500-C",
+            "BTC_USDC-1OCT26-83500-P",
+            "BTC_USDC-1OCT26-84000-C",
+            "BTC_USDC-1OCT26-84000-P",
+            "BTC_USDC-2OCT26",
+            "BTC_USDC-2OCT26-83000-C",
+            "BTC_USDC-2OCT26-83000-P",
+            "BTC_USDC-2OCT26-83500-C",
+            "BTC_USDC-2OCT26-83500-P",
+            "BTC_USDC-2OCT26-84000-C",
+            "BTC_USDC-2OCT26-84000-P",
+            "BTC_USDC-PERPETUAL"
+          ],
+          "capture_config_hash": "4825031da2846ec3cbcc62f10dc205acd3afa63195c8eef3395bdd9b13ac20bb",
+          "configuration_file_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38",
+          "discovery_response_sequences": {
+            "futures": 7,
+            "index": 3,
+            "options": 5,
+            "perpetual": 9
+          },
+          "expiries": [
+            {
+              "expiration_timestamp_ms": 1790841600000,
+              "expiration_utc": "2026-10-01T08:00:00Z",
+              "matching_future_id": "BTC_USDC-1OCT26",
+              "option_ids": [
+                "BTC_USDC-1OCT26-83500-C",
+                "BTC_USDC-1OCT26-83500-P",
+                "BTC_USDC-1OCT26-84000-C",
+                "BTC_USDC-1OCT26-84000-P",
+                "BTC_USDC-1OCT26-83000-C",
+                "BTC_USDC-1OCT26-83000-P"
+              ],
+              "paired_strikes": [
+                {
+                  "call_id": "BTC_USDC-1OCT26-83500-C",
+                  "log_moneyness_ln_k_over_index": "-0.000023712294",
+                  "put_id": "BTC_USDC-1OCT26-83500-P",
+                  "strike_usdc_per_btc": "83500"
+                },
+                {
+                  "call_id": "BTC_USDC-1OCT26-84000-C",
+                  "log_moneyness_ln_k_over_index": "0.005946454693",
+                  "put_id": "BTC_USDC-1OCT26-84000-P",
+                  "strike_usdc_per_btc": "84000"
+                },
+                {
+                  "call_id": "BTC_USDC-1OCT26-83000-C",
+                  "log_moneyness_ln_k_over_index": "-0.006029736354",
+                  "put_id": "BTC_USDC-1OCT26-83000-P",
+                  "strike_usdc_per_btc": "83000"
+                }
+              ]
+            },
+            {
+              "expiration_timestamp_ms": 1790928000000,
+              "expiration_utc": "2026-10-02T08:00:00Z",
+              "matching_future_id": "BTC_USDC-2OCT26",
+              "option_ids": [
+                "BTC_USDC-2OCT26-83500-C",
+                "BTC_USDC-2OCT26-83500-P",
+                "BTC_USDC-2OCT26-84000-C",
+                "BTC_USDC-2OCT26-84000-P",
+                "BTC_USDC-2OCT26-83000-C",
+                "BTC_USDC-2OCT26-83000-P"
+              ],
+              "paired_strikes": [
+                {
+                  "call_id": "BTC_USDC-2OCT26-83500-C",
+                  "log_moneyness_ln_k_over_index": "-0.000023712294",
+                  "put_id": "BTC_USDC-2OCT26-83500-P",
+                  "strike_usdc_per_btc": "83500"
+                },
+                {
+                  "call_id": "BTC_USDC-2OCT26-84000-C",
+                  "log_moneyness_ln_k_over_index": "0.005946454693",
+                  "put_id": "BTC_USDC-2OCT26-84000-P",
+                  "strike_usdc_per_btc": "84000"
+                },
+                {
+                  "call_id": "BTC_USDC-2OCT26-83000-C",
+                  "log_moneyness_ln_k_over_index": "-0.006029736354",
+                  "put_id": "BTC_USDC-2OCT26-83000-P",
+                  "strike_usdc_per_btc": "83000"
+                }
+              ]
+            }
+          ],
+          "expiry_safety_margin_assumption": "24 hours after the four-hour maximum capture window",
+          "expiry_safety_rule": "expiry at least four-hour cap plus 24-hour shutdown margin after selection time",
+          "future_ids": [
+            "BTC_USDC-1OCT26",
+            "BTC_USDC-2OCT26"
+          ],
+          "minimum_expiry_remaining_seconds": 100800,
+          "option_ids": [
+            "BTC_USDC-1OCT26-83500-C",
+            "BTC_USDC-1OCT26-83500-P",
+            "BTC_USDC-1OCT26-84000-C",
+            "BTC_USDC-1OCT26-84000-P",
+            "BTC_USDC-1OCT26-83000-C",
+            "BTC_USDC-1OCT26-83000-P",
+            "BTC_USDC-2OCT26-83500-C",
+            "BTC_USDC-2OCT26-83500-P",
+            "BTC_USDC-2OCT26-84000-C",
+            "BTC_USDC-2OCT26-84000-P",
+            "BTC_USDC-2OCT26-83000-C",
+            "BTC_USDC-2OCT26-83000-P"
+          ],
+          "perpetual_id": "BTC_USDC-PERPETUAL",
+          "perpetual_metadata": {
+            "base_currency": "BTC",
+            "contract_size": "0.0001",
+            "expiration_timestamp_ms": "32503708800000",
+            "expiration_utc": "3000-01-01T08:00:00Z",
+            "instrument_name": "BTC_USDC-PERPETUAL",
+            "is_active": true,
+            "kind": "future",
+            "min_trade_amount": "0.0001",
+            "option_type": null,
+            "quote_currency": "USDC",
+            "settlement_currency": "USDC",
+            "state": "open",
+            "strike": null,
+            "tick_size": "0.1"
+          },
+          "pstar_empirical_sufficiency_claim": false,
+          "q_cross_section_design": "READY",
+          "q_distribution_claim": false,
+          "q_distribution_status": "NOT_CLAIMED_BEFORE_COLLECTION_AND_TAIL_RULE_RESOLUTION",
+          "requested_duration_seconds": 14400,
+          "selected_instrument_metadata": [
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790841600000",
+              "expiration_utc": "2026-10-01T08:00:00Z",
+              "instrument_name": "BTC_USDC-1OCT26-83000-C",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "call",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "83000",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790841600000",
+              "expiration_utc": "2026-10-01T08:00:00Z",
+              "instrument_name": "BTC_USDC-1OCT26-83000-P",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "put",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "83000",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790841600000",
+              "expiration_utc": "2026-10-01T08:00:00Z",
+              "instrument_name": "BTC_USDC-1OCT26-83500-C",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "call",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "83500",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790841600000",
+              "expiration_utc": "2026-10-01T08:00:00Z",
+              "instrument_name": "BTC_USDC-1OCT26-83500-P",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "put",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "83500",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790841600000",
+              "expiration_utc": "2026-10-01T08:00:00Z",
+              "instrument_name": "BTC_USDC-1OCT26-84000-C",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "call",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "84000",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790841600000",
+              "expiration_utc": "2026-10-01T08:00:00Z",
+              "instrument_name": "BTC_USDC-1OCT26-84000-P",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "put",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "84000",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790928000000",
+              "expiration_utc": "2026-10-02T08:00:00Z",
+              "instrument_name": "BTC_USDC-2OCT26-83000-C",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "call",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "83000",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790928000000",
+              "expiration_utc": "2026-10-02T08:00:00Z",
+              "instrument_name": "BTC_USDC-2OCT26-83000-P",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "put",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "83000",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790928000000",
+              "expiration_utc": "2026-10-02T08:00:00Z",
+              "instrument_name": "BTC_USDC-2OCT26-83500-C",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "call",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "83500",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790928000000",
+              "expiration_utc": "2026-10-02T08:00:00Z",
+              "instrument_name": "BTC_USDC-2OCT26-83500-P",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "put",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "83500",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790928000000",
+              "expiration_utc": "2026-10-02T08:00:00Z",
+              "instrument_name": "BTC_USDC-2OCT26-84000-C",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "call",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "84000",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "1.0",
+              "expiration_timestamp_ms": "1790928000000",
+              "expiration_utc": "2026-10-02T08:00:00Z",
+              "instrument_name": "BTC_USDC-2OCT26-84000-P",
+              "is_active": true,
+              "kind": "option",
+              "min_trade_amount": "0.01",
+              "option_type": "put",
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": "84000",
+              "tick_size": "5.0"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "0.0001",
+              "expiration_timestamp_ms": "1790841600000",
+              "expiration_utc": "2026-10-01T08:00:00Z",
+              "instrument_name": "BTC_USDC-1OCT26",
+              "is_active": true,
+              "kind": "future",
+              "min_trade_amount": "0.0001",
+              "option_type": null,
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": null,
+              "tick_size": "2.5"
+            },
+            {
+              "base_currency": "BTC",
+              "contract_size": "0.0001",
+              "expiration_timestamp_ms": "1790928000000",
+              "expiration_utc": "2026-10-02T08:00:00Z",
+              "instrument_name": "BTC_USDC-2OCT26",
+              "is_active": true,
+              "kind": "future",
+              "min_trade_amount": "0.0001",
+              "option_type": null,
+              "quote_currency": "USDC",
+              "settlement_currency": "USDC",
+              "state": "open",
+              "strike": null,
+              "tick_size": "2.5"
+            }
+          ],
+          "selection_as_of_utc": "2026-09-30T00:42:20.714659Z",
+          "selection_index_price_usdc_per_btc": "83501.98",
+          "selector_version": "ov1_001_nearest_safe_paired_moneyness.v1",
+          "strategy_evidence": false
+        },
+        "lifecycle_kind": "PILOT_SELECTION_RESOLVED"
+      }
+    },
+    {
+      "sequence": 11,
+      "time": "2026-09-30 00:42:20.732510+00:00",
+      "kind": "CONNECTING",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "attempt": 0,
+          "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"
+        },
+        "lifecycle_kind": "CONNECTING"
+      }
+    },
+    {
+      "sequence": 12,
+      "time": "2026-09-30 00:42:21.450525+00:00",
+      "kind": "CONNECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"
+        },
+        "lifecycle_kind": "CONNECTED"
+      }
+    },
+    {
+      "sequence": 13,
+      "time": "2026-09-30 00:42:21.453461+00:00",
+      "kind": "PUBLIC_REQUEST_SENT",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "public/subscribe",
+        "params": {
+          "channels": [
+            "book.BTC_USDC-1OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26.none.10.100ms",
+            "book.BTC_USDC-PERPETUAL.none.10.100ms",
+            "deribit_price_index.btc_usdc",
+            "instrument.state.future.USDC",
+            "instrument.state.option.USDC",
+            "perpetual.BTC_USDC-PERPETUAL.100ms",
+            "platform_state",
+            "ticker.BTC_USDC-1OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-1OCT26.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-2OCT26.100ms",
+            "ticker.BTC_USDC-PERPETUAL.100ms",
+            "trades.BTC_USDC-1OCT26-83000-C.100ms",
+            "trades.BTC_USDC-1OCT26-83000-P.100ms",
+            "trades.BTC_USDC-1OCT26-83500-C.100ms",
+            "trades.BTC_USDC-1OCT26-83500-P.100ms",
+            "trades.BTC_USDC-1OCT26-84000-C.100ms",
+            "trades.BTC_USDC-1OCT26-84000-P.100ms",
+            "trades.BTC_USDC-1OCT26.100ms",
+            "trades.BTC_USDC-2OCT26-83000-C.100ms",
+            "trades.BTC_USDC-2OCT26-83000-P.100ms",
+            "trades.BTC_USDC-2OCT26-83500-C.100ms",
+            "trades.BTC_USDC-2OCT26-83500-P.100ms",
+            "trades.BTC_USDC-2OCT26-84000-C.100ms",
+            "trades.BTC_USDC-2OCT26-84000-P.100ms",
+            "trades.BTC_USDC-2OCT26.100ms",
+            "trades.BTC_USDC-PERPETUAL.100ms"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 14,
+      "time": "2026-09-30 00:42:21.453461+00:00",
+      "kind": "SUBSCRIPTION_REQUESTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "channels": [
+            "book.BTC_USDC-1OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26.none.10.100ms",
+            "book.BTC_USDC-PERPETUAL.none.10.100ms",
+            "deribit_price_index.btc_usdc",
+            "instrument.state.future.USDC",
+            "instrument.state.option.USDC",
+            "perpetual.BTC_USDC-PERPETUAL.100ms",
+            "platform_state",
+            "ticker.BTC_USDC-1OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-1OCT26.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-2OCT26.100ms",
+            "ticker.BTC_USDC-PERPETUAL.100ms",
+            "trades.BTC_USDC-1OCT26-83000-C.100ms",
+            "trades.BTC_USDC-1OCT26-83000-P.100ms",
+            "trades.BTC_USDC-1OCT26-83500-C.100ms",
+            "trades.BTC_USDC-1OCT26-83500-P.100ms",
+            "trades.BTC_USDC-1OCT26-84000-C.100ms",
+            "trades.BTC_USDC-1OCT26-84000-P.100ms",
+            "trades.BTC_USDC-1OCT26.100ms",
+            "trades.BTC_USDC-2OCT26-83000-C.100ms",
+            "trades.BTC_USDC-2OCT26-83000-P.100ms",
+            "trades.BTC_USDC-2OCT26-83500-C.100ms",
+            "trades.BTC_USDC-2OCT26-83500-P.100ms",
+            "trades.BTC_USDC-2OCT26-84000-C.100ms",
+            "trades.BTC_USDC-2OCT26-84000-P.100ms",
+            "trades.BTC_USDC-2OCT26.100ms",
+            "trades.BTC_USDC-PERPETUAL.100ms"
+          ]
+        },
+        "lifecycle_kind": "SUBSCRIPTION_REQUESTED"
+      }
+    },
+    {
+      "sequence": 16,
+      "time": "2026-09-30 00:42:21.666746+00:00",
+      "kind": "SUBSCRIPTION_CONFIRMED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "channels": [
+            "book.BTC_USDC-1OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26.none.10.100ms",
+            "book.BTC_USDC-PERPETUAL.none.10.100ms",
+            "deribit_price_index.btc_usdc",
+            "instrument.state.future.USDC",
+            "instrument.state.option.USDC",
+            "perpetual.BTC_USDC-PERPETUAL.100ms",
+            "platform_state",
+            "ticker.BTC_USDC-1OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-1OCT26.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-2OCT26.100ms",
+            "ticker.BTC_USDC-PERPETUAL.100ms",
+            "trades.BTC_USDC-1OCT26-83000-C.100ms",
+            "trades.BTC_USDC-1OCT26-83000-P.100ms",
+            "trades.BTC_USDC-1OCT26-83500-C.100ms",
+            "trades.BTC_USDC-1OCT26-83500-P.100ms",
+            "trades.BTC_USDC-1OCT26-84000-C.100ms",
+            "trades.BTC_USDC-1OCT26-84000-P.100ms",
+            "trades.BTC_USDC-1OCT26.100ms",
+            "trades.BTC_USDC-2OCT26-83000-C.100ms",
+            "trades.BTC_USDC-2OCT26-83000-P.100ms",
+            "trades.BTC_USDC-2OCT26-83500-C.100ms",
+            "trades.BTC_USDC-2OCT26-83500-P.100ms",
+            "trades.BTC_USDC-2OCT26-84000-C.100ms",
+            "trades.BTC_USDC-2OCT26-84000-P.100ms",
+            "trades.BTC_USDC-2OCT26.100ms",
+            "trades.BTC_USDC-PERPETUAL.100ms"
+          ]
+        },
+        "lifecycle_kind": "SUBSCRIPTION_CONFIRMED"
+      }
+    },
+    {
+      "sequence": 206,
+      "time": "2026-09-30 00:42:21.854589+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+          "observed_change_id": 197968986476,
+          "previous_change_id": 197968986903,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 208,
+      "time": "2026-09-30 00:42:21.856594+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-1OCT26-83500-C.none.10.100ms",
+          "observed_change_id": 197968985440,
+          "previous_change_id": 197968985440,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 210,
+      "time": "2026-09-30 00:42:21.858596+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-PERPETUAL.none.10.100ms",
+          "observed_change_id": 197968987145,
+          "previous_change_id": 197968987145,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 212,
+      "time": "2026-09-30 00:42:21.860594+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+          "observed_change_id": 197968986269,
+          "previous_change_id": 197968986269,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 225,
+      "time": "2026-09-30 00:42:22.095941+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-1OCT26-84000-P.none.10.100ms",
+          "observed_change_id": 197968987047,
+          "previous_change_id": 197968987047,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 227,
+      "time": "2026-09-30 00:42:22.097946+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-1OCT26-83000-P.none.10.100ms",
+          "observed_change_id": 197968986979,
+          "previous_change_id": 197968986979,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 233,
+      "time": "2026-09-30 00:42:22.110551+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-2OCT26-83500-C.none.10.100ms",
+          "observed_change_id": 197968987046,
+          "previous_change_id": 197968987046,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 154451,
+      "time": "2026-09-30 02:06:26.959644+00:00",
+      "kind": "DISCONNECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "attempt": 0,
+          "reason": "ConnectionClosedError: no close frame received or sent"
+        },
+        "lifecycle_kind": "DISCONNECTED"
+      }
+    },
+    {
+      "sequence": 154452,
+      "time": "2026-09-30 02:06:26.960642+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-000-aa1c8e8e",
+      "continuity": "continuity-000",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channels": [
+            "book.BTC_USDC-1OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26.none.10.100ms",
+            "book.BTC_USDC-PERPETUAL.none.10.100ms",
+            "deribit_price_index.btc_usdc",
+            "instrument.state.future.USDC",
+            "instrument.state.option.USDC",
+            "perpetual.BTC_USDC-PERPETUAL.100ms",
+            "platform_state",
+            "ticker.BTC_USDC-1OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-1OCT26.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-2OCT26.100ms",
+            "ticker.BTC_USDC-PERPETUAL.100ms",
+            "trades.BTC_USDC-1OCT26-83000-C.100ms",
+            "trades.BTC_USDC-1OCT26-83000-P.100ms",
+            "trades.BTC_USDC-1OCT26-83500-C.100ms",
+            "trades.BTC_USDC-1OCT26-83500-P.100ms",
+            "trades.BTC_USDC-1OCT26-84000-C.100ms",
+            "trades.BTC_USDC-1OCT26-84000-P.100ms",
+            "trades.BTC_USDC-1OCT26.100ms",
+            "trades.BTC_USDC-2OCT26-83000-C.100ms",
+            "trades.BTC_USDC-2OCT26-83000-P.100ms",
+            "trades.BTC_USDC-2OCT26-83500-C.100ms",
+            "trades.BTC_USDC-2OCT26-83500-P.100ms",
+            "trades.BTC_USDC-2OCT26-84000-C.100ms",
+            "trades.BTC_USDC-2OCT26-84000-P.100ms",
+            "trades.BTC_USDC-2OCT26.100ms",
+            "trades.BTC_USDC-PERPETUAL.100ms"
+          ],
+          "connection_id": "ws-000-aa1c8e8e",
+          "reason": "WEBSOCKET_DISCONNECT_OR_FAILED_CONNECT"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 154453,
+      "time": "2026-09-30 02:06:27.962923+00:00",
+      "kind": "RECONNECTING",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "attempt": 1,
+          "new_continuity_boundary": true
+        },
+        "lifecycle_kind": "RECONNECTING"
+      }
+    },
+    {
+      "sequence": 154454,
+      "time": "2026-09-30 02:06:27.964922+00:00",
+      "kind": "CONNECTING",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "attempt": 1,
+          "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"
+        },
+        "lifecycle_kind": "CONNECTING"
+      }
+    },
+    {
+      "sequence": 154455,
+      "time": "2026-09-30 02:06:28.703913+00:00",
+      "kind": "CONNECTED",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"
+        },
+        "lifecycle_kind": "CONNECTED"
+      }
+    },
+    {
+      "sequence": 154456,
+      "time": "2026-09-30 02:06:28.705911+00:00",
+      "kind": "RECONNECTED",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "attempt": 1,
+          "new_continuity_boundary": true
+        },
+        "lifecycle_kind": "RECONNECTED"
+      }
+    },
+    {
+      "sequence": 154457,
+      "time": "2026-09-30 02:06:28.708100+00:00",
+      "kind": "GAP_CLOSED",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "gap_connection_id": "ws-000-aa1c8e8e",
+          "gap_record_sequence": 154452,
+          "resumed_connection_id": "ws-001-d98af8a5"
+        },
+        "lifecycle_kind": "GAP_CLOSED"
+      }
+    },
+    {
+      "sequence": 154458,
+      "time": "2026-09-30 02:06:28.709092+00:00",
+      "kind": "PUBLIC_REQUEST_SENT",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": null,
+      "details": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "public/subscribe",
+        "params": {
+          "channels": [
+            "book.BTC_USDC-1OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26.none.10.100ms",
+            "book.BTC_USDC-PERPETUAL.none.10.100ms",
+            "deribit_price_index.btc_usdc",
+            "instrument.state.future.USDC",
+            "instrument.state.option.USDC",
+            "perpetual.BTC_USDC-PERPETUAL.100ms",
+            "platform_state",
+            "ticker.BTC_USDC-1OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-1OCT26.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-2OCT26.100ms",
+            "ticker.BTC_USDC-PERPETUAL.100ms",
+            "trades.BTC_USDC-1OCT26-83000-C.100ms",
+            "trades.BTC_USDC-1OCT26-83000-P.100ms",
+            "trades.BTC_USDC-1OCT26-83500-C.100ms",
+            "trades.BTC_USDC-1OCT26-83500-P.100ms",
+            "trades.BTC_USDC-1OCT26-84000-C.100ms",
+            "trades.BTC_USDC-1OCT26-84000-P.100ms",
+            "trades.BTC_USDC-1OCT26.100ms",
+            "trades.BTC_USDC-2OCT26-83000-C.100ms",
+            "trades.BTC_USDC-2OCT26-83000-P.100ms",
+            "trades.BTC_USDC-2OCT26-83500-C.100ms",
+            "trades.BTC_USDC-2OCT26-83500-P.100ms",
+            "trades.BTC_USDC-2OCT26-84000-C.100ms",
+            "trades.BTC_USDC-2OCT26-84000-P.100ms",
+            "trades.BTC_USDC-2OCT26.100ms",
+            "trades.BTC_USDC-PERPETUAL.100ms"
+          ]
+        }
+      }
+    },
+    {
+      "sequence": 154459,
+      "time": "2026-09-30 02:06:28.710069+00:00",
+      "kind": "SUBSCRIPTION_REQUESTED",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "channels": [
+            "book.BTC_USDC-1OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26.none.10.100ms",
+            "book.BTC_USDC-PERPETUAL.none.10.100ms",
+            "deribit_price_index.btc_usdc",
+            "instrument.state.future.USDC",
+            "instrument.state.option.USDC",
+            "perpetual.BTC_USDC-PERPETUAL.100ms",
+            "platform_state",
+            "ticker.BTC_USDC-1OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-1OCT26.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-2OCT26.100ms",
+            "ticker.BTC_USDC-PERPETUAL.100ms",
+            "trades.BTC_USDC-1OCT26-83000-C.100ms",
+            "trades.BTC_USDC-1OCT26-83000-P.100ms",
+            "trades.BTC_USDC-1OCT26-83500-C.100ms",
+            "trades.BTC_USDC-1OCT26-83500-P.100ms",
+            "trades.BTC_USDC-1OCT26-84000-C.100ms",
+            "trades.BTC_USDC-1OCT26-84000-P.100ms",
+            "trades.BTC_USDC-1OCT26.100ms",
+            "trades.BTC_USDC-2OCT26-83000-C.100ms",
+            "trades.BTC_USDC-2OCT26-83000-P.100ms",
+            "trades.BTC_USDC-2OCT26-83500-C.100ms",
+            "trades.BTC_USDC-2OCT26-83500-P.100ms",
+            "trades.BTC_USDC-2OCT26-84000-C.100ms",
+            "trades.BTC_USDC-2OCT26-84000-P.100ms",
+            "trades.BTC_USDC-2OCT26.100ms",
+            "trades.BTC_USDC-PERPETUAL.100ms"
+          ]
+        },
+        "lifecycle_kind": "SUBSCRIPTION_REQUESTED"
+      }
+    },
+    {
+      "sequence": 154461,
+      "time": "2026-09-30 02:06:28.933348+00:00",
+      "kind": "SUBSCRIPTION_CONFIRMED",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": null,
+      "details": {
+        "details": {
+          "channels": [
+            "book.BTC_USDC-1OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-1OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-1OCT26.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-83500-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+            "book.BTC_USDC-2OCT26-84000-P.none.10.100ms",
+            "book.BTC_USDC-2OCT26.none.10.100ms",
+            "book.BTC_USDC-PERPETUAL.none.10.100ms",
+            "deribit_price_index.btc_usdc",
+            "instrument.state.future.USDC",
+            "instrument.state.option.USDC",
+            "perpetual.BTC_USDC-PERPETUAL.100ms",
+            "platform_state",
+            "ticker.BTC_USDC-1OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-1OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-1OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-1OCT26.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83000-P.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-C.100ms",
+            "ticker.BTC_USDC-2OCT26-83500-P.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-C.100ms",
+            "ticker.BTC_USDC-2OCT26-84000-P.100ms",
+            "ticker.BTC_USDC-2OCT26.100ms",
+            "ticker.BTC_USDC-PERPETUAL.100ms",
+            "trades.BTC_USDC-1OCT26-83000-C.100ms",
+            "trades.BTC_USDC-1OCT26-83000-P.100ms",
+            "trades.BTC_USDC-1OCT26-83500-C.100ms",
+            "trades.BTC_USDC-1OCT26-83500-P.100ms",
+            "trades.BTC_USDC-1OCT26-84000-C.100ms",
+            "trades.BTC_USDC-1OCT26-84000-P.100ms",
+            "trades.BTC_USDC-1OCT26.100ms",
+            "trades.BTC_USDC-2OCT26-83000-C.100ms",
+            "trades.BTC_USDC-2OCT26-83000-P.100ms",
+            "trades.BTC_USDC-2OCT26-83500-C.100ms",
+            "trades.BTC_USDC-2OCT26-83500-P.100ms",
+            "trades.BTC_USDC-2OCT26-84000-C.100ms",
+            "trades.BTC_USDC-2OCT26-84000-P.100ms",
+            "trades.BTC_USDC-2OCT26.100ms",
+            "trades.BTC_USDC-PERPETUAL.100ms"
+          ]
+        },
+        "lifecycle_kind": "SUBSCRIPTION_CONFIRMED"
+      }
+    },
+    {
+      "sequence": 154651,
+      "time": "2026-09-30 02:06:29.124897+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-1OCT26-84000-C.none.10.100ms",
+          "observed_change_id": 197999285959,
+          "previous_change_id": 197999285959,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    },
+    {
+      "sequence": 154653,
+      "time": "2026-09-30 02:06:29.126896+00:00",
+      "kind": "GAP_DETECTED",
+      "connection": "ws-001-d98af8a5",
+      "continuity": "continuity-001",
+      "gap_class": "GAP_UNKNOWN",
+      "details": {
+        "details": {
+          "affected_channel": "book.BTC_USDC-2OCT26-84000-C.none.10.100ms",
+          "observed_change_id": 197999286207,
+          "previous_change_id": 197999286207,
+          "reason": "NATIVE_CHANGE_ID_DUPLICATE_OR_OUT_OF_ORDER"
+        },
+        "lifecycle_kind": "GAP_DETECTED"
+      }
+    }
+  ],
+  "counts": {
+    "lifecycle": 30,
+    "SESSION_STARTED": 1,
+    "PUBLIC_REQUEST_SENT": 6,
+    "market_data": 348470,
+    "PILOT_SELECTION_RESOLVED": 1,
+    "CONNECTING": 2,
+    "CONNECTED": 2,
+    "SUBSCRIPTION_REQUESTED": 2,
+    "SUBSCRIPTION_CONFIRMED": 2,
+    "adjacent_clock_nonincrease_diagnostic": 5183,
+    "GAP_DETECTED": 10,
+    "DISCONNECTED": 1,
+    "RECONNECTING": 1,
+    "RECONNECTED": 1,
+    "GAP_CLOSED": 1
+  },
+  "records": 348500,
+  "raw_bytes": 581999556,
+  "first_raw_time": "2026-09-30 00:42:17.273002+00:00",
+  "last_raw_time": "2026-09-30 03:59:11.588000+00:00",
+  "last_market_available_time": "2026-09-30 03:59:11.790121+00:00",
+  "raw_observed_span_seconds": 11814.517119,
+  "prefix_lifecycle_acceptance": "PASS",
+  "sealed_validation": "session contains unsealed or temporary artifacts: chunk-00024.jsonl.partial",
+  "resource_summary": {
+    "samples": 2287,
+    "last": {
+      "child_pids": [],
+      "elapsed_seconds": 11810.609,
+      "free_disk_bytes": 325950423040,
+      "parent_pid": 47344,
+      "peak_total_process_tree_rss_bytes": 106700800,
+      "per_process": [
+        {
+          "cpu_seconds": 337.6094,
+          "name": "python.exe",
+          "parent_pid": 47344,
+          "pid": 59480,
+          "rss_bytes": 106700800
+        }
+      ],
+      "raw_bytes_written": 581728559,
+      "raw_records": 348336,
+      "receive_queue_bound": 32,
+      "receive_queue_depth": 1,
+      "root_pid": 59480,
+      "sample": 2286,
+      "sampled_at_utc": "2026-09-30T03:59:08.043761Z",
+      "session_artifact_bytes": 583125116,
+      "system_available_ram_bytes": 12394635264,
+      "total_process_tree_rss_bytes": 106700800,
+      "tree_cpu_delta_seconds": 0.2188,
+      "tree_cpu_total_seconds": 337.6094
+    },
+    "peak_rss": 106700800,
+    "minimum_available_ram": 10423693312,
+    "minimum_disk": 325950423040,
+    "maximum_queue": 20
+  },
+  "last_complete_heartbeat": {
+    "counts_by_channel_class": {
+      "index": 10772,
+      "instrument_state": 0,
+      "option_book": 110575,
+      "ticker": 145520,
+      "trades": 5129
+    },
+    "elapsed_seconds": 11643.8,
+    "estimated_completion_utc": "2026-09-30T04:42:17.212353Z",
+    "event": "OV1_001_PILOT_HEARTBEAT",
+    "gap_count": 10,
+    "health": "RUNNING_PUBLIC_READ_ONLY",
+    "normalized_records": "available_after_seal",
+    "raw_bytes": 575737360,
+    "raw_records": 344680,
+    "run_id": "20260930T004217Z-56cd5b165e",
+    "selected_instruments": [
+      "BTC_USDC-1OCT26",
+      "BTC_USDC-1OCT26-83000-C",
+      "BTC_USDC-1OCT26-83000-P",
+      "BTC_USDC-1OCT26-83500-C",
+      "BTC_USDC-1OCT26-83500-P",
+      "BTC_USDC-1OCT26-84000-C",
+      "BTC_USDC-1OCT26-84000-P",
+      "BTC_USDC-2OCT26",
+      "BTC_USDC-2OCT26-83000-C",
+      "BTC_USDC-2OCT26-83000-P",
+      "BTC_USDC-2OCT26-83500-C",
+      "BTC_USDC-2OCT26-83500-P",
+      "BTC_USDC-2OCT26-84000-C",
+      "BTC_USDC-2OCT26-84000-P",
+      "BTC_USDC-PERPETUAL"
+    ],
+    "unknown_gap_count": 10
+  },
+  "invalid_stdout_lines": 1,
+  "sidecar_hashes": {
+    "evidence\\OV1-001\\public_four_hour_rerun\\20260930T004217Z-56cd5b165e\\resource-observation.jsonl": "c57f9b6137d0bfbd6876f80801d42097da80a6735b702ec2c1dafbbecdf3ed42",
+    "evidence\\OV1-001\\public_four_hour_rerun\\capture-stdout.log": "034b185be194371a4ee8fb48df2dfa8c2ba27ff3fa6bbce1786dd09c806fbf36",
+    "evidence\\OV1-001\\public_four_hour_rerun\\capture-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence\\OV1-001\\public_four_hour_rerun\\owner-authorization-launch.json": "4dc1eccbe512b84babcbe91181c05eba2a8f4520d0668873d74c76a738c247dc"
+  }
+}
