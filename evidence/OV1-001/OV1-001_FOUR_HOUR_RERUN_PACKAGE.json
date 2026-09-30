@@ -77,7 +77,7 @@
     "branch": "task/ov1-001-historical-live-readonly-feasibility",
     "config_file_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38",
     "config_path": "configs/research/ov1_001_minimum_data_pilot.yaml",
-    "source_commit": "f31054b7b155b57ef746aa5ff4268d526c671f73"
+    "source_commit": "f31054baff2fba5d81a88ba06595c1f551658b49"
   },
   "status": "TECHNICALLY_READY_AWAITING_FRESH_OWNER_AUTHORIZATION",
   "task_id": "OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT-RERUN-PACKAGE",
@@ -91,7 +91,7 @@
     "repository_preflight": "PASS",
     "ruff_check": "PASS",
     "ruff_format_check": "PASS",
-    "source_commit": "f31054b7b155b57ef746aa5ff4268d526c671f73",
+    "source_commit": "f31054baff2fba5d81a88ba06595c1f551658b49",
     "task_id": "OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION",
     "validated_on": "2026-09-30"
   }

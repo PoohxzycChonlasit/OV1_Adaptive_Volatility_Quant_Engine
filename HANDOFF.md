@@ -10,7 +10,7 @@
 - The earlier session `20260930T004217Z-56cd5b165e` remains unsealed forensic evidence. Its exact termination time, cause, and exit code remain UNKNOWN; no historical raw evidence was changed, sealed, normalized, or replayed.
 - `FOUR_HOUR_RERUN_READY=YES` means only the technical process-lifetime gate passed. `OWNER_AUTHORIZATION_PRESENT=NO` and `LAUNCH_PERMITTED=NO`; the prior authorization remains consumed. No public capture was run during this qualification.
 - Exact next task: `OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE`. Start only after the owner issues fresh explicit authorization; launch at most one run through `pilot-owner`.
-- Implementation commit: `f31054b7b155b57ef746aa5ff4268d526c671f73` (`feat(data): qualify OV1-001 process lifetime`). The evidence/status closure commit records the bound receipt/package and regenerated manifest. Live remains blocked; private execution, credentials, orders, paper/shadow execution, and promotion remain absent. OV1-000A–000G remain closed and unchanged.
+- Implementation commit: `f31054baff2fba5d81a88ba06595c1f551658b49` (`feat(data): qualify OV1-001 process lifetime`). The evidence/status closure commit records the bound receipt/package and regenerated manifest. Live remains blocked; private execution, credentials, orders, paper/shadow execution, and promotion remain absent. OV1-000A–000G remain closed and unchanged.
 
 ## Historical task: OV1-001 seal finalization closure (superseded readiness)
 
