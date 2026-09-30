@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-001_PROCESS_LIFETIME_QUALIFIED_READY_FOR_OWNER_RERUN_AUTHORIZATION`
+- **Status ID:** `OV1-001_OWNER_CAPTURE_STARTUP_FAILED_IDENTITY_VALIDATION_BLOCKED`
 - **Last update:** 2026-09-30
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. OV1-001 feasibility contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`.
@@ -10,7 +10,7 @@
 - **Validated profitable strategy:** NONE
 - **Owner live authorization:** NOT PRESENT
 - **Latest early-stop evidence:** `evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json` and the detailed hash/lifecycle inventory. The historical terminal cause remains UNKNOWN. No collector/finalizer repair was made; the new owner process boundary is qualified separately. Raw bytes remain local and are explicitly excluded from Git; their hashes and diagnostics are committed.
-- **OV1-001 process-lifetime qualification:** `evidence/OV1-001/OV1-001_PROCESS_LIFETIME_EVIDENCE_RECEIPT.json`, synthetic artifacts under `evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/`, and owner commands in `evidence/OV1-001/OV1-001_PROCESS_LIFETIME_RUNBOOK.md`. Windows lifecycle tests and directly affected pilot/capture regressions passed. Technical readiness is YES; fresh owner authorization is absent and launch remains prohibited.
+- **OV1-001 fresh owner capture attempt:** `evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json`. The explicit one-capture authorization was consumed by a wrapper launch that exited before collector startup: child exit 3, owner-child process identity validation failed, no session/raw data was created. The synthetic lifecycle suite remains PASS, but the actual owner launch integration gate failed; four-hour readiness is NO and another launch is prohibited pending repair and fresh authorization.
 
 ## Gate status
 
@@ -39,11 +39,11 @@
 
 ## Current critical path
 
-1. Obtain fresh explicit owner authorization for at most one new four-hour public-only capture; launch only through the qualified `pilot-owner` wrapper.
-2. Preserve and diagnose any early exit from durable launch, heartbeat, stdout/stderr, terminal, and finalization evidence. Do not automatically rerun.
-3. Preserve session `20260930T004217Z-56cd5b165e` as `STRUCTURALLY_VALID_UNSEALED_FORENSIC_PREFIX`. It contains 348,500 records / 581,999,556 raw bytes, 23 closed chunks and one unchanged `.partial`. Raw observed span is 11,814.517119 seconds; actual process-exit time/cause/code are UNKNOWN. No trusted normalization/replay or empirical-feasibility claim is allowed.
-4. `FOUR_HOUR_RERUN_READY=YES`, `OWNER_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. Technical process-lifetime qualification passed; the one prior authorization is consumed and fresh explicit authorization is required.
-5. No strategy tournament, calibration or promotion. The separate no-order owner runtime test remains unlaunched.
+1. Repair and locally integration-qualify the owner child identity handoff using a real spawned Windows Python child and synthetic/no-network capture boundary; preserve the one-use and no-restart properties.
+2. The current attempt `20260930T094459Z-bf539b1bf8` exited 3 after 11.657 seconds at owner-child identity validation. Capture did not start: no session directory, raw records, capture manifest, finalization, normalization, replay, or dataset exists. Its authorization is consumed; do not retry it.
+3. `FOUR_HOUR_RERUN_READY=NO`, `FRESH_OWNER_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. Obtain a new explicit single-run owner authorization only after the bounded local identity repair gate passes.
+4. Preserve session `20260930T004217Z-56cd5b165e` as `STRUCTURALLY_VALID_UNSEALED_FORENSIC_PREFIX`: 348,500 records / 581,999,556 raw bytes, 23 closed chunks and one unchanged `.partial`; its 11,814.517119-second raw span remains unsealed and its terminal time/cause/code UNKNOWN. Do not alter or promote it.
+5. Feasibility disposition for the current attempt is NOT EVALUATED. No Q, P*, execution-economics, strategy, risk, or promotion claim follows from it. The separate no-order owner runtime test remains unlaunched.
 
 ## OV1-001 minimum-data pilot preparation
 

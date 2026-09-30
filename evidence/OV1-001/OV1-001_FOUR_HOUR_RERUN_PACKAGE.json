@@ -3,15 +3,17 @@
     "fresh_authorization_present": false,
     "fresh_owner_authorization_required": true,
     "launch_permitted": false,
-    "prior_authorization_consumed_by_session": "20260930T004217Z-56cd5b165e",
-    "technical_qualification_passed": true
+    "prior_authorization_consumed_by_session": "20260930T094459Z-3ff7adba42",
+    "consumed_by_run_id": "20260930T094459Z-bf539b1bf8",
+    "authorization_sha256": "07a1848357d9a36be3e44d1f9ac1398f621aca1fbaa1234a61930b1459aa8643",
+    "technical_qualification_passed": false
   },
-  "blocking_reason": "Windows process-lifetime and exit-observability qualification passed. The previous one-run authorization was consumed; fresh explicit owner authorization is absent. No capture is launched by this task.",
-  "blocking_task": "OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE",
-  "current_launch_state": "NOT_LAUNCHED_AFTER_QUALIFICATION",
-  "four_hour_rerun_ready": true,
-  "latest_forensic_receipt": "evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json",
-  "launch_state": "AUTHORIZED_RUN_ENDED_UNSEALED",
+  "blocking_reason": "The single fresh owner authorization was consumed by run 20260930T094459Z-bf539b1bf8. Its child exited 3 before capture because the owner-child process identity validation rejected the current child. The terminal receipt is durable; no capture session or raw records were created. Do not relaunch under this authorization.",
+  "blocking_task": "OV1-001-OWNER-CHILD-IDENTITY-STARTUP-REPAIR-AND-LOCAL-INTEGRATION-QUALIFICATION",
+  "current_launch_state": "TERMINAL_RECEIPT_PRESENT_EXIT3_OWNER_LAUNCH_VALIDATION_FAILED",
+  "four_hour_rerun_ready": false,
+  "latest_forensic_receipt": "evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json",
+  "launch_state": "AUTHORIZED_ATTEMPT_ENDED_BEFORE_CAPTURE",
   "prepared_command": ".\\.venv\\Scripts\\python.exe -u -m ov1 data pilot-owner launch --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour_rerun --config configs/research/ov1_001_minimum_data_pilot.yaml --authorization-receipt evidence/OV1-001/owner-authorization.json",
   "process_lifetime_qualification": {
     "authorization_claim_single_use": true,
@@ -20,7 +22,10 @@
     "evidence_receipt": "evidence/OV1-001/OV1-001_PROCESS_LIFETIME_EVIDENCE_RECEIPT.json",
     "owner_runbook": "evidence/OV1-001/OV1-001_PROCESS_LIFETIME_RUNBOOK.md",
     "synthetic_artifacts": "evidence/OV1-001/PROCESS_LIFETIME_SYNTHETIC/",
-    "worker_verifies_exact_child_command_and_claim": true
+    "worker_verifies_exact_child_command_and_claim": true,
+    "synthetic_lifecycle_qualification": "PASS",
+    "actual_owner_child_identity_gate": "FAIL",
+    "owner_launch_integration_qualified": false
   },
   "reconnect_policy": {
     "bounded_by_capture_deadline": true,
@@ -77,9 +82,9 @@
     "branch": "task/ov1-001-historical-live-readonly-feasibility",
     "config_file_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38",
     "config_path": "configs/research/ov1_001_minimum_data_pilot.yaml",
-    "source_commit": "f31054baff2fba5d81a88ba06595c1f551658b49"
+    "source_commit": "c71fd9b31637bf057bc554de015266643aa7f306"
   },
-  "status": "TECHNICALLY_READY_AWAITING_FRESH_OWNER_AUTHORIZATION",
+  "status": "BLOCKED_OWNER_CHILD_IDENTITY_VALIDATION",
   "task_id": "OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT-RERUN-PACKAGE",
   "technical_readiness_verification": {
     "affected_pilot_capture_public_client_tests": "PASS: 99",
@@ -87,11 +92,15 @@
     "historical_termination_cause": "UNKNOWN",
     "mypy_touched_scope": "PASS: 7 files",
     "owner_four_hour_run_started": false,
+    "owner_wrapper_launch_attempted": true,
+    "owner_child_capture_started": false,
+    "owner_child_identity_gate": "FAIL: exit 3; current process did not match wrapper-recorded child identity",
+    "capture_attempt_receipt": "evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json",
     "process_lifetime_synthetic_tests": "PASS: 15",
     "repository_preflight": "PASS",
     "ruff_check": "PASS",
     "ruff_format_check": "PASS",
-    "source_commit": "f31054baff2fba5d81a88ba06595c1f551658b49",
+    "source_commit": "c71fd9b31637bf057bc554de015266643aa7f306",
     "task_id": "OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION",
     "validated_on": "2026-09-30"
   }

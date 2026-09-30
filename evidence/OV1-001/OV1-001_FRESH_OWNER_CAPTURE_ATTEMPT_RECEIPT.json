@@ -1,0 +1,164 @@
+{
+  "task_id": "OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE",
+  "result": "FAIL",
+  "status_id": "OV1-001_OWNER_CAPTURE_STARTUP_FAILED_IDENTITY_VALIDATION_BLOCKED",
+  "recorded_at_utc": "2026-09-30T09:50:59.7115915Z",
+  "starting_state": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "c71fd9b31637bf057bc554de015266643aa7f306",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "worktree_clean": true,
+    "project_status": "OV1-001_PROCESS_LIFETIME_QUALIFIED_READY_FOR_OWNER_RERUN_AUTHORIZATION"
+  },
+  "authorization": {
+    "owner_task_id": "OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE",
+    "wrapper_task_id": "OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT",
+    "source": "Explicit owner authorization in the current task request",
+    "local_receipt_path": "evidence/OV1-001/owner-authorization.json",
+    "sha256": "07a1848357d9a36be3e44d1f9ac1398f621aca1fbaa1234a61930b1459aa8643",
+    "claim_path": "evidence/OV1-001/owner_authorization_claims/07a1848357d9a36be3e44d1f9ac1398f621aca1fbaa1234a61930b1459aa8643.json",
+    "claim_sha256": "2e79800c5326b3fdf0e10d46cd32920a9fb8537dce3c312a4a567e1cfc6775de",
+    "maximum_captures": 1,
+    "maximum_duration_seconds": 14400,
+    "consumed": true,
+    "reusable": false
+  },
+  "source": {
+    "commit": "c71fd9b31637bf057bc554de015266643aa7f306",
+    "config_path": "configs/research/ov1_001_minimum_data_pilot.yaml",
+    "config_sha256": "3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38",
+    "requested_duration_seconds": 14400
+  },
+  "commands": {
+    "launch": "$env:OV1_MAX_HEAVY_CONCURRENCY = '1'; .\\.venv\\Scripts\\python.exe -u -m ov1 data pilot-owner launch --duration-seconds 14400 --output-dir evidence/OV1-001/public_four_hour_rerun --config configs/research/ov1_001_minimum_data_pilot.yaml --authorization-receipt evidence/OV1-001/owner-authorization.json",
+    "inspect": ".\\.venv\\Scripts\\python.exe -u -m ov1 data pilot-owner inspect evidence/OV1-001/owner_pilot_runs/20260930T094459Z-bf539b1bf8",
+    "graceful_stop": ".\\.venv\\Scripts\\python.exe -u -m ov1 data pilot-owner stop evidence/OV1-001/owner_pilot_runs/20260930T094459Z-bf539b1bf8"
+  },
+  "run": {
+    "run_id": "20260930T094459Z-bf539b1bf8",
+    "session_id_allocated_by_wrapper": "20260930T094459Z-3ff7adba42",
+    "launch_receipt_created_at_utc": "2026-09-30T09:44:59.479383Z",
+    "child_started_at_utc": "2026-09-30T09:45:01.071657Z",
+    "terminal_observed_at_utc": "2026-09-30T09:45:12.713602Z",
+    "child_elapsed_seconds": 11.657,
+    "capture_started": false,
+    "actual_capture_duration_seconds": 0,
+    "wrapper_state": "TERMINAL_RECEIPT_PRESENT",
+    "process_state": "EXITED_OBSERVED",
+    "classification": "CHILD_EXIT_OBSERVED",
+    "exit_code": 3,
+    "finalization_state": "UNKNOWN",
+    "capture_state": "CAPTURE_COMPLETION_UNPROVEN",
+    "stop_request": null,
+    "wrapper_identity": {
+      "pid": 60584,
+      "creation_filetime": "01dd50c05bcd7396"
+    },
+    "recorded_child_identity": {
+      "pid": 43488,
+      "creation_filetime": "01dd50c05cb9d1ab"
+    }
+  },
+  "failure": {
+    "gate": "OWNER_CHILD_PROCESS_IDENTITY_BINDING",
+    "child_result": "OWNER_LAUNCH_VALIDATION_FAILED",
+    "message": "current process is not the child recorded by the owner wrapper",
+    "child_stdout": "{\"error\":\"current process is not the child recorded by the owner wrapper\",\"four_hour_run_started\":false,\"result\":\"OWNER_LAUNCH_VALIDATION_FAILED\"}",
+    "child_stderr_empty": true,
+    "collector_started": false,
+    "deribit_connection_opened": false,
+    "capture_session_directory_created": false,
+    "finalization_receipt_created": false,
+    "code_gate": "src/ov1/market/process_lifetime.py:405",
+    "local_synthetic_identity_probe": {
+      "network_used": false,
+      "popen_pid": 61240,
+      "child_reported_pid": 47952,
+      "popen_creation_filetime": "01dd50c14328b2fe",
+      "child_self_creation_filetime": "01dd50c1432b588d",
+      "identity_match": false,
+      "interpretation": "A local sys.executable subprocess probe reproduced a PID/creation-identity difference between Popen's process and the Python process that reported its own identity. This matches the failed owner-child identity gate; the exact production child process tree was not recorded beyond wrapper receipts."
+    }
+  },
+  "preflight": {
+    "repository_preflight": "PASS",
+    "config_hash_match": true,
+    "no_active_ov1_capture": true,
+    "no_competing_ov1_heavy_job_identified": true,
+    "heavy_concurrency_for_launch": 1,
+    "available_ram_bytes": 9985622016,
+    "minimum_available_ram_bytes": 1140850688,
+    "free_disk_bytes": 325945847808,
+    "minimum_startup_free_disk_bytes": 5905580032,
+    "authorization_claim_preexisting": false,
+    "previous_capture_data_preserved": true
+  },
+  "capture_evidence": {
+    "session_directory": "evidence/OV1-001/public_four_hour_rerun/20260930T094459Z-3ff7adba42",
+    "session_directory_exists": false,
+    "raw_record_count": 0,
+    "raw_bytes": 0,
+    "normalized_record_count": 0,
+    "normalized_bytes": 0,
+    "chunk_count": 0,
+    "capture_manifest": "NOT_CREATED",
+    "raw_validation": "NOT_RUN_NO_CAPTURE_SESSION",
+    "normalization": "NOT_RUN_NO_CAPTURE_SESSION",
+    "replay_1": "NOT_RUN_NO_CAPTURE_SESSION",
+    "replay_2": "NOT_RUN_NO_CAPTURE_SESSION",
+    "replay_determinism": "NOT_EVALUATED",
+    "dataset_materialization": "NOT_PERFORMED",
+    "resource_extrema": "NO_CAPTURE_TELEMETRY; preflight values recorded above",
+    "queue_extrema": "NOT_CREATED",
+    "disconnect_count": 0,
+    "reconnect_count": 0,
+    "gap_unknown": "NOT_APPLICABLE_NO_CAPTURE_RECORDS",
+    "option_trade_count": 0,
+    "matching_future_trade_count": 0,
+    "perpetual_trade_count": 0,
+    "market_data_counts": "NO_MARKET_DATA_OBSERVED_IN_THIS_ATTEMPT"
+  },
+  "feasibility": {
+    "disposition": "NOT_EVALUATED_CAPTURE_DID_NOT_START",
+    "q_coverage": "NOT_EVALUATED",
+    "validated_q": "NOT_EVALUATED",
+    "qualifying_one_hour_pstar_pairs": "NOT_EVALUATED",
+    "pstar_minimum_feasibility": "NOT_EVALUATED",
+    "execution_evidence": "NOT_OBSERVED",
+    "missing_evidence": [
+      "option books and depth",
+      "option trades",
+      "matching futures",
+      "perpetual and funding/basis observations",
+      "owner fills, maker fill probability, adverse selection, owner-specific fees, private account truth, and empirical market impact"
+    ]
+  },
+  "safety": {
+    "private_api": false,
+    "authentication": false,
+    "credentials_used": false,
+    "orders": false,
+    "transfers": false,
+    "paper": false,
+    "shadow": false,
+    "live": false,
+    "risk_promotion": false,
+    "strategy_promotion": false,
+    "automatic_restart": false,
+    "second_long_capture_started": false
+  },
+  "artifact_sha256": {
+    "authorization_receipt_local": "07a1848357d9a36be3e44d1f9ac1398f621aca1fbaa1234a61930b1459aa8643",
+    "authorization_claim": "2e79800c5326b3fdf0e10d46cd32920a9fb8537dce3c312a4a567e1cfc6775de",
+    "launch.json": "c2dad24c05adb29ac5eb833c8108e9726fb0ec05f46d9baa2da6945b30a90bfa",
+    "child.json": "49e322d37c23955758c928d4691320830bdbdf89eff4f4beda317b792ee4343e",
+    "heartbeat.json": "3d75834edb60900fdae773134da139f7758f5b58b693a1fb20224468fb89d025",
+    "terminal.json": "59776430a40c49ed6ced6c47bfce23e43727025ac80c40d1f70369afef5ba2d1",
+    "pilot-stdout.log": "b224cb096ecf8d59265e91a654d06e90729d1322205c9362b3b7d390c5275c23",
+    "pilot-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrapper.json": "0822b2b320969618dac531b12e0d356dc5ce6e491680fd3973be5263750175be",
+    "wrapper-stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrapper-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "next_task": "OV1-001-OWNER-CHILD-IDENTITY-STARTUP-REPAIR-AND-LOCAL-INTEGRATION-QUALIFICATION"
+}
