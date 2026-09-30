@@ -1,0 +1,28 @@
+{
+  "task_id": "OV1-001-R2_DERIVATIVE_MATERIALIZATION_AND_DOWNSTREAM_DIAGNOSTIC_QUALIFICATION",
+  "status": "FROZEN_BEFORE_DOWNSTREAM_DIAGNOSTIC_RESULTS",
+  "disposition": "NON_PROMOTABLE_DIAGNOSTIC_ONLY",
+  "source_session_id": "20260930T120436Z-adc7adb1b7",
+  "source_raw_record_count": 671670,
+  "selection_rule": {
+    "kind": "RAW_ARRIVAL_SEQUENCE_QUARTILES",
+    "formula": "ceil(k * final_raw_record_count / 4), k in {1,2,3,4}",
+    "maximum_cutoffs": 4,
+    "selection_fixed_before_observing_q_pstar_or_execution_results": true,
+    "requires_causal_replay_prefix_at_or_before_sequence": true,
+    "cutoffs_must_be_distinct_and_contain_new_native_observations": true
+  },
+  "cutoffs": [
+    {"ordinal": 1, "arrival_sequence": 167918},
+    {"ordinal": 2, "arrival_sequence": 335835},
+    {"ordinal": 3, "arrival_sequence": 503753},
+    {"ordinal": 4, "arrival_sequence": 671670}
+  ],
+  "authority_boundary": {
+    "strategy_evidence": false,
+    "promotion_eligibility": false,
+    "empirical_calibration_claims": false,
+    "capture_duration_contract_pass": false,
+    "q_terminal_upper_support_rule": "UNRESOLVED_NOT_INVENTED"
+  }
+}

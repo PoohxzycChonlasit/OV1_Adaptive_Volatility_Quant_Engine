@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIRED_AWAITING_R2`
+- **Status ID:** `OV1-001_R2_RESOURCE_QUALIFICATION_BLOCKED_AWAITING_SOL_6_1_CHECKPOINT`
 - **Last update:** 2026-10-01
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. OV1-001 feasibility contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`.
@@ -14,7 +14,8 @@
 - **Earlier owner startup attempt:** `evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json`. Run `20260930T094459Z-bf539b1bf8` exited before collector startup; its authorization remains consumed and was not reused.
 - **Latest OV1-001 capture:** `evidence/OV1-001/OV1-001_FOUR_HOUR_CAPTURE_EVIDENCE_RECEIPT.json`. The sole new authorization was consumed by run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. The run sealed and replay-validated, but exceeded the 14,400-second maximum by 0.219 seconds; the wrapper terminal marked completion unproven because its finalization JSON parser rejected tuple fields. No second capture was started.
 - **Latest OV1-001 repair:** `evidence/OV1-001/OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIR_EVIDENCE_RECEIPT.json`. Local-only R1 now enforces strict half-open market-data admission against a monotonic deadline, records admission/stop/finalization phases separately, and parses serialized finalization JSON through typed JSON validation. The directly affected suites passed (106 tests in 60.33 seconds); Ruff, strict mypy, schema and repository checks are recorded in the receipt. The original run artifacts remain unchanged.
-- **Current OV1-001 gates:** `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. R1 is complete; R2 remains required. No capture was launched in R1.
+- **OV1-001 R2 result:** `evidence/OV1-001/OV1-001_R2_EVIDENCE_RECEIPT.json`. R2 repaired backward-compatible hashing for pre-R1 v2 capture manifests (commit `1f9bd07a08fa98cfae7471b4ec424587992191e0`). All 46 raw chunk hashes, the normalized artifact hash, and four small authority-artifact hashes matched the preserved receipt before and after diagnostics. The replay path reached 610,271,232 bytes process-tree RSS against the 603,979,776-byte cap and was stopped before it issued a replay session or reached a frozen cutoff. Derivative materialization, Q/P*/000F real-session diagnostics, and their determinism checks were therefore not performed. No source run data changed.
+- **Current OV1-001 gates:** `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. `SOL_6_1_CHECKPOINT_RECOMMENDED=YES` for memory-bounded authoritative replay design. No capture was launched in R2.
 
 ## Gate status
 
@@ -30,7 +31,7 @@
 | Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs independently closed; tracked pilots remain insufficient at one hour | Owner-supplied Audit 003 PASS; P* remains research-only |
 | Cost/fill/hedge research model | **OV1-000F_VERIFIED_CLOSED**; tracked pilots remain incomplete | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; real pilot economics and executable edge remain incomplete |
 | Bankroll/treasury/risk-of-ruin research stack | **OV1-000G_VERIFIED_CLOSED** | Owner-supplied Independent Audit 001 PASS; closure receipt records provenance and P2 carry-forward; outputs remain research-only |
-| Minimum data pilot | **OV1-001_R1_DURATION_AND_TERMINAL_VALIDATION_REPAIRED_AWAITING_R2** | R1 deadline and terminal-reader repairs qualified locally; no capture launched. R2 derivative materialization and downstream diagnostics remain required. See the R1 repair receipt and preserved capture receipt. |
+| Minimum data pilot | **OV1-001_R2_RESOURCE_QUALIFICATION_BLOCKED_AWAITING_SOL_6_1_CHECKPOINT** | The preserved failed run remains diagnostic-only. R2 replay load exceeded the 576 MiB process-tree cap before issuing an authoritative replay; derivative materialization and Q/P*/000F diagnostics remain unqualified. See the R2 receipt and resource measurement. |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Tracked strategy returns and complete real execution economics remain insufficient; empirical fractions and thresholds stay unset |
 | Hedge optimizer | NOT IMPLEMENTED | — |
@@ -41,11 +42,11 @@
 | Scaled production | BLOCKED | — |
 | Owner local no-order runtime | `OV1_RUNTIME_VERTICAL_SLICE_READY_FOR_OWNER_4H_TEST` | Runtime smoke receipt and unlaunched owner run contract in `evidence/OV1-RUNTIME/` |
 
-## Current critical path after R1
+## Current critical path after R2
 
-1. R1 repaired strict `[capture start, deadline)` market-data admission and JSON-aware typed terminal finalization parsing. Admission end, process capture stop, and finalization end are separately measured; cleanup may finish after the deadline without extending data authority.
-2. Exactly one next task: `OV1-001-R2_DERIVATIVE_MATERIALIZATION_AND_DOWNSTREAM_DIAGNOSTIC_QUALIFICATION`. R2 must close derivative dataset admission/version binding, downstream evaluator, materialization/replay resource qualification, and assess the still-unresolved Q terminal upper-support rule.
-3. Keep `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, and `LAUNCH_PERMITTED=NO`. R1 does not create owner authorization or qualify feasibility; no long capture is permitted by this status.
+1. R2 fixed the legacy manifest hash compatibility defect exposed while loading the preserved derivative capture. The current `VerifiedReplaySession.from_directory` path then exceeded the existing 576 MiB process-tree cap at 610,271,232 bytes before returning a replay session. The guarded process was stopped; no cutoff diagnostics or derived output were produced.
+2. Dataset admission/version binding, actual derivative materialization, repeated Q surfaces, P* estimation, and 000F per-cutoff diagnostics remain open. The current materializer still admits only `BTC_LINEAR_USDC_OPTIONS` and supplies hard-coded v1 schema/normalizer/transformation versions. Q terminal upper support remains unresolved and must not be invented.
+3. Exactly one next task: `OV1-001-R3_RESOURCE_BOUNDED_REPLAY_AND_DERIVATIVE_MATERIALIZATION_ARCHITECTURE_CHECKPOINT` (Sol 6.1 High architecture checkpoint, no implementation). Keep `FOUR_HOUR_RERUN_READY=NO`, `OWNER_CAPTURE_AUTHORIZATION_PRESENT=NO`, and `LAUNCH_PERMITTED=NO`; do not start another capture.
 
 ## Historical critical path at the failed capture
 1. The sole newly authorized capture is run `20260930T120436Z-8d299d9396`, session `20260930T120436Z-adc7adb1b7`. It recorded 671,670 raw records (1,138,396,986 bytes), 751,085 normalized records (1,349,330,750 bytes), 46 chunks, and two matching deterministic replay runs.

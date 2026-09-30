@@ -1,0 +1,31 @@
+{
+  "task_id": "OV1-001-R2_DERIVATIVE_MATERIALIZATION_AND_DOWNSTREAM_DIAGNOSTIC_QUALIFICATION",
+  "operation": "VerifiedReplaySession load + frozen-cutoff authoritative prefix views",
+  "cutoff_rule": "ceil(k*N/4), k=1..4; fixed before result inspection",
+  "input_session_id": "20260930T120436Z-adc7adb1b7",
+  "input_bytes": 2487727736.0,
+  "derived_output_bytes": 0,
+  "process_tree_rss_cap_bytes": 603979776,
+  "peak_sampled_process_tree_rss_bytes": 610271232,
+  "sample_count": 45,
+  "sample_interval_ms": 150,
+  "observed_tree_pids": [
+    58268,
+    56700,
+    57964
+  ],
+  "minimum_available_ram_bytes": 9376567296,
+  "free_disk_start_bytes": 323454214144,
+  "free_disk_end_bytes": 323454214144,
+  "elapsed_seconds": 22.642,
+  "result": "RESOURCE_QUALIFICATION_BLOCKED_CAP_EXCEEDED",
+  "exit_code": "terminated at hard cap",
+  "stdout": null,
+  "stderr": null,
+  "preserved_session_sizes_unchanged": true,
+  "raw_capture_bytes": 1138396986,
+  "normalized_bytes": 1349330750,
+  "total_session_directory_bytes": 2489906215,
+  "rss_over_cap_bytes": 6291456,
+  "last_completed_stage": "VerifiedReplaySession.from_directory had not returned; REPLAY_LOADED and cutoff views were not reached."
+}

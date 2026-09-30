@@ -1,0 +1,163 @@
+{
+  "task_id": "OV1-001-R2_DERIVATIVE_MATERIALIZATION_AND_DOWNSTREAM_DIAGNOSTIC_QUALIFICATION",
+  "recorded_at_utc": "2026-09-30T20:32:17Z",
+  "result": "METHOD_CHANGE_REQUIRED",
+  "status_id": "OV1-001_R2_RESOURCE_QUALIFICATION_BLOCKED_AWAITING_SOL_6_1_CHECKPOINT",
+  "repository": {
+    "root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "c1bf4054e810e609badc6b8963705fd884a143a9",
+    "starting_main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "worktree_clean_at_start": true,
+    "remote_branch_at_start": "4e84ea669c8b08ebe3447a3b042a70ec9e26b979",
+    "starting_local_commits_ahead_of_remote": 2,
+    "implementation_commit": "1f9bd07a08fa98cfae7471b4ec424587992191e0",
+    "main_changed": false
+  },
+  "scope_result": {
+    "legacy_v2_manifest_hash_compatibility": "REPAIRED_AND_TESTED",
+    "derivative_family_admission": "NOT_IMPLEMENTED_RESOURCE_STOP",
+    "manifest_bound_dataset_identity": "NOT_IMPLEMENTED_RESOURCE_STOP",
+    "current_materializer_findings": "Current source accepts BTC_LINEAR_USDC_OPTIONS only and hard-codes normalized schema v1, normalizer v1, and the causal-ordering contract string; no derivative dataset was produced.",
+    "non_promotable_disposition": "PRESERVED; no dataset or diagnostic output was produced",
+    "materialization": "NOT_PERFORMED",
+    "q_surface": "NOT_RUN_RESOURCE_QUALIFICATION_BLOCKED",
+    "q_distribution": "BLOCKED_UNRESOLVED_UPPER_SUPPORT; no rule invented",
+    "p_star": "NOT_RUN_RESOURCE_QUALIFICATION_BLOCKED",
+    "execution_000f": "NOT_RUN_RESOURCE_QUALIFICATION_BLOCKED",
+    "determinism": "NOT_RUN_FOR_REAL_SESSION_DIAGNOSTICS"
+  },
+  "preserved_source": {
+    "run_id": "20260930T120436Z-8d299d9396",
+    "session_id": "20260930T120436Z-adc7adb1b7",
+    "disposition": "NON_PROMOTABLE_DIAGNOSTIC_ONLY",
+    "duration_seconds": 14400.219,
+    "configured_and_authorized_max_seconds": 14400,
+    "raw_records": 671670,
+    "raw_bytes": 1138396986,
+    "normalized_records": 751085,
+    "normalized_bytes": 1349330750,
+    "product_family": "BTC_LINEAR_USDC_DERIVATIVES",
+    "capture_manifest_schema": "ov1.capture_manifest.v2",
+    "normalizer_version": "ov1.deribit_btc_usdc_normalizer.v2",
+    "capture_software_commit": "4e84ea669c8b08ebe3447a3b042a70ec9e26b979",
+    "normalized_schema_version_in_session_manifest": null,
+    "causal_transformation_identity_in_source_manifest": null,
+    "source_manifest_file_hashes_verified": true,
+    "raw_chunk_count": 46,
+    "raw_chunk_hashes_match_session_manifest": true,
+    "normalized_hash_matches_capture_receipt": true,
+    "normalized_sha256": "28ce24798bcae1810692241a687126b98d85269776a8d7a9679d30c737065313",
+    "authority_artifact_hashes_match_capture_receipt_before_and_after": true,
+    "authority_artifact_hashes": {
+      "terminal": "1a0b5ab86ce16570829241889876ecb0eb2e1b70aad9ef870bc3fa6779c2aed8",
+      "capture_manifest_file": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+      "session_manifest_file": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+      "pilot_finalization_file": "22db3a61b8db353680c6e83d3789d80d1f4487ab10d1106b1286052017f253e7"
+    }
+  },
+  "cutoff_rule": {
+    "receipt_path": "evidence/OV1-001/R2_NONPROMOTABLE_DIAGNOSTIC/cutoff-selection.json",
+    "selection_fixed_before_downstream_results": true,
+    "rule": "ceil(k * final_raw_record_count / 4), k=1..4",
+    "final_raw_record_count": 671670,
+    "arrival_sequences": [167918, 335835, 503753, 671670],
+    "result_hash": "b104d22641655a43a932ead729c350daf62253cf3e977ab197d482ebd2588e6a",
+    "resource_attempt_001_hash": "bf64394262cdc8ddd5c634c99a2966b8304655944c965e0d2a647d813da4e9b6",
+    "resource_qualification_hash": "b469f6a65b5d9f6af62cf63e9abd17b039794902141939ea6401fae591ea66c9"
+  },
+  "resource_qualification": {
+    "result": "RESOURCE_QUALIFICATION_BLOCKED",
+    "receipt_path": "evidence/OV1-001/R2_NONPROMOTABLE_DIAGNOSTIC/replay-resource-qualification.json",
+    "operation": "VerifiedReplaySession.from_directory plus frozen-cutoff authoritative prefix views",
+    "raw_plus_normalized_input_bytes": 2487727736,
+    "process_tree_rss_hard_cap_bytes": 603979776,
+    "peak_sampled_process_tree_rss_bytes": 610271232,
+    "rss_over_cap_bytes": 6291456,
+    "sample_interval_ms": 150,
+    "sample_count": 45,
+    "elapsed_seconds": 22.642,
+    "minimum_available_ram_bytes": 9376567296,
+    "free_disk_start_bytes": 323454214144,
+    "free_disk_end_bytes": 323454214144,
+    "derived_output_bytes": 0,
+    "terminal_stage": "VerifiedReplaySession.from_directory had not returned; REPLAY_LOADED and cutoff views were not reached",
+    "process_terminated_at_guard": true,
+    "source_sizes_unchanged": true,
+    "first_probe_manifest_blocker_receipt": "evidence/OV1-001/R2_NONPROMOTABLE_DIAGNOSTIC/replay-resource-attempt-001-manifest-blocker.json",
+    "first_probe_rss_measurement_valid": false,
+    "first_probe_resolution": "R1-added optional finalization fields changed legacy v2 manifest canonical serialization; R2 compatibility repair committed and actual source manifest now validates"
+  },
+  "implementation": {
+    "change": "CaptureManifest canonical hashing now omits R1-added finalization fields only when they were absent from the source document; explicit values/nulls remain hash-bound.",
+    "regression_test": "test_legacy_v2_capture_manifest_hash_omits_r1_timing_fields",
+    "actual_preserved_capture_manifest_validated": true,
+    "actual_preserved_capture_manifest_sha256": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+    "changed_python_files": [
+      "src/ov1/market/data.py",
+      "tests/test_market_data_capture.py",
+      "tests/test_ov1_001_pilot.py"
+    ],
+    "no_capture_or_research_methodology_changes": true
+  },
+  "verification": {
+    "capture_and_pilot_tests": {
+      "command": ".venv/Scripts/python.exe -m pytest -o addopts='' -q tests/test_market_data_capture.py tests/test_ov1_001_pilot.py",
+      "result": "PASS",
+      "passed": 89,
+      "failed": 0
+    },
+    "q_pstar_000f_and_governance_regressions": {
+      "command": ".venv/Scripts/python.exe -m pytest -o addopts='' -q tests/test_quant_causal_bridge.py tests/test_quant_distributions.py tests/test_execution_economics.py tests/test_research_governance.py",
+      "result": "PASS",
+      "passed": 103,
+      "failed": 0
+    },
+    "initial_capture_pilot_suite_attempt": "88 passed, one clock-sensitive interrupted-capture fixture failed; fixture now fixes its selection as-of time and ensures the strict cutoff is later than the last admitted record; rerun passed all 89.",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "strict_mypy_touched_python": "PASS",
+    "data_contract_validation": {
+      "result": "PASS",
+      "draft_2020_12_schemas": 5,
+      "yaml_files_loaded_twice": 14
+    },
+    "direct_full_session_pilot_validation": "NOT_RUN after the existing replay path exceeded the resource cap",
+    "repository_preflight": "PASS",
+    "manifest_generation": "PASS",
+    "manifest_verification": {
+      "result": "PASS",
+      "entry_count": 494,
+      "hash_mismatches": 0,
+      "missing_entries": 0,
+      "missing_files": 0,
+      "unexpected_entries": 0,
+      "untracked_files": 0
+    },
+    "diff_check": "PASS after evidence/status documentation"
+  },
+  "safety": {
+    "network_capture": false,
+    "fresh_owner_authorization": false,
+    "private_api": false,
+    "credentials": false,
+    "account_access": false,
+    "orders_or_transfers": false,
+    "paper_shadow_or_live": false,
+    "strategy_or_risk_promotion": false,
+    "automatic_retry_or_capture": false,
+    "original_failed_run_promoted": false
+  },
+  "project_gates": {
+    "four_hour_rerun_ready": false,
+    "owner_capture_authorization_present": false,
+    "launch_permitted": false,
+    "sol_6_1_checkpoint_recommended": true,
+    "reason": "The existing verified replay load exceeded the 576 MiB process-tree cap before issuing a replay session; a memory-bounded authoritative replay/evaluation method must be architected without weakening issuer or causal-prefix authority."
+  },
+  "next_critical_path_task": {
+    "task_id": "OV1-001-R3_RESOURCE_BOUNDED_REPLAY_AND_DERIVATIVE_MATERIALIZATION_ARCHITECTURE_CHECKPOINT",
+    "mode": "Sol 6.1 High architecture checkpoint; no implementation",
+    "objective": "Select the smallest memory-bounded source-bound materialization and VerifiedReplaySession path that preserves exact replay issuer, causal-prefix, and non-promotable disposition contracts while staying under the 576 MiB process-tree cap; define a focused synthetic qualification and stop conditions."
+  }
+}
