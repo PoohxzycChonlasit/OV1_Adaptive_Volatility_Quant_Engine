@@ -28,6 +28,9 @@ _WINDOWS_STARTF_USESHOWWINDOW = 0x00000001
 _WINDOWS_SW_HIDE = 0
 _WINDOWS_CTRL_BREAK_EVENT = 1
 _WINDOWS_PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+_STARTUP_NONCE_ENV = "OV1_OWNER_STARTUP_NONCE"
+_STARTUP_ACK_SCHEMA = "ov1.owner_pilot_child_startup.v1"
+_STARTUP_ACK_TIMEOUT_SECONDS = 10.0
 
 
 def _utc_now() -> str:
@@ -66,6 +69,15 @@ def _atomic_json(path: Path, value: Any) -> None:
     finally:
         with contextlib.suppress(FileNotFoundError):
             temporary.unlink()
+
+
+def _create_json_once(path: Path, value: Any) -> None:
+    """Durably create a receipt without replacing an earlier run's evidence."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        stream.write(_canonical_bytes(value))
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -197,6 +209,113 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
+def _runtime_python_executable() -> str:
+    """Use the actual interpreter image rather than a venv launcher shim."""
+    executable = getattr(sys, "_base_executable", None) or sys.executable
+    return str(Path(executable).resolve())
+
+
+def _runtime_environment(*, startup_nonce: str | None = None) -> dict[str, str]:
+    """Keep the active source and installed packages available to the base interpreter."""
+    environment = os.environ.copy()
+    environment.pop(_STARTUP_NONCE_ENV, None)
+    inherited_paths = environment.get("PYTHONPATH", "").split(os.pathsep)
+    import_paths = [str((_repo_root() / "src").resolve())]
+    for candidate in (*sys.path, *inherited_paths):
+        if candidate and Path(candidate).name.casefold() == "site-packages":
+            resolved = str(Path(candidate).resolve())
+            if Path(resolved).is_dir():
+                import_paths.append(resolved)
+    unique_paths: list[str] = []
+    seen: set[str] = set()
+    for candidate in (*import_paths, *inherited_paths):
+        if not candidate:
+            continue
+        key = os.path.normcase(os.path.abspath(candidate))
+        if key not in seen:
+            seen.add(key)
+            unique_paths.append(candidate)
+    if unique_paths:
+        environment["PYTHONPATH"] = os.pathsep.join(unique_paths)
+    if startup_nonce is not None:
+        environment[_STARTUP_NONCE_ENV] = startup_nonce
+    return environment
+
+
+def _startup_nonce_sha256(startup_nonce: str) -> str:
+    return hashlib.sha256(startup_nonce.encode("ascii")).hexdigest()
+
+
+def _startup_ack_matches(
+    acknowledgement: dict[str, Any],
+    launch: dict[str, Any],
+    *,
+    spawn_identity: dict[str, Any] | None,
+) -> bool:
+    child_argv = launch.get("child_argv")
+    return (
+        acknowledgement.get("schema_version") == _STARTUP_ACK_SCHEMA
+        and acknowledgement.get("run_id") == launch.get("run_id")
+        and acknowledgement.get("session_id") == launch.get("session_id")
+        and acknowledgement.get("startup_nonce_sha256") == launch.get("startup_nonce_sha256")
+        and isinstance(spawn_identity, dict)
+        and acknowledgement.get("identity") == spawn_identity
+        and acknowledgement.get("parent_identity") == launch.get("wrapper_identity")
+        and isinstance(child_argv, list)
+        and bool(child_argv)
+        and acknowledgement.get("executable") == child_argv[0]
+        and launch.get("spawn_identity") == spawn_identity
+        and isinstance(launch.get("startup_nonce_sha256"), str)
+        and len(launch["startup_nonce_sha256"]) == 64
+    )
+
+
+def _write_child_startup_ack(
+    run_dir: Path, *, launch: dict[str, Any], session_id: str | None
+) -> dict[str, Any]:
+    startup_nonce = os.environ.get(_STARTUP_NONCE_ENV)
+    expected_nonce_hash = launch.get("startup_nonce_sha256")
+    if (
+        not isinstance(startup_nonce, str)
+        or not startup_nonce
+        or not isinstance(expected_nonce_hash, str)
+        or _startup_nonce_sha256(startup_nonce) != expected_nonce_hash
+    ):
+        raise ValueError("owner child startup nonce is absent or does not match this run")
+    if not isinstance(launch.get("run_id"), str) or launch.get("session_id") != session_id:
+        raise ValueError("owner child startup run or session identity does not match")
+    identity = _process_identity(os.getpid())
+    parent_identity = _process_identity(os.getppid())
+    acknowledgement = {
+        "schema_version": _STARTUP_ACK_SCHEMA,
+        "run_id": launch["run_id"],
+        "session_id": session_id,
+        "startup_nonce_sha256": expected_nonce_hash,
+        "identity": identity,
+        "parent_identity": parent_identity,
+        "executable": sys.executable,
+        "started_at_utc": _utc_now(),
+    }
+    acknowledgement_path = run_dir / "child-startup.json"
+    if acknowledgement_path.exists():
+        existing = _read_json(acknowledgement_path)
+        if (
+            existing.get("schema_version") != _STARTUP_ACK_SCHEMA
+            or existing.get("run_id") != acknowledgement["run_id"]
+            or existing.get("session_id") != acknowledgement["session_id"]
+            or existing.get("startup_nonce_sha256") != expected_nonce_hash
+            or existing.get("identity") != identity
+            or existing.get("parent_identity") != parent_identity
+            or existing.get("executable") != sys.executable
+        ):
+            raise ValueError(
+                "owner child startup acknowledgement is stale or belongs to another process"
+            )
+        return existing
+    _create_json_once(acknowledgement_path, acknowledgement)
+    return acknowledgement
+
+
 def _validate_authorization(
     path: Path, *, duration_seconds: int, config_sha256: str
 ) -> tuple[Path, str]:
@@ -231,7 +350,7 @@ def _hidden_startupinfo() -> subprocess.STARTUPINFO:
     return startup
 
 
-def _spawn_wrapper(run_dir: Path) -> subprocess.Popen[bytes]:
+def _spawn_wrapper(run_dir: Path, *, startup_nonce: str) -> subprocess.Popen[bytes]:
     if os.name != "nt":
         raise OSError("owner pilot wrapper launch is qualified for Windows only")
     stdout = (run_dir / "wrapper-stdout.log").open("ab", buffering=0)
@@ -239,7 +358,7 @@ def _spawn_wrapper(run_dir: Path) -> subprocess.Popen[bytes]:
     try:
         return subprocess.Popen(
             [
-                sys.executable,
+                _runtime_python_executable(),
                 "-u",
                 "-m",
                 "ov1.market.process_lifetime",
@@ -252,6 +371,7 @@ def _spawn_wrapper(run_dir: Path) -> subprocess.Popen[bytes]:
             stdout=stdout,
             stderr=stderr,
             close_fds=True,
+            env=_runtime_environment(startup_nonce=startup_nonce),
             creationflags=_WINDOWS_DETACHED_PROCESS | _WINDOWS_CREATE_NEW_PROCESS_GROUP,
             startupinfo=_hidden_startupinfo(),
         )
@@ -269,7 +389,7 @@ def _pilot_child_argv(
     session_id: str,
 ) -> list[str]:
     return [
-        sys.executable,
+        _runtime_python_executable(),
         "-u",
         "-m",
         "ov1",
@@ -320,6 +440,7 @@ def launch_owner_pilot(
     authorization_claim_path = _claim_authorization(
         authorization_sha256, run_id=run_id, session_id=session_id
     )
+    startup_nonce = uuid.uuid4().hex
     run_dir.mkdir(parents=True)
     child_argv = _pilot_child_argv(
         run_dir=run_dir,
@@ -342,6 +463,7 @@ def launch_owner_pilot(
         "authorization_sha256": authorization_sha256,
         "authorization_claim_path": str(authorization_claim_path),
         "child_argv": child_argv,
+        "startup_nonce_sha256": _startup_nonce_sha256(startup_nonce),
         "capture_output_root": str(capture_dir),
         "stdout_path": str(run_dir / "pilot-stdout.log"),
         "stderr_path": str(run_dir / "pilot-stderr.log"),
@@ -362,7 +484,7 @@ def launch_owner_pilot(
     _atomic_json(run_dir / "launch.json", receipt)
     if _read_json(run_dir / "launch.json") != receipt:
         raise OSError("durable launch receipt read-back mismatch; child was not started")
-    _spawn_wrapper(run_dir)
+    _spawn_wrapper(run_dir, startup_nonce=startup_nonce)
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
         if (run_dir / "child.json").is_file():
@@ -388,16 +510,37 @@ def validate_owner_pilot_child(
     if os.name != "nt":
         raise OSError("owner pilot child validation is qualified for Windows only")
     run_dir = run_dir.resolve(strict=True)
+    launch = _read_json(run_dir / "launch.json")
+    acknowledgement = _write_child_startup_ack(run_dir, launch=launch, session_id=session_id)
+    acknowledgement_path = run_dir / "child-startup.json"
+    acknowledgement_sha256 = _sha256(acknowledgement_path)
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
         launch = _read_json(run_dir / "launch.json")
         child = _read_json(run_dir / "child.json") if (run_dir / "child.json").is_file() else None
+        child_identity = (
+            child.get("identity")
+            if child is not None and isinstance(child.get("identity"), dict)
+            else None
+        )
         current_identity = process_creation_identity(os.getpid())
         if (
             child is not None
+            and child_identity is not None
             and current_identity is not None
-            and child.get("identity") == {"pid": os.getpid(), "creation_filetime": current_identity}
-            and launch.get("child_identity") == child.get("identity")
+            and child.get("run_id") == launch.get("run_id")
+            and child_identity == {"pid": os.getpid(), "creation_filetime": current_identity}
+            and launch.get("child_identity") == child_identity
+            and launch.get("spawn_identity") == child_identity
+            and child.get("startup_nonce_sha256") == acknowledgement["startup_nonce_sha256"]
+            and launch.get("startup_nonce_sha256") == acknowledgement["startup_nonce_sha256"]
+            and child.get("startup_ack_sha256") == acknowledgement_sha256
+            and launch.get("startup_ack_sha256") == acknowledgement_sha256
+            and _startup_ack_matches(
+                acknowledgement,
+                launch,
+                spawn_identity=child_identity,
+            )
         ):
             break
         time.sleep(0.05)
@@ -614,11 +757,24 @@ def supervise_run(run_dir: Path, *, allow_synthetic: bool = False) -> int:
     wrapper_receipt = {
         "run_id": launch["run_id"],
         "identity": wrapper_identity,
+        "executable": sys.executable,
         "started_at_utc": _utc_now(),
     }
     _atomic_json(run_dir / "wrapper.json", wrapper_receipt)
+    launch["wrapper_identity"] = wrapper_identity
+    _atomic_json(launch_path, launch)
     if launch.get("mode") != "PUBLIC_PILOT" and not allow_synthetic:
         raise ValueError("synthetic child execution is available only to local tests")
+    startup_nonce = os.environ.get(_STARTUP_NONCE_ENV)
+    startup_nonce_hash = launch.get("startup_nonce_sha256")
+    startup_required = isinstance(startup_nonce_hash, str)
+    if launch.get("mode") == "PUBLIC_PILOT" and not startup_required:
+        raise ValueError("public owner launch lacks its durable child startup nonce")
+    if startup_required and (
+        not isinstance(startup_nonce, str)
+        or _startup_nonce_sha256(startup_nonce) != startup_nonce_hash
+    ):
+        raise ValueError("owner worker startup nonce does not match its launch receipt")
     if launch.get("mode") == "PUBLIC_PILOT":
         config, config_hash = load_pilot_config(Path(launch["config_path"]))
         auth_path, auth_hash = _validate_authorization(
@@ -658,6 +814,9 @@ def supervise_run(run_dir: Path, *, allow_synthetic: bool = False) -> int:
     stdout_path = run_dir / "pilot-stdout.log"
     stderr_path = run_dir / "pilot-stderr.log"
     try:
+        startup_ack_path = run_dir / "child-startup.json"
+        if startup_required and startup_ack_path.exists():
+            raise ValueError("owner child startup acknowledgement already exists")
         creationflags = _WINDOWS_CREATE_NEW_CONSOLE
         creationflags |= _WINDOWS_CREATE_NEW_PROCESS_GROUP
         with (
@@ -671,18 +830,57 @@ def supervise_run(run_dir: Path, *, allow_synthetic: bool = False) -> int:
                 stdout=stdout_stream,
                 stderr=stderr_stream,
                 close_fds=True,
+                env=_runtime_environment(startup_nonce=startup_nonce if startup_required else None),
                 creationflags=creationflags,
                 startupinfo=_hidden_startupinfo(),
             )
         child_identity = _process_identity(process.pid)
+        startup_ack: dict[str, Any] | None = None
+        startup_ack_sha256: str | None = None
+        if startup_required:
+            launch["spawn_identity"] = child_identity
+            _atomic_json(launch_path, launch)
+            startup_deadline = time.monotonic() + _STARTUP_ACK_TIMEOUT_SECONDS
+            while time.monotonic() < startup_deadline:
+                if startup_ack_path.is_file():
+                    try:
+                        candidate = _read_json(startup_ack_path)
+                    except (OSError, ValueError, json.JSONDecodeError):
+                        candidate = None
+                    if candidate is not None:
+                        if not _startup_ack_matches(
+                            candidate, launch, spawn_identity=child_identity
+                        ):
+                            raise ValueError(
+                                "owner child startup acknowledgement did not match "
+                                "the spawned process"
+                            )
+                        startup_ack = candidate
+                        startup_ack_sha256 = _sha256(startup_ack_path)
+                        break
+                if process.poll() is not None:
+                    raise ValueError("owner child exited before its startup acknowledgement")
+                time.sleep(0.05)
+            if startup_ack is None or startup_ack_sha256 is None:
+                raise ValueError("owner child startup acknowledgement was not observed")
+            launch["startup_ack_sha256"] = startup_ack_sha256
+            launch["child_identity"] = child_identity
+            _atomic_json(launch_path, launch)
         child_receipt = {
             "run_id": launch["run_id"],
             "identity": child_identity,
             "started_at_utc": _utc_now(),
         }
-        launch["wrapper_identity"] = wrapper_identity
-        launch["child_identity"] = child_identity
-        _atomic_json(run_dir / "launch.json", launch)
+        if startup_required:
+            child_receipt.update(
+                {
+                    "startup_nonce_sha256": startup_nonce_hash,
+                    "startup_ack_sha256": startup_ack_sha256,
+                }
+            )
+        else:
+            launch["child_identity"] = child_identity
+            _atomic_json(launch_path, launch)
         _atomic_json(run_dir / "child.json", child_receipt)
     except BaseException:
         try:

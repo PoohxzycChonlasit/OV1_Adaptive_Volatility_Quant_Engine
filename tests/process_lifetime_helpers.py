@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,7 +14,10 @@ from ov1.market.process_lifetime import (
     _hidden_startupinfo,
     _process_identity,
     _repo_root,
+    _runtime_environment,
+    _runtime_python_executable,
     _sha256,
+    _startup_nonce_sha256,
 )
 
 
@@ -25,6 +27,8 @@ def seed_synthetic_run(
     *,
     heartbeat_seconds: float = 0.1,
     session_id: str | None = None,
+    startup_nonce: str | None = None,
+    requested_duration_seconds: int = 30,
 ) -> None:
     run_dir.mkdir(parents=True)
     run_id = f"test-{uuid.uuid4().hex}"
@@ -43,13 +47,16 @@ def seed_synthetic_run(
         "authorization_path": None,
         "authorization_sha256": None,
         "child_argv": child_argv,
+        "startup_nonce_sha256": (
+            _startup_nonce_sha256(startup_nonce) if startup_nonce is not None else None
+        ),
         "capture_output_root": str(capture_root),
         "stdout_path": str(run_dir / "pilot-stdout.log"),
         "stderr_path": str(run_dir / "pilot-stderr.log"),
         "launch_receipt_path": str(run_dir / "launch.json"),
         "terminal_receipt_path": str(run_dir / "terminal.json"),
         "heartbeat_path": str(run_dir / "heartbeat.json"),
-        "requested_duration_seconds": 30,
+        "requested_duration_seconds": requested_duration_seconds,
         "created_at_utc": datetime.now(UTC).isoformat(),
         "launcher_identity": _process_identity(os.getpid()),
         "wrapper_identity": None,
@@ -64,7 +71,9 @@ def seed_synthetic_run(
     (run_dir / "launch.json").write_text(json.dumps(receipt), encoding="utf-8")
 
 
-def start_synthetic_supervisor(run_dir: Path) -> subprocess.Popen[bytes]:
+def start_synthetic_supervisor(
+    run_dir: Path, *, startup_nonce: str | None = None
+) -> subprocess.Popen[bytes]:
     code = (
         "import sys; from pathlib import Path; "
         "from ov1.market.process_lifetime import supervise_run; "
@@ -74,12 +83,13 @@ def start_synthetic_supervisor(run_dir: Path) -> subprocess.Popen[bytes]:
     stderr = (run_dir / "wrapper-stderr.log").open("ab", buffering=0)
     try:
         return subprocess.Popen(
-            [sys.executable, "-u", "-c", code, str(run_dir)],
+            [_runtime_python_executable(), "-u", "-c", code, str(run_dir)],
             cwd=_repo_root(),
             stdin=subprocess.DEVNULL,
             stdout=stdout,
             stderr=stderr,
             close_fds=True,
+            env=_runtime_environment(startup_nonce=startup_nonce),
             creationflags=_WINDOWS_DETACHED_PROCESS | _WINDOWS_CREATE_NEW_PROCESS_GROUP,
             startupinfo=_hidden_startupinfo(),
         )

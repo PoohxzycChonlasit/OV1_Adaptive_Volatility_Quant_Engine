@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import time
+import uuid
 from ctypes import wintypes
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,11 @@ import pytest
 
 from ov1.market import process_lifetime
 from ov1.market.deribit.ov1_001_pilot import load_pilot_config
-from ov1.market.process_lifetime import inspect_owner_run, launch_owner_pilot, request_graceful_stop
+from ov1.market.process_lifetime import (
+    inspect_owner_run,
+    launch_owner_pilot,
+    request_graceful_stop,
+)
 from tests.process_lifetime_helpers import seed_synthetic_run, start_synthetic_supervisor
 
 pytestmark = pytest.mark.skipif(os.name != "nt", reason="qualifies Windows process lifetime APIs")
@@ -50,7 +55,7 @@ def _wait_for_process_exit(pid: int, *, timeout: float = 5.0) -> None:
 
 
 def _python_child(code: str) -> list[str]:
-    return [sys.executable, "-u", "-c", code]
+    return [process_lifetime._runtime_python_executable(), "-u", "-c", code]
 
 
 def _force_process_exit(pid: int) -> None:
@@ -99,6 +104,206 @@ def test_nonzero_child_exit_is_recorded_exactly_and_never_succeeds(tmp_path: Pat
     assert wrapper.wait(timeout=5) == 1
 
 
+def test_production_owner_launch_binds_pilot_child_without_network(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = Path("configs/research/ov1_001_minimum_data_pilot.yaml").resolve()
+    _, config_sha256 = load_pilot_config(config)
+    authorization = tmp_path / "synthetic-local-authorization-fixture.json"
+    authorization.write_text(
+        json.dumps(
+            {
+                "synthetic_test_fixture": True,
+                "task_id": "OV1-001-FOUR-HOUR-PUBLIC-DATA-PILOT",
+                "authorized": True,
+                "scope": "PUBLIC_UNAUTHENTICATED_DERIBIT_MARKET_DATA_ONLY",
+                "maximum_captures": 1,
+                "maximum_duration_seconds": 60,
+                "config_sha256": config_sha256,
+                "private_api_allowed": False,
+                "orders_allowed": False,
+            }
+        ),
+        encoding="utf-8",
+    )
+    sitecustomize = tmp_path / "sitecustomize.py"
+    sitecustomize.write_text(
+        "from ov1.market.deribit import ov1_001_pilot\n"
+        "def _blocked_capture(**kwargs):\n"
+        "    print('SYNTHETIC_NO_NETWORK_CAPTURE_BLOCK', flush=True)\n"
+        "    raise RuntimeError('synthetic integration stopped before network capture')\n"
+        "ov1_001_pilot.capture_public_pilot_session_sync = _blocked_capture\n",
+        encoding="utf-8",
+    )
+    prior_pythonpath = os.environ.get("PYTHONPATH")
+    monkeypatch.setenv(
+        "PYTHONPATH",
+        os.pathsep.join(part for part in (str(tmp_path), prior_pythonpath) if part),
+    )
+    output_root = tmp_path / "capture"
+    launch_result = launch_owner_pilot(
+        authorization_path=authorization,
+        duration_seconds=60,
+        output_root=output_root,
+        config_path=config,
+        run_root=tmp_path / "owner-runs",
+    )
+    run_dir = Path(launch_result["run_dir"])
+    status = _wait_for_terminal(run_dir, timeout=15)
+
+    assert status["process_state"] == "EXITED_OBSERVED"
+    assert status["terminal"]["exit_code"] == 2
+    child_output = (run_dir / "pilot-stdout.log").read_text(encoding="utf-8")
+    assert "SYNTHETIC_NO_NETWORK_CAPTURE_BLOCK" in child_output
+    assert "PILOT_START_FAILED" in child_output
+    launch = process_lifetime._read_json(run_dir / "launch.json")
+    child = process_lifetime._read_json(run_dir / "child.json")
+    acknowledgement = process_lifetime._read_json(run_dir / "child-startup.json")
+    wrapper_receipt = process_lifetime._read_json(run_dir / "wrapper.json")
+    authorization_hash = process_lifetime._sha256(authorization)
+    claim_path = process_lifetime._authorization_claim_path(authorization_hash)
+    assert (
+        Path(launch["child_argv"][0]).resolve()
+        == Path(getattr(sys, "_base_executable", sys.executable)).resolve()
+    )
+    assert launch["spawn_identity"] == child["identity"] == acknowledgement["identity"]
+    assert acknowledgement["parent_identity"] == launch["wrapper_identity"]
+    assert acknowledgement["executable"] == launch["child_argv"][0]
+    assert wrapper_receipt["executable"] == launch["child_argv"][0]
+    assert child["startup_nonce_sha256"] == launch["startup_nonce_sha256"]
+    assert child["startup_ack_sha256"] == process_lifetime._sha256(run_dir / "child-startup.json")
+    assert not list(output_root.glob("*")) if output_root.exists() else True
+    assert launch["authorization_path"] == str(authorization.resolve())
+    assert process_lifetime._read_json(claim_path)["run_id"] == launch["run_id"]
+    (run_dir / "integration-result.json").write_text(
+        json.dumps(
+            {
+                "mode": "PRODUCTION_OWNER_LAUNCH_SYNTHETIC_AUTH_FIXTURE_NO_NETWORK",
+                "owner_launcher": "launch_owner_pilot -> _spawn_wrapper -> supervise_run",
+                "wrapper_identity": launch["wrapper_identity"],
+                "wrapper_executable": wrapper_receipt["executable"],
+                "popen_identity": launch["spawn_identity"],
+                "child_reported_identity": acknowledgement["identity"],
+                "child_parent_identity": acknowledgement["parent_identity"],
+                "child_executable": acknowledgement["executable"],
+                "child_argv": launch["child_argv"],
+                "startup_nonce_sha256": launch["startup_nonce_sha256"],
+                "startup_ack_sha256": child["startup_ack_sha256"],
+                "pilot_validation_output": child_output,
+                "terminal_classification": status["terminal"]["classification"],
+                "terminal_exit_code": status["terminal"]["exit_code"],
+                "capture_started": False,
+                "capture_session_directory_created": False,
+                "authorization_fixture_path": str(authorization),
+                "authorization_fixture_only": True,
+                "authorization_fixture_sha256": authorization_hash,
+                "authorization_claim_path": str(claim_path),
+                "authorization_claim_sha256": process_lifetime._sha256(claim_path),
+                "network_stub_path": str(sitecustomize),
+                "network_stub_sha256": process_lifetime._sha256(sitecustomize),
+                "network_entrypoint_replaced_before_capture": True,
+            },
+            sort_keys=True,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    claim_path.unlink(missing_ok=True)
+
+
+def test_startup_ack_rejects_wrong_process_and_cross_run_replay() -> None:
+    nonce_a = uuid.uuid4().hex
+    child_executable = process_lifetime._runtime_python_executable()
+    identity = {"pid": 1234, "creation_filetime": "0000000000000001"}
+    parent = {"pid": 4321, "creation_filetime": "0000000000000002"}
+    launch_a = {
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "child_argv": [child_executable],
+        "startup_nonce_sha256": process_lifetime._startup_nonce_sha256(nonce_a),
+        "wrapper_identity": parent,
+        "spawn_identity": identity,
+    }
+    acknowledgement_a = {
+        "schema_version": process_lifetime._STARTUP_ACK_SCHEMA,
+        "run_id": "run-a",
+        "session_id": "session-a",
+        "startup_nonce_sha256": launch_a["startup_nonce_sha256"],
+        "identity": identity,
+        "parent_identity": parent,
+        "executable": child_executable,
+    }
+    assert process_lifetime._startup_ack_matches(
+        acknowledgement_a, launch_a, spawn_identity=identity
+    )
+
+    wrong_pid = {**acknowledgement_a, "identity": {**identity, "pid": 1235}}
+    wrong_creation = {
+        **acknowledgement_a,
+        "identity": {**identity, "creation_filetime": "0000000000000003"},
+    }
+    wrong_parent = {**acknowledgement_a, "parent_identity": identity}
+    launch_b = {
+        **launch_a,
+        "run_id": "run-b",
+        "session_id": "session-b",
+        "startup_nonce_sha256": process_lifetime._startup_nonce_sha256(uuid.uuid4().hex),
+    }
+    assert not process_lifetime._startup_ack_matches(wrong_pid, launch_a, spawn_identity=identity)
+    assert not process_lifetime._startup_ack_matches(
+        wrong_creation, launch_a, spawn_identity=identity
+    )
+    assert not process_lifetime._startup_ack_matches(
+        wrong_parent, launch_a, spawn_identity=identity
+    )
+    assert not process_lifetime._startup_ack_matches(
+        acknowledgement_a, launch_b, spawn_identity=identity
+    )
+
+
+def test_startup_ack_from_prior_run_blocks_spawn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_run = tmp_path / "startup-ack-first-run"
+    first_nonce = uuid.uuid4().hex
+    seed_synthetic_run(
+        first_run,
+        _python_child("print('first run')"),
+        session_id="startup-first",
+        startup_nonce=first_nonce,
+    )
+    first_launch = process_lifetime._read_json(first_run / "launch.json")
+    first_ack = {
+        "schema_version": process_lifetime._STARTUP_ACK_SCHEMA,
+        "run_id": first_launch["run_id"],
+        "session_id": first_launch["session_id"],
+        "startup_nonce_sha256": first_launch["startup_nonce_sha256"],
+        "identity": {"pid": 1234, "creation_filetime": "0000000000000001"},
+        "parent_identity": {"pid": 4321, "creation_filetime": "0000000000000002"},
+        "executable": first_launch["child_argv"][0],
+    }
+    first_ack_path = first_run / "child-startup.json"
+    first_ack_path.write_text(json.dumps(first_ack), encoding="utf-8")
+
+    second_run = tmp_path / "startup-ack-second-run"
+    second_nonce = uuid.uuid4().hex
+    marker = tmp_path / "second-run-child-started.txt"
+    seed_synthetic_run(
+        second_run,
+        _python_child(f"from pathlib import Path; Path({str(marker)!r}).write_text('started')"),
+        session_id="startup-second",
+        startup_nonce=second_nonce,
+    )
+    (second_run / "child-startup.json").write_bytes(first_ack_path.read_bytes())
+    monkeypatch.setenv(process_lifetime._STARTUP_NONCE_ENV, second_nonce)
+
+    with pytest.raises(ValueError, match="startup acknowledgement already exists"):
+        process_lifetime.supervise_run(second_run, allow_synthetic=True)
+    assert not marker.exists()
+    assert not (second_run / "child.json").exists()
+
+
 def test_abrupt_child_termination_is_observed_without_inventing_cause(tmp_path: Path) -> None:
     run_dir = tmp_path / "abrupt-child"
     seed_synthetic_run(run_dir, _python_child("import time; time.sleep(30)"))
@@ -119,8 +324,10 @@ def test_supervisor_and_child_survive_initiating_shell_exit(tmp_path: Path) -> N
         "from pathlib import Path; import sys; "
         "from tests.process_lifetime_helpers import "
         "seed_synthetic_run, start_synthetic_supervisor; "
+        "from ov1.market.process_lifetime import _runtime_python_executable; "
         "p=Path(sys.argv[1]); "
-        "seed_synthetic_run(p, [sys.executable, '-u', '-c', 'import time; time.sleep(0.7)']); "
+        "seed_synthetic_run(p, [_runtime_python_executable(), '-u', '-c', "
+        "'import time; time.sleep(0.7)']); "
         "start_synthetic_supervisor(p)"
     )
     result = subprocess.run([sys.executable, "-c", code, str(run_dir)], timeout=10, check=False)
@@ -331,21 +538,41 @@ def test_one_capture_authorization_cannot_launch_twice(
     )
     spawned: list[Path] = []
 
-    def record_synthetic_spawn(run_dir: Path) -> None:
+    def record_synthetic_spawn(run_dir: Path, *, startup_nonce: str) -> None:
         spawned.append(run_dir)
         launch = process_lifetime._read_json(run_dir / "launch.json")
         identity = process_lifetime._process_identity(os.getpid())
-        launch["wrapper_identity"] = identity
+        wrapper_identity = process_lifetime._process_identity(os.getppid())
+        launch["child_argv"][0] = sys.executable
+        launch["wrapper_identity"] = wrapper_identity
+        launch["spawn_identity"] = identity
+        monkeypatch.setenv(process_lifetime._STARTUP_NONCE_ENV, startup_nonce)
+        acknowledgement = {
+            "schema_version": process_lifetime._STARTUP_ACK_SCHEMA,
+            "run_id": launch["run_id"],
+            "session_id": launch["session_id"],
+            "startup_nonce_sha256": process_lifetime._startup_nonce_sha256(startup_nonce),
+            "identity": identity,
+            "parent_identity": wrapper_identity,
+            "executable": sys.executable,
+            "started_at_utc": process_lifetime._utc_now(),
+        }
+        ack_path = run_dir / "child-startup.json"
+        process_lifetime._atomic_json(ack_path, acknowledgement)
         launch["child_identity"] = identity
+        launch["startup_ack_sha256"] = process_lifetime._sha256(ack_path)
         process_lifetime._atomic_json(run_dir / "launch.json", launch)
         process_lifetime._atomic_json(
-            run_dir / "wrapper.json", {"run_id": launch["run_id"], "identity": identity}
+            run_dir / "wrapper.json",
+            {"run_id": launch["run_id"], "identity": wrapper_identity},
         )
         (run_dir / "child.json").write_text(
             json.dumps(
                 {
                     "run_id": launch["run_id"],
                     "identity": identity,
+                    "startup_nonce_sha256": launch["startup_nonce_sha256"],
+                    "startup_ack_sha256": launch["startup_ack_sha256"],
                 }
             ),
             encoding="utf-8",
@@ -419,6 +646,9 @@ def test_worker_rejects_public_launch_without_one_use_claim(
             "authorization_sha256": process_lifetime._sha256(authorization),
             "authorization_claim_path": str(claim_path),
             "requested_duration_seconds": 60,
+            "startup_nonce_sha256": process_lifetime._startup_nonce_sha256(
+                "synthetic-missing-claim-nonce"
+            ),
             "child_argv": process_lifetime._pilot_child_argv(
                 run_dir=run_dir,
                 duration_seconds=60,
@@ -428,6 +658,7 @@ def test_worker_rejects_public_launch_without_one_use_claim(
             ),
         }
     )
+    monkeypatch.setenv(process_lifetime._STARTUP_NONCE_ENV, "synthetic-missing-claim-nonce")
     process_lifetime._atomic_json(run_dir / "launch.json", launch)
     with pytest.raises(ValueError, match="claim is absent"):
         process_lifetime.supervise_run(run_dir)

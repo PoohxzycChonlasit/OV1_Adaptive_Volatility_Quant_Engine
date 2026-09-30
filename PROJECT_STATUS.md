@@ -1,6 +1,6 @@
 # OV1 Project Status
 
-- **Status ID:** `OV1-001_OWNER_CAPTURE_STARTUP_FAILED_IDENTITY_VALIDATION_BLOCKED`
+- **Status ID:** `OV1-001_OWNER_CHILD_IDENTITY_STARTUP_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION`
 - **Last update:** 2026-09-30
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)
 - **Current implementation and closure receipts:** OV1-000G is `OV1-000G_VERIFIED_CLOSED` by owner-supplied Independent Audit 001 (PASS, P0/P1 none, receipt `EVIDENCE_MATCH`); see `evidence/OV1-000G/OV1-000G-CLOSURE-RECEIPT.json`. All historical 000G implementation, R1/R2/R3, plan-change, and earlier audit records remain preserved. Decimal textual scale remains an explicit non-blocking P2. OV1-001 feasibility contract: `docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md`.
@@ -10,7 +10,8 @@
 - **Validated profitable strategy:** NONE
 - **Owner live authorization:** NOT PRESENT
 - **Latest early-stop evidence:** `evidence/OV1-001/OV1-001_4H_EARLY_STOP_EVIDENCE_RECEIPT.json` and the detailed hash/lifecycle inventory. The historical terminal cause remains UNKNOWN. No collector/finalizer repair was made; the new owner process boundary is qualified separately. Raw bytes remain local and are explicitly excluded from Git; their hashes and diagnostics are committed.
-- **OV1-001 fresh owner capture attempt:** `evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json`. The explicit one-capture authorization was consumed by a wrapper launch that exited before collector startup: child exit 3, owner-child process identity validation failed, no session/raw data was created. The synthetic lifecycle suite remains PASS, but the actual owner launch integration gate failed; four-hour readiness is NO and another launch is prohibited pending repair and fresh authorization.
+- **OV1-001 process identity repair:** `evidence/OV1-001/OV1-001_PROCESS_IDENTITY_REPAIR_EVIDENCE_RECEIPT.json`. The venv `python.exe` was proven to hand off from its Popen PID to a second base-interpreter PID. The wrapper and pilot now use the base executable directly, with a durable run-bound startup acknowledgement. The exact production pilot module startup passed its PID/creation, parent, executable, nonce, and receipt checks in a no-authorization synthetic integration; capture did not start.
+- **OV1-001 fresh owner capture attempt:** `evidence/OV1-001/OV1-001_FRESH_OWNER_CAPTURE_ATTEMPT_RECEIPT.json`. The prior one-capture authorization remains consumed by run `20260930T094459Z-bf539b1bf8`; its child exited 3 before collector startup and created no capture session. Do not retry or reuse that authorization.
 
 ## Gate status
 
@@ -26,7 +27,7 @@
 | Physical P* empirical baseline | R1 causal-order/provenance and R2 nested-attestation repairs independently closed; tracked pilots remain insufficient at one hour | Owner-supplied Audit 003 PASS; P* remains research-only |
 | Cost/fill/hedge research model | **OV1-000F_VERIFIED_CLOSED**; tracked pilots remain incomplete | Owner-supplied Audit 003 PASS, recorded in `evidence/OV1-000F/OV1-000F-AUDIT-003_CLOSURE_RECEIPT.json`; real pilot economics and executable edge remain incomplete |
 | Bankroll/treasury/risk-of-ruin research stack | **OV1-000G_VERIFIED_CLOSED** | Owner-supplied Independent Audit 001 PASS; closure receipt records provenance and P2 carry-forward; outputs remain research-only |
-| Minimum data pilot | **OV1-001_PROCESS_LIFETIME_QUALIFIED_READY_FOR_OWNER_RERUN_AUTHORIZATION** | Owner process boundary passed synthetic Windows qualification; historical run remains UNKNOWN and unsealed; fresh one-run owner authorization is required |
+| Minimum data pilot | **OV1-001_OWNER_CHILD_IDENTITY_STARTUP_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION** | Venv handoff diagnosis and exact pilot-module identity integration passed; historical early-stop prefix remains UNKNOWN and unsealed; fresh one-run owner authorization is required |
 | Strategy tournament | NOT STARTED | — |
 | Bankroll/risk empirical calibration | NOT STARTED | Tracked strategy returns and complete real execution economics remain insufficient; empirical fractions and thresholds stay unset |
 | Hedge optimizer | NOT IMPLEMENTED | — |
@@ -39,9 +40,9 @@
 
 ## Current critical path
 
-1. Repair and locally integration-qualify the owner child identity handoff using a real spawned Windows Python child and synthetic/no-network capture boundary; preserve the one-use and no-restart properties.
-2. The current attempt `20260930T094459Z-bf539b1bf8` exited 3 after 11.657 seconds at owner-child identity validation. Capture did not start: no session directory, raw records, capture manifest, finalization, normalization, replay, or dataset exists. Its authorization is consumed; do not retry it.
-3. `FOUR_HOUR_RERUN_READY=NO`, `FRESH_OWNER_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. Obtain a new explicit single-run owner authorization only after the bounded local identity repair gate passes.
+1. The owner child identity handoff repair and local qualification passed. See `evidence/OV1-001/OV1-001_PROCESS_IDENTITY_REPAIR_EVIDENCE_RECEIPT.json` and the updated process-lifetime runbook.
+2. `20260930T094459Z-bf539b1bf8` remains a failed pre-capture attempt: child exit 3 after 11.657 seconds, no session directory or raw capture. Its authorization is consumed; do not retry it.
+3. `FOUR_HOUR_RERUN_READY=YES`, `OWNER_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`. The owner must provide a new explicit single-run authorization before a later four-hour public capture. This task did not create authorization or launch capture.
 4. Preserve session `20260930T004217Z-56cd5b165e` as `STRUCTURALLY_VALID_UNSEALED_FORENSIC_PREFIX`: 348,500 records / 581,999,556 raw bytes, 23 closed chunks and one unchanged `.partial`; its 11,814.517119-second raw span remains unsealed and its terminal time/cause/code UNKNOWN. Do not alter or promote it.
 5. Feasibility disposition for the current attempt is NOT EVALUATED. No Q, P*, execution-economics, strategy, risk, or promotion claim follows from it. The separate no-order owner runtime test remains unlaunched.
 

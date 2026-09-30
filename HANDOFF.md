@@ -1,6 +1,18 @@
 # Current Handoff
 
-## Current task: fresh owner authorization and four-hour public capture
+## Current task: owner child identity startup repair and local qualification
+
+- Exact status: `OV1-001_OWNER_CHILD_IDENTITY_STARTUP_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION`; verdict `PASS`. `FOUR_HOUR_RERUN_READY=YES`, `OWNER_AUTHORIZATION_PRESENT=NO`, `LAUNCH_PERMITTED=NO`.
+- Starting repository state: branch `task/ov1-001-historical-live-readonly-feasibility`, HEAD `3de0997a0b2f1aaed360d9ad82528baa27d2d02c`, main `9daab97bfa9952436a649cceec78319cba2cb8bb`, clean worktree.
+- Root cause proven: the repository venv `Scripts/python.exe` process is a launcher that starts the base Python executable as a child. The exact pilot command had Popen PID `49084` / creation FILETIME `01dd50ce8a6aed05`, while the Python pilot reported PID `47724` / `01dd50ce8a6f3320`, with parent PID `49084`. A Windows process snapshot showed the venv launcher image as parent and `Python312\\python.exe` as the live child.
+- Repair: owner wrapper and pilot child now use `sys._base_executable`, with repository `src` and the active environment's `site-packages` carried in `PYTHONPATH`. A durable one-use nonce hash is in the launch receipt. The child startup receipt binds run/session, actual executable, PID/creation identity, direct wrapper parent identity, and nonce; wrapper, launch, and child receipts cross-check the acknowledgement hash and exact Popen identity.
+- Real-path local integration called production `launch_owner_pilot -> _spawn_wrapper -> supervise_run -> python -u -m ov1 data pilot`. It used a temporary, explicitly labeled synthetic authorization fixture and patched the pilot capture entrypoint to raise before network setup. The child passed process identity and owner validation, then stopped at the no-network test boundary; terminal child exit 2 was observed. The fixture, one-use claim, stub, process identities, and hashes are recorded in `evidence/OV1-001/OV1-001_PROCESS_IDENTITY_REPAIR_EVIDENCE_RECEIPT.json`; the temporary claim was removed.
+- Windows process-lifetime regressions: 18 passed, including normal/nonzero/abrupt exit, initiating-shell exit, wrapper disappearance (`EXIT_UNOBSERVED`), graceful stop, no restart, finalization failure, and one-use authorization. Pilot startup/capture regressions: 23 passed. Total: 41 passed.
+- Ruff check and format passed on the three touched Python files. Strict mypy passed on the same three files. Repository preflight passed; manifest verification passed with 491 entries; staged and unstaged `git diff --check` are recorded after the final Git checks.
+- No real owner authorization, Deribit connection, capture, credential, private API, order, paper execution, or promotion occurred. The temporary synthetic test fixture was not owner approval; the prior real authorization remains consumed and must not be reused. OV1-000A through OV1-000G remain closed and unchanged.
+- Exact next task: `OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE`, requiring a new explicit one-run owner authorization before any launch.
+
+## Historical task: fresh owner authorization and four-hour public capture
 
 - Exact status: `OV1-001_OWNER_CAPTURE_STARTUP_FAILED_IDENTITY_VALIDATION_BLOCKED`; verdict `FAIL`. The single authorized wrapper launch ended before the collector started. Do not retry under the consumed authorization.
 - Starting state: branch `task/ov1-001-historical-live-readonly-feasibility`, HEAD `c71fd9b31637bf057bc554de015266643aa7f306`, main `9daab97bfa9952436a649cceec78319cba2cb8bb`, clean worktree. Config SHA-256 `3cf56c004d37423bb68617c8e0f22303770fabc3f8e998c3c246794e19138c38`.

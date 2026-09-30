@@ -1,0 +1,213 @@
+{
+  "schema_version": "ov1.owner_child_identity_repair_evidence.v1",
+  "task_id": "OV1-001-OWNER-CHILD-IDENTITY-STARTUP-REPAIR-AND-LOCAL-INTEGRATION-QUALIFICATION",
+  "recorded_at_utc": "2026-09-30T11:47:40Z",
+  "starting_repository": {
+    "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "3de0997a0b2f1aaed360d9ad82528baa27d2d02c",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "worktree": "CLEAN",
+    "project_status": "OV1-001_OWNER_CAPTURE_STARTUP_FAILED_IDENTITY_VALIDATION_BLOCKED"
+  },
+  "authorization_and_capture": {
+    "prior_failed_run_id": "20260930T094459Z-bf539b1bf8",
+    "prior_authorization_sha256": "07a1848357d9a36be3e44d1f9ac1398f621aca1fbaa1234a61930b1459aa8643",
+    "prior_authorization_consumed": true,
+    "prior_authorization_reused": false,
+    "new_owner_authorization_created": false,
+    "public_capture_started": false,
+    "private_api_or_credentials_used": false,
+    "orders_or_paper_execution": false,
+    "promotion": false
+  },
+  "diagnosis": {
+    "PROVEN": [
+      "In this checkout, sys.executable and the repository .venv\\Scripts\\python.exe resolve to F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe.",
+      "Launching that venv executable creates a launcher process and a second base-interpreter process. A Windows CIM snapshot observed launcher PID 51552 at the venv executable path and child PID 50180 at C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe, with ParentProcessId 51552 while both processes were active.",
+      "The exact production pilot command with the committed config reproduced the identity mismatch: Popen PID 49084 / creation FILETIME 01dd50ce8a6aed05; actual Python child PID 47724 / creation FILETIME 01dd50ce8a6f3320; child parent PID 49084. The child reported the venv sys.executable path.",
+      "A control launch through the base Python executable had matching Popen and actual Python PID 55876 and creation FILETIME 01dd50c914649c24."
+    ],
+    "INFERRED": [
+      "The venv executable is a supervising launcher that waits for the base interpreter and forwards completion; it is not the process executing the Python pilot module. The live parent-child snapshot and observed Popen completion support this interpretation."
+    ],
+    "UNKNOWN": [
+      "The packaging detail that caused this local venv executable to launch a second process was not identified and was not needed for the repair.",
+      "No public capture was attempted with the repaired path; the qualified test intentionally stopped before collector entry."
+    ],
+    "exact_production_pilot_probe": {
+      "argv": [
+        "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe",
+        "-u",
+        "-m",
+        "ov1",
+        "data",
+        "pilot",
+        "--duration-seconds",
+        "60",
+        "--output-dir",
+        "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1_identity_exact_cc90f7642bad4beea5eab5199f3a6182\\capture",
+        "--config",
+        "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\configs\\research\\ov1_001_minimum_data_pilot.yaml",
+        "--session-id",
+        "SYNTHETIC-EXACT-DIAG",
+        "--owner-run-dir",
+        "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1_identity_exact_cc90f7642bad4beea5eab5199f3a6182\\missing-run"
+      ],
+      "popen_identity": {
+        "pid": 49084,
+        "creation_filetime": "01dd50ce8a6aed05"
+      },
+      "child_identity": {
+        "pid": 47724,
+        "creation_filetime": "01dd50ce8a6f3320"
+      },
+      "child_parent_pid": 49084,
+      "network_or_capture": false
+    },
+    "venv_cim_probe": {
+      "launcher": {
+        "pid": 51552,
+        "parent_pid": 49436,
+        "executable_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe"
+      },
+      "actual_python_child": {
+        "pid": 50180,
+        "parent_pid": 51552,
+        "executable_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+      }
+    }
+  },
+  "implementation": {
+    "approach": "Launch the actual base interpreter directly and bind child startup to the exact spawned process.",
+    "direct_interpreter": "sys._base_executable with sys.executable fallback",
+    "runtime_imports": "Preserve repository src, active site-packages, and inherited PYTHONPATH when launching the base interpreter.",
+    "startup_binding": [
+      "Generate a per-run nonce before writing the launch receipt; persist only its SHA-256.",
+      "Child creates child-startup.json once with schema, run/session IDs, nonce hash, its PID/creation FILETIME, direct parent PID/creation FILETIME, and executable path.",
+      "Wrapper accepts the acknowledgement only when PID/creation equals the exact Popen identity, parent equals wrapper identity, executable equals the launch argv, and run/session/nonce match.",
+      "Wrapper hashes and cross-binds the acknowledgement into launch.json and child.json; stale, wrong-process, wrong-start-time, or cross-run evidence fails closed."
+    ],
+    "preserved": [
+      "one-use authorization claim",
+      "launch receipt before spawn",
+      "stdout/stderr retention",
+      "wrapper heartbeat and terminal receipt",
+      "EXIT_UNOBSERVED semantics",
+      "no automatic restart",
+      "graceful owner stop",
+      "existing finalization semantics"
+    ],
+    "changed_files": [
+      "src/ov1/market/process_lifetime.py",
+      "tests/test_process_lifetime.py",
+      "tests/process_lifetime_helpers.py",
+      "evidence/OV1-001/OV1-001_PROCESS_LIFETIME_RUNBOOK.md",
+      "evidence/OV1-001/OV1-001_PROCESS_IDENTITY_REPAIR_EVIDENCE_RECEIPT.json",
+      "PROJECT_STATUS.md",
+      "HANDOFF.md",
+      "MANIFEST_SHA256.json"
+    ]
+  },
+  "local_integration": {
+    "pytest_temporary_trace": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14755\\test_production_owner_launch_b0\\owner-runs\\20260930T114546Z-e09d966534\\integration-result.json",
+    "mode": "PRODUCTION_OWNER_LAUNCH_SYNTHETIC_AUTH_FIXTURE_NO_NETWORK",
+    "owner_launcher": "launch_owner_pilot -> _spawn_wrapper -> supervise_run",
+    "authorization_fixture_only": true,
+    "authorization_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14755\\test_production_owner_launch_b0\\synthetic-local-authorization-fixture.json",
+    "authorization_fixture_sha256": "ff2122b59a2b97347733744452d495c6371d1c473b8bd0974cd139c63c6b88cd",
+    "authorization_claim_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_authorization_claims\\ff2122b59a2b97347733744452d495c6371d1c473b8bd0974cd139c63c6b88cd.json",
+    "authorization_claim_sha256": "f33c66a13dbd37ce9039c9f13227c15d421159fb7007d81fe858e28e0d41486e",
+    "authorization_claim_removed_after_test": true,
+    "network_stub_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-14755\\test_production_owner_launch_b0\\sitecustomize.py",
+    "network_stub_sha256": "3d666c205e8bdb4d46d922fd22687bed0b9235fd8ca5ab84b426d13ead2e05d7",
+    "run_id": "20260930T114546Z-e09d966534",
+    "session_id": "20260930T114546Z-0535651cb0",
+    "wrapper": {
+      "pid": 46912,
+      "creation_filetime": "01dd50d13b6c368e",
+      "executable": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+    },
+    "popen_and_child": {
+      "pid": 55848,
+      "creation_filetime": "01dd50d13c196325",
+      "executable": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+    },
+    "child_parent_identity": {
+      "creation_filetime": "01dd50d13b6c368e",
+      "pid": 46912
+    },
+    "child_startup_ack_sha256": "800f7bc7bc60edf7169513c5c0a441ec8fe666bf6e36c7f845c048d6e80d90f1",
+    "startup_nonce_sha256": "7793f9121f22b0d7ef43860ca8a73b7595764a90c187dcbdfd9a0f05f76977c0",
+    "pilot_result": "SYNTHETIC_NO_NETWORK_CAPTURE_BLOCK\n{\n  \"error\": \"RuntimeError: synthetic integration stopped before network capture\",\n  \"four_hour_run_started\": false,\n  \"result\": \"PILOT_START_FAILED\"\n}\n",
+    "terminal_classification": "CHILD_EXIT_OBSERVED",
+    "terminal_exit_code": 2,
+    "capture_started": false,
+    "capture_session_directory_created": false,
+    "network_capture_invoked": false,
+    "all_processes_observed": {
+      "launch_spawn_identity_equals_child_identity": true,
+      "child_parent_identity_equals_wrapper_identity": true,
+      "child_executable_equals_launch_argv": true,
+      "production_launch_api_and_wrapper_used": true,
+      "pilot_identity_validation_completed_before_no_network_stub": true
+    }
+  },
+  "validation": {
+    "process_lifetime_tests": {
+      "command": ".\\.venv\\Scripts\\pytest.exe -q tests/test_process_lifetime.py tests/test_ov1_001_pilot.py",
+      "process_lifetime_count": 18,
+      "pilot_startup_and_capture_count": 23,
+      "passed": 41,
+      "failed": 0
+    },
+    "failure_mode_qualification": {
+      "normal_exit_observed": "PASS",
+      "child_nonzero_exit_observed": "PASS",
+      "abrupt_child_termination_observed": "PASS",
+      "initiating_shell_disappearance": "PASS: detached supervisor and child completed",
+      "wrapper_disappearance": "PASS: inspect reports EXIT_UNOBSERVED and no restart",
+      "graceful_owner_stop": "PASS",
+      "automatic_restart": "PASS: none after child failure",
+      "wrong_pid_rejected": "PASS",
+      "same_pid_wrong_creation_filetime_rejected": "PASS: PID reuse defense",
+      "wrong_parent_rejected": "PASS",
+      "cross_run_startup_ack_replay": "PASS: rejected before child spawn",
+      "one_use_authorization": "PASS: second launch rejected as already consumed",
+      "finalization_failure": "PASS: remains distinct from observed process exit"
+    },
+    "static_and_repository_commands": [
+      ".\\.venv\\Scripts\\ruff.exe check src/ov1/market/process_lifetime.py tests/test_process_lifetime.py tests/process_lifetime_helpers.py",
+      ".\\.venv\\Scripts\\ruff.exe format --check src/ov1/market/process_lifetime.py tests/test_process_lifetime.py tests/process_lifetime_helpers.py",
+      ".\\.venv\\Scripts\\mypy.exe --strict src/ov1/market/process_lifetime.py tests/test_process_lifetime.py tests/process_lifetime_helpers.py",
+      ".\\.venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      ".\\.venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify",
+      "git diff --check",
+      "git diff --cached --check"
+    ],
+    "ruff_check": "PASS: three touched Python files",
+    "ruff_format_check": "PASS: three touched Python files",
+    "strict_mypy": "PASS: three touched Python files; no issues found",
+    "repository_preflight": "PASS",
+    "manifest_verification": "PASS: 491 entries, no missing/unexpected/mismatched/untracked files",
+    "git_diff_check": "PASS: git diff --check and git diff --cached --check"
+  },
+  "evidence_sha256": {
+    "launch.json": "05d6657f6ab541b845dadedfecba13a9f819b696b92b7954cf590c261dde30ad",
+    "wrapper.json": "b42e577bfbb3cb812ad4440c8d9dd1e51844de8dd3b0ce482a9ee34c077645a2",
+    "child.json": "2aa9988ad5ebfdcffec31841a04300fe1d070190cd103f67e2529da464d3471e",
+    "child-startup.json": "800f7bc7bc60edf7169513c5c0a441ec8fe666bf6e36c7f845c048d6e80d90f1",
+    "terminal.json": "0c07da3bc7e1ee2cd64d9c0e7d8beba19268572a66c1a32935bd5b0c89cc9c49",
+    "pilot-stdout.log": "e27ec0bbf79962c1b91718bc8ebc8db1b037aeb6e59aae046d57e1094cd2783a",
+    "pilot-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "integration-result.json": "b7832a623970a9ffd409c5e5bc28abf99033d4fbc3537e6d6ff14a2afeb64595"
+  },
+  "final_handoff": {
+    "project_status": "OV1-001_OWNER_CHILD_IDENTITY_STARTUP_REPAIRED_READY_FOR_OWNER_RERUN_AUTHORIZATION",
+    "FOUR_HOUR_RERUN_READY": "YES",
+    "OWNER_AUTHORIZATION_PRESENT": "NO",
+    "LAUNCH_PERMITTED": "NO",
+    "next_task": "OV1-001-FRESH-OWNER-AUTHORIZATION-AND-FOUR-HOUR-PUBLIC-CAPTURE",
+    "verdict": "PASS"
+  }
+}

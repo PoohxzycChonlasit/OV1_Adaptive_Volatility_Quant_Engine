@@ -25,8 +25,12 @@ From the repository root, verify the configured source and resource gates,
 confirm there is no active OV1-001 capture, and ensure
 `OV1_MAX_HEAVY_CONCURRENCY=1`. The configured duration may not exceed 14,400
 seconds. A direct `ov1 data pilot` call is blocked; the child must match a live
-wrapper receipt, process identity, one-use claim, authorization hash, and
-configuration hash.
+wrapper receipt, its exact Popen PID and Windows creation identity, the direct
+parent wrapper PID and creation identity, the launch executable, a one-run
+startup nonce acknowledgement, the one-use claim, authorization hash, and
+configuration hash. The acknowledgement is written once to
+`child-startup.json`; its SHA-256 and identity are cross-bound into the launch
+and child receipts. Replayed or mismatched acknowledgements fail closed.
 
 ## Launch one authorized run
 
@@ -41,10 +45,13 @@ After saving the owner-issued authorization receipt at the path above, run:
 ```
 
 The command returns a `run_id` and `run_dir`. The launch receipt is written and
-read back before the wrapper or pilot child starts. The wrapper stores separate
-stdout/stderr logs, wrapper and child PID plus Windows process-creation
-identity, a 15-second heartbeat, and an atomic terminal receipt. It does not
-restart the child.
+read back before the wrapper or pilot child starts. On Windows venv setups where
+`Scripts/python.exe` hands off to a second interpreter process, the owner
+boundary starts the base interpreter directly while preserving the repository
+source and active environment's installed packages. The wrapper stores
+separate stdout/stderr logs, wrapper and child PID plus Windows process-creation
+identity, the durable child startup acknowledgement, a 15-second heartbeat, and
+an atomic terminal receipt. It does not restart the child.
 
 ## Inspect or stop
 
@@ -91,6 +98,9 @@ storage failure can also lose recent buffered writes despite periodic flushes.
 Those cases remain unknown; no death cause or successful completion is
 inferred from missing evidence.
 
-This qualification used local synthetic children only. It made no Deribit
-connection and did not create an owner authorization or launch a public
-capture.
+The integration qualification exercised the production owner launch and pilot
+module path with a temporary synthetic authorization fixture. A test-only
+`sitecustomize` stub replaced the capture entrypoint and raised before network
+setup. The fixture and its one-use claim were local test data; the claim was
+removed after the run. No real owner authorization, Deribit connection, or
+public capture was created or used.
