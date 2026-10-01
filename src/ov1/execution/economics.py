@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass, fields, is_dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -862,19 +863,46 @@ def resolve_option_quote(
         raise ValueError("max_age_seconds must be a nonnegative integer")
     validated, records = require_causal_view(replay, view)
     identity = causal_identity(validated)
-    matching = [
-        (record, record.payload)
-        for record in records
-        if record.instrument_id == instrument_id
-        and isinstance(record.payload, (NormalizedOptionBook, NormalizedOptionTicker))
-    ]
-    if not matching:
+    latest_quote: (
+        tuple[NormalizedMarketRecord, NormalizedOptionBook | NormalizedOptionTicker] | None
+    ) = None
+    instrument_record: NormalizedMarketRecord | None = None
+    index_record: NormalizedMarketRecord | None = None
+    for candidate in records:
+        payload_candidate = candidate.payload
+        if (
+            candidate.instrument_id == instrument_id
+            and isinstance(payload_candidate, (NormalizedOptionBook, NormalizedOptionTicker))
+            and (
+                latest_quote is None
+                or (candidate.raw_record_sequence, candidate.item_index)
+                > (latest_quote[0].raw_record_sequence, latest_quote[0].item_index)
+            )
+        ):
+            latest_quote = (candidate, payload_candidate)
+        if (
+            isinstance(payload_candidate, NormalizedInstrument)
+            and payload_candidate.instrument_id == instrument_id
+            and (
+                instrument_record is None
+                or candidate.raw_record_sequence > instrument_record.raw_record_sequence
+            )
+        ):
+            instrument_record = candidate
+        if (
+            isinstance(payload_candidate, NormalizedIndexPrice)
+            and payload_candidate.index_name == "btc_usdc"
+            and (
+                index_record is None
+                or candidate.raw_record_sequence > index_record.raw_record_sequence
+            )
+        ):
+            index_record = candidate
+    if latest_quote is None:
         raise ExecutionEconomicsError(
             ExecutionFailureCode.INVALID_QUOTE, "no option quote exists in the authorized prefix"
         )
-    record, payload = max(
-        matching, key=lambda item: (item[0].raw_record_sequence, item[0].item_index)
-    )
+    record, payload = latest_quote
     cutoff = identity.observed_cutoff_utc
     age = cutoff - record.available_to_strategy_time
     if age.total_seconds() < 0:
@@ -885,27 +913,12 @@ def resolve_option_quote(
             f"latest option quote is stale by {age.total_seconds():.6f} seconds",
         )
 
-    instrument_records = [
-        item
-        for item in records
-        if isinstance(item.payload, NormalizedInstrument)
-        and item.payload.instrument_id == instrument_id
-    ]
-    instrument_record = max(
-        instrument_records, key=lambda item: item.raw_record_sequence, default=None
-    )
     min_amount = (
         instrument_record.payload.min_trade_amount
         if instrument_record is not None
         and isinstance(instrument_record.payload, NormalizedInstrument)
         else None
     )
-    index_records = [
-        item
-        for item in records
-        if isinstance(item.payload, NormalizedIndexPrice) and item.payload.index_name == "btc_usdc"
-    ]
-    index_record = max(index_records, key=lambda item: item.raw_record_sequence, default=None)
     index_price = (
         index_record.payload.price
         if index_record is not None and isinstance(index_record.payload, NormalizedIndexPrice)
@@ -2910,7 +2923,7 @@ class EdgeEstimate:
 def _entry_cashflow(
     entry_legs: tuple[LegEconomics, ...],
     portfolio: object,
-    records: tuple[NormalizedMarketRecord, ...],
+    records: Sequence[NormalizedMarketRecord],
     identity: CausalDataIdentity,
 ) -> CostComponent:
     from ov1.quant.valuation.payoff import OptionLeg, TerminalPortfolio
@@ -2957,16 +2970,22 @@ def _entry_cashflow(
             )
         source_kind = cast(str, fill_snapshot.value("quote_source_kind"))
         if source_kind != "SYNTHETIC_SCENARIO":
-            metadata = [
-                record
-                for record in records
-                if record.raw_record_sequence <= cast(int, fill_snapshot.value("quote_sequence"))
-                and isinstance(record.payload, NormalizedInstrument)
-                and record.payload.instrument_id == fill_snapshot.value("instrument_id")
-            ]
-            if not metadata:
+            quote_sequence = cast(int, fill_snapshot.value("quote_sequence"))
+            instrument_id = fill_snapshot.value("instrument_id")
+            instrument_record: NormalizedMarketRecord | None = None
+            for record in records:
+                if (
+                    record.raw_record_sequence <= quote_sequence
+                    and isinstance(record.payload, NormalizedInstrument)
+                    and record.payload.instrument_id == instrument_id
+                    and (
+                        instrument_record is None
+                        or record.raw_record_sequence > instrument_record.raw_record_sequence
+                    )
+                ):
+                    instrument_record = record
+            if instrument_record is None:
                 raise ValueError("entry option fill lacks causal instrument metadata")
-            instrument_record = max(metadata, key=lambda item: item.raw_record_sequence)
             instrument = instrument_record.payload
             assert isinstance(instrument, NormalizedInstrument)
             option_type = instrument.option_type.lower() if instrument.option_type else ""

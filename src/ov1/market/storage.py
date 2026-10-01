@@ -6,7 +6,7 @@ import math
 import os
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -49,7 +49,7 @@ class VerifiedSession:
     directory: Path
     capture_manifest: CaptureManifest
     records: tuple[RawCaptureRecord, ...]
-    artifact_hash_by_sequence: dict[int, tuple[str, str]]
+    artifact_hash_by_sequence: Mapping[int, tuple[str, str]]
 
 
 @dataclass(frozen=True, slots=True)

@@ -20,6 +20,8 @@ data/cache/*
 data/logs/*
 data/models/*
 data/evidence/runtime/*
+# Local authenticated replay spools are derived caches and stay out of Git.
+**/.ov1-replay-spools/
 !data/**/.gitkeep
 !data/**/README.md
 .ai/generated/*
