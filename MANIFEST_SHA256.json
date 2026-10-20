@@ -30,7 +30,7 @@
   ".ai/skills/volatility-surface/SKILL.md": "c7b00adc17be62db5cdc0eef3d742ee00425c2dd2daf3872f775dc33eccf5c0e",
   ".env.example": "6fe5586a2abea41b661824e789a4da665ac677770fe8fd569d15789c88362d3e",
   ".gitattributes": "ce7265b9c913c8c4d32d7fb15fd6935c5cffeb553085fed780dd906f90f30b7b",
-  ".github/workflows/ci.yml": "03e88f192481e56a7cffc77755106a933e3273506775c7c248a068d53b496c41",
+  ".github/workflows/ci.yml": "97a5828dc49aae4f2d517643ecae2766865d8eec3ab87cdc96779bbc306623fd",
   ".gitignore": "bbe1772e9a45f5fefc5a144dfff10f082bcc6382d24daae7168d2f7e55d6d637",
   ".pre-commit-config.yaml": "f771fe0e0c7d3272d9fd303caa317955e79cb1b143468a504a50469eb36c60b3",
   "AGENTS.md": "15bd739789d57ae701e5ef5edd9b0fbbe19f6529da17e92c94f98ea775f07f62",
