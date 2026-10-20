@@ -49,6 +49,116 @@
           }
         }
       }
+    },
+    "mission_progress": {
+      "$ref": "#/$defs/MissionProgress"
+    }
+  },
+  "$defs": {
+    "RepositoryIdentity": {
+      "type": "object",
+      "required": ["repository_root", "branch", "head", "worktree_sha256"],
+      "properties": {
+        "repository_root": {"type": "string", "minLength": 1},
+        "branch": {"type": "string", "minLength": 1},
+        "head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "worktree_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "EvidenceHash": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "StepAttempt": {
+      "type": "object",
+      "required": ["step_id", "attempt", "status", "evidence"],
+      "properties": {
+        "step_id": {"type": "string", "minLength": 1},
+        "attempt": {"type": "integer", "minimum": 1},
+        "status": {"enum": ["RESERVED", "VERIFIED", "FAILED"]},
+        "repository_identity": {"$ref": "#/$defs/RepositoryIdentity"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/EvidenceHash"}},
+        "reason": {"type": "string"},
+        "tests_passed": {"type": "integer", "minimum": 0},
+        "elapsed_seconds": {"type": "number", "minimum": 0},
+        "cancellation_cleanup": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "MissionMetrics": {
+      "type": "object",
+      "required": [
+        "internal_steps_started", "internal_steps_completed", "owner_handoffs",
+        "unexpected_handoffs", "resume_count", "automatic_repairs",
+        "cancellation_cleanup_attempts", "resume_elapsed_seconds", "runtime_seconds",
+        "tests_passed", "token_usage", "owner_attention_seconds"
+      ],
+      "properties": {
+        "internal_steps_started": {"type": "integer", "minimum": 0},
+        "internal_steps_completed": {"type": "integer", "minimum": 0},
+        "owner_handoffs": {"type": "integer", "minimum": 0},
+        "unexpected_handoffs": {"type": "integer", "minimum": 0},
+        "resume_count": {"type": "integer", "minimum": 0},
+        "automatic_repairs": {"type": "integer", "minimum": 0},
+        "cancellation_cleanup_attempts": {"type": "integer", "minimum": 0},
+        "resume_elapsed_seconds": {"type": "number", "minimum": 0},
+        "runtime_seconds": {"type": "number", "minimum": 0},
+        "tests_passed": {"type": "integer", "minimum": 0},
+        "token_usage": {"oneOf": [{"type": "integer", "minimum": 0}, {"const": "UNKNOWN"}]},
+        "owner_attention_seconds": {"oneOf": [{"type": "number", "minimum": 0}, {"const": "UNKNOWN"}]}
+      },
+      "additionalProperties": false
+    },
+    "Cancellation": {
+      "type": "object",
+      "required": [
+        "approved_by", "approval_id", "provenance_reference", "provenance_path",
+        "provenance_sha256", "approved_operations", "evidence_preserved",
+        "cleanup_step_id", "cleanup_status", "requested_after_attempts"
+      ],
+      "properties": {
+        "approved_by": {"type": "string", "minLength": 1},
+        "approval_id": {"type": "string", "minLength": 1},
+        "provenance_reference": {"type": "string", "minLength": 1},
+        "provenance_path": {"type": "string", "minLength": 1},
+        "provenance_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "approved_operations": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true},
+        "evidence_preserved": {"type": "boolean"},
+        "cleanup_step_id": {"type": "string", "minLength": 1},
+        "cleanup_status": {"enum": ["PENDING", "VERIFIED", "FAILED"]},
+        "requested_after_attempts": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "MissionProgress": {
+      "type": "object",
+      "required": [
+        "mission_id", "contract_sha256", "approval_provenance_sha256", "repository_identity",
+        "single_writer_id", "step_attempts", "next_step_id", "evidence_hashes", "open_blockers",
+        "terminal_outcome", "cancellation", "metrics", "updated_at_utc"
+      ],
+      "properties": {
+        "mission_id": {"type": "string", "minLength": 1},
+        "contract_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "approval_provenance_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "repository_identity": {"$ref": "#/$defs/RepositoryIdentity"},
+        "single_writer_id": {"type": "string", "minLength": 1},
+        "step_attempts": {"type": "array", "items": {"$ref": "#/$defs/StepAttempt"}},
+        "next_step_id": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "evidence_hashes": {"type": "array", "items": {"$ref": "#/$defs/EvidenceHash"}},
+        "open_blockers": {"type": "array", "items": {"type": "string"}},
+        "terminal_outcome": {"enum": ["IN_PROGRESS", "COMPLETED", "BLOCKED", "FAILED", "CANCELLED"]},
+        "cancellation": {"oneOf": [{"$ref": "#/$defs/Cancellation"}, {"type": "null"}]},
+        "metrics": {"$ref": "#/$defs/MissionMetrics"},
+        "updated_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"}
+      },
+      "additionalProperties": false
     }
   }
 }

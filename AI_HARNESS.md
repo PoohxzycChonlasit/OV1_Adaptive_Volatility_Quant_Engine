@@ -27,14 +27,30 @@
 
 1. Run `python tools/ai_harness/preflight.py`.
 2. Read the generated `.ai/generated/CONTEXT_PACK.md` or regenerate it.
-3. Pick exactly one task from the critical path.
+3. Pick one bounded owner-authorized work package from the critical path. Treat implementation, focused verification, in-scope repairs, review, evidence, and handoff as internal steps when the package covers them.
 4. Select a primary skill and optionally one reviewer skill.
 5. State objective/scope/risks/verification before code.
 6. Make the smallest architecture-safe change.
-7. Verify with tests + evidence.
+7. Run focused tests. Repair ordinary in-scope failures within the approved budget, then rerun only affected verification.
 8. Write/update evidence receipt.
 9. Update status only when evidence changes state.
-10. Produce a handoff packet.
+10. Produce the final handoff after verified completion or a genuine blocker. If an authorized step remains, the handoff is a checkpoint and work continues.
+
+## One-mission continuation and resume
+
+Use one mission contract for one owner-approved work package; do not generate a separate contract for each ordinary internal step. The package must name all authorized operations. Set a step's owner-approval flag to false when that operation is already covered by the package, and true only at a real owner-only boundary. Keep Git stage, commit, push, PR, merge, and deploy as distinct operations that require their own explicit grant.
+
+For a task that has one owner approval and several internal steps, use the optional `mission` object in the existing task contract and record progress in `mission_progress` inside the existing evidence receipt. The mission contract fixes the approval identity and source hash, authorized and forbidden operations, single writer, ordered steps and dependencies, measurable predicates, budgets, checkpoint path, cleanup step, and stop conditions. It does not create another orchestration framework or state store.
+
+Every new mission authorization must include an explicit owner-approved `authorization_expires_at_utc` UTC timestamp ending in `Z` and later than `approved_at_utc`; the workflow invents no default TTL. It checks its own current UTC time, and `now >= expiry` blocks initialization or any further step reservation. A consumed reservation may still record its result after expiry, but that result cannot authorize another step. Cumulative `elapsed_seconds` remains a runtime-budget measure and is not an authorization clock. Historical contracts without expiry remain readable for terminal replay. A previously initialized, authorized legacy mission with no expiry may continue only when its unchanged contract and approval hashes, repository identity, branch, HEAD/worktree fingerprint, evidence, single writer, and remaining budgets all validate; do not require reauthorization solely because that legacy field is absent. New missions still require an explicit expiry. The contract hash binds any expiry field to the checkpoint, while independent human verification of approval provenance remains required.
+
+Use `tools/ai_harness/mission_workflow.py` to validate a contract and evaluate or update a checkpoint. The helper is a deterministic guard, not an executor: it cannot authenticate the owner or run a step. It reads approval and evidence files under the repository root, computes their hashes itself, rechecks them on resume, and replays recorded attempts against the contract before authorizing more work. Approval provenance still requires independent human verification. Declared evidence outputs must be absent when a mission starts; record them only after a reservation. Retryable steps must declare separate `retry_evidence` paths. Git-visible source fingerprints include staged, unstaged, and non-ignored untracked paths and are bounded to 2,048 changed files and 128 MiB; the checkpoint and declared evidence outputs are excluded from that fingerprint because their contents are separately validated. Ignored files are outside the fingerprint.
+
+Before a step starts, save its `RESERVED` attempt in the existing receipt. A temporary `BLOCKED` result while that reservation awaits its operation result is an internal checkpoint, not a request for owner input; record the result and continue in the same package. If a process actually stops after reservation and before a result is recorded, the attempt is consumed; do not rerun it or infer its result. On resume, require matching repository root, branch, checkpoint HEAD and worktree fingerprint, contract hash, approval provenance hash, recorded evidence hashes, cumulative budgets, and single-writer identity. Reuse only hash-matching evidence. Continue without another owner prompt to a predeclared step within scope whose dependencies and exit predicates pass.
+
+For any verification that may expose an in-scope defect, predeclare a repair step under the same grant and within the repair budget, with fresh evidence paths for retries. A failed verification with an eligible repair step schedules that repair and the affected verification again; it is not terminal. Without an authorized repair path or after budget exhaustion, `FAILED` is terminal. Treat review as a verification step: remediate covered findings, rerun affected checks, and continue. Treat a handoff as a checkpoint; it does not end the package while an authorized step remains.
+
+Use `COMPLETED` only after every required step and acceptance predicate is revalidated from the checkpoint and current files. `TEST_PASSED` and `FIX_VERIFIED` remain step evidence, not mission completion. Use `BLOCKED` for a genuine owner-only boundary, missing dependency, or invariant mismatch; use `FAILED` for an unrepairable required verification or exhausted budgets; use `CANCELLED` only after a separate cancellation approval whose retained provenance exactly authorizes the declared cleanup operations, evidence preservation, and verified cleanup. That cleanup approval may bypass ordinary prerequisites only for the declared cleanup step; it does not override the mission's cumulative step, time, or single-attempt cleanup budgets. A `NO_CHANGE` predicate supports a verified no-op without a commit. Record handoffs, resumes, repairs, cleanup attempts, elapsed time, tests, and unknown token/owner-attention metrics in the receipt; never infer a productivity gain from these counts alone.
 
 ## Agent routing
 
