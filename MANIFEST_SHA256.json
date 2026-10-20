@@ -287,7 +287,7 @@
   "tests/test_public_client_safety.py": "9a7a544a70b41fb99ab76f22f153a5288b9c391a5db38c21d9d2fafd2dba600b",
   "tests/test_quant_causal_bridge.py": "43c37446c591e1b1ba3798d35cf826bb9de1ea8987aa7040ec55702d13665d8d",
   "tests/test_quant_distributions.py": "0e00f523a33867fefa796f9b7d6291ceccc3e018387423f99e34a71d75afa710",
-  "tests/test_research_governance.py": "32e9db9a285d847e444640b8f4c1ea0b08f1b29e429b84625a0555f96ac980d4",
+  "tests/test_research_governance.py": "d5bbcef2f8680f96b5fa65fd991f8fdb36ba5d7003957badd9514292c774285a",
   "tests/test_risk_numeric_contract.py": "25c9dee82ae0f0add13a1a83ee891dcb54890e3bdd752486a567fff20708fdeb",
   "tests/test_runtime_control_api.py": "cd4720817095577712fab15087288e238f5450d5bd114909ba086f863716ddf7",
   "tests/test_runtime_supervisor.py": "bdfe266ba207772f0b4ab11da7f1258360e358ad2ced98cee895eabd097af9b7",
