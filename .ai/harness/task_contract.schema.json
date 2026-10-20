@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "OV1 Task Contract",
+  "description": "A mission contract binds one bounded owner-approved work package, including its authorized internal steps, to an explicit scope and approval record. Schema validation does not authenticate the human approval source.",
   "type": "object",
   "required": [
     "task_id",
@@ -54,6 +55,382 @@
       "items": {
         "type": "string"
       }
+    },
+    "mission": {
+      "$ref": "#/$defs/Mission"
+    }
+  },
+  "$defs": {
+    "RepositoryIdentity": {
+      "type": "object",
+      "required": [
+        "repository_root",
+        "branch",
+        "head",
+        "worktree_sha256"
+      ],
+      "properties": {
+        "repository_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "worktree_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MissionAuthorization": {
+      "type": "object",
+      "required": [
+        "status",
+        "approved_by",
+        "approval_id",
+        "approved_at_utc",
+        "provenance_reference",
+        "provenance_path",
+        "provenance_sha256",
+        "approved_operations"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "AUTHORIZED",
+            "NOT_AUTHORIZED",
+            "REVOKED"
+          ]
+        },
+        "approved_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approved_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "authorization_expires_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "Owner-approved expiry for a new mission authorization. Existing initialized legacy checkpoints may omit it; no new mission may."
+        },
+        "provenance_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "approved_operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MissionPredicate": {
+      "type": "object",
+      "required": [
+        "predicate_id",
+        "kind"
+      ],
+      "properties": {
+        "predicate_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "enum": [
+            "STEP_VERIFIED",
+            "EVIDENCE_HASH_MATCHES",
+            "NO_OPEN_BLOCKERS",
+            "CLEANUP_COMPLETE",
+            "MIN_TESTS_PASSED",
+            "NO_CHANGE"
+          ]
+        },
+        "step_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "minimum": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "MissionStep": {
+      "type": "object",
+      "required": [
+        "step_id",
+        "order",
+        "depends_on",
+        "operations",
+        "owner_approval_required",
+        "expected_evidence",
+        "exit_predicates"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "owner_approval_required": {
+          "type": "boolean",
+          "description": "True only when the step requires a separate owner approval beyond this mission grant; false for internal steps already covered by the grant."
+        },
+        "kind": {
+          "enum": [
+            "ACTION",
+            "VERIFICATION",
+            "REPAIR",
+            "CLEANUP"
+          ],
+          "default": "ACTION"
+        },
+        "repair_of": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "retry_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "exit_predicates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "MissionBudgets": {
+      "type": "object",
+      "required": [
+        "max_wall_clock_seconds",
+        "max_internal_steps",
+        "max_repair_attempts",
+        "max_cancellation_cleanup_attempts",
+        "max_heavy_concurrency"
+      ],
+      "properties": {
+        "max_wall_clock_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_internal_steps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_repair_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_cancellation_cleanup_attempts": {
+          "const": 1
+        },
+        "max_heavy_concurrency": {
+          "const": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "Mission": {
+      "type": "object",
+      "required": [
+        "mission_id",
+        "objective",
+        "baseline",
+        "authorization",
+        "authorized_operations",
+        "cancellation_cleanup_operations",
+        "forbidden_actions",
+        "steps",
+        "predicates",
+        "acceptance_predicates",
+        "budgets",
+        "resume_preconditions",
+        "checkpoint_artifact",
+        "stop_conditions",
+        "single_writer_id",
+        "cancel_cleanup_step_id"
+      ],
+      "properties": {
+        "mission_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9_-]{2,127}$"
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline": {
+          "$ref": "#/$defs/RepositoryIdentity"
+        },
+        "authorization": {
+          "$ref": "#/$defs/MissionAuthorization"
+        },
+        "authorized_operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "cancellation_cleanup_operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "forbidden_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MissionStep"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MissionPredicate"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "acceptance_predicates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "budgets": {
+          "$ref": "#/$defs/MissionBudgets"
+        },
+        "resume_preconditions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "SAME_REPOSITORY",
+              "SAME_BRANCH",
+              "SAME_HEAD",
+              "WORKTREE_FINGERPRINT_MATCHES",
+              "MISSION_CONTRACT_HASH_MATCHES",
+              "APPROVAL_PROVENANCE_HASH_MATCHES",
+              "EVIDENCE_HASHES_MATCH",
+              "CUMULATIVE_BUDGETS_REMAIN",
+              "SINGLE_WRITER_CONFIRMED"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "checkpoint_artifact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stop_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "single_writer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cancel_cleanup_step_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

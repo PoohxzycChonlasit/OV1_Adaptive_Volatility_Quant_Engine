@@ -57,8 +57,16 @@ PRE-FLIGHT
 → run task-specific verification
 → write evidence receipt
 → update PROJECT_STATUS/HANDOFF if state changed
-→ atomic commit
+→ exact scoped Git delivery, if separately authorized
 ```
+
+## 5.1 Authorized work package continuity
+
+Treat one bounded owner-approved work package as the execution unit; its implementation, focused tests, in-scope repairs, re-verification, review, evidence, and handoff are internal steps. If the owner grant covers those operations, complete them without asking for approval again after each step or after a failure that is repairable within the approved scope and budget.
+
+A handoff records a checkpoint; it is not a stop while a preauthorized step remains. Continue until the package is verified complete or a real authority, scope, safety, dependency, or budget boundary is reached. Continue across separate tasks only when the owner approved an explicit finite sequence.
+
+Keep Git rights explicit. Staging, committing, pushing, opening a PR, merging, and deploying are separate operations; perform each only when the current grant names it.
 
 ## 6. Evidence policy
 

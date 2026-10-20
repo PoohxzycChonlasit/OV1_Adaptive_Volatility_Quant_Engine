@@ -1,0 +1,68 @@
+{
+  "task_id": "OV1_AI_HARNESS_CONTINUOUS_EXECUTION_RECOVERY_001",
+  "verdict": "PASS",
+  "commands": [
+    "Clean task worktree: PYTHONPATH=src; F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe -m pytest -q tests/test_mission_workflow.py tests/test_json_schema_validation.py — exit 0; 34 focused workflow/schema tests passed.",
+    "Clean task worktree: focused synthetic continuation test for repair → rerun → review → persisted handoff/resume — exit 0.",
+    "Clean task worktree: F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\ruff.exe check --no-cache tools/ai_harness/mission_workflow.py tests/test_mission_workflow.py — exit 0.",
+    "Clean task worktree: F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\ruff.exe format --check tools/ai_harness/mission_workflow.py tests/test_mission_workflow.py — exit 0; both files already formatted.",
+    "Clean task worktree: tools/ai_harness/preflight.py — exit 0; live trading remains blocked, canonical context present, starter secrets blank.",
+    "Clean task worktree: tools/ai_harness/build_context_pack.py — exit 0.",
+    "Clean task worktree: git diff --check — exit 0.",
+    "The first synthetic regression run exposed aliased authorization-operation lists in the new test fixture; the test fixture was corrected in scope and the targeted test plus full 34-test focused suite then passed.",
+    "Clean task worktree: receipt JSON validated against .ai/harness/evidence_receipt.schema.json — PASS.",
+    "Clean task worktree: tools/ai_harness/manifest.py generate and verify — exit 0; 306 entries; zero mismatches, missing entries/files, unexpected entries, or non-ignored untracked files.",
+    "Clean task worktree: git diff --cached --check — exit 0."
+  ],
+  "artifacts": [
+    "AGENTS.md",
+    "AI_HARNESS.md",
+    "CODEX.md",
+    ".ai/context/RULES.md",
+    ".ai/harness/evidence_receipt.schema.json",
+    ".ai/harness/task_contract.schema.json",
+    ".ai/prompts/TASK_TEMPLATE.md",
+    ".ai/prompts/HANDOFF_TEMPLATE.md",
+    ".ai/skills/agentic-engineering/SKILL.md",
+    "tools/ai_harness/mission_workflow.py",
+    "tests/test_mission_workflow.py",
+    "MANIFEST_SHA256.json",
+    ".ai/generated/CONTEXT_PACK.md (ignored generated context)",
+    "evidence/OV1-001/OV1_AI_HARNESS_CONTINUOUS_EXECUTION_RECOVERY_001_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/OV1_AI_HARNESS_CONTINUOUS_EXECUTION_RECOVERY_001_EVIDENCE_RECEIPT.sha256"
+  ],
+  "claims": [
+    {
+      "claim": "The owner directive grants this exact bounded delivery package, and the effective repository instructions contain no separate formal ratification prerequisite for these governance and workflow changes.",
+      "evidence": "The current owner directive enumerates review, ordinary corrections, focused regressions, exact staging, one local commit, one non-force task-branch push, one PR, ready-for-review, conditional normal merge, and read-only post-merge verification. Repository AGENTS.md and AI_HARNESS.md require explicit scoped operations and safety gates; they do not require another approval contract."
+    },
+    {
+      "claim": "The Codex sandbox and approval settings did not cause the repetitive conversational approval stops.",
+      "evidence": "The active desktop execution context reports approval_policy=never, danger-full-access, and unrestricted workspace access. Repository workflow wording and state transitions were the operative stop sources."
+    },
+    {
+      "claim": "The operative root causes were ambiguous task/handoff semantics, treating a pending reservation as an owner stop, missing bounded repair continuation for eligible verification failures, and requiring new expiry authorization for already initialized legacy missions despite otherwise valid original authority.",
+      "evidence": "The reviewed baseline AI_HARNESS.md, task and handoff templates, agentic-engineering skill, and mission workflow left those continuation cases unclear or terminal. The changed instructions explicitly make handoff a checkpoint, distinguish internal RESERVED/BLOCKED state from owner approval, schedule declared repairs within budget, and validate legacy checkpoints against unchanged contract/provenance/repository/evidence/writer/budget authority while honoring explicit expiry."
+    },
+    {
+      "claim": "A bounded non-financial synthetic mission continued through failure, in-scope repair, rerun, review, persisted handoff, and resume; unapproved and sensitive operations remained fail-closed.",
+      "evidence": "MissionWorkflowTests.test_authorized_package_continues_after_repair_review_and_handoff passed in the focused suite. The test rejects out-of-grant git_push and forbidden place_order, live_trading, wallet_access, signing, deployment, and destructive actions."
+    },
+    {
+      "claim": "Explicitly expired missions remain blocked; new missions require owner-approved expiry; legacy no-expiry continuation does not extend the original authority; previously consumed one-shot reservations remain consumed; owner-only operations without a valid owner grant remain blocked.",
+      "evidence": "The focused mission-workflow tests covering expiry, legacy resume validation, reservation replay, attempt consumption, and owner approval passed."
+    },
+    {
+      "claim": "Independent read-only review found no material A–H safety or correctness finding and requested only that this receipt be refreshed for the clean delivery snapshot.",
+      "evidence": "The reviewer verified handoff continuation, reservation classification, bounded repair, expiry, legacy authority checks, one-shot consumption, owner-only gating, and sensitive operation boundaries against the clean worktree; final scope review excluded the unrelated Mission 021 pilot test."
+    },
+    {
+      "claim": "Unrelated product, research, and evidence changes in the original checkout were preserved and excluded from the delivery worktree.",
+      "evidence": "The delivery uses a clean task branch based exactly on 9daab97bfa9952436a649cceec78319cba2cb8bb. The original checkout remains on task/ov1-001-historical-live-readonly-feasibility with its pre-existing dirty changes; the PR scope contains only this governance/workflow mission."
+    },
+    {
+      "claim": "No market-data job, reservation replay, wallet access, signing, order, live-trading, deployment, or other financial operation was used or enabled.",
+      "evidence": "Verification was limited to local synthetic workflow/schema tests, Ruff, preflight, context-pack generation, and diff checks. Live trading remains blocked."
+    }
+  ]
+}
