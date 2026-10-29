@@ -1,5 +1,18 @@
 # OV1 Project Status
 
+## G3 execution-first sprint addendum — 2026-10-29
+
+The owner-authorized `OV1_G3_EXECUTION_FIRST_AUTONOMOUS_PRODUCT_SPRINT_001` is active on isolated branch `task/ov1-g3-execution-first-20261029`, based on verified handoff commit `61461263a560afa0f9607d6dc8005759c41344f8`. The original dirty checkout is preserved.
+
+- **M00:** VERIFIED starting checkpoint and scope; no protected M033/OOS access.
+- **M01:** VERIFIED Decimal scenario model for 100 hypothetical USDC NAV; minimum BTC option order is mathematically possible under the stated bounds, but observed market feasibility is UNKNOWN and expectancy is NOT ASSESSED.
+- **M02:** VERIFIED current Deribit BTC_USDC Linear contract and fee terms; accepted USDT paper accounting is not applicable and was not changed.
+- **M03:** Tardis terms conditionally allow owner-only internal research, subject to Deribit/licensor limits; exact linear-product coverage and final settlement coverage remain unverified. No acquisition occurred. M05 is `DATA_BLOCKED` pending rights confirmation and separate origin-specific authorization.
+- **M04:** One fixed P/Q observation contract is frozen at `2026-10-30T00:00:00Z`; design only, no data reviewed.
+- **G3:** DATA_BLOCKED / ALPHA NOT ESTABLISHED. **G4:** LIVE TRADING NOT AUTHORIZED.
+- Evidence: `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/`. Focused tests: 12 passed; `compileall` passed. Ruff was unavailable in the worktree environment.
+- No merge, PR, deployment, order, wallet, purchase, or new market-data acquisition occurred. Git delivery is pending exact scoped review.
+
 ## Additive cross-machine Options Paper status — 2026-10-29
 
 The owner-authorized migration is being prepared on `handoff/ov1-cross-machine-20261029`, based on remote task commit `4b8b4b45bd46d8edd333c5f855858355bfc70d47`. The offline USDT Options Paper mechanics/runtime status below is additive and does not replace or rewrite the historical research records in this file. Migration verification and scoped candidate hashes are in `docs/ops/CROSS_MACHINE_HANDOFF.md` and `docs/ops/CROSS_MACHINE_MIGRATION_RECEIPT.json`.

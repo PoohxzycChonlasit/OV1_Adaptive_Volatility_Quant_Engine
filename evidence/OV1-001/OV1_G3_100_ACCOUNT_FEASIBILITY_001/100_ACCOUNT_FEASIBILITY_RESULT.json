@@ -1,0 +1,137 @@
+{
+  "admissible_entry_scenarios": [
+    {
+      "additional_slippage_ticks": 0,
+      "cash_after_entry_usdc": "95.50000",
+      "entry_fee_usdc": "0.50000",
+      "execution_price_at_limit_usdc_per_btc": "400",
+      "feasible_at_minimum_quantity": true,
+      "maximum_hypothetical_ask_usdc_per_btc": "395",
+      "risk_reserve_usdc": "0.50",
+      "total_adverse_ticks": 1,
+      "total_entry_debit_usdc": "4.50000",
+      "total_risk_load_usdc": "5.00000",
+      "worst_case_fully_paid_loss_usdc": "4.50000"
+    },
+    {
+      "additional_slippage_ticks": 1,
+      "cash_after_entry_usdc": "95.50000",
+      "entry_fee_usdc": "0.50000",
+      "execution_price_at_limit_usdc_per_btc": "400",
+      "feasible_at_minimum_quantity": true,
+      "maximum_hypothetical_ask_usdc_per_btc": "390",
+      "risk_reserve_usdc": "0.50",
+      "total_adverse_ticks": 2,
+      "total_entry_debit_usdc": "4.50000",
+      "total_risk_load_usdc": "5.00000",
+      "worst_case_fully_paid_loss_usdc": "4.50000"
+    },
+    {
+      "additional_slippage_ticks": 5,
+      "cash_after_entry_usdc": "95.50000",
+      "entry_fee_usdc": "0.50000",
+      "execution_price_at_limit_usdc_per_btc": "400",
+      "feasible_at_minimum_quantity": true,
+      "maximum_hypothetical_ask_usdc_per_btc": "370",
+      "risk_reserve_usdc": "0.50",
+      "total_adverse_ticks": 6,
+      "total_entry_debit_usdc": "4.50000",
+      "total_risk_load_usdc": "5.00000",
+      "worst_case_fully_paid_loss_usdc": "4.50000"
+    }
+  ],
+  "conclusions": {
+    "actual_account_authority": "NOT_ESTABLISHED_NO_ACCOUNT_STATE_ACCESSED",
+    "mathematically_possible": true,
+    "observed_market_feasible": "UNKNOWN_NOT_ASSESSED_NO_QUOTES_OR_DEPTH",
+    "positive_expectancy": "NOT_ASSESSED_NO_ADMITTED_P_OR_Q_DATA"
+  },
+  "contract": {
+    "contract_multiplier_btc": "1",
+    "instrument": "Deribit BTC_USDC Linear Option",
+    "minimum_quantity_contracts": "0.01",
+    "premium_currency": "USDC",
+    "quantity_increment_above_minimum": "UNVERIFIED_WITHOUT_CURRENT_INSTRUMENT_METADATA",
+    "settlement_currency": "USDC",
+    "tick_bands": [
+      {
+        "premium_up_to_usdc_per_btc": "1000",
+        "tick_usdc_per_btc": "5"
+      },
+      {
+        "premium_above_usdc_per_btc": "1000",
+        "tick_usdc_per_btc": "20"
+      }
+    ]
+  },
+  "currency_gate": {
+    "100_USDC_scenario": "MATHEMATICALLY_POSSIBLE_WITHIN_THE_SCENARIO_LIMITS",
+    "100_USDT_for_USDC_instrument": "NO_TRADE_CURRENCY_MISMATCH_UNLESS_USDC_NAV_IS_SEPARATELY_VERIFIED",
+    "conversion": "NONE"
+  },
+  "delivery_fee": {
+    "cap": "0.125",
+    "formula": "q * min(0.00015 * S_T, 0.125 * intrinsic_value)",
+    "formula_status": "DERIVED_FROM_PUBLISHED_RATE_AND_CAP",
+    "note": "The ITM option delivery event does not add a second fee for its generated future.",
+    "otm_expiry_delivery_fee_usdc": "0",
+    "rate": "0.00015"
+  },
+  "experiment": "M01_100_ACCOUNT_FEASIBILITY",
+  "inputs": {
+    "currency": "USDC",
+    "fee_assumption": "CAP_ONLY_CONSERVATIVE_UPPER_BOUND_BECAUSE_INDEX_IS_UNKNOWN",
+    "fee_cap_of_option_premium": "0.125",
+    "fee_rate_standard": "0.0003",
+    "hypothetical_nav": "100",
+    "illustrative_reserve_usdc": "0.50",
+    "index_price": null,
+    "market_quote": null,
+    "reserve_status": "ILLUSTRATIVE_SENSITIVITY_NOT_OWNER_POLICY_OR_CALIBRATED_COST",
+    "risk_budget_usdc": "5.00",
+    "risk_fraction": "0.05"
+  },
+  "mission": "OV1_G3_EXECUTION_FIRST_AUTONOMOUS_PRODUCT_SPRINT_001",
+  "model_scope": "RESEARCH_ONLY_NO_ACCOUNT_OR_MARKET_DATA_INPUTS",
+  "zero_reserve_sensitivity": [
+    {
+      "additional_slippage_ticks": 0,
+      "cash_after_entry_usdc": "95.05000",
+      "entry_fee_usdc": "0.55000",
+      "execution_price_at_limit_usdc_per_btc": "440",
+      "feasible_at_minimum_quantity": true,
+      "maximum_hypothetical_ask_usdc_per_btc": "435",
+      "risk_reserve_usdc": "0",
+      "total_adverse_ticks": 1,
+      "total_entry_debit_usdc": "4.95000",
+      "total_risk_load_usdc": "4.95000",
+      "worst_case_fully_paid_loss_usdc": "4.95000"
+    },
+    {
+      "additional_slippage_ticks": 1,
+      "cash_after_entry_usdc": "95.05000",
+      "entry_fee_usdc": "0.55000",
+      "execution_price_at_limit_usdc_per_btc": "440",
+      "feasible_at_minimum_quantity": true,
+      "maximum_hypothetical_ask_usdc_per_btc": "430",
+      "risk_reserve_usdc": "0",
+      "total_adverse_ticks": 2,
+      "total_entry_debit_usdc": "4.95000",
+      "total_risk_load_usdc": "4.95000",
+      "worst_case_fully_paid_loss_usdc": "4.95000"
+    },
+    {
+      "additional_slippage_ticks": 5,
+      "cash_after_entry_usdc": "95.05000",
+      "entry_fee_usdc": "0.55000",
+      "execution_price_at_limit_usdc_per_btc": "440",
+      "feasible_at_minimum_quantity": true,
+      "maximum_hypothetical_ask_usdc_per_btc": "410",
+      "risk_reserve_usdc": "0",
+      "total_adverse_ticks": 6,
+      "total_entry_debit_usdc": "4.95000",
+      "total_risk_load_usdc": "4.95000",
+      "worst_case_fully_paid_loss_usdc": "4.95000"
+    }
+  ]
+}
