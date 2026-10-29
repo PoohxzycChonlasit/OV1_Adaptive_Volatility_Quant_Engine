@@ -1,5 +1,11 @@
 # OV1 Project Status
 
+## G3 provider rights and coverage — 2026-10-29 23:30:23 UTC
+
+Official Tardis and Deribit written-contact routes were verified from provider-controlled public pages. The existing M03 clarification draft was updated with exact rights, executable-depth, matching future/index, settlement, and historical fee/rule questions; it remains unsent. The prior G3 grant covers repository/Git work but explicitly does not cover external outreach, and the current instruction is conditional rather than a direct send grant. No email or form was submitted, so provider responses are not pending; `OUTREACH_AUTHORIZATION_PENDING` is the active blocker. No rights confirmation or dataset coverage determination was obtained. No market data, metadata, account/wallet, or protected material was accessed.
+
+At the UTC check `2026-10-29T23:30:23Z`, the unchanged M04 v1 origin `2026-10-30T00:00:00Z` remained 29m37s in the future; the observation had not run. If it passes without a valid authorized observation, record `M04_ORIGIN_MISSED_DATA_BLOCKED` without shifting or backfilling. Full disposition and verified provider contact channels are recorded in `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/PROVIDER_RIGHTS_AND_DATA_COVERAGE_STATUS_20261029.md`. G1/G2 remain CLOSED for controlled fixtures; G3 remains DATA_BLOCKED; G4 remains NOT AUTHORIZED.
+
 ## M04 fixed-origin admission gate — 2026-10-29 22:54:28 UTC
 
 The fixed origin `2026-10-30T00:00:00Z` was still 1h 05m 32s ahead at this gate check. The

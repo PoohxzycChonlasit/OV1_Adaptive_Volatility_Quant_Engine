@@ -1,0 +1,47 @@
+# Provider Rights and Data Coverage Status
+
+**Mission:** `OV1_G3_PROVIDER_RIGHTS_AND_DATA_COVERAGE_RESOLUTION_001`
+**Recorded:** `2026-10-29T23:30:23Z`
+**Branch / starting head:** `task/ov1-g3-execution-first-20261029` / `966eb3be4a0e30ccabb6a97823c1a5d79b483487`
+**Disposition:** `OUTREACH_AUTHORIZATION_PENDING; M04_PRE_ORIGIN_ADMISSION_BLOCKED`
+
+## Provider outreach
+
+Official contact routes were checked on provider-controlled public pages only:
+
+- **Tardis:** the [official Tardis site](https://tardis.dev/) has a Contact Us form and lists `contact@tardis.dev` and `help@tardis.dev` in its footer. Use the form or `contact@tardis.dev` for the written rights and coverage questions.
+- **Deribit:** the [Deribit FZE membership terms](https://support.deribit.com/hc/en-us/articles/25944532191645-Deribit-Exchange-Membership-Terms-Deribit-FZE) identify `info@deribit.com` in clause 38.4 for questions about the agreement. The [official support Contact Us page](https://support.deribit.com/hc/en-us/articles/27729880883357-Contact-Us) links to its Zendesk request form for written support tickets. Use `info@deribit.com` for the contractual-rights clarification; a support ticket is the documented alternative route.
+
+No email or form was submitted, and no provider response or written rights confirmation was obtained. The prior scoped G3 authorization covers in-scope repository work, offline verification, and task-branch Git delivery through `2026-11-01T00:00:00Z`; its existing receipt explicitly says it does not authorize external outreach. The current instruction is conditional (“If explicitly authorized”) and does not directly grant permission to send. Therefore the exact blocker is **owner authorization to submit the two non-sensitive provider inquiries**. `PROVIDER_RESPONSE_PENDING` does not apply because neither provider has been contacted; status is `OUTREACH_AUTHORIZATION_PENDING`.
+
+The existing consolidated [M03 clarification draft](M03_CLARIFICATION_REQUEST_DRAFT.md) was reused and tightened to ask about private research use, local retention, hosted-AI processing, upstream Deribit licensing, exact BTC_USDC Linear coverage, executable quote/depth evidence, matching future/index history, final settlement records, and historical instrument/fee-rule versions. It remains unsent and contains no credentials, account identifiers, or market data.
+
+## Rights and coverage determination
+
+No new rights evidence was received. The prior M03 public-terms review remains a conditional interpretation, not provider confirmation. Written confirmation is still missing for:
+
+- the exact individual/private-research use, local retention after subscription, and hosted-AI workflow;
+- Deribit’s upstream/licensor treatment of Tardis historical BTC_USDC Linear data and any additional approval requirement;
+- exact BTC_USDC Linear instrument IDs, date range, options-chain and quote coverage, executable bid/ask and displayed sizes, reconstructible depth, timestamps, sequence/gap limitations, and product-specific data gaps;
+- matching expiry future/forward and 365-day causal BTC_USDC index-history coverage, including exact start/end times and gaps;
+- official final settlement/delivery evidence, distinguished from an estimated expiration value; and
+- historical instrument and fee-rule versions effective at the frozen observation time.
+
+Schema descriptions and contact-page content do not establish dataset availability. No market-data request, public API metadata query, sample inspection, purchase, account/wallet access, or protected M033/OOS access occurred. Dataset coverage therefore remains **UNKNOWN / NOT ADMITTED**.
+
+## Frozen M04 time disposition
+
+At the recorded check, `2026-10-29T23:30:23Z`, the fixed M04 v1 origin `2026-10-30T00:00:00Z` was still 29 minutes, 37 seconds in the future. No valid origin-specific acquisition authorization or admitted observation exists, and M04 did not run. Keep the origin and M04 v1 unchanged. If the origin passes without a valid authorized observation, record `M04_ORIGIN_MISSED_DATA_BLOCKED`; do not backfill or describe a retrospective sample as prospective.
+
+## Product and verification status
+
+- G1 and G2 remain CLOSED for controlled fixtures; G3 remains `DATA_BLOCKED`; G4 remains `NOT AUTHORIZED`.
+- Observed market feasibility and executable net EV remain unassessed; Alpha is not established.
+- This was a documentation/evidence update. No tests were run. `git diff --check` passed after the draft change.
+- The existing accepted USDT runtime and frozen M04 specification were not changed.
+
+## Official channel references
+
+- [Tardis.dev official site](https://tardis.dev/) — Contact Us form and footer contact addresses.
+- [Deribit FZE Exchange Membership Terms](https://support.deribit.com/hc/en-us/articles/25944532191645-Deribit-Exchange-Membership-Terms-Deribit-FZE) — clause 38.4 contact route.
+- [Deribit Support Contact Us](https://support.deribit.com/hc/en-us/articles/27729880883357-Contact-Us) — official support ticket channel.
