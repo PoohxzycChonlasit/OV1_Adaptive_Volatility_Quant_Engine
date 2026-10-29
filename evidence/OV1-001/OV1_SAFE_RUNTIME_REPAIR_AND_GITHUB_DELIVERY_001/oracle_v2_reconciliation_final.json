@@ -1,0 +1,61 @@
+{
+  "classification": "CONTROLLED_OFFLINE_FIXTURE_ARITHMETIC_ONLY",
+  "cycle_reconciliation": [
+    {
+      "cash_after_settlement": "97.432000",
+      "cash_before_entry": "100.000000",
+      "cycle_id": "cycle-001",
+      "debit_including_entry_fee": "2.568000",
+      "intrinsic_credit": "0.00",
+      "terminal_index": "80000"
+    },
+    {
+      "cash_after_settlement": "109.864000",
+      "cash_before_entry": "97.432000",
+      "cycle_id": "cycle-002",
+      "debit_including_entry_fee": "2.568000",
+      "intrinsic_credit": "15.00",
+      "terminal_index": "84000"
+    },
+    {
+      "cash_after_settlement": "104.996000",
+      "cash_before_entry": "109.864000",
+      "cycle_id": "cycle-003",
+      "debit_including_entry_fee": "4.868000",
+      "intrinsic_credit": "0.00",
+      "terminal_index": "82500"
+    }
+  ],
+  "ending_cash_usdt": "104.996000",
+  "entry_debits_including_fees_usdt": "10.004000",
+  "entry_fee_formula": "min(index_price*0.0003, option_traded_price*0.07)*quantity",
+  "entry_fees_usdt": "0.504000",
+  "formula": "100 - (2.568 + 2.568 + 4.868) + 15.000 = 104.996 USDT",
+  "initial_cash_usdt": "100.0000",
+  "network_attempts": 0,
+  "order_attempts": 0,
+  "rejected_decisions": [
+    {
+      "cycle_id": "cycle-stale",
+      "reason": "STALE_QUOTE_FIXTURE",
+      "risk_load": "2.618000"
+    },
+    {
+      "cycle_id": "cycle-open",
+      "reason": "CURRENT_NAV_UNKNOWN",
+      "risk_load": "2.618000"
+    },
+    {
+      "cycle_id": "cycle-low-nav",
+      "reason": "RISK_CAP_EXCEEDED",
+      "risk_budget": "4.87160000",
+      "risk_load": "4.918000"
+    }
+  ],
+  "risk_fraction": "0.05",
+  "risk_reserve_realized_as_cash": false,
+  "runtime_event_log_sha256": "b88d0f2cd3f683252d007b721903e59eeadfa0e7ed985227110c17d3c4feaf49",
+  "runtime_imported": false,
+  "settlement_intrinsic_credits_usdt": "15.00",
+  "simulated_hours": "80"
+}

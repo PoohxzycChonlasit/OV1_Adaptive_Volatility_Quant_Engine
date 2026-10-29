@@ -1,0 +1,17 @@
+{
+  "classification": "SYNTHETIC_ARITHMETIC_ONLY",
+  "corrected_entry_fee_formula": "min(index_price*0.0003, option_traded_price*0.07)*quantity",
+  "corrected_oracle_nav_usdt": "104.996000",
+  "fixture_nav_changed": false,
+  "old_oracle_nav_usdt": "104.996000",
+  "prior_fixture_cli_nav_usdt": "104.996000",
+  "representative_fill_240": {
+    "correct_cap_fee": "0.168000",
+    "old_cap_fee": "0.168000"
+  },
+  "synthetic_low_premium_fill_100": {
+    "correct_cap_fee": "0.0700",
+    "difference": "0.05500",
+    "old_cap_fee": "0.12500"
+  }
+}

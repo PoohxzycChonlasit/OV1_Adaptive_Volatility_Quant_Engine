@@ -1,0 +1,20 @@
+{
+  "classification": "SYNTHETIC_ARITHMETIC_ONLY",
+  "cli_ending_cash_usdt": "104.996000",
+  "cli_oracle_parity": true,
+  "correct_entry_fee_cap": "0.07 of option traded price",
+  "corrected_oracle_ending_cash_usdt": "104.996000",
+  "fill_240_usdt": {
+    "correct_fee": "0.168000",
+    "old_fee": "0.168000"
+  },
+  "fixture_fee_cap_binds": false,
+  "fixture_fee_verdict_changed": false,
+  "prior_oracle_cap": "0.125 of option traded price (incorrect for entry trading fee)",
+  "prior_oracle_ending_cash_usdt": "104.996000",
+  "synthetic_fill_100_usdt": {
+    "correct_fee": "0.0700",
+    "old_fee": "0.12500",
+    "overcharge": "0.05500"
+  }
+}

@@ -1,0 +1,318 @@
+/goal
+
+MISSION:
+OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001
+
+OBJECTIVE:
+Repair verified runtime safety defects,
+then safely publish ONLY the approved
+G1/G2 Options Paper implementation
+to the existing GitHub task branch.
+
+CURRENT CHECKPOINT:
+- G1: Previously CLOSED.
+- G2: Previously CLOSED.
+- Focused tests: 100 passed, 1 skipped.
+- Git delivery: NOT_CLOSED.
+- Trading Alpha: NOT ESTABLISHED.
+- Live trading: NOT AUTHORIZED.
+
+OWNER ADDENDUM:
+
+I explicitly authorize the following
+additional bounded operations:
+
+1. Create ONE isolated delivery
+   workspace based on the current
+   remote task branch.
+
+2. Use only allowlisted runtime,
+   risk, accounting, execution,
+   test and mission-evidence files.
+
+3. Implement minimal repairs for
+   verified safety defects.
+
+4. Add focused regression tests.
+
+5. Run relevant offline tests,
+   independent arithmetic checks
+   and deterministic recovery tests.
+
+6. Prepare the verified changes
+   for the previously authorized
+   scoped Git delivery.
+
+Authorization expires:
+2026-10-29T09:00:00Z
+
+This addendum does not grant
+additional market, trading,
+deployment or Git merge rights.
+
+Preserve existing stage/commit/push
+rights exactly as previously granted.
+
+PHASE 1:
+SAFE ISOLATED WORKSPACE
+
+- Inspect remote branch identity.
+- Preserve the original checkout.
+- Do not stage unrelated local commits.
+- Do not publish the 121 unrelated
+  local commits.
+- Create a detached, no-checkout
+  isolated worktree from the
+  current remote target commit.
+- Configure restrictive sparse
+  checkout BEFORE materialization.
+- Materialize only explicitly
+  allowlisted, non-protected paths.
+- Verify that M033 paths are absent.
+
+Do not read, copy, hash, materialize
+or stage protected M033/OOS data.
+
+If safe isolation cannot be proven,
+stop the workspace operation.
+
+Do not weaken protected-data rules.
+
+PHASE 2:
+RISK AUTHORITY REPAIR
+
+Inspect:
+src/ov1/risk/usdt_paper_authority.py
+
+Reproduce the falsey borrowing
+and leverage validation defects.
+
+Require explicit valid types.
+
+Reject malformed inputs before
+risk approval or journal writes.
+
+Do not rely on truthiness.
+
+Verify:
+- Correct False boolean handling
+- Incorrect None handling
+- Incorrect numeric zero handling
+- Incorrect empty-string handling
+- Incorrect type handling
+- Borrowing rejection
+- Leverage rejection
+- Correct deterministic risk verdict
+
+Do not weaken the 5% NAV cap.
+
+PHASE 3:
+CRASH RECOVERY REPAIR
+
+Inspect:
+src/ov1/runtime/options_paper_offline.py
+
+Reproduce:
+
+A. Interrupted lifecycle recovery
+   restores stale account state.
+
+B. Recovered PRECHECK bypasses
+   stop/risk-admission lock.
+
+Repair both defects minimally.
+
+Requirements:
+- Durable journal is authoritative.
+- Recovery reconciles account state.
+- Halt state is revalidated.
+- No new risk while stopped.
+- No duplicate cash debit.
+- No duplicate positions.
+- No duplicate settlement.
+- No stale NAV authorization.
+- Uncertain persistence fails closed.
+
+PHASE 4:
+FEE ORACLE VERIFICATION
+
+Inspect the existing independent
+fee oracle.
+
+Distinguish:
+
+Trading fee cap:
+7% of option premium, when applicable.
+
+Delivery fee cap:
+12.5% of intrinsic value,
+when applicable.
+
+Do not treat these different caps
+as automatically contradictory.
+
+If the oracle applies the wrong
+cap to the wrong fee type:
+
+- Reproduce the discrepancy.
+- Correct the oracle additively.
+- Preserve original evidence.
+- Rerun affected arithmetic tests.
+- Report any changed verdicts.
+
+Do not rewrite historical receipts.
+
+PHASE 5:
+FOCUSED REGRESSION
+
+Run targeted tests for:
+
+1. Invalid leverage and borrowing.
+2. Valid zero-exposure flags.
+3. Recovery from PRECHECK.
+4. Recovery after durable entry.
+5. Recovery before settlement.
+6. Recovery after settlement credit.
+7. Stop enforcement after restart.
+8. Duplicate event replay.
+9. Current-NAV risk limit.
+10. Currency isolation.
+11. Trading and delivery fees.
+12. Existing USDC compatibility.
+
+Use independent Decimal checks
+for financial arithmetic.
+
+Repair failures within scope.
+
+Do not repeat completed audits.
+
+PHASE 6:
+ISOLATED DELIVERY VALIDATION
+
+Transfer only the required,
+verified mission-owned files
+to the isolated remote-based
+workspace.
+
+Preserve file identities and
+necessary dependencies.
+
+Do not copy the entire dirty
+working tree.
+
+Verify:
+
+- Exact changed-file allowlist
+- No M033/OOS paths
+- No secrets or credentials
+- No unrelated historical commits
+- No unauthorized source changes
+- Required dependencies resolve
+- Focused tests pass in isolation
+- Runtime starts successfully
+- Risk and recovery tests pass
+- Cash/NAV reconcile exactly
+
+Do not claim delivery readiness
+from tests in the original dirty
+worktree alone.
+
+PHASE 7:
+GIT DELIVERY
+
+The existing owner grant already
+authorizes scoped stage, commit
+and push operations.
+
+Do not request those rights again.
+
+After the repairs and isolated
+verification pass:
+
+1. Stage allowlisted files only.
+
+2. Inspect the staged diff.
+
+3. Create one scoped commit.
+
+4. Revalidate remote branch HEAD.
+
+5. Push the commit to the existing
+   task branch using a normal
+   fast-forward push.
+
+NO force push.
+
+NO merge into main.
+
+NO PR unless separately authorized.
+
+If the remote changes or dependencies
+cannot be delivered safely:
+Stop before push and report why.
+
+PHASE 8:
+FINAL EVIDENCE
+
+Deliver:
+
+1. Verified repaired defects.
+2. Exact source changes.
+3. Focused regression results.
+4. Recovery and stop-lock evidence.
+5. Independent fee verification.
+6. Isolated workspace evidence.
+7. Exact committed files.
+8. Commit SHA.
+9. GitHub branch and commit URL.
+10. Push verification.
+11. Preserved original worktree.
+12. /goal G1-G4 scorecard.
+13. VERIFIED vs REPORTED.
+14. CLOSED vs NOT_CLOSED.
+15. ONE next product experiment.
+
+CONTINUITY:
+
+Continue ordinary authorized
+repairs and verification without
+repeated approval requests.
+
+Use read-only specialist subagents
+for difficult risk and recovery
+questions when useful.
+
+One source writer.
+One heavy job at a time.
+
+Do not stop at routine checkpoints.
+
+STRICTLY PROHIBITED:
+
+- Protected M033/OOS access
+- Exchange API requests
+- Market-data acquisition
+- Demo or live orders
+- Wallets, credentials or capital
+- Unrelated AI Harness work
+- Git force push
+- Git merge or deployment
+- Destructive Git cleanup
+
+SUCCESS CONDITION:
+
+SAFE_GITHUB_DELIVERY_PASS
+
+Only when:
+- Safety defects are repaired.
+- Isolated verification passes.
+- The scoped commit is created.
+- Push succeeds.
+- Remote commit is confirmed.
+- Original dirty worktree is preserved.
+
+Technical PASS does not establish
+profitable trading Alpha.
+
+BEGIN.

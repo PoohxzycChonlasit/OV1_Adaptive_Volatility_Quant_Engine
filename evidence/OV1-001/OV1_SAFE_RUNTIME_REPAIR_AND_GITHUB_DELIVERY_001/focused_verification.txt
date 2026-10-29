@@ -1,0 +1,17 @@
+Focused verification receipt
+=============================
+
+Command:
+PYTHONPATH=src py -3.12 -m pytest -q -o addopts= tests/test_usdt_paper_lifecycle.py tests/test_options_paper_offline_runtime.py tests/test_risk_numeric_contract.py
+
+Result:
+140 passed, 1 skipped, 85 subtests passed in 12.02s
+
+Compilation:
+Eight scoped Python source/test files compiled via Python compile(); PASS.
+
+CLI fixture:
+80 simulated hours; COMPLETED; NAV 100.0000 -> 104.996000 USDT; 3 approved entries; 3 risk rejections; 2 no-trade decisions; 3 settlements; 0 network attempts; 0 order attempts; external_data_accessed=false.
+
+Classification:
+Synthetic engineering verification only; not Alpha evidence.
