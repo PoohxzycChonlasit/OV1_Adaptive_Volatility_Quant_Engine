@@ -1,6 +1,16 @@
 # Current Handoff
 
-## Current mission: OV1_G3_TWO_LEG_RISK_FEASIBILITY_RECONCILIATION_001
+## Current mission: OV1_G3_M04_FIXED_ORIGIN_ADMISSION_GATE_001
+
+- **UTC gate check:** `2026-10-29T22:54:28Z`; origin `2026-10-30T00:00:00Z` was 1h 05m 32s in the future.
+- **Disposition:** `PRE_ORIGIN_ADMISSION_BLOCKED`. Written source-rights clearance and a separate origin-specific acquisition grant are absent. Coverage/quote fields, matching future/index, causal 365-day P coverage, final settlement evidence, origin-effective fee/rule version, and actual USDC NAV are unverified or unknown. No observation is recorded; M04 v1 and origin remain unchanged.
+- **Source dependency:** the existing consolidated Tardis/Deribit draft remains unsent. The required written confirmations and exact minimum dataset are listed in `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/M04_FIXED_ORIGIN_ADMISSION_DISPOSITION_20261029.md`.
+- **Product gates:** structural feasibility remains conditional on the prior symbolic $100 USDC analysis; observed market feasibility UNKNOWN; executable net EV NOT ASSESSED; Alpha NOT ESTABLISHED; paper eligibility NOT ESTABLISHED. No accepted USDT runtime change or USDC adapter.
+- **Verification:** evidence/status-only. No tests rerun and no market data or metadata accessed. The previously recorded 33 tests remain historical evidence.
+- **Delivery:** status addendum to be committed and pushed normally under the still-live scoped G3 task-branch authorization; no merge, PR, or deployment.
+- **Next experiment:** only the frozen M04 observation if written source rights and a separate origin-specific grant are completed before the fixed cutoff; otherwise, after cutoff record `M04_ORIGIN_MISSED_DATA_BLOCKED` without shifting or backfilling.
+
+## Previous mission: OV1_G3_TWO_LEG_RISK_FEASIBILITY_RECONCILIATION_001
 
 - **Checkpoint:** started clean on `task/ov1-g3-execution-first-20261029` at local and verified remote head `756c8401ccb4e90bcd233078292d13f8345f041d`.
 - **Finding:** M01's 395 USDC/BTC threshold spent the full hypothetical 5 USDC cap on one long leg. For M04's equal 0.01 call/put, the illustrative shared-reserve ceiling is 390 USDC/BTC combined asks under one mandatory 5 USDC/BTC adverse tick per leg. At 395/395, total paid loss is 9.00 USDC and shared-reserve risk load is 9.50 USDC; reject against the 5 USDC cap.

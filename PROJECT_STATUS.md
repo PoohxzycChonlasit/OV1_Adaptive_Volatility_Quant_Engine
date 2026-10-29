@@ -1,5 +1,22 @@
 # OV1 Project Status
 
+## M04 fixed-origin admission gate — 2026-10-29 22:54:28 UTC
+
+The fixed origin `2026-10-30T00:00:00Z` was still 1h 05m 32s ahead at this gate check. The
+disposition is `PRE_ORIGIN_ADMISSION_BLOCKED`; this does not say the observation ran or expired.
+Written source-rights clearance and a separate origin-specific acquisition grant are missing.
+Exact BTC_USDC coverage, product-specific quote/depth fields, matching future/index history,
+causal 365-day P coverage, final settlement evidence, fee/rule validity at origin, and actual
+USDC NAV are unverified or unknown. No market data or metadata was accessed. M04 v1 and its
+origin remain unchanged. If the origin passes without authorization and a recorded observation,
+record `M04_ORIGIN_MISSED_DATA_BLOCKED` without moving it.
+
+The previous consolidated Tardis/Deribit clarification draft remains unsent. The exact written
+confirmations and required dataset scope are in
+`evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/M04_FIXED_ORIGIN_ADMISSION_DISPOSITION_20261029.md`.
+G1/G2 remain CLOSED for controlled fixtures, G3 remains DATA_BLOCKED, and G4 remains NOT
+AUTHORIZED.
+
 ## G3 two-leg M01/M04 reconciliation — 2026-10-29
 
 An additive Decimal-only calculation now applies M04's 0.01 long call and 0.01 long put to one
