@@ -1,6 +1,17 @@
 # Current Handoff
 
-## Current mission: OV1_G3_EXECUTION_FIRST_AUTONOMOUS_PRODUCT_SPRINT_001
+## Current mission: OV1_G3_TWO_LEG_RISK_FEASIBILITY_RECONCILIATION_001
+
+- **Checkpoint:** started clean on `task/ov1-g3-execution-first-20261029` at local and verified remote head `756c8401ccb4e90bcd233078292d13f8345f041d`.
+- **Finding:** M01's 395 USDC/BTC threshold spent the full hypothetical 5 USDC cap on one long leg. For M04's equal 0.01 call/put, the illustrative shared-reserve ceiling is 390 USDC/BTC combined asks under one mandatory 5 USDC/BTC adverse tick per leg. At 395/395, total paid loss is 9.00 USDC and shared-reserve risk load is 9.50 USDC; reject against the 5 USDC cap.
+- **M04:** v1 and origin `2026-10-30T00:00:00Z` remain unchanged. At receipt time the origin was still in the future; no observation ran. Source rights remain unresolved and the origin-specific acquisition grant is absent, so M05 is `DATA_BLOCKED`.
+- **Runtime:** new model is standalone Decimal research arithmetic; no accepted USDT runtime changes and no USDC straddle compatibility claim.
+- **Evidence:** `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/TWO_LEG_RISK_RECONCILIATION_RECEIPT.md` and `TWO_LEG_RISK_FEASIBILITY_RESULT.json`.
+- **Verification:** `python -m pytest -o "addopts=" -q tests/test_g3_two_leg_straddle_feasibility.py tests/test_g3_100_account_feasibility.py` — 33 passed; focused compileall, report generation, and JSON parsing passed. Ruff is unavailable.
+- **Gates:** G1/G2 remain CLOSED for controlled offline fixtures; G3 remains DATA_BLOCKED / ALPHA NOT ESTABLISHED; G4 remains NOT AUTHORIZED.
+- **Next experiment:** run only frozen M04 if written source-rights clearance and a separate grant for the exact origin/data scope are in place; otherwise record `DATA_BLOCKED` at the fixed origin without shifting it.
+
+## Previous mission: OV1_G3_EXECUTION_FIRST_AUTONOMOUS_PRODUCT_SPRINT_001
 
 - **Working branch/base:** `task/ov1-g3-execution-first-20261029` from verified handoff commit `61461263a560afa0f9607d6dc8005759c41344f8`. The isolated worktree began clean. The original checkout's existing dirty/untracked work was preserved and not inspected or edited.
 - **M00:** VERIFIED. G1/G2 remain closed for controlled offline fixtures; G3 remains DATA_BLOCKED / ALPHA NOT ESTABLISHED; G4 remains NOT AUTHORIZED.

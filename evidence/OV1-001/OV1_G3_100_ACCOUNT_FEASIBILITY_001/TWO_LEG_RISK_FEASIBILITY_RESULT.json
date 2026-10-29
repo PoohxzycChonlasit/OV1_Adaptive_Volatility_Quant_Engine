@@ -1,0 +1,175 @@
+{
+  "conclusion": {
+    "395_395_pair_fits_shared_cap": false,
+    "accepted_usdt_runtime_compatibility": "NOT_ESTABLISHED_AND_NOT_CHANGED",
+    "observed_market_feasibility": "UNKNOWN_NOT_ASSESSED_NO_QUOTES_OR_DEPTH",
+    "positive_expectancy_or_alpha": "NOT_ASSESSED",
+    "symbolic_100_usdc_support": "CONDITIONAL_IF_COMBINED_ASKS_FIT_SHARED_CAP; primary one-tick stress ceiling is 390 USDC_PER_BTC_SUM"
+  },
+  "experiment": "M01_M04_SHARED_RISK_STRADDLE_FEASIBILITY",
+  "instrument_assumptions": {
+    "btc_premium_tick_usdc_per_btc": "5",
+    "contract_multiplier_btc_per_contract": "1",
+    "entry_fee_cap_of_each_leg_premium": "0.125",
+    "entry_fee_formula_status": "DERIVED_RATE_AND_CAP; CAP_USED_WHEN_INDEX_UNKNOWN",
+    "entry_fee_standard_taker_rate": "0.0003",
+    "instrument": "Deribit BTC_USDC Linear Options",
+    "leverage_borrowing_short_legs": "PROHIBITED",
+    "minimum_call_quantity_contracts": "0.01",
+    "minimum_put_quantity_contracts": "0.01",
+    "premium_and_settlement_currency": "USDC",
+    "same_direction_straddle_combo_fee_discount": "NOT_APPLIED"
+  },
+  "m01_395_395_hypothetical_ask_case": {
+    "account_currency": "USDC",
+    "actual_current_usdc_nav": null,
+    "call": {
+      "entry_fee_upper_bound_usdc": "0.50000",
+      "execution_price_usdc_per_btc": "400",
+      "fee_basis": "CONSERVATIVE_PREMIUM_CAP_UPPER_BOUND_INDEX_UNKNOWN",
+      "hypothetical_ask_usdc_per_btc": "395",
+      "premium_debit_usdc": "4.00",
+      "quantity_contracts": "0.01",
+      "total_paid_debit_usdc": "4.50000"
+    },
+    "call_individually_affordable": true,
+    "cash_after_entry_usdc": "91.00000",
+    "combined_cash_feasible": true,
+    "combined_entry_fee_upper_bound_usdc": "1.00000",
+    "combined_premium_debit_usdc": "8.00",
+    "combined_risk_feasible": false,
+    "combined_risk_load_usdc": "9.50000",
+    "combined_worst_case_paid_loss_usdc": "9.00000",
+    "market_input_gate_reasons": [
+      "ACTUAL_USDC_NAV_UNKNOWN",
+      "OBSERVED_QUOTES_UNAVAILABLE",
+      "LIQUIDITY_INPUTS_UNAVAILABLE",
+      "EXECUTION_INPUTS_UNAVAILABLE"
+    ],
+    "market_input_gates_passed": false,
+    "put": {
+      "entry_fee_upper_bound_usdc": "0.50000",
+      "execution_price_usdc_per_btc": "400",
+      "fee_basis": "CONSERVATIVE_PREMIUM_CAP_UPPER_BOUND_INDEX_UNKNOWN",
+      "hypothetical_ask_usdc_per_btc": "395",
+      "premium_debit_usdc": "4.00",
+      "quantity_contracts": "0.01",
+      "total_paid_debit_usdc": "4.50000"
+    },
+    "put_individually_affordable": true,
+    "risk_budget_usdc": "5.00",
+    "risk_fraction": "0.05",
+    "scenario_nav_usdc": "100",
+    "shared_risk_reserve_usdc": "0.50",
+    "symbolic_straddle_feasible": false
+  },
+  "m04": {
+    "frozen_origin_utc": "2026-10-30T00:00:00Z",
+    "observation_status": "NOT_RUN_NO_MARKET_DATA_ACQUIRED",
+    "specification_version": 1
+  },
+  "market_input_gate": {
+    "note": "This limited input gate is not sufficient to authorize M05 or admit a strategy.",
+    "passed": false,
+    "reasons": [
+      "ACTUAL_USDC_NAV_UNKNOWN",
+      "OBSERVED_QUOTES_UNAVAILABLE",
+      "LIQUIDITY_INPUTS_UNAVAILABLE",
+      "EXECUTION_INPUTS_UNAVAILABLE"
+    ]
+  },
+  "mission": "OV1_G3_TWO_LEG_RISK_FEASIBILITY_RECONCILIATION_001",
+  "model_scope": "INDEPENDENT_SYMBOLIC_DECIMAL_ARITHMETIC_NOT_RUNTIME_OR_MARKET_ADMISSION",
+  "primary_shared_reserve_price_ceilings": [
+    {
+      "adverse_ticks_per_leg_including_mandatory": 1,
+      "combined_entry_fee_upper_bound_usdc": "0.50000",
+      "combined_premium_debit_usdc": "4.00",
+      "combined_risk_load_usdc": "5.00000",
+      "combined_worst_case_paid_loss_usdc": "4.50000",
+      "extra_slippage_ticks_per_leg": 0,
+      "maximum_combined_hypothetical_ask_usdc_per_btc": "390",
+      "risk_budget_usdc": "5.00",
+      "shared_reserve_usdc": "0.50",
+      "symbolic_straddle_feasible_at_ceiling": true,
+      "symmetric_hypothetical_ask_each_leg_usdc_per_btc": "195"
+    },
+    {
+      "adverse_ticks_per_leg_including_mandatory": 2,
+      "combined_entry_fee_upper_bound_usdc": "0.50000",
+      "combined_premium_debit_usdc": "4.00",
+      "combined_risk_load_usdc": "5.00000",
+      "combined_worst_case_paid_loss_usdc": "4.50000",
+      "extra_slippage_ticks_per_leg": 1,
+      "maximum_combined_hypothetical_ask_usdc_per_btc": "380",
+      "risk_budget_usdc": "5.00",
+      "shared_reserve_usdc": "0.50",
+      "symbolic_straddle_feasible_at_ceiling": true,
+      "symmetric_hypothetical_ask_each_leg_usdc_per_btc": "190"
+    },
+    {
+      "adverse_ticks_per_leg_including_mandatory": 6,
+      "combined_entry_fee_upper_bound_usdc": "0.50000",
+      "combined_premium_debit_usdc": "4.00",
+      "combined_risk_load_usdc": "5.00000",
+      "combined_worst_case_paid_loss_usdc": "4.50000",
+      "extra_slippage_ticks_per_leg": 5,
+      "maximum_combined_hypothetical_ask_usdc_per_btc": "340",
+      "risk_budget_usdc": "5.00",
+      "shared_reserve_usdc": "0.50",
+      "symbolic_straddle_feasible_at_ceiling": true,
+      "symmetric_hypothetical_ask_each_leg_usdc_per_btc": "170"
+    }
+  ],
+  "scenario_inputs": {
+    "actual_current_usdc_nav": null,
+    "hypothetical_nav_usdc": "100",
+    "index_price": null,
+    "observed_market_quote": null,
+    "reserve_status": "ILLUSTRATIVE_NOT_POLICY_OR_CALIBRATED_COST",
+    "risk_fraction_of_scenario_nav": "0.05",
+    "shared_illustrative_reserve_usdc": "0.50",
+    "shared_risk_budget_usdc": "5.00"
+  },
+  "zero_reserve_sensitivity_price_ceilings": [
+    {
+      "adverse_ticks_per_leg_including_mandatory": 1,
+      "combined_entry_fee_upper_bound_usdc": "0.55000",
+      "combined_premium_debit_usdc": "4.40",
+      "combined_risk_load_usdc": "4.95000",
+      "combined_worst_case_paid_loss_usdc": "4.95000",
+      "extra_slippage_ticks_per_leg": 0,
+      "maximum_combined_hypothetical_ask_usdc_per_btc": "430",
+      "risk_budget_usdc": "5.00",
+      "shared_reserve_usdc": "0",
+      "symbolic_straddle_feasible_at_ceiling": true,
+      "symmetric_hypothetical_ask_each_leg_usdc_per_btc": "215"
+    },
+    {
+      "adverse_ticks_per_leg_including_mandatory": 2,
+      "combined_entry_fee_upper_bound_usdc": "0.55000",
+      "combined_premium_debit_usdc": "4.40",
+      "combined_risk_load_usdc": "4.95000",
+      "combined_worst_case_paid_loss_usdc": "4.95000",
+      "extra_slippage_ticks_per_leg": 1,
+      "maximum_combined_hypothetical_ask_usdc_per_btc": "420",
+      "risk_budget_usdc": "5.00",
+      "shared_reserve_usdc": "0",
+      "symbolic_straddle_feasible_at_ceiling": true,
+      "symmetric_hypothetical_ask_each_leg_usdc_per_btc": "210"
+    },
+    {
+      "adverse_ticks_per_leg_including_mandatory": 6,
+      "combined_entry_fee_upper_bound_usdc": "0.55000",
+      "combined_premium_debit_usdc": "4.40",
+      "combined_risk_load_usdc": "4.95000",
+      "combined_worst_case_paid_loss_usdc": "4.95000",
+      "extra_slippage_ticks_per_leg": 5,
+      "maximum_combined_hypothetical_ask_usdc_per_btc": "380",
+      "risk_budget_usdc": "5.00",
+      "shared_reserve_usdc": "0",
+      "symbolic_straddle_feasible_at_ceiling": true,
+      "symmetric_hypothetical_ask_each_leg_usdc_per_btc": "190"
+    }
+  ]
+}

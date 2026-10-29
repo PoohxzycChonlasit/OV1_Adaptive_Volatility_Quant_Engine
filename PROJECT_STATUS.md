@@ -1,5 +1,21 @@
 # OV1 Project Status
 
+## G3 two-leg M01/M04 reconciliation — 2026-10-29
+
+An additive Decimal-only calculation now applies M04's 0.01 long call and 0.01 long put to one
+shared 5% / 5 USDC hypothetical risk budget. With M01's 0.50 USDC illustrative reserve, the
+cap-only fee bound, and one mandatory adverse tick per leg, the maximum combined hypothetical
+asks are 390 USDC/BTC (195 each if balanced); the earlier single-leg 395 USDC/BTC ask cannot be
+used independently for both legs. A 395/395 pair has a 9.50 USDC risk load and fails the 5 USDC
+cap. These are symbolic thresholds, not quotes or observed market feasibility.
+
+Frozen M04 v1 and its `2026-10-30T00:00:00Z` origin are unchanged. At the time checked for the
+additive receipt, that origin was still in the future and the observation had not run. M05 remains
+`DATA_BLOCKED` because source-rights questions and the separate origin-specific acquisition grant
+are unresolved. The accepted USDT paper runtime is unchanged; no USDC straddle compatibility is
+claimed. Details and verification are recorded in
+`evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/TWO_LEG_RISK_RECONCILIATION_RECEIPT.md`.
+
 ## G3 execution-first sprint addendum — 2026-10-29
 
 The owner-authorized `OV1_G3_EXECUTION_FIRST_AUTONOMOUS_PRODUCT_SPRINT_001` is active on isolated branch `task/ov1-g3-execution-first-20261029`, based on verified handoff commit `61461263a560afa0f9607d6dc8005759c41344f8`. The original dirty checkout is preserved.
