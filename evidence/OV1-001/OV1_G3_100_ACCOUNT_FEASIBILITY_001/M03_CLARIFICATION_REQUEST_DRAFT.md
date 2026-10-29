@@ -1,6 +1,6 @@
 # Consolidated clarification request — Deribit historical BTC_USDC options research
 
-**Status:** Draft only; not sent. The two providers control different parts of the rights chain, so their confirmations are requested in separate sections of this single request package.
+**Status:** Source package preserved; provider-specific inquiries were sent on `2026-10-29T23:34:03Z` and `2026-10-29T23:34:09Z`. Exact sent copies and Gmail verification IDs are in [PROVIDER_OUTREACH_SENT_RECEIPT_20261029.md](PROVIDER_OUTREACH_SENT_RECEIPT_20261029.md). The two providers control different parts of the rights chain, so their confirmations were requested separately.
 
 ## Intended use
 
