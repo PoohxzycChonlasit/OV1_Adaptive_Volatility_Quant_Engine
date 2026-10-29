@@ -1529,17 +1529,26 @@ def inspect_state(state_dir: Path) -> dict[str, Any]:
         manifest = _read_manifest(state / "run_manifest.json")
         log = RuntimeEventLog(state / "runtime_events.jsonl")
         completed = [row for row in log.events if row["event_type"] == "EVENT_COMPLETE"]
-        if completed:
-            payload = completed[-1]["payload"]
-            cycle_id = payload["account"].get("basis_cycle_id")
-            if cycle_id is not None:
-                seq = payload["account"]["basis_sequence"]
-                h = payload["account"]["basis_hash"]
-                # Reuse the same journal-prefix validation used by the runtime.
-                validator = object.__new__(OfflineOptionsPaperRuntime)
-                validator.state_dir = state
-                validator.cycles_dir = state / "cycles"
-                validator._checkpoint_from_prefix(cycle_id, seq, h)
+        halted = [row for row in log.events if row["event_type"] == "RUN_HALTED"]
+        if len(halted) > 1 or (halted and log.events[-1] is not halted[-1]):
+            raise RuntimeIntegrityError("halted runtime event is duplicated or not terminal")
+        # Rebuild the latest account from acknowledged completions plus any
+        # durable pending cycle journal. This is read-only: reconciliation
+        # updates only the temporary in-memory AccountState.
+        validator = object.__new__(OfflineOptionsPaperRuntime)
+        validator.state_dir = state
+        validator.cycles_dir = state / "cycles"
+        validator.event_log = log
+        validator._reconcile_durable_account()
+        latest_account = _account_json(validator.account)
+        if halted:
+            halt_account = halted[-1]["payload"].get("account")
+            halt_validator = object.__new__(OfflineOptionsPaperRuntime)
+            halt_validator.state_dir = state
+            halt_validator.cycles_dir = state / "cycles"
+            halt_validator._restore_account(halt_account)
+            if _account_json(halt_validator.account) != latest_account:
+                raise RuntimeIntegrityError("halt checkpoint disagrees with the durable journal account")
         return {
             "run_id": manifest["run_id"],
             "mode": manifest["mode"],
@@ -1558,7 +1567,7 @@ def inspect_state(state_dir: Path) -> dict[str, Any]:
                 }
                 for row in completed if row["payload"].get("source_event_type") == "DECISION"
             ],
-            "latest_account": None if not completed else completed[-1]["payload"]["account"],
+            "latest_account": latest_account,
             "network_attempts": 0,
             "order_attempts": 0,
         }

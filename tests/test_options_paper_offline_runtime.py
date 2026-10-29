@@ -393,7 +393,14 @@ def test_process_restart_after_durable_entry_does_not_double_debit(tmp_path: Pat
 
 
 def test_stop_after_unacknowledged_entry_reconciles_from_durable_journal(tmp_path: Path) -> None:
-    fixture = _write_fixture(tmp_path / "one.jsonl", _one_cycle(D("83000")))
+    decision = T0 + timedelta(hours=1)
+    candidate = _candidate(decision, cycle_id="cycle-001")
+    expiry = datetime.fromisoformat(str(candidate["contract"]["expiry_at_utc"]).replace("Z", "+00:00"))
+    fixture = _write_fixture(tmp_path / "one.jsonl", [
+        _decision("prior-no-trade", T0),
+        _decision("decision-001", decision, candidate=candidate, cycle_id="cycle-001"),
+        _settlement("settlement-001", "cycle-001", expiry, "83000"),
+    ])
     state = tmp_path / "state"
     script = (
         "import os,sys; from pathlib import Path; "
@@ -407,6 +414,10 @@ def test_stop_after_unacknowledged_entry_reconciles_from_durable_journal(tmp_pat
         [sys.executable, "-c", script, str(fixture), str(state)], env=env, check=False,
     )
     assert crashed.returncode == 86
+    inspected_pending = inspect_state(state)
+    assert Decimal(inspected_pending["latest_account"]["cash"]) == D("97.4320")
+    assert inspected_pending["latest_account"]["known_nav"] is None
+    assert inspected_pending["latest_account"]["position_quantity_btc"] == "0.01"
     request_stop(state)
 
     halted = run_fixture(fixture, state, resume=True)
@@ -424,6 +435,10 @@ def test_stop_after_unacknowledged_entry_reconciles_from_durable_journal(tmp_pat
     halt = [row for row in rows if row["event_type"] == "RUN_HALTED"]
     assert len(halt) == 1
     assert Decimal(halt[0]["payload"]["account"]["cash"]) == D("97.4320")
+    inspected = inspect_state(state)
+    assert inspected["latest_account"] == halt[0]["payload"]["account"]
+    assert inspected["latest_account"]["known_nav"] is None
+    assert inspected["latest_account"]["position_quantity_btc"] == "0.01"
     journal = state / "cycles" / "cycle-001.jsonl"
     journal_types = [json.loads(line)["event_type"] for line in journal.read_text().splitlines()]
     assert journal_types.count("SIMULATED_ENTRY") == 1

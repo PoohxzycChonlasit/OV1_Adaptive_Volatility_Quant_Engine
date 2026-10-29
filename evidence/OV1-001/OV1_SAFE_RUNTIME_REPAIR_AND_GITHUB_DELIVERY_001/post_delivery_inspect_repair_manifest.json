@@ -1,0 +1,29 @@
+{
+  "base_commit": "115d2ba718ca690112a4c33cc79a1fdccc95f9d2",
+  "cli_no_network": true,
+  "cli_no_orders": true,
+  "delivery_status": "LOCAL_TESTED_NOT_COMMITTED",
+  "files_sha256": {
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_classification.json": "102f5018cda212d21f84dc2cede5522f9c8a35b879d5ce44ceb2b9f2603ec83f",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_halt_inspect.json": "3a7d25a235ea45abdce51167e09d1eec68d6cd0e0de58c66fd714f03a86d629f",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_halt_resume.json": "27b76d66a1f78b0b6d16c1c960fe42f0aea68dc693b5afef188d970c19d9615e",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_inspect.json": "8da8769d39bcf71a1ea8c81dc19bb9f553823c6705d154a8b2e99a621ee4d0ff",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_network_attempts.json": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_order_attempts.json": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_pause_run.json": "7a82f1c0d41140251f3d69741b23b6e45db28d4bce3d02a6323e9a85763ebe50",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_resume.json": "feb9c7cd36110ca78b19370b7fec42b43224804ebcd96f060db1fe1a9ae7016f",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_run.json": "c50e6207f4dbb596d2cd5d23e40baa926dfa65eba3f2e849e3ea3b8ca317b64e",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_cli_stop.json": "9f506c4dbd26e54dfee56cf71f86592aee887eea0adce241de4aaf31ddc541f0",
+    "evidence/OV1-001/OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001/post_delivery_inspect_repair_v1.md": "f41f596366302f7064750f4760f58a43f6b4504d34ca28da3ab3f42bc0dca060",
+    "src/ov1/runtime/options_paper_offline.py": "b445e1ec4e5b3763e46877b94756436688030fafe3ea115f2242aec9b4561b80",
+    "tests/test_options_paper_offline_runtime.py": "3bc67e37d58c5631f6c78e9e28216e433c52034c78380d2626141c7e19a14787"
+  },
+  "followup": "inspect_state durable pending-journal reconciliation",
+  "mission": "OV1_SAFE_RUNTIME_REPAIR_AND_GITHUB_DELIVERY_001",
+  "review": "Independent accounting reviewer found no remaining P0/P1 in bounded fix.",
+  "test_result": {
+    "passed": 140,
+    "skipped": 1,
+    "subtests_passed": 85
+  }
+}
