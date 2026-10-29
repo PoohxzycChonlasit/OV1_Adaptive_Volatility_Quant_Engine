@@ -1,4 +1,8 @@
 {
+  "blocking_reasons": [
+    "Repository-wide Ruff step remains failing with existing diagnostics; the broad gate was not weakened.",
+    "macOS/Linux procedure documented but not executed."
+  ],
   "candidate_file_hashes": [
     {
       "path": ".gitattributes",
@@ -12,8 +16,8 @@
     },
     {
       "path": "PROJECT_STATUS.md",
-      "sha256": "d190f773ec007d1f208f54887e5afa2d3d7f6ee0b422e45290b74aa435b8dced",
-      "size_bytes": 47277
+      "sha256": "4c832b816de42607cf3339ead82573ded5209a4b27473b62f8fda876cfff438d",
+      "size_bytes": 47421
     },
     {
       "path": "README.md",
@@ -27,8 +31,8 @@
     },
     {
       "path": "docs/ops/CROSS_MACHINE_HANDOFF.md",
-      "sha256": "1d86a4142973322bc574bb4c5d891325d524424802d52561a180706a3cdf8f97",
-      "size_bytes": 11144
+      "sha256": "faaca4afd91ee8c2f347c46ad08e8395fc5799453029250e6b8e02318dcc91cc",
+      "size_bytes": 12986
     },
     {
       "path": "src/ov1/runtime/options_paper_offline.py",
@@ -56,7 +60,57 @@
       "size_bytes": 46760
     }
   ],
-  "clean_clone_verification": "PENDING_PUSH",
+  "clean_clone_verification": {
+    "clone_method": "Fresh partial clone with sparse checkout configured before materialization; separate from original checkout",
+    "editable_install": "PASS",
+    "focused_pytest": {
+      "collected": 159,
+      "passed": 158,
+      "skip_reason": "Windows symlink permission unavailable",
+      "skipped": 1
+    },
+    "followup_evidence_commit": "Documentation/receipt only; no runtime source or test changes",
+    "imports": "PASS",
+    "payoff_v2_sha256": "60e3fa1e9cad8bb242c505bd2399ed34dc6dc601ddd306bad44eb10037f37d4b",
+    "pip_check": "PASS",
+    "preflight": "PASS",
+    "python": "3.12.10",
+    "status": "PASS_FOR_PORTABLE_RUNTIME_CODE",
+    "synthetic_cli": {
+      "ending_nav_usdt": "103.8765",
+      "inspect": "PASS",
+      "journal_sha256": "9d86e8e0ed2a0e82e894d1989ad3f125a7d745857846cd4933a892bb476efd7c",
+      "network_attempts": 0,
+      "order_attempts": 0,
+      "restart_replay_same_state": true,
+      "resume": "PASS",
+      "risk_budget_usdt": "5.000000",
+      "risk_decision_id": "cd8a3b3f163d3fc3858ccb92d35af76f2234715a36b2cf9dd95668c5c13e8f2f",
+      "risk_load_usdt": "1.1735",
+      "run": "PASS",
+      "run_id": "OV1-USDT-OFFLINE-b4c0567e7ec2a2c0",
+      "runtime_event_log_sha256": "a91b6599c89330b595d11101bdcdb855393042770a959b6d283b867eda0b0351"
+    },
+    "synthetic_usdc_risk_compatibility_tests": {
+      "passed": 10,
+      "selected": 10
+    },
+    "verified_code_commit": "e82f21c57ade89774409542ec5a54de53b9f0af6"
+  },
+  "github_actions": {
+    "broad_ruff_diagnostics_local": 219,
+    "conclusion": "FAILURE",
+    "failed_step": "ruff check src tests tools",
+    "focused_pytest_step": "PASS",
+    "head_sha": "e82f21c57ade89774409542ec5a54de53b9f0af6",
+    "run_id": 40813147174,
+    "run_number": 28,
+    "source_branch_failure_step": "tools/ai_harness/preflight.py (source workflow did not create .env)",
+    "source_branch_run_id": 40801602931,
+    "source_branch_run_number": 27,
+    "synthetic_usdc_subset_step": "PASS",
+    "unittest_discover": "SKIPPED_AFTER_RUFF_FAILURE"
+  },
   "independent_reviews": {
     "accounting_risk": "No concrete reproducible defect found in scoped arithmetic/currency/risk/replay; read-only review",
     "portability_security": "No P0 in scoped files; broad Ruff CI remains non-passing and is explicitly reported"
@@ -92,7 +146,8 @@
     "tracked_dirty": 36,
     "untracked": 882
   },
-  "phase": "PREPUSH_VERIFICATION",
+  "overall_verdict": "CROSS_MACHINE_PARTIAL",
+  "phase": "CLEAN_CLONE_VERIFICATION",
   "portability": {
     "exact_bytes_attribute": ".gitattributes sets -text and whitespace=cr-at-eol for the CRLF-pinned module; staged blob SHA-256 must exactly match the pinned source SHA-256",
     "external_machine_path_remains_in_relevant_runtime_and_tests": false,
@@ -101,7 +156,7 @@
     "runtime_hash_check_preserved": true,
     "source_transfer_basis": "Owner-authorized private internal inclusion; no standalone license file/header was present; no third-party imports found"
   },
-  "recorded_at_utc": "2026-10-29T03:36:01.387990Z",
+  "recorded_at_utc": "2026-10-29T05:40:41.884092Z",
   "repository": "PoohxzycChonlasit/OV1_Adaptive_Volatility_Quant_Engine",
   "source_branch": "task/ov1-001-historical-live-readonly-feasibility",
   "source_commit": "4b8b4b45bd46d8edd333c5f855858355bfc70d47",

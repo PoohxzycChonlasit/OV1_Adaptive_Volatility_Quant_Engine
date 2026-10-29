@@ -5,7 +5,7 @@
 The owner-authorized migration is being prepared on `handoff/ov1-cross-machine-20261029`, based on remote task commit `4b8b4b45bd46d8edd333c5f855858355bfc70d47`. The offline USDT Options Paper mechanics/runtime status below is additive and does not replace or rewrite the historical research records in this file. Migration verification and scoped candidate hashes are in `docs/ops/CROSS_MACHINE_HANDOFF.md` and `docs/ops/CROSS_MACHINE_MIGRATION_RECEIPT.json`.
 
 - **G1 — Options mechanics:** CLOSED for controlled offline fixtures.
-- **G2 — Autonomous offline paper runtime:** CLOSED for controlled offline fixtures; migration clean-clone verification is recorded in `docs/ops/CROSS_MACHINE_HANDOFF.md` when complete.
+- **G2 — Autonomous offline paper runtime:** CLOSED for controlled offline fixtures; a fresh Windows sparse clone passed installation, focused tests and CLI replay at portable runtime code commit `e82f21c57ade89774409542ec5a54de53b9f0af6`. GitHub Actions still fails at the repository-wide Ruff step; see the handoff for details.
 - **G3 — Executable net EV:** DATA_BLOCKED / NOT ESTABLISHED; no admitted real contract/quote/settlement evidence establishes positive net EV.
 - **G4 — Live trading:** NOT AUTHORIZED.
 - Synthetic fixtures are engineering evidence only. They do not establish market performance, Alpha, or executable economics.

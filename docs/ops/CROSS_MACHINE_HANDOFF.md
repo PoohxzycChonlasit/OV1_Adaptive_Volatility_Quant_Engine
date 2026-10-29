@@ -3,6 +3,7 @@
 **Prepared:** 2026-10-29 UTC
 **Handoff branch:** `handoff/ov1-cross-machine-20261029`
 **Starting remote task commit:** `4b8b4b45bd46d8edd333c5f855858355bfc70d47`
+**Portable runtime code commit:** `e82f21c57ade89774409542ec5a54de53b9f0af6`
 
 This handoff covers controlled, offline BTC Options Paper mechanics and runtime. It does not authorize exchange access, orders, account/wallet operations, or live trading. Synthetic results are engineering evidence only.
 
@@ -11,7 +12,7 @@ The scoped migration evidence receipt is `docs/ops/CROSS_MACHINE_MIGRATION_RECEI
 ## Product status
 
 - **G1 — options mechanics:** CLOSED for controlled offline fixtures.
-- **G2 — autonomous paper runtime:** CLOSED for controlled offline fixtures; this migration must also pass clean-clone verification.
+- **G2 — autonomous paper runtime:** CLOSED for controlled offline fixtures; a fresh Windows sparse clone of the portable runtime code commit passed install, focused tests, imports, and CLI replay.
 - **G3 — executable net EV:** DATA_BLOCKED / NOT ESTABLISHED.
 - **G4 — live trading:** NOT AUTHORIZED.
 - Starting synthetic account: **100 USDT**. New-position risk is capped at **5% of current known NAV**. Currency is explicit; USDC is not treated as USDT.
@@ -24,6 +25,26 @@ The scoped migration evidence receipt is `docs/ops/CROSS_MACHINE_MIGRATION_RECEI
 - Synthetic-only v2 regressions and a controlled single-cycle CLI fixture.
 - A focused pytest step in GitHub Actions and safe `.env` initialization for CI.
 - Setup and status notes in the README and project status.
+
+## Exact migrated path inventory
+
+Modified:
+
+- `.gitattributes`
+- `.github/workflows/ci.yml`
+- `PROJECT_STATUS.md`
+- `README.md`
+- `pyproject.toml`
+- `src/ov1/runtime/options_paper_offline.py`
+- `tests/test_usdt_paper_lifecycle.py`
+
+Added:
+
+- `docs/ops/CROSS_MACHINE_HANDOFF.md`
+- `docs/ops/CROSS_MACHINE_MIGRATION_RECEIPT.json`
+- `src/ov1/settlement/payoff_accounting_v2.py`
+- `tests/fixtures/options_paper_cli_single_cycle.synthetic.jsonl`
+- `tests/test_payoff_accounting_v2.py`
 
 Pinned Payoff v2 SHA-256:
 
@@ -159,6 +180,8 @@ The reserve is used for risk gating only. Final NAV is starting cash minus entry
 - `ruff check --output-format json src tests tools` reported 219 diagnostics in this sparse checkout (196 `E501`, 8 `B008`, 4 `I001`, 4 `UP037`, 2 `F401`, 2 `F841`, 1 `SIM103`, 1 `SIM117`, 1 `UP035`). A baseline comparison against the source-branch versions of the two modified Python files found 70 diagnostics before and after in `options_paper_offline.py`, and 26 before versus 25 after in `test_usdt_paper_lifecycle.py`; the migration added no Ruff findings in those files. The byte-pinned v2 module's legacy style diagnostics are narrowly exempted with only `E501` and `UP035` in `pyproject.toml`; targeted Ruff for v2 and its new regression test passes. No broad style cleanup was included. The repository-wide Ruff CI step remains non-passing and is not suppressed.
 - The remaining `test_bankroll_risk.py` suite was not run because it includes historical replay helpers/evidence outside this safe sparse verification set. An initial collection attempt failed on omitted helpers, not on a product assertion. The separate synthetic-only `test_payoff.py` module did run as part of the focused suite and passed.
 - macOS/Linux runtime was not executed.
+- A fresh partial/sparse clone of the pushed branch at `e82f21c57ade89774409542ec5a54de53b9f0af6` was created separately from the original checkout. Python 3.12.10, editable installation, `pip check`, preflight, imports, the pinned payoff SHA check, 159 focused tests (158 passed, 1 Windows symlink skip), the 10 selected USDC compatibility tests, targeted compilation/lint, and the synthetic `run -> inspect -> resume` CLI cycle all passed. The clean clone reported the same run/risk-decision/journal/event hashes and ending NAV of 103.8765 USDT; replay processed zero new events, and network/order attempts remained zero.
+- GitHub Actions run 28 (`40813147174`) on the migration commit completed with failure at `ruff check src tests tools`. Its two newly added focused pytest steps passed; the later `unittest discover` step was skipped because Ruff failed first. The local broad Ruff run reported 219 diagnostics. The source-branch run 27 failed earlier at preflight because the source workflow did not create `.env`; this migration adds the safe blank-file step. The broad Ruff gate was left intact, not suppressed or narrowed. The migration is therefore **CROSS_MACHINE_PARTIAL**, not a claim of fully green CI.
 - No exchange or market-data API, account, wallet, demo order, or live order was used.
 - The source branch ancestry contains pre-existing repository content; this migration did not add, copy, hash, or modify `data/` or `evidence/`. M033/OOS remains protected and uninspected.
 
