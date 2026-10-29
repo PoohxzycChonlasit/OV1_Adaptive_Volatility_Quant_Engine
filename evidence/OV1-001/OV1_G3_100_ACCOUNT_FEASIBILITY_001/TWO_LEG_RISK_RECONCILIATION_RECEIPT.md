@@ -137,6 +137,17 @@ No market data, public API metadata, or protected holdout material was accessed 
 - **G3:** DATA_BLOCKED; executable net EV and Alpha remain unestablished.
 - **G4:** NOT AUTHORIZED.
 
+## Git delivery
+
+- The explicitly reviewed six-file package was committed as
+  `5de1230f6e2c1dca818a0b5262670c6e125c99eb` (`research(g3): reconcile shared straddle risk budget`).
+- It was pushed normally to `task/ov1-g3-execution-first-20261029`; the first post-push
+  `git ls-remote` check confirmed that branch at the commit above and left
+  `handoff/ov1-cross-machine-20261029` at `61461263a560afa0f9607d6dc8005759c41344f8`.
+- No force push, merge, pull request, deployment, order, wallet action, or data acquisition
+  occurred. The repository handoff records this commit; the final remote tip is verified at
+  task closeout.
+
 The durable machine-readable scenario output is
 [`TWO_LEG_RISK_FEASIBILITY_RESULT.json`](TWO_LEG_RISK_FEASIBILITY_RESULT.json). The independent
 research model is `tools/research/ov1_g3_two_leg_straddle_feasibility.py`; focused regressions are

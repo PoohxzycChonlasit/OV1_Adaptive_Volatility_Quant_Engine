@@ -8,6 +8,7 @@
 - **Runtime:** new model is standalone Decimal research arithmetic; no accepted USDT runtime changes and no USDC straddle compatibility claim.
 - **Evidence:** `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/TWO_LEG_RISK_RECONCILIATION_RECEIPT.md` and `TWO_LEG_RISK_FEASIBILITY_RESULT.json`.
 - **Verification:** `python -m pytest -o "addopts=" -q tests/test_g3_two_leg_straddle_feasibility.py tests/test_g3_100_account_feasibility.py` — 33 passed; focused compileall, report generation, and JSON parsing passed. Ruff is unavailable.
+- **Delivery:** research/evidence commit `5de1230f6e2c1dca818a0b5262670c6e125c99eb` was pushed normally to this task branch; no merge, PR, or deployment.
 - **Gates:** G1/G2 remain CLOSED for controlled offline fixtures; G3 remains DATA_BLOCKED / ALPHA NOT ESTABLISHED; G4 remains NOT AUTHORIZED.
 - **Next experiment:** run only frozen M04 if written source-rights clearance and a separate grant for the exact origin/data scope are in place; otherwise record `DATA_BLOCKED` at the fixed origin without shifting it.
 
