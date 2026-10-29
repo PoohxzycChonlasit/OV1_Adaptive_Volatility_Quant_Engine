@@ -1,5 +1,17 @@
 # OV1 Project Status
 
+## Additive cross-machine Options Paper status — 2026-10-29
+
+The owner-authorized migration is being prepared on `handoff/ov1-cross-machine-20261029`, based on remote task commit `4b8b4b45bd46d8edd333c5f855858355bfc70d47`. The offline USDT Options Paper mechanics/runtime status below is additive and does not replace or rewrite the historical research records in this file. Migration verification and scoped candidate hashes are in `docs/ops/CROSS_MACHINE_HANDOFF.md` and `docs/ops/CROSS_MACHINE_MIGRATION_RECEIPT.json`.
+
+- **G1 — Options mechanics:** CLOSED for controlled offline fixtures.
+- **G2 — Autonomous offline paper runtime:** CLOSED for controlled offline fixtures; migration clean-clone verification is recorded in `docs/ops/CROSS_MACHINE_HANDOFF.md` when complete.
+- **G3 — Executable net EV:** DATA_BLOCKED / NOT ESTABLISHED; no admitted real contract/quote/settlement evidence establishes positive net EV.
+- **G4 — Live trading:** NOT AUTHORIZED.
+- Synthetic fixtures are engineering evidence only. They do not establish market performance, Alpha, or executable economics.
+- The pinned Payoff Accounting v2 source is included byte-for-byte at `src/ov1/settlement/payoff_accounting_v2.py`; runtime loading is repository-relative and still verifies the pinned SHA-256.
+- Migration did not add, copy, hash, or modify `data/`, `evidence/`, protected M033/OOS content, raw market datasets, credentials, or local runtime state. The remote source branch has pre-existing evidence in its ancestry; use the sparse-clone procedure in the handoff to avoid materializing inherited research artifacts for this workflow.
+
 - **Status ID:** `OV1-001_R4_REPLAY_RESOURCE_QUALIFICATION_BLOCKED`
 - **Last update:** 2026-10-01
 - **Independent Audit 004 closure record:** `evidence/OV1-000A-AUDIT-004_CLOSURE_RECEIPT.json` (owner-supplied audit output; this repository did not generate the independent audit)

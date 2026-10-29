@@ -56,9 +56,10 @@ RISK_FRACTION = Decimal("0.05")
 RISK_POLICY_ID = "USDT_PAPER_LONG_PREMIUM_5PCT_FIXTURE_V1"
 ZERO = Decimal("0")
 GENESIS_HASH = "0" * 64
-PAYOFF_V2_PATH = Path(
-    "F:/quant/research/ov1_bybit_1d_call_causal_pq_001/"
-    "payoff_repair_v2/payoff_accounting_v2.py"
+PAYOFF_V2_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "settlement"
+    / "payoff_accounting_v2.py"
 )
 _CYCLE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 FaultHook = Callable[[str, dict[str, Any]], None]

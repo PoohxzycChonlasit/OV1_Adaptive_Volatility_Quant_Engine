@@ -12,6 +12,21 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --upgrade pip
       - run: pip install -e ".[dev]"
+      - name: Create a safe local environment file for preflight
+        run: cp .env.example .env
       - run: python tools/ai_harness/preflight.py
+      - name: Run USDT options paper regressions
+        run: >-
+          pytest -q
+          tests/test_payoff_accounting_v2.py
+          tests/test_usdt_paper_lifecycle.py
+          tests/test_options_paper_offline_runtime.py
+          tests/test_risk_numeric_contract.py
+          tests/test_live_guard.py
+          tests/test_payoff.py
+      - name: Run synthetic USDC risk compatibility regressions
+        run: >-
+          pytest -q tests/test_bankroll_risk.py
+          -k "test_bankroll_snapshot_keeps_balances_distinct_and_checks_drawdown_basis or test_snapshot_bound_risk_capital_cross_validates_nav_and_treasury or test_risk_capital_subtracts_every_reserve_open_risk_and_locked_requirement or test_quantity_is_floored_and_exchange_minimum_never_upsizes or test_incomplete_risk_inputs_return_zero_quantity or test_treasury_buckets_validate_without_percentage_defaults or test_realistic_loss_structures_include_all_required_loss_components or test_realistic_loss_keeps_unknown_reserves_incomplete or test_zero_risk_capital_cannot_produce_a_quantity or test_unknown_reserve_is_incomplete_and_explicit_zero_is_not_unknown"
       - run: ruff check src tests tools
       - run: python -m unittest discover -s tests -v

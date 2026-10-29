@@ -40,11 +40,14 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -e ".[dev,research]"
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 python tools\ai_harness\preflight.py
 python -m unittest discover -s tests -v
 python -m ov1 status
 python -m ov1 smoke
 ```
+
+For the isolated, no-order USDT options paper runtime and cross-machine Windows/macOS/Linux setup, see [the cross-machine handoff](docs/ops/CROSS_MACHINE_HANDOFF.md).
 
 Or run:
 

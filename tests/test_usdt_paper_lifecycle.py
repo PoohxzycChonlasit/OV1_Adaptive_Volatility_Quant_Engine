@@ -43,7 +43,7 @@ from ov1.risk.usdt_paper_authority import (
 
 D = Decimal
 ROOT = Path(__file__).resolve().parents[1]
-PAYOFF_V2 = Path(r"F:\quant\research\ov1_bybit_1d_call_causal_pq_001\payoff_repair_v2\payoff_accounting_v2.py")
+PAYOFF_V2 = ROOT / "src" / "ov1" / "settlement" / "payoff_accounting_v2.py"
 PAYOFF_V2_SHA256 = "60e3fa1e9cad8bb242c505bd2399ed34dc6dc601ddd306bad44eb10037f37d4b"
 T0 = datetime(2026, 10, 28, 0, 0, tzinfo=UTC)
 EXPIRY = datetime(2026, 10, 29, 8, 0, tzinfo=UTC)  # controlled clock assumption only

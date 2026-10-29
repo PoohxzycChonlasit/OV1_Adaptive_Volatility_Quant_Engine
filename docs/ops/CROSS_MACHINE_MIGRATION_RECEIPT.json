@@ -1,0 +1,175 @@
+{
+  "candidate_file_hashes": [
+    {
+      "path": ".gitattributes",
+      "sha256": "6ab355e1359c2b6dce801b62e2a0ac44fbeb422683a90467d4420af941562b8e",
+      "size_bytes": 140
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "c61413cbd7c882683eeca0a105fe09548ac97386e307d46e56113bafa7407ddc",
+      "size_bytes": 1668
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "sha256": "d190f773ec007d1f208f54887e5afa2d3d7f6ee0b422e45290b74aa435b8dced",
+      "size_bytes": 47277
+    },
+    {
+      "path": "README.md",
+      "sha256": "d573931577cb9b40db1340be35615f439bb24b1ee596f29b67ddf6d5dbfd73b6",
+      "size_bytes": 4670
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "01dd7970d0e8790e6941da5ae75146d87bd67675d90dc78e8a84255c854377bc",
+      "size_bytes": 1435
+    },
+    {
+      "path": "docs/ops/CROSS_MACHINE_HANDOFF.md",
+      "sha256": "1d86a4142973322bc574bb4c5d891325d524424802d52561a180706a3cdf8f97",
+      "size_bytes": 11144
+    },
+    {
+      "path": "src/ov1/runtime/options_paper_offline.py",
+      "sha256": "656eeff88fce608d74cf56b81895a96158918ed81341b7517270036e109559d1",
+      "size_bytes": 79404
+    },
+    {
+      "path": "src/ov1/settlement/payoff_accounting_v2.py",
+      "sha256": "60e3fa1e9cad8bb242c505bd2399ed34dc6dc601ddd306bad44eb10037f37d4b",
+      "size_bytes": 9796
+    },
+    {
+      "path": "tests/fixtures/options_paper_cli_single_cycle.synthetic.jsonl",
+      "sha256": "6dd966abded8b463aca9e2bd82aa42f5f9e4c27269d6ec3a79742d192707cf90",
+      "size_bytes": 1730
+    },
+    {
+      "path": "tests/test_payoff_accounting_v2.py",
+      "sha256": "ef0be1b3dbfacafa88b68a7f8759299a535fea7c4a080261c8c6ad8f46c0fbd9",
+      "size_bytes": 3403
+    },
+    {
+      "path": "tests/test_usdt_paper_lifecycle.py",
+      "sha256": "1dda94ca1a3db16a54b73249c70f650f1364edb6105cf39b7ad976e87b07ecbb",
+      "size_bytes": 46760
+    }
+  ],
+  "clean_clone_verification": "PENDING_PUSH",
+  "independent_reviews": {
+    "accounting_risk": "No concrete reproducible defect found in scoped arithmetic/currency/risk/replay; read-only review",
+    "portability_security": "No P0 in scoped files; broad Ruff CI remains non-passing and is explicitly reported"
+  },
+  "local_evidence_inventory": {
+    "40_mission_bridge_directory": "ABSENT",
+    "autonomous_paper_runtime_v2_directory": "ABSENT",
+    "options_5h_usdt_paper_e2e_directory": "ABSENT",
+    "raw_or_protected_evidence_read_or_hashed": false,
+    "safe_runtime_repair_evidence": "ALREADY_PRESENT_ON_REMOTE_SOURCE_BRANCH; not copied or modified"
+  },
+  "migration_branch": "handoff/ov1-cross-machine-20261029",
+  "mission": "OV1_COMPLETE_CROSS_MACHINE_GITHUB_MIGRATION_001",
+  "not_added_or_modified": [
+    "data/",
+    "evidence/",
+    "protected M033/OOS contents",
+    "secrets",
+    "local .env",
+    ".venv",
+    "caches",
+    "runtime state"
+  ],
+  "original_checkout": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "ignored_paths_enumerated": false,
+    "modified_by_migration": false,
+    "protected_contents_read_or_hashed": false,
+    "protected_path_name_matches": 4,
+    "staged": 0,
+    "status_path_entries": 918,
+    "tracked_dirty": 36,
+    "untracked": 882
+  },
+  "phase": "PREPUSH_VERIFICATION",
+  "portability": {
+    "exact_bytes_attribute": ".gitattributes sets -text and whitespace=cr-at-eol for the CRLF-pinned module; staged blob SHA-256 must exactly match the pinned source SHA-256",
+    "external_machine_path_remains_in_relevant_runtime_and_tests": false,
+    "loader": "package-relative src/ov1/settlement/payoff_accounting_v2.py",
+    "payoff_v2_sha256": "60e3fa1e9cad8bb242c505bd2399ed34dc6dc601ddd306bad44eb10037f37d4b",
+    "runtime_hash_check_preserved": true,
+    "source_transfer_basis": "Owner-authorized private internal inclusion; no standalone license file/header was present; no third-party imports found"
+  },
+  "recorded_at_utc": "2026-10-29T03:36:01.387990Z",
+  "repository": "PoohxzycChonlasit/OV1_Adaptive_Volatility_Quant_Engine",
+  "source_branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "source_commit": "4b8b4b45bd46d8edd333c5f855858355bfc70d47",
+  "verification": {
+    "broad_ruff": {
+      "baseline_comparison_of_modified_python_files": {
+        "src/ov1/runtime/options_paper_offline.py": {
+          "candidate_diagnostics": 70,
+          "new_findings": 0,
+          "source_branch_diagnostics": 70
+        },
+        "tests/test_usdt_paper_lifecycle.py": {
+          "candidate_diagnostics": 25,
+          "new_findings": 0,
+          "source_branch_diagnostics": 26
+        }
+      },
+      "codes": {
+        "B008": 8,
+        "E501": 196,
+        "F401": 2,
+        "F841": 2,
+        "I001": 4,
+        "SIM103": 1,
+        "SIM117": 1,
+        "UP035": 1,
+        "UP037": 4
+      },
+      "command": "ruff check --output-format json src tests tools",
+      "diagnostic_count_in_current_sparse_checkout": 219,
+      "disposition": "Broad CI gate preserved; no repository-wide style rewrite",
+      "status": "FAIL"
+    },
+    "ci_yaml_parse": "PASS",
+    "compileall_src_ov1_and_tests": "PASS",
+    "editable_dev_install": "PASS",
+    "focused_pytest_runtime_payoff": {
+      "collected": 159,
+      "passed": 158,
+      "skip_reason": "Windows symlink creation permission unavailable",
+      "skipped": 1
+    },
+    "macos_linux_execution": "NOT_EXECUTED",
+    "pip_check": "PASS",
+    "preflight_with_blank_env_template": "PASS",
+    "python": "3.12.10",
+    "synthetic_cli": {
+      "entry_fee_usdt": "0.0735",
+      "final_nav_usdt": "103.8765",
+      "fixture_sha256": "6dd966abded8b463aca9e2bd82aa42f5f9e4c27269d6ec3a79742d192707cf90",
+      "independent_decimal_reference": "PASS",
+      "initial_nav_usdt": "100.0000",
+      "journal_sha256": "9d86e8e0ed2a0e82e894d1989ad3f125a7d745857846cd4933a892bb476efd7c",
+      "network_attempts": 0,
+      "order_attempts": 0,
+      "restart_replay_same_state": true,
+      "risk_budget_usdt": "5.000000",
+      "risk_decision_id": "cd8a3b3f163d3fc3858ccb92d35af76f2234715a36b2cf9dd95668c5c13e8f2f",
+      "risk_load_usdt": "1.1735",
+      "run_id": "OV1-USDT-OFFLINE-b4c0567e7ec2a2c0",
+      "runtime_log_sha256": "a91b6599c89330b595d11101bdcdb855393042770a959b6d283b867eda0b0351",
+      "status": "COMPLETED"
+    },
+    "synthetic_usdc_risk_compatibility_subset": {
+      "market_evidence_accessed": false,
+      "passed": 10,
+      "selected": 10
+    },
+    "targeted_ruff_v2_and_new_tests": "PASS"
+  }
+}

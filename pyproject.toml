@@ -55,6 +55,10 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# This byte-pinned v2 dependency must remain identical to its verified source.
+"src/ov1/settlement/payoff_accounting_v2.py" = ["E501", "UP035"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
