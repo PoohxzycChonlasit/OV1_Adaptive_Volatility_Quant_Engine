@@ -1,6 +1,15 @@
 # Current Handoff
 
-## Current mission: OV1_G3_MINIMUM_FORECAST_EDGE_HURDLE_001
+## Current mission: OV1_G3_NOV02_ENTRY_FEASIBILITY_001
+
+- **Checkpoint:** began clean at `9660627b8b92f73560ef24cfc8ccc4331ca8057b` on `task/ov1-g3-execution-first-20261029`; local and remote tips matched. The owner explicitly authorized this bounded mission through `2026-11-04 23:59 Asia/Bangkok` or completion.
+- **Objective/result:** test one 0.01 call + 0.01 put against the shared 5 USDC loss limit at the fixed `2026-11-02T12:00:00Z` origin. Preflight disposition is `BLOCKED`; no observation exists and no entry affordability verdict is available.
+- **Blockers:** no Tardis API credential or keyless entitlement for Nov 2 was verified. Tardis requires replay from 00:00 UTC to guarantee an initial L2 snapshot; its filtered raw HTTP API allows at most 10 minutes per request, so replay to 12:00 requires at least 72 requests, exceeding the 60-request cap. A five-minute-only replay cannot guarantee initial book state. No data call was made. There is no compliant one-shot command or `READY_FOR_ORIGIN` checkpoint under these conditions.
+- **Verification:** reused the accepted Decimal risk model; `python -m pytest tests/test_g3_two_leg_straddle_feasibility.py tests/test_g3_100_account_feasibility.py -q` passed 33 tests. No market data, old unadmitted raw data, accounts, wallets, orders, protected M033/OOS, or trading runtime was accessed.
+- **Receipt:** `evidence/OV1-001/OV1_G3_NOV02_ENTRY_FEASIBILITY_001/PREFLIGHT_DISPOSITION_20261030.md`. No model, strategy, risk limit, or M04 record changed. G1/G2 remain CLOSED; G3 DATA_BLOCKED; G4 NOT AUTHORIZED.
+- **Next product experiment:** a separately preregistered five-minute public Deribit WebSocket observation with a fresh initial book snapshot and the same causal pair-selection/risk check, contingent on source-rights review and its own acquisition authorization. Do not backfill or relabel the Nov 2 fixed-origin experiment.
+
+## Previous mission: OV1_G3_MINIMUM_FORECAST_EDGE_HURDLE_001
 
 - **Checkpoint:** baseline `f98d4fef1246a1fe643bd6ce0144a96baccecbc9` on `task/ov1-g3-execution-first-20261029`; local and remote tips matched at intake. Existing scoped G3 Git rights remain valid through `2026-11-01T00:00:00Z`.
 - **Objective and result:** derive the minimum expected physical gross expiry payoff needed to cover modeled entry costs, and the corresponding P-over-Q hurdle, for all five existing structures. Reused the accepted 84-scenario, 2,520-row fee/slippage matrix; no affordability screen was rerun.
