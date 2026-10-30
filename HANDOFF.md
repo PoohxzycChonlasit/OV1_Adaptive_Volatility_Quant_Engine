@@ -1,6 +1,18 @@
 # Current Handoff
 
-## Current mission: OV1_G3_CAPITAL_CONSTRAINED_OPTIONS_RESEARCH_001
+## Current mission: OV1_G3_MINIMUM_FORECAST_EDGE_HURDLE_001
+
+- **Checkpoint:** baseline `f98d4fef1246a1fe643bd6ce0144a96baccecbc9` on `task/ov1-g3-execution-first-20261029`; local and remote tips matched at intake. Existing scoped G3 Git rights remain valid through `2026-11-01T00:00:00Z`.
+- **Objective and result:** derive the minimum expected physical gross expiry payoff needed to cover modeled entry costs, and the corresponding P-over-Q hurdle, for all five existing structures. Reused the accepted 84-scenario, 2,520-row fee/slippage matrix; no affordability screen was rerun.
+- **Finding:** base median P-over-Q hurdles are 1.1316 USDC for the ATM straddle, 0.5658 USDC for each ATM single, and 0.1125 USDC for each fixed 5%-OTM single. Median relative hurdles are 15.14% for ATM candidates and much larger for OTM candidates where modeled Q gross payoff is near zero. Q net P&L is negative in all 2,520 modeled fee/slippage rows.
+- **Decision:** `ALL_CANDIDATES_ECONOMICALLY_UNPROVEN`. No P forecast or executable-market evidence exists; no achievable physical advantage or Alpha is claimed. The $100 hypothetical NAV affordability counts remain the accepted 25/84 straddle, 43/84 ATM singles, and 84/84 OTM singles. The 0.50 USDC reserve is risk-load only, excluded from P&L.
+- **Changes:** added `tools/research/ov1_g3_minimum_forecast_edge_hurdle.py`, focused regressions in `tests/test_g3_minimum_forecast_edge_hurdle.py`, one decision receipt in `evidence/OV1-001/OV1_G3_MINIMUM_FORECAST_EDGE_HURDLE_001/`, and this status/handoff addendum. Canonical strategy, risk limits, trading runtime, prior affordability evidence, and M04 v1 are unchanged.
+- **Verification:** 23 tests passed (`test_g3_minimum_forecast_edge_hurdle.py` and `test_black76.py`); focused `compileall` passed. Tests independently integrate risk-neutral terminal payoff and recompute entry fees/debits/hurdles with Decimal. The CLI regenerates the compact table from the accepted matrix.
+- **Cost limits:** settlement and exit costs, hedging, funding/basis, market impact, nonfill, adverse selection, and model-uncertainty buffer remain omitted. Reported P hurdles are entry-only lower bounds.
+- **Safety and gates:** no market data, account/wallet, orders, protected M033/OOS, provider inbox, or trading runtime accessed. G1/G2 CLOSED; G3 DATA_BLOCKED; G4 NOT AUTHORIZED; M04 v1 `CLOSED — ORIGIN_MISSED_DATA_BLOCKED`.
+- **Next product experiment:** preregister one new future-origin, rights-cleared replay of the same five minimum-size structures using executable asks/depth, matching forward/index, time-valid entry/settlement fees, and a timestamped causal P payoff forecast. Require written provider rights, separate acquisition authorization, and verified actual USDC NAV; do not reopen M04 v1.
+
+## Previous mission: OV1_G3_CAPITAL_CONSTRAINED_OPTIONS_RESEARCH_001
 
 - **Checkpoint:** started clean at `5babc871e4773a04511d583835f0a99be31eafb5` on `task/ov1-g3-execution-first-20261029`; local and remote branch tips matched at intake.
 - **Finding:** the hypothetical 100 USDC NAV can fit a 0.01-by-0.01 ATM long straddle only in a subset of the predeclared scenarios under one shared 5% cap, one adverse tick per leg, cap-only entry-fee bound, and 0.50 USDC reserve. ATM straddle passes 25/84 base scenario points; ATM singles each pass 43/84; fixed 5%-OTM singles each pass 84/84, with modeled Q break-even probabilities near zero at some lower-IV settings.

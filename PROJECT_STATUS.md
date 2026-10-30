@@ -1,5 +1,28 @@
 # OV1 Project Status
 
+## G3 minimum forecast edge hurdle — 2026-10-30 08:01 UTC
+
+An additive Decimal-only derivation maps the accepted 84-point, five-candidate Black-76 cost
+matrix to Q expected gross payoff, entry-only break-even P gross payoff, and P-over-Q hurdle.
+The base stress remains the existing 12.5% entry-fee cap, one mandatory adverse tick per leg,
+zero additional slippage ticks, and one illustrative 0.50 USDC reserve included only in risk
+load. Median P-over-Q hurdles range from 0.1125 USDC for either fixed 5%-OTM single to 1.1316
+USDC for the ATM straddle; the ATM call/put median is 0.5658 USDC. Across the full base grid the
+median relative hurdle is 15.14% for ATM structures, and is much larger for OTM structures when
+Q gross payoff approaches zero. Six fee/slippage settings preserve the existing 12.5%-cap and
+3 bp forward-proxy cases with 0/1/5 additional ticks per leg.
+
+All modeled Q net P&L rows are negative after entry costs. This is a theoretical cost hurdle, not
+a physical P forecast, quote, executable-market result, or Alpha. Affordability counts remain
+the accepted prior result; no affordability screen was rerun. Exit and settlement fees and other
+unmodeled costs remain omitted, so P hurdles are lower bounds. Receipt, model, and focused tests
+are in `evidence/OV1-001/OV1_G3_MINIMUM_FORECAST_EDGE_HURDLE_001/`,
+`tools/research/ov1_g3_minimum_forecast_edge_hurdle.py`, and
+`tests/test_g3_minimum_forecast_edge_hurdle.py`.
+Focused verification: 23 tests passed, including direct lognormal payoff integration and the
+existing Black-76 suite. G1/G2 remain CLOSED, G3 DATA_BLOCKED, G4 NOT AUTHORIZED, and M04 v1
+remains `CLOSED — ORIGIN_MISSED_DATA_BLOCKED`.
+
 ## G3 capital-constrained options research — 2026-10-30 01:17 UTC
 
 An additive theoretical Black-76 affordability screen covers 84 declared forward/IV/expiry
