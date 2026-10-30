@@ -1,6 +1,17 @@
 # Current Handoff
 
-## Current mission: OV1_G3_M04_FIXED_ORIGIN_FINAL_DISPOSITION_001
+## Current mission: OV1_G3_CAPITAL_CONSTRAINED_OPTIONS_RESEARCH_001
+
+- **Checkpoint:** started clean at `5babc871e4773a04511d583835f0a99be31eafb5` on `task/ov1-g3-execution-first-20261029`; local and remote branch tips matched at intake.
+- **Finding:** the hypothetical 100 USDC NAV can fit a 0.01-by-0.01 ATM long straddle only in a subset of the predeclared scenarios under one shared 5% cap, one adverse tick per leg, cap-only entry-fee bound, and 0.50 USDC reserve. ATM straddle passes 25/84 base scenario points; ATM singles each pass 43/84; fixed 5%-OTM singles each pass 84/84, with modeled Q break-even probabilities near zero at some lower-IV settings.
+- **Decision:** `PARK_BOTH_PENDING_MARKET_EVIDENCE`. These are theoretical affordability results, not observed market feasibility, positive expectancy, or Alpha. Actual USDC NAV and executable quote/depth inputs remain unknown.
+- **Scope and safety:** standalone theoretical research only; accepted M01 and shared-risk modules were not rewritten. No market data, account/wallet, orders, protected M033/OOS, or trading runtime accessed or changed. M04 v1 remains `CLOSED — ORIGIN_MISSED_DATA_BLOCKED`.
+- **Verification:** 66 focused tests passed across the new model, M01/two-leg risk regressions, and existing Black-76 tests; focused `compileall` and JSON parsing passed. Receipt and outputs: `evidence/OV1-001/OV1_G3_CAPITAL_CONSTRAINED_OPTIONS_RESEARCH_001/`.
+- **Product gates:** G1/G2 CLOSED for controlled fixtures; G3 DATA_BLOCKED; G4 NOT AUTHORIZED. Provider response status was last verified `PROVIDER_RESPONSE_PENDING` at `2026-10-29T23:35:14Z`; this mission did not poll inboxes.
+- **Git scope:** prior G3 task-branch authorization is recorded as valid through `2026-11-01T00:00:00Z`; this work is limited to reviewed mission-owned files and a normal push to the existing branch.
+- **Next product experiment:** preregister one new future-origin executable-cost screen for the same five minimum-size structures after written provider/upstream rights, a separate acquisition grant, and actual USDC NAV verification. Do not reopen or backfill M04 v1.
+
+## Previous mission: OV1_G3_M04_FIXED_ORIGIN_FINAL_DISPOSITION_001
 
 - **UTC disposition check:** `2026-10-30T00:03:49Z`; frozen origin `2026-10-30T00:00:00Z` had passed by 3m49s.
 - **M04:** `M04_ORIGIN_MISSED_DATA_BLOCKED`. The scoped G3 evidence has no authorized M04 observation receipt or admitted dataset; the pre-origin gate receipt says acquisition authority was absent and no observation ran. M04 v1 and origin remain unchanged; no backfill or v2.

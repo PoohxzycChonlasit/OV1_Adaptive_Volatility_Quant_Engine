@@ -1,5 +1,30 @@
 # OV1 Project Status
 
+## G3 capital-constrained options research — 2026-10-30 01:17 UTC
+
+An additive theoretical Black-76 affordability screen covers 84 declared forward/IV/expiry
+points and the ATM straddle, ATM call/put, and fixed 5%-OTM call/put. It uses a hypothetical
+100 USDC NAV, the existing shared 5% / 5 USDC risk cap, 0.01 contract per long leg, one shared
+0.50 USDC illustrative reserve, upward tick rounding, one mandatory adverse tick per leg, and
+the published 12.5% premium fee cap as the conservative entry-fee bound when index inputs are
+absent. At the base cost stress, the straddle fits 25/84 points; each ATM single fits 43/84;
+each fixed OTM single fits 84/84. These are theoretical scenarios, not market quotes, observed
+feasibility, or expectancy. OTM candidates' lower modeled costs can come with very low Q
+probability of clearing entry break-even.
+
+The primary recommendation is `PARK_BOTH_PENDING_MARKET_EVIDENCE`. The $100 hypothetical
+USDC scenario can support the minimum ATM straddle only for a subset of the declared price/IV/
+expiry grid. Actual USDC NAV, executable quotes, liquidity, execution, and P/Q expectancy remain
+unknown. No market data, account/wallet, orders, protected M033/OOS, or trading runtime was
+accessed or changed. M04 v1 remains `CLOSED — ORIGIN_MISSED_DATA_BLOCKED`; G1/G2 remain CLOSED,
+G3 remains `DATA_BLOCKED`, and G4 remains `NOT AUTHORIZED`.
+
+The full matrix, fee/slippage sensitivity rows, maximum-IV thresholds, focused test output, and
+method receipt are in `evidence/OV1-001/OV1_G3_CAPITAL_CONSTRAINED_OPTIONS_RESEARCH_001/`.
+Focused verification passed 66 tests across the new Decimal research model, accepted M01/two-leg
+regressions, and the existing Black-76 suite. Details are in
+`CAPITAL_CONSTRAINED_OPTIONS_RESEARCH_RECEIPT_20261030.md`.
+
 ## M04 fixed-origin final disposition — 2026-10-30 00:03:49 UTC
 
 The frozen M04 origin `2026-10-30T00:00:00Z` passed without a valid authorized observation. The scoped G3 evidence contains no M04 observation receipt or admitted dataset; the pre-origin gate receipt records that the separate acquisition grant was absent and M04 had not run. Record `M04_ORIGIN_MISSED_DATA_BLOCKED`. M04 v1 and its timestamp are unchanged; no backfill or v2 was created. The additive receipt is `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/M04_FIXED_ORIGIN_FINAL_DISPOSITION_20261030.md`.
