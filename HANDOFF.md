@@ -1,6 +1,17 @@
 # Current Handoff
 
-## Current mission: OV1_G3_PROVIDER_RIGHTS_AND_DATA_COVERAGE_RESOLUTION_001
+## Current mission: OV1_G3_M04_FIXED_ORIGIN_FINAL_DISPOSITION_001
+
+- **UTC disposition check:** `2026-10-30T00:03:49Z`; frozen origin `2026-10-30T00:00:00Z` had passed by 3m49s.
+- **M04:** `M04_ORIGIN_MISSED_DATA_BLOCKED`. The scoped G3 evidence has no authorized M04 observation receipt or admitted dataset; the pre-origin gate receipt says acquisition authority was absent and no observation ran. M04 v1 and origin remain unchanged; no backfill or v2.
+- **Provider responses:** `PROVIDER_RESPONSE_PENDING` at the last verified check (`2026-10-29T23:35:14Z`). The inbox was not checked again for this mission. Outreach did not authorize acquisition.
+- **Product gates:** G1/G2 CLOSED for controlled fixtures; G3 DATA_BLOCKED; G4 NOT AUTHORIZED.
+- **Verification:** scoped evidence/status-only; no market data, account/wallet, orders, protected material, code, or runtime was accessed or changed. No tests were run. The frozen spec blob was unchanged from starting HEAD `aedc4799e9003c7fc74ef6701fcf9a54f583baaf`.
+- **Receipt:** `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/M04_FIXED_ORIGIN_FINAL_DISPOSITION_20261030.md`.
+- **Git:** use the existing scoped G3 rights for an exact status/evidence-only commit and normal push; no merge, PR, or deployment.
+- **Next product experiment:** none is authorized under this mission. Preserve the provider-response dependency; any later observation requires written rights, separate acquisition authority, and a newly predeclared experiment if the frozen origin is unavailable.
+
+## Previous mission: OV1_G3_PROVIDER_RIGHTS_AND_DATA_COVERAGE_RESOLUTION_001
 
 - **Checkpoint:** clean starting worktree at `966eb3be4a0e30ccabb6a97823c1a5d79b483487` on `task/ov1-g3-execution-first-20261029`; normal task-branch delivery remains within the existing G3 Git authorization.
 - **Outreach:** owner explicitly authorized the two non-sensitive inquiries. Tardis and Deribit emails were sent at 23:34:03Z and 23:34:09Z; Gmail readback confirmed both SENT. One domain-scoped inbox search at 23:35:14Z returned no provider messages; `PROVIDER_RESPONSE_PENDING`. Exact copies and IDs: `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/PROVIDER_OUTREACH_SENT_RECEIPT_20261029.md`. No repeated polling is planned.

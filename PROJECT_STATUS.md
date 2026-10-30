@@ -1,5 +1,11 @@
 # OV1 Project Status
 
+## M04 fixed-origin final disposition — 2026-10-30 00:03:49 UTC
+
+The frozen M04 origin `2026-10-30T00:00:00Z` passed without a valid authorized observation. The scoped G3 evidence contains no M04 observation receipt or admitted dataset; the pre-origin gate receipt records that the separate acquisition grant was absent and M04 had not run. Record `M04_ORIGIN_MISSED_DATA_BLOCKED`. M04 v1 and its timestamp are unchanged; no backfill or v2 was created. The additive receipt is `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/M04_FIXED_ORIGIN_FINAL_DISPOSITION_20261030.md`.
+
+Provider-response status is preserved as `PROVIDER_RESPONSE_PENDING` at its last verified check (`2026-10-29T23:35:14Z`); no inbox poll was performed for this final disposition. Provider responses do not authorize data acquisition. G1/G2 remain CLOSED for controlled fixtures; G3 remains DATA_BLOCKED; G4 remains NOT AUTHORIZED. No code/runtime changed and no tests were run for this documentation-only update.
+
 ## G3 provider rights and coverage — 2026-10-29 23:35:14 UTC
 
 Official Tardis and Deribit written-contact routes were verified from provider-controlled public pages. After explicit owner authorization, two non-sensitive written inquiries were sent at 23:34:03Z and 23:34:09Z; Gmail readback confirmed both messages as SENT. One domain-scoped Gmail search at 23:35:14Z returned no provider messages, so `PROVIDER_RESPONSE_PENDING` is recorded. The exact sent bodies and message IDs are in `evidence/OV1-001/OV1_G3_100_ACCOUNT_FEASIBILITY_001/PROVIDER_OUTREACH_SENT_RECEIPT_20261029.md`. This outreach authorization did not authorize acquisition, API/data requests, or account access. No market data, metadata, account/wallet, or protected material was accessed.

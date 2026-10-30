@@ -1,9 +1,9 @@
 # Provider Rights and Data Coverage Status
 
 **Mission:** `OV1_G3_PROVIDER_RIGHTS_AND_DATA_COVERAGE_RESOLUTION_001`
-**Updated:** `2026-10-29T23:35:14Z`
+**Updated:** `2026-10-30T00:05:07Z`
 **Branch / starting head:** `task/ov1-g3-execution-first-20261029` / `966eb3be4a0e30ccabb6a97823c1a5d79b483487`
-**Disposition:** `PROVIDER_RESPONSE_PENDING; M04_PRE_ORIGIN_ADMISSION_BLOCKED`
+**Disposition:** `M04_ORIGIN_MISSED_DATA_BLOCKED`; provider response last verified pending at `2026-10-29T23:35:14Z`
 
 ## Provider outreach
 
@@ -32,6 +32,12 @@ Schema descriptions and contact-page content do not establish dataset availabili
 ## Frozen M04 time disposition
 
 At the `2026-10-29T23:35:14Z` check, the fixed M04 v1 origin `2026-10-30T00:00:00Z` was still 24 minutes, 46 seconds in the future. No valid origin-specific acquisition authorization or admitted observation exists, and M04 did not run. Keep the origin and M04 v1 unchanged. If the origin passes without a valid authorized observation, record `M04_ORIGIN_MISSED_DATA_BLOCKED`; do not backfill or describe a retrospective sample as prospective.
+
+## Final post-origin disposition — 2026-10-30
+
+At `2026-10-30T00:03:49Z`, the fixed origin had passed. The scoped G3 evidence inventory contains no authorized M04 observation receipt or admitted dataset, and the pre-origin admission receipt records that no separate acquisition grant existed and no observation had run. Final status is `M04_ORIGIN_MISSED_DATA_BLOCKED`. M04 v1 and its timestamp remain unchanged; no retrospective backfill or v2 was created. See [M04_FIXED_ORIGIN_FINAL_DISPOSITION_20261030.md](M04_FIXED_ORIGIN_FINAL_DISPOSITION_20261030.md).
+
+Provider response status remains recorded as `PROVIDER_RESPONSE_PENDING` at the last verified check, `2026-10-29T23:35:14Z`. The inbox was not checked again for the final-disposition mission, so later response state is unknown. This dependency remains separate from acquisition authority.
 
 ## Product and verification status
 
