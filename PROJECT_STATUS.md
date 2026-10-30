@@ -6,8 +6,10 @@ The fixed `2026-11-02T12:00:00Z` observation remains in the future. Preflight di
 `BLOCKED`: Tardis access for Nov 2 is not verified, and the documented raw replay route requires
 at least 72 requests to guarantee L2 initialization from 00:00 UTC, above the mission's 60-request
 cap. No Tardis API or market-data request was made and no observation was selected. The existing
-shared-risk Decimal model was verified with 33 focused tests. This is not an entry-affordability or
-data-integrity verdict. Receipt: `evidence/OV1-001/OV1_G3_NOV02_ENTRY_FEASIBILITY_001/PREFLIGHT_DISPOSITION_20261030.md`.
+Tardis written response confirms private local research rights and BTC_USDC-25DEC26 option/future
+channel coverage; it does not grant API access. The shared-risk Decimal model was verified with 33
+focused tests. This is not an entry-affordability or data-integrity verdict. Receipt:
+`evidence/OV1-001/OV1_G3_NOV02_ENTRY_FEASIBILITY_001/PREFLIGHT_DISPOSITION_20261030.md`.
 G1/G2 remain CLOSED, G3 DATA_BLOCKED, G4 NOT AUTHORIZED; M04 v1 is unchanged and closed.
 
 ## G3 minimum forecast edge hurdle — 2026-10-30 08:01 UTC
