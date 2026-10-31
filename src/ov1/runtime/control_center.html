@@ -15,33 +15,64 @@
       .item { border-bottom: 1px solid #2c3b4c; padding: 9px 0; overflow-wrap: anywhere; }
       .label { display: block; color: #9aabba; font-size: 13px; }
       .value { font-variant-numeric: tabular-nums; }
+      .status-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 12px; width: 100%; }
+      .status-list > div { min-width: 0; }
+      .status-list .pill { box-sizing: border-box; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
       .controls { display: flex; gap: 10px; flex-wrap: wrap; }
       button { border: 0; border-radius: 6px; padding: 10px 16px; background: #3178c6; color: white; cursor: pointer; font: inherit; }
       button:hover { background: #438de0; } button.danger { background: #a83c46; }
       button:disabled { opacity: .45; cursor: not-allowed; }
-      #errors { white-space: pre-wrap; } .pill { border-radius: 99px; padding: 4px 12px; background: #28533f; }
-      .pill.bad { background: #74323a; }
+      dialog { max-width: min(34rem, calc(100vw - 48px)); border: 1px solid #52677d; border-radius: 10px; padding: 20px; background: #192330; color: #e6edf5; }
+      dialog::backdrop { background: rgb(0 0 0 / 68%); }
+      dialog form { margin: 0; } dialog h2 { margin-top: 0; }
+      #errors, #control-guidance { white-space: pre-wrap; }
+      .pill { display: inline-block; border-radius: 99px; padding: 4px 12px; background: #28533f; }
+      .pill.bad { background: #8d2633; color: #fff; font-weight: 700; }
+      .pill.neutral { background: #435467; }
+      #emergency-state.bad { outline: 2px solid #ff8a94; }
+      #paper-events, #paper-decisions { padding-left: 22px; }
+      #paper-events li, #paper-decisions li { margin: 8px 0; overflow-wrap: anywhere; }
     </style>
   </head>
   <body>
     <main>
       <h1>OV1 Local Control Center</h1>
-      <div class="muted">Single-machine public-data runtime · no orders · research only</div>
+      <div id="runtime-description" class="muted">Single-machine no-order runtime · no exchange orders</div>
       <div class="banner">
-        <div><span class="label">Runtime state</span><strong id="state">Loading…</strong></div>
-        <span id="mode" class="pill">NO_ORDER</span>
+        <div class="status-list" aria-live="polite">
+          <div><span class="label">Local HTTP server</span><strong id="server-state" class="pill neutral">SERVER_CHECKING</strong></div>
+          <div><span class="label">Paper runtime</span><strong id="state" class="pill neutral">PAPER_CHECKING</strong></div>
+          <div><span class="label">Paper replay</span><strong id="replay-state" class="pill neutral">REPLAY_CHECKING</strong></div>
+          <div><span class="label">Emergency Stop</span><strong id="emergency-state" class="pill bad">EMERGENCY_STOP_STATUS_UNKNOWN</strong></div>
+          <div><span id="mode" class="pill neutral">NO_ORDER</span> <span id="authority" class="pill neutral">NO_TRADE</span></div>
+        </div>
       </div>
       <section aria-label="Runtime controls">
+        <h2>Paper controls</h2>
+        <p class="muted">Pause freezes replay; Resume continues it. Stop halts paper decisions and preserves the journal and any open fixture position. Restart creates a fresh isolated fixture journal; it cannot clear Emergency Stop.</p>
+        <p class="muted"><strong>Emergency Stop</strong> latches paper safety, halts replay, and blocks new paper exposure and future starts. It does not close or liquidate an open fixture position and does not stop this HTTP server.</p>
+        <p class="muted"><strong>Shut down the application:</strong> press Ctrl+C in the PowerShell window that launched <code>run-paper.bat</code>. Wait for the safe-stop message. The local server then exits; paper journal and latch data remain persisted.</p>
         <div class="controls">
-          <button data-action="start">Start</button>
-          <button data-action="pause">Pause</button>
-          <button data-action="resume">Resume</button>
-          <button data-action="stop">Stop</button>
-          <button data-action="restart">Restart</button>
-          <button data-action="emergency-stop" class="danger">Emergency stop</button>
+          <button data-action="start" disabled>Start</button>
+          <button data-action="pause" disabled>Pause</button>
+          <button data-action="resume" disabled>Resume</button>
+          <button data-action="stop" disabled>Stop</button>
+          <button data-action="restart" disabled>Restart</button>
+          <button data-action="emergency-stop" class="danger" disabled>Emergency stop</button>
         </div>
         <p id="message" class="muted" role="status"></p>
+        <p id="control-guidance" class="muted" role="status" aria-live="polite"></p>
       </section>
+      <dialog id="emergency-stop-dialog" aria-labelledby="emergency-stop-title" aria-describedby="emergency-stop-description">
+        <form method="dialog">
+          <h2 id="emergency-stop-title">Confirm Emergency Stop</h2>
+          <p id="emergency-stop-description">This permanently latches paper safety, halts replay, and blocks future starts. It does not liquidate an open fixture position or stop the local HTTP server. Use Ctrl+C in the launcher terminal to shut down the application. No exchange order is sent.</p>
+          <div class="controls">
+            <button type="submit" value="cancel" data-emergency-stop-cancel>Cancel</button>
+            <button type="submit" value="confirm" class="danger" data-emergency-stop-confirm>Latch Emergency Stop</button>
+          </div>
+        </form>
+      </dialog>
       <section>
         <h2>Runtime</h2>
         <div class="grid">
@@ -53,7 +84,20 @@
           <div class="item"><span class="label">Execution authority</span><span class="value">NO_ORDER · live disabled · private execution not implemented</span></div>
         </div>
       </section>
-      <section>
+      <section id="offline-replay-section" hidden>
+        <h2>Offline synthetic replay</h2>
+        <p class="muted">Fixed local fixture only. No external market data, exchange connection, or executable fills.</p>
+        <div class="grid">
+          <div class="item"><span class="label">Fixture scenario</span><span id="scenario" class="value">—</span></div>
+          <div class="item"><span class="label">Replay progress</span><span id="replay-progress" class="value">—</span></div>
+          <div class="item"><span class="label">Latest replay decision</span><span id="replay-decision" class="value">—</span></div>
+          <div class="item"><span class="label">Decision reason</span><span id="replay-reason" class="value">—</span></div>
+          <div class="item"><span class="label">Session</span><span id="session-id" class="value">—</span></div>
+        </div>
+        <h3>Decision trace · SYNTHETIC_FIXTURE</h3>
+        <ol id="paper-decisions" aria-live="polite"><li>Waiting for replay decisions.</li></ol>
+      </section>
+      <section id="market-data-section">
         <h2>Market data</h2>
         <div class="grid">
           <div class="item"><span class="label">Market-data source and status</span><span id="market-status" class="value">—</span></div>
@@ -74,7 +118,21 @@
           <div class="item"><span class="label">No-trade reason</span><span id="reason" class="value">—</span></div>
           <div class="item"><span class="label">Execution validated</span><span id="execution" class="value">—</span></div>
         </div>
-        <p class="muted">The runtime safety gate does not run a trading strategy or Q/P model and cannot create orders.</p>
+        <p id="safety-description" class="muted">The runtime safety gate does not run a trading strategy or Q/P model and cannot create orders.</p>
+      </section>
+      <section aria-label="Read-only synthetic paper journal">
+        <h2>Synthetic paper journal · SYNTHETIC_FIXTURE / NO_TRADE</h2>
+        <p class="muted">Read-only fixture ledger. Values are synthetic, no real market prices are used, and this view cannot create or change paper orders.</p>
+        <div class="grid">
+          <div class="item"><span class="label">Journal status</span><span id="paper-status" class="value">Loading…</span></div>
+          <div class="item"><span class="label">Synthetic cash balance (USDC)</span><span id="paper-cash" class="value">—</span></div>
+          <div class="item"><span class="label">Open fixture positions</span><span id="paper-positions" class="value">—</span></div>
+          <div class="item"><span class="label">Realized fixture P&amp;L (USDC)</span><span id="paper-pnl" class="value">—</span></div>
+          <div class="item"><span class="label">Accumulated synthetic fees (USDC)</span><span id="paper-fees" class="value">—</span></div>
+          <div class="item"><span class="label">Emergency Stop latch</span><span id="paper-stop" class="value">—</span></div>
+        </div>
+        <h3>Paper journal event history</h3>
+        <ol id="paper-events" aria-live="polite"><li>Loading…</li></ol>
       </section>
       <section>
         <h2>Errors and warnings</h2>
@@ -84,63 +142,201 @@
     <script>
       const byId = (id) => document.getElementById(id);
       const show = (id, value) => { byId(id).textContent = value ?? "—"; };
+      const emergencyStopDialog = byId("emergency-stop-dialog");
+      function confirmEmergencyStop() {
+        return new Promise((resolve) => {
+          emergencyStopDialog.addEventListener("close", () => {
+            resolve(emergencyStopDialog.returnValue === "confirm");
+          }, { once: true });
+          emergencyStopDialog.returnValue = "";
+          emergencyStopDialog.showModal();
+          emergencyStopDialog.querySelector("[data-emergency-stop-cancel]").focus();
+        });
+      }
       const ageText = (value) => value == null ? "NOT_AVAILABLE" : Math.floor(value) + " s";
       const duration = (value) => {
         const seconds = Math.max(0, Math.floor(value || 0));
         return Math.floor(seconds / 3600) + "h " + Math.floor(seconds % 3600 / 60) + "m " + (seconds % 60) + "s";
       };
+      function setPill(id, value, state) {
+        show(id, value);
+        byId(id).className = "pill " + state;
+      }
+      function renderPaper(payload, responseOk) {
+        show("paper-status", payload.journal_status + (responseOk ? "" : " · " + (payload.error || "read failed")));
+        show("paper-cash", payload.cash_balance);
+        show("paper-pnl", payload.realized_fixture_pnl);
+        show("paper-fees", payload.synthetic_fees);
+        show("paper-stop", payload.emergency_stop_latched ? "EMERGENCY_STOP_LATCHED" : "EMERGENCY_STOP_NOT_LATCHED");
+        const positions = payload.open_positions || [];
+        show("paper-positions", positions.length
+          ? positions.map((position) => position.quantity + " " + position.instrument +
+              " · cost basis " + position.cost_basis + " USDC · SYNTHETIC_FIXTURE").join("; ")
+          : "None");
+        const history = byId("paper-events");
+        history.replaceChildren();
+        for (const event of payload.event_history || []) {
+          const item = document.createElement("li");
+          item.textContent = "#" + event.sequence + " " + event.occurred_at_utc + " " +
+            event.event_type + " · " + JSON.stringify(event.payload);
+          history.appendChild(item);
+        }
+        if (!history.childElementCount) {
+          const item = document.createElement("li");
+          item.textContent = responseOk ? "No paper journal events." : "Event history unavailable.";
+          history.appendChild(item);
+        }
+      }
+      function renderControls(s) {
+        const disabledReasons = [];
+        for (const button of document.querySelectorAll("button[data-action]")) {
+          const action = button.dataset.action;
+          const control = s.control_availability && s.control_availability[action];
+          button.disabled = !control || control.enabled !== true;
+          button.title = control ? control.reason : "Control availability is unknown until status is loaded.";
+          if (button.disabled) disabledReasons.push(button.textContent.trim() + ": " + button.title);
+        }
+        show("control-guidance", disabledReasons.length
+          ? "Unavailable controls: " + disabledReasons.join("\n")
+          : "All paper controls are available for the current state.");
+      }
+      function disableControls(reason) {
+        for (const button of document.querySelectorAll("button[data-action]")) {
+          button.disabled = true;
+          button.title = reason;
+        }
+        show("control-guidance", reason);
+      }
+      function renderStatus(s) {
+        setPill("server-state", "SERVER_ONLINE", "");
+        show("state", s.paper_state || (s.mode === "OFFLINE_PAPER" ? "PAPER_" + s.state : s.state));
+        byId("state").className = "pill neutral";
+        const replay = s.paper_replay || {};
+        setPill("replay-state", s.mode !== "OFFLINE_PAPER"
+          ? "REPLAY_NOT_APPLICABLE"
+          : replay.status || (replay.complete ? "REPLAY_COMPLETED" : "REPLAY_STATUS_UNKNOWN"), "neutral");
+        setPill("emergency-state", s.emergency_stop_latched === true
+          ? "EMERGENCY_STOP_LATCHED"
+          : "EMERGENCY_STOP_NOT_LATCHED", s.emergency_stop_latched ? "bad" : "");
+        show("mode", s.mode);
+        show("authority", s.paper_authority || "NO_TRADE");
+        byId("mode").className = "pill neutral";
+        byId("authority").className = "pill neutral";
+        byId("runtime-description").textContent = s.mode === "OFFLINE_PAPER"
+          ? "OFFLINE PAPER · local synthetic quote fixture · no external market data · no exchange orders"
+          : "Single-machine no-order runtime · no exchange orders";
+        byId("market-data-section").hidden = s.mode === "OFFLINE_PAPER";
+        byId("offline-replay-section").hidden = s.mode !== "OFFLINE_PAPER";
+        byId("safety-description").textContent = s.mode === "OFFLINE_PAPER"
+          ? "This fixture policy is an engineering demonstration, not a promoted strategy. NO_TRADE authority remains active and private execution is not implemented."
+          : "The runtime safety gate does not run a trading strategy or Q/P model and cannot create orders.";
+        show("heartbeat", s.last_heartbeat_utc);
+        show("uptime", duration(s.uptime_seconds));
+        show("started", s.started_at_utc);
+        show("restarts", s.restart_count);
+        show("config", s.active_config_version);
+        show("market-status", s.market_data_source + " · " + s.market_data_status);
+        show("market-age", ageText(s.market_data_age_seconds));
+        show("index-price", s.market_data_index_price);
+        show("samples", s.market_data_sample_count);
+        show("gaps", s.gap_count);
+        show("reconnects", s.reconnect_count_basis);
+        show("poll-errors", s.poll_error_count + " total · " + s.consecutive_poll_errors + " consecutive");
+        if (s.mode === "OFFLINE_PAPER") {
+          show("scenario", s.scenario);
+          show("replay-progress", replay.processed_quotes + " / " + replay.total_quotes + " quotes");
+          show("replay-decision", replay.last_action || "NO_DECISION_YET");
+          show("replay-reason", replay.last_reason_code || "NO_DECISION_YET");
+          show("session-id", s.session_id);
+          const decisions = byId("paper-decisions");
+          decisions.replaceChildren();
+          for (const decision of s.decision_trace || []) {
+            const item = document.createElement("li");
+            item.textContent = decision.quote_time_utc + " " + decision.quote_id +
+              " · " + decision.action + " · " + decision.reason_code +
+              " · " + decision.provenance;
+            decisions.appendChild(item);
+          }
+          if (!decisions.childElementCount) {
+            const item = document.createElement("li");
+            item.textContent = "No decisions recorded yet.";
+            decisions.appendChild(item);
+          }
+        }
+        show("evaluation-time", s.model_evaluation.occurred_at_utc);
+        show("evaluation-source", s.model_evaluation.source);
+        show("decision", s.model_evaluation.decision);
+        show("reason", s.model_evaluation.no_trade_reason);
+        show("execution", s.model_evaluation.execution_validated);
+        renderControls(s);
+      }
       async function refresh() {
+        let s;
         try {
-          const [statusResponse, errorsResponse] = await Promise.all([
-            fetch("/api/status", { cache: "no-store" }),
-            fetch("/api/errors", { cache: "no-store" })
-          ]);
-          if (!statusResponse.ok || !errorsResponse.ok) throw new Error("Local API request failed");
-          const s = await statusResponse.json();
+          const statusResponse = await fetch("/api/status", { cache: "no-store" });
+          if (!statusResponse.ok) throw new Error("GET /api/status returned HTTP " + statusResponse.status);
+          s = await statusResponse.json();
+          renderStatus(s);
+        } catch (error) {
+          setPill("server-state", "SERVER_STATUS_UNAVAILABLE", "bad");
+          disableControls("Controls disabled because current local status is unavailable.");
+          show("message", "Cannot read current local runtime status: " + String(error) + ". Displayed runtime values may be stale; this display error does not change paper state.");
+          return;
+        }
+        try {
+          const errorsResponse = await fetch("/api/errors", { cache: "no-store" });
+          if (!errorsResponse.ok) throw new Error("HTTP " + errorsResponse.status);
           const e = await errorsResponse.json();
-          show("state", s.state);
-          show("mode", s.mode);
-          byId("mode").className = "pill " + (s.state === "DEGRADED" ? "bad" : "");
-          show("heartbeat", s.last_heartbeat_utc);
-          show("uptime", duration(s.uptime_seconds));
-          show("started", s.started_at_utc);
-          show("restarts", s.restart_count);
-          show("config", s.active_config_version);
-          show("market-status", s.market_data_source + " · " + s.market_data_status);
-          show("market-age", ageText(s.market_data_age_seconds));
-          show("index-price", s.market_data_index_price);
-          show("samples", s.market_data_sample_count);
-          show("gaps", s.gap_count);
-          show("reconnects", s.reconnect_count_basis);
-          show("poll-errors", s.poll_error_count + " total · " + s.consecutive_poll_errors + " consecutive");
-          show("evaluation-time", s.model_evaluation.occurred_at_utc);
-          show("evaluation-source", s.model_evaluation.source);
-          show("decision", s.model_evaluation.decision);
-          show("reason", s.model_evaluation.no_trade_reason);
-          show("execution", s.model_evaluation.execution_validated);
           byId("errors").textContent = e.errors_and_warnings.length
             ? e.errors_and_warnings.map((x) => x.occurred_at_utc + " [" + x.level + "] " + x.kind + ": " + x.message).join("\n")
             : "No recorded errors or warnings.";
-          for (const button of document.querySelectorAll("button[data-action]")) {
-            button.disabled = s.emergency_stop_latched && button.dataset.action !== "stop";
-          }
         } catch (error) {
-          show("state", "API UNAVAILABLE");
-          show("message", String(error));
+          byId("errors").textContent = "Error history unavailable: " + String(error);
+        }
+        try {
+          const paperResponse = await fetch("/api/paper", { cache: "no-store" });
+          const paper = await paperResponse.json();
+          renderPaper(paper, paperResponse.ok);
+        } catch (_error) {
+          renderPaper({
+            journal_status: "UNAVAILABLE",
+            error: "paper journal is unavailable",
+            emergency_stop_latched: s.emergency_stop_latched,
+            cash_balance: null,
+            open_positions: [],
+            realized_fixture_pnl: null,
+            synthetic_fees: null,
+            event_history: []
+          }, false);
         }
       }
       document.querySelectorAll("button[data-action]").forEach((button) => {
         button.addEventListener("click", async () => {
           const action = button.dataset.action;
-          if (action === "emergency-stop" && !window.confirm("Latch emergency stop and block future runtime starts?")) return;
-          show("message", action + " requested…");
+          if (action === "emergency-stop") {
+            const confirmed = await confirmEmergencyStop();
+            if (!confirmed) {
+              show("message", "Emergency Stop cancelled; runtime state unchanged.");
+              return;
+            }
+          }
+          const actionLabel = action === "emergency-stop" ? "Emergency Stop" : action.charAt(0).toUpperCase() + action.slice(1);
+          show("message", actionLabel + " request sent to the local paper runtime…");
           try {
             const response = await fetch("/api/control/" + action, { method: "POST" });
             const result = await response.json();
-            if (!response.ok) throw new Error(result.error || "Control request failed");
-            show("message", action + " completed.");
+            if (!response.ok) throw new Error("HTTP " + response.status + ": " + (result.error || "request rejected"));
+            const messages = {
+              start: "Paper replay started. The local HTTP server remains online.",
+              pause: "Paper replay paused; no new fixture decisions will run until Resume.",
+              resume: "Paper replay resumed.",
+              stop: "Paper replay stopped. The journal and any open fixture position are preserved; the local server remains online.",
+              restart: "A fresh isolated fixture journal was started. Earlier journal events were not replayed into it.",
+              "emergency-stop": "Emergency Stop latched. Paper replay stopped and new exposure is blocked. The local HTTP server remains online; use Ctrl+C in the launcher terminal to shut it down."
+            };
+            show("message", messages[action] || actionLabel + " completed.");
           } catch (error) {
-            show("message", String(error));
+            show("message", actionLabel + " rejected: " + String(error));
           }
           await refresh();
         });

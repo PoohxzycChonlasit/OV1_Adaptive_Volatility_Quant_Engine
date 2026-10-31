@@ -443,6 +443,8 @@ class ResearchGovernanceTests(unittest.TestCase):
                     end_utc=datetime(2020, 1, 7, tzinfo=UTC),
                 ),
                 frozen_at_utc=when(3),
+                purge_window_seconds=0,
+                embargo_window_seconds=0,
             )
         with self.assertRaises(ValidationError):
             SearchParameter(
@@ -626,6 +628,7 @@ class ResearchGovernanceTests(unittest.TestCase):
             locked_oos=split.locked_oos,
             frozen_at_utc=when(7),
             purge_window_seconds=1,
+            embargo_window_seconds=0,
         )
         governance.freeze_split(same_period_split)
         plan2 = make_plan(
@@ -655,6 +658,8 @@ class ResearchGovernanceTests(unittest.TestCase):
             validation=data_range(4, 6),
             locked_oos=data_range(6, 7),
             frozen_at_utc=when(9),
+            purge_window_seconds=0,
+            embargo_window_seconds=0,
         )
         governance.freeze_split(new_split)
         plan3 = make_plan(
@@ -729,6 +734,7 @@ class ResearchGovernanceTests(unittest.TestCase):
             locked_oos=split.locked_oos,
             frozen_at_utc=when(7),
             purge_window_seconds=1,
+            embargo_window_seconds=0,
         )
         governance.register_dataset_spec(renamed_spec)
         governance.materialize_dataset(renamed_dataset)
@@ -785,6 +791,7 @@ class ResearchGovernanceTests(unittest.TestCase):
             locked_oos=split.locked_oos,
             frozen_at_utc=when(10),
             purge_window_seconds=2,
+            embargo_window_seconds=0,
         )
         child_plan = make_plan(
             child_split,
@@ -935,6 +942,7 @@ class ResearchGovernanceTests(unittest.TestCase):
                     locked_oos=locked_range,
                     frozen_at_utc=when(7),
                     purge_window_seconds=index + 1,
+                    embargo_window_seconds=0,
                 )
                 governance.register_dataset_spec(renamed_spec)
                 governance.materialize_dataset(renamed_dataset)
@@ -1013,6 +1021,8 @@ class ResearchGovernanceTests(unittest.TestCase):
             validation=split.validation,
             locked_oos=later_oos,
             frozen_at_utc=when(8),
+            purge_window_seconds=0,
+            embargo_window_seconds=0,
         )
         governance.materialize_dataset(extended_dataset)
         governance.freeze_split(later_split)
@@ -1104,12 +1114,16 @@ class ResearchGovernanceTests(unittest.TestCase):
                 validation=data_range(12, 13),
                 locked_oos=data_range(13, 14),
                 frozen_at_utc=when(3),
+                purge_window_seconds=0,
+                embargo_window_seconds=0,
             ),
             make_split_plan(
                 development=data_range(1, 4),
                 validation=data_range(4, 5),
                 locked_oos=data_range(9, 11),
                 frozen_at_utc=when(3),
+                purge_window_seconds=0,
+                embargo_window_seconds=0,
             ),
         )
         for index, split in enumerate(cases):
@@ -1194,6 +1208,7 @@ class ResearchGovernanceTests(unittest.TestCase):
             locked_oos=split.locked_oos,
             frozen_at_utc=when(6),
             purge_window_seconds=1,
+            embargo_window_seconds=0,
         )
         governance.freeze_split(changed_split)
         plan2 = make_plan(

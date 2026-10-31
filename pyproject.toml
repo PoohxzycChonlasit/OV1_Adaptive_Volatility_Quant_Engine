@@ -46,7 +46,7 @@ ov1 = "ov1.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"ov1.runtime" = ["control_center.html"]
+"ov1.runtime" = ["control_center.html", "control_room.html"]
 
 [tool.ruff]
 line-length = 100

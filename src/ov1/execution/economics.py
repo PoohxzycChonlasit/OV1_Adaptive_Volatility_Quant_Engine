@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass, fields, is_dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -790,6 +791,7 @@ def synthetic_execution_quote(
     ask_levels: tuple[BookLevel, ...],
     min_trade_amount_btc: Decimal | None = None,
     index_price: Decimal | None = None,
+    index_record_id: str | None = None,
 ) -> ExecutionQuote:
     """Mint an explicitly synthetic quote for deterministic references only."""
 
@@ -810,7 +812,7 @@ def synthetic_execution_quote(
             "ask_levels": ask_levels,
             "min_trade_amount_btc": min_trade_amount_btc,
             "index_price": index_price,
-            "index_record_id": None,
+            "index_record_id": index_record_id,
         },
     )
 
@@ -862,19 +864,87 @@ def resolve_option_quote(
         raise ValueError("max_age_seconds must be a nonnegative integer")
     validated, records = require_causal_view(replay, view)
     identity = causal_identity(validated)
-    matching = [
-        (record, record.payload)
-        for record in records
-        if record.instrument_id == instrument_id
-        and isinstance(record.payload, (NormalizedOptionBook, NormalizedOptionTicker))
-    ]
-    if not matching:
+    quotes, instruments, index_record = _select_option_quote_records(records, {instrument_id})
+    return _mint_selected_option_quote(
+        instrument_id,
+        identity,
+        quotes.get(instrument_id),
+        instruments.get(instrument_id),
+        index_record,
+        max_age_seconds=max_age_seconds,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class OptionQuoteResolution:
+    """Per-instrument result from a shared causal quote scan."""
+
+    quote: ExecutionQuote | None = None
+    error: Exception | None = None
+
+    def __post_init__(self) -> None:
+        if (self.quote is None) == (self.error is None):
+            raise ValueError("quote resolution requires exactly one of quote or error")
+
+
+def _select_option_quote_records(
+    records: Sequence[NormalizedMarketRecord], instrument_ids: set[str]
+) -> tuple[
+    dict[str, tuple[NormalizedMarketRecord, NormalizedOptionBook | NormalizedOptionTicker]],
+    dict[str, NormalizedMarketRecord],
+    NormalizedMarketRecord | None,
+]:
+    latest_quotes: dict[
+        str, tuple[NormalizedMarketRecord, NormalizedOptionBook | NormalizedOptionTicker]
+    ] = {}
+    instrument_records: dict[str, NormalizedMarketRecord] = {}
+    index_record: NormalizedMarketRecord | None = None
+    for candidate in records:
+        payload = candidate.payload
+        instrument_id = candidate.instrument_id
+        if instrument_id in instrument_ids and isinstance(
+            payload, (NormalizedOptionBook, NormalizedOptionTicker)
+        ):
+            current = latest_quotes.get(instrument_id)
+            if current is None or (candidate.raw_record_sequence, candidate.item_index) > (
+                current[0].raw_record_sequence,
+                current[0].item_index,
+            ):
+                latest_quotes[instrument_id] = (candidate, payload)
+        if isinstance(payload, NormalizedInstrument) and payload.instrument_id in instrument_ids:
+            current_instrument = instrument_records.get(payload.instrument_id)
+            if (
+                current_instrument is None
+                or candidate.raw_record_sequence > current_instrument.raw_record_sequence
+            ):
+                instrument_records[payload.instrument_id] = candidate
+        if (
+            isinstance(payload, NormalizedIndexPrice)
+            and payload.index_name == "btc_usdc"
+            and (
+                index_record is None
+                or candidate.raw_record_sequence > index_record.raw_record_sequence
+            )
+        ):
+            index_record = candidate
+    return latest_quotes, instrument_records, index_record
+
+
+def _mint_selected_option_quote(
+    instrument_id: str,
+    identity: CausalDataIdentity,
+    latest_quote: tuple[NormalizedMarketRecord, NormalizedOptionBook | NormalizedOptionTicker]
+    | None,
+    instrument_record: NormalizedMarketRecord | None,
+    index_record: NormalizedMarketRecord | None,
+    *,
+    max_age_seconds: int,
+) -> ExecutionQuote:
+    if latest_quote is None:
         raise ExecutionEconomicsError(
             ExecutionFailureCode.INVALID_QUOTE, "no option quote exists in the authorized prefix"
         )
-    record, payload = max(
-        matching, key=lambda item: (item[0].raw_record_sequence, item[0].item_index)
-    )
+    record, payload = latest_quote
     cutoff = identity.observed_cutoff_utc
     age = cutoff - record.available_to_strategy_time
     if age.total_seconds() < 0:
@@ -885,27 +955,12 @@ def resolve_option_quote(
             f"latest option quote is stale by {age.total_seconds():.6f} seconds",
         )
 
-    instrument_records = [
-        item
-        for item in records
-        if isinstance(item.payload, NormalizedInstrument)
-        and item.payload.instrument_id == instrument_id
-    ]
-    instrument_record = max(
-        instrument_records, key=lambda item: item.raw_record_sequence, default=None
-    )
     min_amount = (
         instrument_record.payload.min_trade_amount
         if instrument_record is not None
         and isinstance(instrument_record.payload, NormalizedInstrument)
         else None
     )
-    index_records = [
-        item
-        for item in records
-        if isinstance(item.payload, NormalizedIndexPrice) and item.payload.index_name == "btc_usdc"
-    ]
-    index_record = max(index_records, key=lambda item: item.raw_record_sequence, default=None)
     index_price = (
         index_record.payload.price
         if index_record is not None and isinstance(index_record.payload, NormalizedIndexPrice)
@@ -968,6 +1023,47 @@ def resolve_option_quote(
         )
     except ValueError as exc:
         raise ExecutionEconomicsError(ExecutionFailureCode.INVALID_QUOTE, str(exc)) from exc
+
+
+def resolve_option_quotes(
+    replay: _VerifiedReplaySessionAPI,
+    view: AuthoritativeCausalView,
+    instrument_ids: Sequence[str],
+    *,
+    max_age_seconds: int = 60,
+) -> dict[str, OptionQuoteResolution]:
+    """Resolve many options from one prefix scan, retaining each local outcome."""
+
+    if type(max_age_seconds) is not int or max_age_seconds < 0:
+        raise ValueError("max_age_seconds must be a nonnegative integer")
+    targets = tuple(instrument_ids)
+    for instrument_id in targets:
+        if not isinstance(instrument_id, str) or not instrument_id.startswith("BTC_USDC-"):
+            raise ExecutionEconomicsError(
+                ExecutionFailureCode.INVALID_QUOTE,
+                "instrument is outside BTC USDC option scope",
+            )
+    if len(set(targets)) != len(targets):
+        raise ValueError("option quote batch cannot contain duplicate instrument identifiers")
+    validated, records = require_causal_view(replay, view)
+    identity = causal_identity(validated)
+    quotes, instruments, index_record = _select_option_quote_records(records, set(targets))
+    outcomes: dict[str, OptionQuoteResolution] = {}
+    for instrument_id in targets:
+        try:
+            quote = _mint_selected_option_quote(
+                instrument_id,
+                identity,
+                quotes.get(instrument_id),
+                instruments.get(instrument_id),
+                index_record,
+                max_age_seconds=max_age_seconds,
+            )
+        except Exception as exc:
+            outcomes[instrument_id] = OptionQuoteResolution(error=exc)
+        else:
+            outcomes[instrument_id] = OptionQuoteResolution(quote=quote)
+    return outcomes
 
 
 @dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
@@ -1268,6 +1364,7 @@ class FeeSchedule(_MintedImmutable):
     state: CostState
     fact_ids: tuple[str, ...]
     daily_delivery_fee_resolved: bool
+    daily_delivery_research_authority_from_utc: datetime | None
     effective_from_utc: datetime | None
     effective_to_utc: datetime | None
     retrieved_at_utc: datetime
@@ -1300,6 +1397,17 @@ class FeeSchedule(_MintedImmutable):
             raise ValueError("fee schedule must be explicitly public or synthetic scenario data")
         if type(self.daily_delivery_fee_resolved) is not bool:
             raise ValueError("daily delivery fee resolution must use an exact bool")
+        if self.daily_delivery_research_authority_from_utc is not None:
+            _require_utc(
+                self.daily_delivery_research_authority_from_utc,
+                "daily delivery research authority timestamp",
+            )
+        if self.daily_delivery_fee_resolved != (
+            self.daily_delivery_research_authority_from_utc is not None
+        ):
+            raise ValueError(
+                "resolved daily delivery applicability requires its separate research boundary"
+            )
         if self.effective_from_utc is not None:
             _require_utc(self.effective_from_utc, "fee effective_from_utc")
         if self.effective_to_utc is not None:
@@ -1332,6 +1440,7 @@ def public_standard_option_fee_schedule(pack: TruthPack) -> FeeSchedule:
     trade = fact_by_id(pack, "fee.standard_option")
     cap = fact_by_id(pack, "fee.option_cap")
     delivery = fact_by_id(pack, "fee.usdc_linear_delivery")
+    daily_delivery = fact_by_id(pack, "fee.daily_option_delivery_current")
     if (
         trade.account_scope != "venue_general"
         or trade.verification_state != "DOCUMENTED_CURRENT"
@@ -1342,10 +1451,17 @@ def public_standard_option_fee_schedule(pack: TruthPack) -> FeeSchedule:
         or delivery.account_scope != "venue_general"
         or delivery.verification_state != "DOCUMENTED_CURRENT"
         or not isinstance(delivery.value, dict)
+        or daily_delivery.account_scope != "venue_general"
+        or daily_delivery.verification_state != "DOCUMENTED_CURRENT"
+        or not isinstance(daily_delivery.value, dict)
     ):
         raise ValueError("truth pack lacks the documented public option fee facts")
     delivery_rate = delivery.value.get("rate")
     delivery_cap = delivery.value.get("cap")
+    daily_delivery_status = daily_delivery.value.get("status")
+    daily_delivery_authority_value = daily_delivery.value.get(
+        "valid_for_research_decisions_on_or_after_utc"
+    )
     maker_bps = trade.value.get("maker")
     taker_bps = trade.value.get("taker")
     if not all(
@@ -1353,7 +1469,17 @@ def public_standard_option_fee_schedule(pack: TruthPack) -> FeeSchedule:
         for value in (maker_bps, taker_bps, delivery_rate, delivery_cap)
     ):
         raise ValueError("public option fee facts have an unexpected shape")
-    facts = (trade, cap, delivery)
+    if (
+        daily_delivery_status != "CURRENT_BTC_USDC_DAILY_DELIVERY_FEE_APPLIES"
+        or daily_delivery.value.get("applies_to") != "ITM_option_legs_only"
+        or type(daily_delivery_authority_value) is not str
+    ):
+        raise ValueError("truth pack lacks the prospective daily delivery applicability rule")
+    daily_delivery_authority_from = datetime.fromisoformat(
+        daily_delivery_authority_value.replace("Z", "+00:00")
+    )
+    _require_utc(daily_delivery_authority_from, "daily delivery research authority timestamp")
+    facts = (trade, cap, delivery, daily_delivery)
     exact_effectivity = all(
         item.effective_precision == "exact" and item.effective_from_utc is not None
         for item in facts
@@ -1375,8 +1501,9 @@ def public_standard_option_fee_schedule(pack: TruthPack) -> FeeSchedule:
             "delivery_rate": Decimal(str(delivery_rate)),
             "delivery_cap_fraction": Decimal(str(delivery_cap)),
             "state": CostState.PUBLIC_SCENARIO,
-            "fact_ids": (trade.fact_id, cap.fact_id, delivery.fact_id),
-            "daily_delivery_fee_resolved": False,
+            "fact_ids": (trade.fact_id, cap.fact_id, delivery.fact_id, daily_delivery.fact_id),
+            "daily_delivery_fee_resolved": True,
+            "daily_delivery_research_authority_from_utc": daily_delivery_authority_from,
             "effective_from_utc": effective_from,
             "effective_to_utc": effective_to,
             "retrieved_at_utc": max(item.retrieved_at_utc for item in facts),
@@ -1770,12 +1897,21 @@ def estimate_option_delivery_fee(
     schedule: FeeSchedule | None,
     *,
     as_of_utc: datetime,
+    expiry_utc: datetime | None = None,
     quantity_btc: Decimal,
     option_price_at_delivery: Decimal,
     underlying_index_price: Decimal,
     is_daily_expiry: bool,
 ) -> FeeAssessment:
+    """Assess a public fee scenario; daily rule use is bounded by research time and expiry.
+
+    For daily BTC-USDC options, ``as_of_utc`` is the research decision time and
+    ``expiry_utc`` is the event time. Both must satisfy the versioned prospective
+    evidence boundary; neither is the exchange's unknown economic effective date.
+    """
     _require_utc(as_of_utc, "as_of_utc")
+    if expiry_utc is not None:
+        _require_utc(expiry_utc, "expiry_utc")
     if type(is_daily_expiry) is not bool:
         raise ValueError("is_daily_expiry must be an exact bool")
     account_unknown = unknown_cost(
@@ -1794,7 +1930,13 @@ def estimate_option_delivery_fee(
             as_of_utc=as_of_utc,
         )
     _require_minted(schedule, FeeSchedule, "fee schedule")
-    if is_daily_expiry and not schedule.daily_delivery_fee_resolved:
+    if is_daily_expiry and (
+        not schedule.daily_delivery_fee_resolved
+        or schedule.daily_delivery_research_authority_from_utc is None
+        or as_of_utc < schedule.daily_delivery_research_authority_from_utc
+        or expiry_utc is None
+        or expiry_utc <= schedule.daily_delivery_research_authority_from_utc
+    ):
         return _make_fee_assessment(
             scenario_component=unknown_cost(
                 "DAILY_USDC_DELIVERY_FEE_SCOPE_UNRESOLVED",
@@ -2910,7 +3052,7 @@ class EdgeEstimate:
 def _entry_cashflow(
     entry_legs: tuple[LegEconomics, ...],
     portfolio: object,
-    records: tuple[NormalizedMarketRecord, ...],
+    records: Sequence[NormalizedMarketRecord],
     identity: CausalDataIdentity,
 ) -> CostComponent:
     from ov1.quant.valuation.payoff import OptionLeg, TerminalPortfolio
@@ -2957,16 +3099,22 @@ def _entry_cashflow(
             )
         source_kind = cast(str, fill_snapshot.value("quote_source_kind"))
         if source_kind != "SYNTHETIC_SCENARIO":
-            metadata = [
-                record
-                for record in records
-                if record.raw_record_sequence <= cast(int, fill_snapshot.value("quote_sequence"))
-                and isinstance(record.payload, NormalizedInstrument)
-                and record.payload.instrument_id == fill_snapshot.value("instrument_id")
-            ]
-            if not metadata:
+            quote_sequence = cast(int, fill_snapshot.value("quote_sequence"))
+            instrument_id = fill_snapshot.value("instrument_id")
+            instrument_record: NormalizedMarketRecord | None = None
+            for record in records:
+                if (
+                    record.raw_record_sequence <= quote_sequence
+                    and isinstance(record.payload, NormalizedInstrument)
+                    and record.payload.instrument_id == instrument_id
+                    and (
+                        instrument_record is None
+                        or record.raw_record_sequence > instrument_record.raw_record_sequence
+                    )
+                ):
+                    instrument_record = record
+            if instrument_record is None:
                 raise ValueError("entry option fill lacks causal instrument metadata")
-            instrument_record = max(metadata, key=lambda item: item.raw_record_sequence)
             instrument = instrument_record.payload
             assert isinstance(instrument, NormalizedInstrument)
             option_type = instrument.option_type.lower() if instrument.option_type else ""

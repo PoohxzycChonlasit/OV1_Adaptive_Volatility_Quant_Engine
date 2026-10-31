@@ -22,11 +22,22 @@ from pydantic import (
 )
 
 from ov1.domain.models import IDENTIFIER_WHITESPACE, has_identifier_content
+from ov1.research.s2_quarantine import (
+    S2_QUARANTINE_ID,
+    S2_QUARANTINE_RECORD_SHA256,
+    validate_split_dependency_ranges,
+)
 
 _IDENTIFIER_PATTERN = "[^" + re.escape(IDENTIFIER_WHITESPACE) + "]"
 _SHA256_PATTERN = r"^[0-9a-f]{64}$"
 _DECIMAL_PATTERN = r"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$"
 _ZERO_HASH = "0" * 64
+MATERIALIZATION_VERSION_V1: Literal["ov1.research_dataset_materialization.v1"] = (
+    "ov1.research_dataset_materialization.v1"
+)
+MATERIALIZATION_VERSION_V2: Literal["ov1.research_dataset_materialization.v2"] = (
+    "ov1.research_dataset_materialization.v2"
+)
 
 
 def _identifier(value: str) -> str:
@@ -274,6 +285,7 @@ class CanonicalVenue(StrEnum):
 
 class CanonicalProductFamily(StrEnum):
     BTC_LINEAR_USDC_OPTIONS = "BTC_LINEAR_USDC_OPTIONS"
+    BTC_LINEAR_USDC_DERIVATIVES = "BTC_LINEAR_USDC_DERIVATIVES"
 
 
 _VENUE_ALIASES = {
@@ -298,6 +310,7 @@ _PRODUCT_FAMILY_ALIASES = {
     "BTC Options Linear USDC": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
     "btc options linear usdc": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
     "synthetic-btc-options": CanonicalProductFamily.BTC_LINEAR_USDC_OPTIONS,
+    "BTC_LINEAR_USDC_DERIVATIVES": CanonicalProductFamily.BTC_LINEAR_USDC_DERIVATIVES,
 }
 
 
@@ -688,6 +701,122 @@ class DatasetSpec(ContractModel):
         )
 
 
+class MaterializedRawArtifact(ContractModel):
+    artifact_id: Identifier
+    sha256: Sha256
+    first_record_sequence: StrictInt = Field(ge=1)
+    last_record_sequence: StrictInt = Field(ge=1)
+    record_count: StrictInt = Field(ge=1)
+
+    @model_validator(mode="after")
+    def sequence_bounds_match_count(self) -> MaterializedRawArtifact:
+        if self.last_record_sequence < self.first_record_sequence:
+            raise ValueError("raw artifact sequence bounds are reversed")
+        if self.record_count != self.last_record_sequence - self.first_record_sequence + 1:
+            raise ValueError("raw artifact sequence bounds do not match its record count")
+        return self
+
+
+class MaterializedSessionTimeBounds(ContractModel):
+    start_utc: UTCDateTime
+    end_utc: UTCDateTime
+
+    @model_validator(mode="after")
+    def ordered(self) -> MaterializedSessionTimeBounds:
+        if self.start_utc > self.end_utc:
+            raise ValueError("session time bounds are reversed")
+        return self
+
+
+class MaterializedDatasetSession(ContractModel):
+    """One sealed source session; sequence and continuity remain session-local."""
+
+    capture_session_id: Identifier
+    source_identity: Sha256
+    venue: CanonicalVenue
+    product_family: CanonicalProductFamily
+    capture_config_hash: Sha256
+    capture_manifest_sha256: Sha256
+    capture_manifest_file_sha256: Sha256
+    session_manifest_sha256: Sha256
+    session_manifest_file_sha256: Sha256
+    raw_artifacts: tuple[MaterializedRawArtifact, ...] = Field(min_length=1)
+    raw_record_count: StrictInt = Field(ge=1)
+    normalized_artifact_id: Identifier
+    normalized_artifact_sha256: Sha256
+    normalized_record_count: StrictInt = Field(ge=1)
+    time_bounds: MaterializedSessionTimeBounds
+    normalized_schema_version: Identifier
+    normalization_version: Identifier
+    transformation_version: Identifier
+    instrument_ids: tuple[Identifier, ...] = ()
+    source_methods: tuple[Identifier, ...] = Field(min_length=1)
+    source_channels: tuple[Identifier, ...] = ()
+    gap_count: StrictInt = Field(ge=0)
+    unknown_gap_count: StrictInt = Field(ge=0)
+    disconnect_count: StrictInt = Field(ge=0)
+    reconnect_count: StrictInt = Field(ge=0)
+
+    @model_validator(mode="after")
+    def source_summary_is_consistent(self) -> MaterializedDatasetSession:
+        artifact_ids = tuple(item.artifact_id for item in self.raw_artifacts)
+        if len(set(artifact_ids)) != len(artifact_ids):
+            raise ValueError("session raw artifact IDs must be unique")
+        expected_sequence = 1
+        for artifact in self.raw_artifacts:
+            if artifact.first_record_sequence != expected_sequence:
+                raise ValueError("session raw artifact sequence ranges must be contiguous")
+            expected_sequence = artifact.last_record_sequence + 1
+        if expected_sequence - 1 != self.raw_record_count:
+            raise ValueError("session raw artifacts do not cover its complete sequence")
+        if tuple(sorted(set(self.instrument_ids))) != self.instrument_ids:
+            raise ValueError("session instrument IDs must be unique and sorted")
+        if tuple(sorted(set(self.source_methods))) != self.source_methods:
+            raise ValueError("session source methods must be unique and sorted")
+        if tuple(sorted(set(self.source_channels))) != self.source_channels:
+            raise ValueError("session source channels must be unique and sorted")
+        if self.unknown_gap_count > self.gap_count:
+            raise ValueError("unknown gap count cannot exceed the total gap count")
+        if self.reconnect_count > self.disconnect_count:
+            raise ValueError("reconnect count cannot exceed disconnect count")
+        expected_source_identity = content_hash(
+            {
+                "capture_session_id": self.capture_session_id,
+                "capture_manifest_sha256": self.capture_manifest_sha256,
+                "raw_artifacts": [
+                    {
+                        "artifact_id": artifact.artifact_id,
+                        "sha256": artifact.sha256,
+                        "record_count": artifact.record_count,
+                    }
+                    for artifact in self.raw_artifacts
+                ],
+                "causal_contract_version": self.transformation_version,
+                "normalized_sha256": self.normalized_artifact_sha256,
+            }
+        )
+        if self.source_identity != expected_source_identity:
+            raise ValueError(
+                "session source identity does not match its verified constituent hashes"
+            )
+        return self
+
+
+class MaterializedDatasetTemporalGap(ContractModel):
+    """Uncovered interval between adjacent source-session coverage bounds."""
+
+    after_session_id: Identifier
+    before_session_id: Identifier
+    start_utc: UTCDateTime
+    end_utc: UTCDateTime
+
+    @model_validator(mode="after")
+    def positive_gap(self) -> MaterializedDatasetTemporalGap:
+        if self.start_utc >= self.end_utc:
+            raise ValueError("temporal gap must have positive duration")
+        return self
+
+
 class MaterializedDataset(ContractModel):
     dataset_id: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
     dataset_spec_id: Identifier
@@ -699,6 +828,18 @@ class MaterializedDataset(ContractModel):
     normalization_version: Identifier
     transformation_version: Identifier
     created_at_utc: UTCDateTime
+    materialization_version: Literal[
+        "ov1.research_dataset_materialization.v1",
+        "ov1.research_dataset_materialization.v2",
+    ] = MATERIALIZATION_VERSION_V1
+    canonical_venue: CanonicalVenue | None = None
+    canonical_product_family: CanonicalProductFamily | None = None
+    canonical_scope_id: Sha256 | None = None
+    canonical_market_product_scope_id: Sha256 | None = None
+    raw_source_classes: tuple[Identifier, ...] = ()
+    causal_timestamp_requirements: tuple[Identifier, ...] = ()
+    constituent_sessions: tuple[MaterializedDatasetSession, ...] = ()
+    temporal_gaps: tuple[MaterializedDatasetTemporalGap, ...] = ()
 
     @model_validator(mode="after")
     def content_addressed(self) -> MaterializedDataset:
@@ -708,24 +849,174 @@ class MaterializedDataset(ContractModel):
             raise ValueError("source artifact IDs must be unique")
         if len(set(self.partition_ids)) != len(self.partition_ids):
             raise ValueError("partition IDs must be unique")
+        if self.materialization_version == MATERIALIZATION_VERSION_V1:
+            if any(
+                (
+                    self.canonical_venue is not None,
+                    self.canonical_product_family is not None,
+                    self.canonical_scope_id is not None,
+                    self.canonical_market_product_scope_id is not None,
+                    bool(self.raw_source_classes),
+                    bool(self.causal_timestamp_requirements),
+                    bool(self.constituent_sessions),
+                    bool(self.temporal_gaps),
+                )
+            ):
+                raise ValueError("v1 materialization cannot carry v2 composite fields")
+        else:
+            self._validate_composite_v2()
         if self.dataset_id != f"sha256:{self.manifest_hash}":
             raise ValueError("dataset_id must be the SHA-256 identity of its manifest fields")
         return self
 
+    def _validate_composite_v2(self) -> None:
+        if (
+            self.canonical_venue is None
+            or self.canonical_product_family is None
+            or self.canonical_scope_id is None
+            or self.canonical_market_product_scope_id is None
+            or not self.raw_source_classes
+            or not self.causal_timestamp_requirements
+            or not self.constituent_sessions
+        ):
+            raise ValueError("v2 materialization requires scope and constituent session identity")
+        if self.canonical_product_family != CanonicalProductFamily.BTC_LINEAR_USDC_DERIVATIVES:
+            raise ValueError("v2 composite materialization currently supports derivatives only")
+        if self.canonical_venue != CanonicalVenue.DERIBIT:
+            raise ValueError("v2 derivative materialization currently supports DERIBIT only")
+        if tuple(sorted(set(self.raw_source_classes))) != self.raw_source_classes:
+            raise ValueError("raw source classes must be unique and sorted")
+        if (
+            tuple(sorted(set(self.causal_timestamp_requirements)))
+            != self.causal_timestamp_requirements
+        ):
+            raise ValueError("causal timestamp requirements must be unique and sorted")
+        if "available_to_strategy_time" not in self.causal_timestamp_requirements:
+            raise ValueError("v2 materialization requires causal availability timestamps")
+
+        session_ids = tuple(item.capture_session_id for item in self.constituent_sessions)
+        source_ids = tuple(item.source_identity for item in self.constituent_sessions)
+        if len(set(session_ids)) != len(session_ids) or len(set(source_ids)) != len(source_ids):
+            raise ValueError("composite constituent session identities must be unique")
+        expected_order = tuple(
+            sorted(
+                self.constituent_sessions,
+                key=lambda item: (item.time_bounds.start_utc, item.capture_session_id),
+            )
+        )
+        if self.constituent_sessions != expected_order:
+            raise ValueError("composite sessions are not in canonical temporal order")
+
+        for previous, following in zip(
+            self.constituent_sessions, self.constituent_sessions[1:], strict=False
+        ):
+            if previous.time_bounds.end_utc > following.time_bounds.start_utc:
+                raise ValueError("composite constituent temporal coverage overlaps")
+        if self.time_range.start_utc != self.constituent_sessions[0].time_bounds.start_utc:
+            raise ValueError("composite start does not match its first constituent")
+        if self.time_range.end_utc != self.constituent_sessions[-1].time_bounds.end_utc:
+            raise ValueError("composite end does not match its last constituent")
+
+        for session in self.constituent_sessions:
+            if (
+                session.venue != self.canonical_venue
+                or session.product_family != self.canonical_product_family
+                or session.normalized_schema_version != self.schema_version
+                or session.normalization_version != self.normalization_version
+                or session.transformation_version != self.transformation_version
+            ):
+                raise ValueError("composite constituent metadata conflicts with dataset scope")
+
+        expected_gaps = tuple(
+            MaterializedDatasetTemporalGap(
+                after_session_id=previous.capture_session_id,
+                before_session_id=following.capture_session_id,
+                start_utc=previous.time_bounds.end_utc,
+                end_utc=following.time_bounds.start_utc,
+            )
+            for previous, following in zip(
+                self.constituent_sessions,
+                self.constituent_sessions[1:],
+                strict=False,
+            )
+            if previous.time_bounds.end_utc < following.time_bounds.start_utc
+        )
+        if self.temporal_gaps != expected_gaps:
+            raise ValueError("composite temporal gaps do not match constituent coverage")
+
+        expected_artifacts: list[tuple[str, str]] = []
+        expected_partitions: list[str] = []
+        for session in self.constituent_sessions:
+            prefix = f"session:{session.capture_session_id}"
+            expected_partitions.append(prefix)
+            expected_artifacts.extend(
+                (f"{prefix}:raw:{artifact.artifact_id}", artifact.sha256)
+                for artifact in session.raw_artifacts
+            )
+            expected_artifacts.extend(
+                (
+                    (
+                        f"{prefix}:normalized:{session.normalized_artifact_id}",
+                        session.normalized_artifact_sha256,
+                    ),
+                    (f"{prefix}:capture-manifest", session.capture_manifest_file_sha256),
+                    (f"{prefix}:session-manifest", session.session_manifest_file_sha256),
+                )
+            )
+        if self.source_artifact_ids != tuple(item[0] for item in expected_artifacts):
+            raise ValueError("composite source artifact IDs do not match its constituents")
+        if self.artifact_hashes != tuple(item[1] for item in expected_artifacts):
+            raise ValueError("composite source hashes do not match its constituents")
+        if self.partition_ids != tuple(expected_partitions):
+            raise ValueError("composite partitions must preserve constituent session boundaries")
+
+        raw_hashes = [
+            artifact.sha256
+            for session in self.constituent_sessions
+            for artifact in session.raw_artifacts
+        ]
+        normalized_hashes = [item.normalized_artifact_sha256 for item in self.constituent_sessions]
+        if len(raw_hashes) != len(set(raw_hashes)) or len(normalized_hashes) != len(
+            set(normalized_hashes)
+        ):
+            raise ValueError("composite constituent source artifacts must not be duplicated")
+
     @property
     def manifest_hash(self) -> str:
-        return content_hash(
-            {
-                "dataset_spec_id": self.dataset_spec_id,
-                "schema_version": self.schema_version,
-                "source_artifact_ids": self.source_artifact_ids,
-                "artifact_hashes": self.artifact_hashes,
-                "time_range": self.time_range,
-                "partition_ids": self.partition_ids,
-                "normalization_version": self.normalization_version,
-                "transformation_version": self.transformation_version,
-            }
-        )
+        return self.identity_for(self.model_dump(mode="python"))
+
+    @classmethod
+    def identity_for(cls, fields: dict[str, Any]) -> str:
+        payload: dict[str, Any] = {
+            "dataset_spec_id": fields["dataset_spec_id"],
+            "schema_version": fields["schema_version"],
+            "source_artifact_ids": fields["source_artifact_ids"],
+            "artifact_hashes": fields["artifact_hashes"],
+            "time_range": fields["time_range"],
+            "partition_ids": fields["partition_ids"],
+            "normalization_version": fields["normalization_version"],
+            "transformation_version": fields["transformation_version"],
+        }
+        if (
+            fields.get("materialization_version", MATERIALIZATION_VERSION_V1)
+            == MATERIALIZATION_VERSION_V2
+        ):
+            payload.update(
+                {
+                    "materialization_version": MATERIALIZATION_VERSION_V2,
+                    "canonical_venue": fields["canonical_venue"],
+                    "canonical_product_family": fields["canonical_product_family"],
+                    "canonical_scope_id": fields["canonical_scope_id"],
+                    "canonical_market_product_scope_id": fields[
+                        "canonical_market_product_scope_id"
+                    ],
+                    "raw_source_classes": fields["raw_source_classes"],
+                    "causal_timestamp_requirements": fields["causal_timestamp_requirements"],
+                    "constituent_sessions": fields["constituent_sessions"],
+                    "temporal_gaps": fields["temporal_gaps"],
+                }
+            )
+        return content_hash(payload)
 
 
 class SplitFold(ContractModel):
@@ -743,6 +1034,8 @@ class SplitFold(ContractModel):
 class SplitPlan(ContractModel):
     split_plan_id: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
     frozen_at_utc: UTCDateTime
+    s2_quarantine_id: Identifier
+    s2_quarantine_record_sha256: Sha256
     development: TimeRange
     validation: TimeRange
     locked_oos: TimeRange
@@ -757,6 +1050,10 @@ class SplitPlan(ContractModel):
     def ranges_are_chronological(self) -> SplitPlan:
         if not self.causal_ordering:
             raise ValueError("split plan must enforce causal ordering")
+        if self.s2_quarantine_id != S2_QUARANTINE_ID:
+            raise ValueError("split plan must bind the current S2 engineering quarantine")
+        if self.s2_quarantine_record_sha256 != S2_QUARANTINE_RECORD_SHA256:
+            raise ValueError("split plan S2 quarantine record hash is missing or invalid")
         if self.development.end_utc > self.validation.start_utc:
             raise ValueError("development and validation ranges overlap or are out of order")
         if self.validation.end_utc > self.locked_oos.start_utc:
@@ -764,6 +1061,23 @@ class SplitPlan(ContractModel):
         ids = [fold.fold_id for fold in self.walk_forward_folds]
         if len(ids) != len(set(ids)):
             raise ValueError("walk-forward fold IDs must be unique")
+        intervals = [
+            (self.development.start_utc, self.development.end_utc),
+            (self.validation.start_utc, self.validation.end_utc),
+            (self.locked_oos.start_utc, self.locked_oos.end_utc),
+        ]
+        for fold in self.walk_forward_folds:
+            intervals.extend(
+                (
+                    (fold.development.start_utc, fold.development.end_utc),
+                    (fold.validation.start_utc, fold.validation.end_utc),
+                )
+            )
+        validate_split_dependency_ranges(
+            tuple(intervals),
+            purge_window_seconds=self.purge_window_seconds,
+            embargo_window_seconds=self.embargo_window_seconds,
+        )
         if self.oos_segment_id != f"sha256:{content_hash(self.locked_oos)}":
             raise ValueError("OOS segment identity must be derived from its exact UTC range")
         if self.split_plan_id != f"sha256:{self.split_hash}":
@@ -777,6 +1091,8 @@ class SplitPlan(ContractModel):
                 "development": self.development,
                 "validation": self.validation,
                 "locked_oos": self.locked_oos,
+                "s2_quarantine_id": self.s2_quarantine_id,
+                "s2_quarantine_record_sha256": self.s2_quarantine_record_sha256,
                 "purge_window_seconds": self.purge_window_seconds,
                 "embargo_window_seconds": self.embargo_window_seconds,
                 "walk_forward_folds": self.walk_forward_folds,
