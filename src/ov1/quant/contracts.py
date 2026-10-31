@@ -110,29 +110,6 @@ def causal_identity(view: AuthoritativeCausalView) -> CausalDataIdentity:
     )
 
 
-def causal_identity_snapshot(identity: CausalDataIdentity) -> tuple[object, ...]:
-    """Return the explicit primitive contract for one replay prefix identity."""
-    if (
-        type(identity) is not CausalDataIdentity
-        or type(identity.capture_session_id) is not str
-        or type(identity.verified_source_identity) is not str
-        or type(identity.prefix_sha256) is not str
-        or type(identity.arrival_sequence) is not int
-        or type(identity.observed_cutoff_utc) is not datetime
-        or type(identity.cutoff_basis) is not str
-    ):
-        raise TypeError("causal prefix identity contains noncanonical fields")
-    return (
-        "causal-data-identity/v1",
-        identity.capture_session_id,
-        identity.verified_source_identity,
-        identity.prefix_sha256,
-        identity.arrival_sequence,
-        identity.observed_cutoff_utc,
-        identity.cutoff_basis,
-    )
-
-
 def require_matching_identity(expected: CausalDataIdentity, observed: CausalDataIdentity) -> None:
     if expected != observed:
         raise ValueError("causal data identities do not match")
