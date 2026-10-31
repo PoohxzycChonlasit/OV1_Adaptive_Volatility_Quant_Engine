@@ -10,9 +10,36 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import asdict, dataclass
-from decimal import Decimal, ROUND_FLOOR
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, NoReturn
+
+from ov1.execution.economics import (
+    ExecutionEconomicsError,
+    FillState,
+    MarketableFill,
+    OrderSide,
+    resolve_option_quote,
+    walk_marketable_order,
+)
+from ov1.market.data import (
+    NormalizedCaptureEvent,
+    NormalizedFuturePerpState,
+    NormalizedIndexPrice,
+    NormalizedInstrument,
+    NormalizedInstrumentState,
+    NormalizedMarketRecord,
+    NormalizedOptionBook,
+)
+from ov1.market.normalize import (
+    AuthoritativeCausalView,
+    ReplayCursorValidationError,
+    VerifiedReplaySession,
+)
+from ov1.quant.contracts import CausalDataIdentity, causal_identity, require_causal_view
+from ov1.research.models import EvidenceProvenance
+from ov1.research.trust import ExecutionTrustDomain
 
 D = Decimal
 
@@ -61,6 +88,43 @@ class StraddleCost:
     symbolic_straddle_feasible: bool
     market_input_gate_reasons: tuple[str, ...]
     market_input_gates_passed: bool
+    accepted_economic_evidence: bool = False
+
+
+class G3ObservationAdmissionError(ValueError):
+    """A synthetic observation failed one of the fail-closed G3 input contracts."""
+
+    def __init__(self, reason_code: str, message: str) -> None:
+        super().__init__(f"{reason_code}: {message}")
+        self.reason_code = reason_code
+
+
+@dataclass(frozen=True, slots=True)
+class G3SourceTimestamps:
+    """Preserved venue and local timing for one admitted synthetic input record."""
+
+    record_id: str
+    instrument_id: str | None
+    venue_time_utc: datetime | None
+    received_time_utc: datetime
+    ingested_time_utc: datetime
+    available_to_strategy_time_utc: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class G3ObservationAssessment:
+    """Synthetic-only structural assessment plus the existing Decimal risk result."""
+
+    observation_technically_admitted: bool
+    accepted_economic_evidence: bool
+    evidence_provenance: EvidenceProvenance
+    source_rights_status: Literal["NOT_APPLICABLE_SYNTHETIC_TEST_ONLY"]
+    causal_identity: CausalDataIdentity
+    decision_cutoff_utc: datetime
+    source_timestamps: tuple[G3SourceTimestamps, ...]
+    call_fill: MarketableFill
+    put_fill: MarketableFill
+    cost: StraddleCost
 
 
 def _require_decimal(name: str, value: Decimal, *, positive: bool = False) -> None:
@@ -120,6 +184,8 @@ def _market_input_gate_reasons(
         reasons.append("LIQUIDITY_INPUTS_UNAVAILABLE")
     if not execution_inputs_available:
         reasons.append("EXECUTION_INPUTS_UNAVAILABLE")
+    # The Decimal calculator has no source-rights authority and cannot admit observations.
+    reasons.append("G3_OBSERVATION_ADMISSION_REQUIRED")
     return tuple(reasons)
 
 
@@ -262,6 +328,460 @@ def calculate_straddle_cost(
         symbolic_straddle_feasible=combined_risk_feasible and cash_feasible,
         market_input_gate_reasons=gate_reasons,
         market_input_gates_passed=not gate_reasons,
+        accepted_economic_evidence=False,
+    )
+
+
+def _reject_observation(reason_code: str, message: str) -> NoReturn:
+    raise G3ObservationAdmissionError(reason_code, message)
+
+
+def _record_order(record: NormalizedMarketRecord) -> tuple[int, int]:
+    return record.raw_record_sequence, record.item_index
+
+
+def _latest_record(
+    records: tuple[NormalizedMarketRecord, ...] | list[NormalizedMarketRecord],
+    predicate: Any,
+    *,
+    reason_code: str,
+    label: str,
+) -> NormalizedMarketRecord:
+    matches = [record for record in records if predicate(record)]
+    if not matches:
+        _reject_observation(reason_code, f"missing {label}")
+    return max(matches, key=_record_order)
+
+
+def _validate_record_timing(
+    record: NormalizedMarketRecord,
+    *,
+    decision_cutoff_utc: datetime,
+    require_exchange_time: bool,
+    enforce_freshness: bool,
+) -> None:
+    received = record.received_time
+    ingested = record.ingested_time
+    available = record.available_to_strategy_time
+    if not received <= ingested <= available:
+        _reject_observation(
+            "INVALID_LOCAL_RECEIVE_ORDER",
+            f"record {record.record_id} violates receive/ingest/availability order",
+        )
+    if available > decision_cutoff_utc:
+        _reject_observation(
+            "LATE_ARRIVING_OBSERVATION",
+            f"record {record.record_id} became available after the preregistered cutoff",
+        )
+    for name, timestamp in (
+        ("exchange", record.exchange_time),
+        ("event", record.event_time),
+        ("published", record.published_time),
+    ):
+        if timestamp is not None and timestamp > received:
+            _reject_observation(
+                "FUTURE_DATED_OBSERVATION",
+                f"record {record.record_id} has {name} time after local receipt",
+            )
+    if require_exchange_time and record.exchange_time is None and record.event_time is None:
+        _reject_observation(
+            "VENUE_TIME_MISSING", f"record {record.record_id} has no exchange/event timestamp"
+        )
+    if enforce_freshness and (
+        decision_cutoff_utc - available > timedelta(seconds=60)
+    ):
+        _reject_observation(
+            "STALE_OBSERVATION",
+            f"record {record.record_id} is more than 60 seconds old at the decision cutoff",
+        )
+
+
+def _option_metadata(
+    records: tuple[NormalizedMarketRecord, ...],
+    instrument_id: str,
+    expected_option_type: Literal["call", "put"],
+    decision_cutoff_utc: datetime,
+) -> NormalizedMarketRecord:
+    record = _latest_record(
+        records,
+        lambda item: isinstance(item.payload, NormalizedInstrument)
+        and item.payload.instrument_id == instrument_id,
+        reason_code="INSTRUMENT_METADATA_MISSING",
+        label=f"instrument metadata for {instrument_id}",
+    )
+    payload = record.payload
+    assert isinstance(payload, NormalizedInstrument)
+    if (
+        not instrument_id.startswith("BTC_USDC-")
+        or not instrument_id.endswith("-C" if expected_option_type == "call" else "-P")
+        or payload.product_kind != "option"
+        or payload.base_currency != "BTC"
+        or payload.quote_currency != "USDC"
+        or payload.settlement_currency != "USDC"
+        or payload.option_type != expected_option_type
+        or payload.strike is None
+        or payload.expiration_time_utc is None
+        or payload.expiration_time_utc <= decision_cutoff_utc
+        or payload.contract_size != BTC_CONTRACT_MULTIPLIER
+        or payload.min_trade_amount is None
+        or payload.min_trade_amount > MINIMUM_LEG_QUANTITY_CONTRACTS
+        or payload.tick_size != BTC_TICK_USDC_PER_BTC
+        or payload.state != "open"
+    ):
+        _reject_observation(
+            "INACTIVE_OR_MISMATCHED_INSTRUMENT",
+            f"instrument metadata for {instrument_id} is inactive or outside G3 assumptions",
+        )
+    _validate_record_timing(
+        record,
+        decision_cutoff_utc=decision_cutoff_utc,
+        require_exchange_time=False,
+        enforce_freshness=False,
+    )
+    return record
+
+
+def _validate_book_sequence(
+    records: tuple[NormalizedMarketRecord, ...], instrument_id: str
+) -> None:
+    books = sorted(
+        (
+            record
+            for record in records
+            if isinstance(record.payload, NormalizedOptionBook)
+            and record.payload.instrument_id == instrument_id
+        ),
+        key=_record_order,
+    )
+    if not books:
+        _reject_observation("OPTION_BOOK_MISSING", f"no option book for {instrument_id}")
+    previous_change_id: int | None = None
+    for position, record in enumerate(books):
+        payload = record.payload
+        assert isinstance(payload, NormalizedOptionBook)
+        if payload.change_id is None:
+            _reject_observation(
+                "BOOK_SEQUENCE_UNVERIFIABLE", f"book {instrument_id} has no change ID"
+            )
+        if position > 0 and payload.prev_change_id != previous_change_id:
+            _reject_observation(
+                "ORDER_BOOK_SEQUENCE_GAP",
+                f"book {instrument_id} prev_change_id does not continue the captured sequence",
+            )
+        previous_change_id = payload.change_id
+
+
+def assess_g3_synthetic_observation(
+    *,
+    replay: VerifiedReplaySession,
+    view: AuthoritativeCausalView,
+    call_instrument_id: str,
+    put_instrument_id: str,
+    decision_cutoff_utc: datetime,
+    evidence_provenance: EvidenceProvenance,
+    execution_trust_domain: ExecutionTrustDomain,
+) -> G3ObservationAssessment:
+    """Validate a replay-bound synthetic observation, then run the existing Decimal model.
+
+    This gate deliberately has no real-research admission path. The repository has no verified
+    source-rights receipt contract for this G3 observation, so REAL_RESEARCH and unknown
+    provenance fail closed. A valid synthetic fixture reaches the risk calculator as a test,
+    while never becoming accepted economic evidence or real market-feasibility evidence.
+    """
+
+    if type(evidence_provenance) is not EvidenceProvenance:
+        _reject_observation("SOURCE_PROVENANCE_UNVERIFIED", "provenance must use the shared enum")
+    if evidence_provenance is not EvidenceProvenance.SYNTHETIC_TEST:
+        _reject_observation(
+            "SOURCE_RIGHTS_ADMISSION_UNVERIFIED",
+            "G3 has no verified real-source-rights admission path",
+        )
+    if (
+        type(execution_trust_domain) is not ExecutionTrustDomain
+        or execution_trust_domain is not ExecutionTrustDomain.SYNTHETIC_TEST_ONLY
+    ):
+        _reject_observation(
+            "EXECUTION_TRUST_DOMAIN_MISMATCH",
+            "synthetic G3 fixtures require the shared synthetic-only trust domain",
+        )
+    if (
+        type(decision_cutoff_utc) is not datetime
+        or decision_cutoff_utc.utcoffset() != UTC.utcoffset(decision_cutoff_utc)
+    ):
+        _reject_observation("DECISION_CUTOFF_INVALID", "cutoff must be timezone-aware UTC")
+    if (
+        not isinstance(call_instrument_id, str)
+        or not isinstance(put_instrument_id, str)
+        or call_instrument_id == put_instrument_id
+        or call_instrument_id.rsplit("-", 1)[0] != put_instrument_id.rsplit("-", 1)[0]
+    ):
+        _reject_observation(
+            "INSTRUMENT_PAIR_MISMATCH", "call and put must name one strike and expiry"
+        )
+
+    try:
+        if type(replay) is not VerifiedReplaySession:
+            _reject_observation("CAUSAL_VIEW_INVALID", "replay issuer is not verified")
+        if replay.current_arrival_sequence != replay.final_arrival_sequence:
+            _reject_observation(
+                "CAUSAL_PREFIX_INCOMPLETE", "replay has not consumed the complete capture"
+            )
+        validated_view, causal_records = require_causal_view(replay, view)
+        identity = causal_identity(validated_view)
+    except G3ObservationAdmissionError:
+        raise
+    except (ReplayCursorValidationError, ValueError) as exc:
+        _reject_observation("CAUSAL_VIEW_INVALID", str(exc))
+    if validated_view.arrival_sequence != replay.current_arrival_sequence:
+        _reject_observation(
+            "CAUSAL_PREFIX_INCOMPLETE", "view does not cover the complete replay prefix"
+        )
+    records = tuple(causal_records)
+    if not records:
+        _reject_observation("CAUSAL_PREFIX_EMPTY", "authorized replay prefix has no records")
+    if identity.observed_cutoff_utc > decision_cutoff_utc or any(
+        record.available_to_strategy_time > decision_cutoff_utc
+        for record in records
+        if not isinstance(record.payload, NormalizedCaptureEvent)
+    ):
+        _reject_observation(
+            "LATE_ARRIVING_OBSERVATION",
+            "complete replay prefix contains market data available after the fixed cutoff",
+        )
+    if any(
+        isinstance(record.payload, NormalizedCaptureEvent)
+        and record.payload.lifecycle_kind in {"GAP_DETECTED", "GAP_CLOSED"}
+        for record in records
+    ):
+        _reject_observation(
+            "UNRESOLVED_CAPTURE_GAP", "capture prefix contains an order/continuity gap event"
+        )
+
+    call_metadata = _option_metadata(
+        records, call_instrument_id, "call", decision_cutoff_utc
+    )
+    put_metadata = _option_metadata(records, put_instrument_id, "put", decision_cutoff_utc)
+    call_payload = call_metadata.payload
+    put_payload = put_metadata.payload
+    assert isinstance(call_payload, NormalizedInstrument)
+    assert isinstance(put_payload, NormalizedInstrument)
+    if (
+        call_payload.strike != put_payload.strike
+        or call_payload.expiration_time_utc != put_payload.expiration_time_utc
+    ):
+        _reject_observation(
+            "INSTRUMENT_PAIR_MISMATCH", "call and put metadata do not share strike and expiry"
+        )
+
+    call_state = _latest_record(
+        records,
+        lambda item: isinstance(item.payload, NormalizedInstrumentState)
+        and item.payload.instrument_id == call_instrument_id,
+        reason_code="INSTRUMENT_STATE_MISSING",
+        label=f"active state for {call_instrument_id}",
+    )
+    put_state = _latest_record(
+        records,
+        lambda item: isinstance(item.payload, NormalizedInstrumentState)
+        and item.payload.instrument_id == put_instrument_id,
+        reason_code="INSTRUMENT_STATE_MISSING",
+        label=f"active state for {put_instrument_id}",
+    )
+    for instrument_id, state_record in (
+        (call_instrument_id, call_state),
+        (put_instrument_id, put_state),
+    ):
+        state_payload = state_record.payload
+        assert isinstance(state_payload, NormalizedInstrumentState)
+        _validate_record_timing(
+            state_record,
+            decision_cutoff_utc=decision_cutoff_utc,
+            require_exchange_time=True,
+            enforce_freshness=True,
+        )
+        if state_payload.state != "open":
+            _reject_observation(
+                "INACTIVE_OR_MISMATCHED_INSTRUMENT",
+                f"instrument state for {instrument_id} is {state_payload.state!r}",
+            )
+
+    future_state = _latest_record(
+        records,
+        lambda item: isinstance(item.payload, NormalizedInstrumentState)
+        and item.payload.instrument_id == "BTC_USDC-PERPETUAL",
+        reason_code="FUTURE_STATE_MISSING",
+        label="open BTC_USDC perpetual instrument state",
+    )
+    future_state_payload = future_state.payload
+    assert isinstance(future_state_payload, NormalizedInstrumentState)
+    _validate_record_timing(
+        future_state,
+        decision_cutoff_utc=decision_cutoff_utc,
+        require_exchange_time=True,
+        enforce_freshness=True,
+    )
+    if future_state_payload.state != "open":
+        _reject_observation("FUTURE_STATE_INACTIVE", "BTC_USDC perpetual is not open")
+    future_market_state = _latest_record(
+        records,
+        lambda item: isinstance(item.payload, NormalizedFuturePerpState)
+        and item.payload.instrument_id == "BTC_USDC-PERPETUAL",
+        reason_code="FUTURE_STATE_MISSING",
+        label="BTC_USDC perpetual quote/index state",
+    )
+    future_payload = future_market_state.payload
+    assert isinstance(future_payload, NormalizedFuturePerpState)
+    _validate_record_timing(
+        future_market_state,
+        decision_cutoff_utc=decision_cutoff_utc,
+        require_exchange_time=True,
+        enforce_freshness=True,
+    )
+    if (
+        future_payload.best_bid_price is None
+        or future_payload.best_ask_price is None
+        or future_payload.index_price is None
+        or future_payload.best_bid_price <= 0
+        or future_payload.best_ask_price <= 0
+        or future_payload.index_price <= 0
+        or future_payload.best_bid_price > future_payload.best_ask_price
+    ):
+        _reject_observation(
+            "FUTURE_STATE_INVALID", "future state lacks a positive, two-sided price and index"
+        )
+
+    index_record = _latest_record(
+        records,
+        lambda item: isinstance(item.payload, NormalizedIndexPrice)
+        and item.payload.index_name == "btc_usdc",
+        reason_code="INDEX_PRICE_MISSING",
+        label="BTC_USDC index price",
+    )
+    index_payload = index_record.payload
+    assert isinstance(index_payload, NormalizedIndexPrice)
+    _validate_record_timing(
+        index_record,
+        decision_cutoff_utc=decision_cutoff_utc,
+        require_exchange_time=True,
+        enforce_freshness=True,
+    )
+    if index_payload.price <= 0:
+        _reject_observation("INDEX_PRICE_INVALID", "BTC_USDC index price must be positive")
+
+    for instrument_id in (call_instrument_id, put_instrument_id):
+        _validate_book_sequence(records, instrument_id)
+    try:
+        call_quote = resolve_option_quote(replay, validated_view, call_instrument_id)
+        put_quote = resolve_option_quote(replay, validated_view, put_instrument_id)
+    except (ExecutionEconomicsError, ReplayCursorValidationError, ValueError) as exc:
+        reason_code = (
+            "STALE_OPTION_QUOTE"
+            if isinstance(exc, ExecutionEconomicsError)
+            and "stale" in str(exc).lower()
+            else "OPTION_QUOTE_INVALID"
+        )
+        _reject_observation(reason_code, str(exc))
+    for instrument_id, quote in (
+        (call_instrument_id, call_quote),
+        (put_instrument_id, put_quote),
+    ):
+        if quote.source_kind != "OPTION_BOOK":
+            _reject_observation(
+                "OPTION_BOOK_MISSING", f"{instrument_id} must be priced from a sequenced book"
+            )
+        source_record = _latest_record(
+            records,
+            lambda item: item.record_id == quote.source_record_id,
+            reason_code="OPTION_QUOTE_LINEAGE_MISSING",
+            label=f"source record for quote {instrument_id}",
+        )
+        _validate_record_timing(
+            source_record,
+            decision_cutoff_utc=decision_cutoff_utc,
+            require_exchange_time=True,
+            enforce_freshness=True,
+        )
+
+    call_fill = walk_marketable_order(
+        call_quote, OrderSide.BUY, MINIMUM_LEG_QUANTITY_CONTRACTS * BTC_CONTRACT_MULTIPLIER
+    )
+    put_fill = walk_marketable_order(
+        put_quote, OrderSide.BUY, MINIMUM_LEG_QUANTITY_CONTRACTS * BTC_CONTRACT_MULTIPLIER
+    )
+    if (
+        call_fill.state is not FillState.FULL_FILL
+        or put_fill.state is not FillState.FULL_FILL
+        or call_fill.vwap_usdc_per_btc is None
+        or put_fill.vwap_usdc_per_btc is None
+    ):
+        _reject_observation(
+            "INSUFFICIENT_EXECUTION_DEPTH", "visible asks cannot fill both minimum G3 legs"
+        )
+    call_model_ask = (
+        call_fill.vwap_usdc_per_btc / BTC_TICK_USDC_PER_BTC
+    ).to_integral_value(rounding=ROUND_CEILING) * BTC_TICK_USDC_PER_BTC
+    put_model_ask = (
+        put_fill.vwap_usdc_per_btc / BTC_TICK_USDC_PER_BTC
+    ).to_integral_value(rounding=ROUND_CEILING) * BTC_TICK_USDC_PER_BTC
+    cost = calculate_straddle_cost(
+        call_ask_usdc_per_btc=call_model_ask,
+        put_ask_usdc_per_btc=put_model_ask,
+        index_usdc_per_btc=index_payload.price,
+        account_currency="USDC",
+        actual_current_usdc_nav=None,
+        observed_quotes_available=True,
+        liquidity_inputs_available=True,
+        execution_inputs_available=True,
+    )
+
+    relevant_records = {
+        record.record_id: record
+        for record in (
+            call_metadata,
+            put_metadata,
+            call_state,
+            put_state,
+            future_state,
+            future_market_state,
+            index_record,
+            _latest_record(
+                records,
+                lambda item: item.record_id == call_quote.source_record_id,
+                reason_code="OPTION_QUOTE_LINEAGE_MISSING",
+                label="call quote source record",
+            ),
+            _latest_record(
+                records,
+                lambda item: item.record_id == put_quote.source_record_id,
+                reason_code="OPTION_QUOTE_LINEAGE_MISSING",
+                label="put quote source record",
+            ),
+        )
+    }
+    source_timestamps = tuple(
+        G3SourceTimestamps(
+            record_id=record.record_id,
+            instrument_id=record.instrument_id,
+            # Deribit's existing capture writer stores its payload timestamp in event_time;
+            # preserve exchange_time too when a source provides that separate field.
+            venue_time_utc=record.exchange_time or record.event_time,
+            received_time_utc=record.received_time,
+            ingested_time_utc=record.ingested_time,
+            available_to_strategy_time_utc=record.available_to_strategy_time,
+        )
+        for record in sorted(relevant_records.values(), key=_record_order)
+    )
+    return G3ObservationAssessment(
+        observation_technically_admitted=True,
+        accepted_economic_evidence=False,
+        evidence_provenance=EvidenceProvenance.SYNTHETIC_TEST,
+        source_rights_status="NOT_APPLICABLE_SYNTHETIC_TEST_ONLY",
+        causal_identity=identity,
+        decision_cutoff_utc=decision_cutoff_utc,
+        source_timestamps=source_timestamps,
+        call_fill=call_fill,
+        put_fill=put_fill,
+        cost=cost,
     )
 
 

@@ -1,6 +1,15 @@
 # Current Handoff
 
-## Current mission: OV1_G3_NOV02_ENTRY_FEASIBILITY_001
+## Current mission: OV1_G3_SYNTHETIC_GATE_FINALIZATION_001
+
+- **Checkpoint:** started at local and live remote task-branch HEAD `737253ef6561338d327c4a88b5da7ceb004f2758`; exact reviewed G3 implementation/test diff verified. Owner explicitly acknowledged `INCIDENT_SCOPE_UNRESOLVED` and authorized staging, commit, and non-force push of the two reviewed files, one finalization receipt, and this handoff.
+- **Objective/result:** finalize the synthetic-only G3 observation admission gate. The focused module passed 34 tests. Invalid synthetic observations fail closed; the valid synthetic case reaches the existing Decimal risk calculation but remains unaccepted as economic evidence. No real-market feasibility or Alpha is established.
+- **Incident:** `INCIDENT_SCOPE_UNRESOLVED`. A prior `tests/test_execution_economics.py` execution used its default `public_pilot_r2` capture through `_final_replay()` and materialized the replay spool. Those results are excluded. Cache evidence was preserved and not opened or deleted. M033/OOS access could not be independently ruled out from available bounded logs.
+- **Verification:** `& { $env:PYTHONPATH = 'src;.'; pytest -q -o addopts='' tests/test_g3_two_leg_straddle_feasibility.py }` — 34 passed in 1.84 seconds. No real-capture test, market-data request, protected-data read, strategy/risk change, or M04 change was performed in this finalization.
+- **Receipt:** `evidence/OV1-001/OV1_G3_SYNTHETIC_GATE_FINALIZATION_001/FINALIZATION_RECEIPT_20261031.md`. Only the two reviewed G3 files, this receipt, and this handoff are in the authorized delivery scope. G3 remains DATA_BLOCKED; M04 v1 remains closed.
+- **Next product experiment:** preregister one new short-window BTC_USDC call/put observation only after written source-rights clearance and a separate observation-specific acquisition grant; require a fresh initial book snapshot and use the same causal filters and shared 5 USDC Decimal risk check. Do not reopen or backfill M04/Nov 2.
+
+## Previous mission: OV1_G3_NOV02_ENTRY_FEASIBILITY_001
 
 - **Checkpoint:** began clean at `9660627b8b92f73560ef24cfc8ccc4331ca8057b` on `task/ov1-g3-execution-first-20261029`; local and remote tips matched. The owner explicitly authorized this bounded mission through `2026-11-04 23:59 Asia/Bangkok` or completion.
 - **Objective/result:** test one 0.01 call + 0.01 put against the shared 5 USDC loss limit at the fixed `2026-11-02T12:00:00Z` origin. Preflight disposition is `BLOCKED`; no observation exists and no entry affordability verdict is available.
