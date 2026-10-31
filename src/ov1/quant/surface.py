@@ -123,7 +123,8 @@ def make_forward_discount_state(
     if not forward_evidence or not discount_evidence:
         raise ValueError("forward and discount inputs require explicit provenance")
 
-    by_id = {record.record_id: record for record in records}
+    evidence_ids = set(forward_evidence)
+    by_id = {record.record_id: record for record in records if record.record_id in evidence_ids}
     resolved_forward_time: datetime | None
     if forward_source is ForwardSource.INDEX_SPOT_PROXY_ASSUMPTION:
         references = [by_id.get(item) for item in forward_evidence]
@@ -153,11 +154,14 @@ def make_forward_discount_state(
             for record in references
             if record is not None and isinstance(record.payload, NormalizedFuturePerpState)
         ]
-        instrument_map = {
-            record.payload.instrument_id: record.payload
-            for record in records
-            if isinstance(record.payload, NormalizedInstrument)
-        }
+        future_instrument_ids = {future.instrument_id for _, future in matching}
+        instrument_map: dict[str, NormalizedInstrument] = {}
+        for record in records:
+            if (
+                isinstance(record.payload, NormalizedInstrument)
+                and record.payload.instrument_id in future_instrument_ids
+            ):
+                instrument_map[record.payload.instrument_id] = record.payload
         valid_futures = [
             (record, future)
             for record, future in matching
