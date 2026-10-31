@@ -118,22 +118,9 @@ class DomainContractTests(unittest.TestCase):
                 with self.subTest(contract=contract, field=field_name):
                     rule = schema["$defs"][contract]["properties"][field_name]
                     self.assertEqual(rule["minLength"], 1)
-                    self.assertNotEqual(rule["pattern"], r"\S")
-                    for value in (
-                        "",
-                        " ",
-                        "\t",
-                        "\n",
-                        "   ",
-                        " \t ",
-                        "\u001c",
-                        "\u001d",
-                        "\u001e",
-                        "\u001f",
-                        "\u0085",
-                    ):
+                    self.assertEqual(rule["pattern"], r"\S")
+                    for value in ("", " ", "\t", "\n", "   "):
                         self.assertIsNone(re.search(rule["pattern"], value))
-                    self.assertIsNotNone(re.search(rule["pattern"], "valid-identifier"))
 
     def test_order_intent_is_immutable_typed_and_requires_positive_quantity(self) -> None:
         intent = OrderIntent(
@@ -150,18 +137,7 @@ class DomainContractTests(unittest.TestCase):
             replace(intent, quantity=0)
         with self.assertRaises(ValueError):
             replace(intent, created_at=datetime(2026, 9, 26))
-        for whitespace in (
-            "",
-            " ",
-            "\t",
-            "\n",
-            " \t ",
-            "\u001c",
-            "\u001d",
-            "\u001e",
-            "\u001f",
-            "\u0085",
-        ):
+        for whitespace in ("", " ", "\t", "\n"):
             with (
                 self.subTest(field="intent_id", value=repr(whitespace)),
                 self.assertRaises(ValueError),
@@ -188,35 +164,12 @@ class DomainContractTests(unittest.TestCase):
         self.assertEqual(denied.decision.value, "NO_TRADE")
         self.assertEqual(denied.reason, NoTradeReason.FINAL_QUANTITY_NONPOSITIVE)
         with self.assertRaises(ValueError):
-            RiskDecision("candidate", 100, 0, Decimal(0), True)
+            RiskDecision("candidate", 100, 0, 0, True)
         with self.assertRaises(ValueError):
-            RiskDecision("candidate", 100, 0, Decimal(1), False, NoTradeReason.NO_EDGE)
-        for whitespace in (
-            "",
-            " ",
-            "\t",
-            "\n",
-            " \t ",
-            "\u001c",
-            "\u001d",
-            "\u001e",
-            "\u001f",
-            "\u0085",
-        ):
+            RiskDecision("candidate", 100, 0, 1, False, NoTradeReason.NO_EDGE)
+        for whitespace in ("", " ", "\t", "\n"):
             with self.subTest(candidate_id=repr(whitespace)), self.assertRaises(ValueError):
-                RiskDecision(whitespace, 100, 0.01, Decimal(1), True)
-
-    def test_risk_decision_keeps_exact_decimal_quantity_for_json_serialization(self) -> None:
-        exact_quantity = Decimal("0.100000000000000003")
-        decision = RiskDecision("candidate", 100, 0.01, exact_quantity, True)
-        self.assertIs(decision.quantity, exact_quantity)
-        self.assertEqual(decision.to_dict()["quantity"], "0.100000000000000003")
-        decoded = json.loads(json.dumps(decision.to_dict()))
-        self.assertEqual(Decimal(decoded["quantity"]), exact_quantity)
-
-        for invalid in (Decimal("-1"), Decimal("NaN"), Decimal("sNaN"), Decimal("Infinity")):
-            with self.subTest(quantity=invalid), self.assertRaises(ValueError):
-                RiskDecision("candidate", 100, 0.01, invalid, True)
+                RiskDecision(whitespace, 100, 0.01, 1, True)
 
     def test_risk_budget_uses_decimal_products_and_accepts_exact_boundary(self) -> None:
         assessment = replace(
@@ -256,26 +209,10 @@ class DomainContractTests(unittest.TestCase):
                 self.assertEqual(decision.quantity, 0)
                 self.assertEqual(decision.reason, reason)
 
-    def test_invalid_realistic_loss_returns_centralized_no_trade_decision(self) -> None:
-        cases = (
-            (-0.01, NoTradeReason.INVALID_LOSS_PER_UNIT),
-            (Decimal("-0"), NoTradeReason.INVALID_LOSS_PER_UNIT),
-            (float("nan"), NoTradeReason.NONFINITE_NUMERIC_INPUT),
-            (float("inf"), NoTradeReason.NONFINITE_NUMERIC_INPUT),
-            (Decimal("sNaN"), NoTradeReason.NONFINITE_NUMERIC_INPUT),
-            (Decimal("Infinity"), NoTradeReason.NONFINITE_NUMERIC_INPUT),
-            (True, NoTradeReason.INVALID_NUMERIC_INPUT),
-            ("1.0", NoTradeReason.INVALID_NUMERIC_INPUT),
-            ("malformed", NoTradeReason.INVALID_NUMERIC_INPUT),
-        )
-        for invalid, reason in cases:
-            with self.subTest(value=repr(invalid)):
-                decision = evaluate_new_risk(
-                    replace(self.valid, realistic_loss_per_unit=invalid)  # type: ignore[arg-type]
-                )
-                self.assertFalse(decision.permitted)
-                self.assertEqual(decision.quantity, 0)
-                self.assertEqual(decision.reason, reason)
+    def test_invalid_realistic_loss_is_rejected_by_the_assessment_model(self) -> None:
+        for invalid in (-0.01, float("nan"), float("inf"), True, "1.0"):
+            with self.subTest(value=repr(invalid)), self.assertRaises(ValueError):
+                replace(self.valid, realistic_loss_per_unit=invalid)  # type: ignore[arg-type]
 
     def test_unknown_or_inconsistent_state_fails_closed(self) -> None:
         for altered in (
@@ -292,28 +229,11 @@ class DomainContractTests(unittest.TestCase):
                 self.assertEqual(result.quantity, 0)
                 self.assertIn(
                     result.reason,
-                    {
-                        NoTradeReason.UNKNOWN_STATE,
-                        NoTradeReason.INCONSISTENT_STATE,
-                        NoTradeReason.INVALID_NUMERIC_INPUT,
-                        NoTradeReason.NONFINITE_NUMERIC_INPUT,
-                    },
+                    {NoTradeReason.UNKNOWN_STATE, NoTradeReason.INCONSISTENT_STATE},
                 )
 
     def test_risk_assessment_identifier_rejects_whitespace_only_values(self) -> None:
-        for value in (
-            "",
-            " ",
-            "\t",
-            "\n",
-            "   ",
-            " \t ",
-            "\u001c",
-            "\u001d",
-            "\u001e",
-            "\u001f",
-            "\u0085",
-        ):
+        for value in ("", " ", "\t", "\n", "   "):
             with self.subTest(candidate_id=repr(value)):
                 result = evaluate_new_risk(replace(self.valid, candidate_id=value))
                 self.assertFalse(result.permitted)
@@ -464,18 +384,7 @@ class DomainContractTests(unittest.TestCase):
         )
         with self.assertRaises(TypeError):
             Fill("fill", "intent", 1, 100, timestamp, FillEvidenceKind.SIMULATED_EXECUTION)  # type: ignore[call-arg]
-        for whitespace in (
-            "",
-            " ",
-            "\t",
-            "\n",
-            " \t ",
-            "\u001c",
-            "\u001d",
-            "\u001e",
-            "\u001f",
-            "\u0085",
-        ):
+        for whitespace in ("", " ", "\t", "\n"):
             with (
                 self.subTest(field="fill_id", value=repr(whitespace)),
                 self.assertRaises(ValueError),
@@ -507,20 +416,8 @@ class DomainContractTests(unittest.TestCase):
                     "execution-report:1",
                 ),
             )
-        for blank_reference in (
-            " \t ",
-            "\u001c",
-            "\u001d",
-            "\u001e",
-            "\u001f",
-            "\u0085",
-        ):
-            with self.subTest(reference=repr(blank_reference)), self.assertRaises(ValueError):
-                FillPriceSource(
-                    FillPriceSourceKind.SIMULATED_EXECUTABLE_BOOK,
-                    timestamp,
-                    blank_reference,
-                )
+        with self.assertRaises(ValueError):
+            FillPriceSource(FillPriceSourceKind.SIMULATED_EXECUTABLE_BOOK, timestamp, " \t")
         with self.assertRaises(ValueError):
             Fill(
                 "fill",

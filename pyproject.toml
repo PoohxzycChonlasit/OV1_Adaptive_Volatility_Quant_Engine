@@ -36,7 +36,6 @@ dev = [
   "hypothesis>=6,<7",
   "ruff>=0.7,<1",
   "mypy>=1.11,<2",
-  "jsonschema>=4.23,<5",
 ]
 
 [project.scripts]
@@ -44,9 +43,6 @@ ov1 = "ov1.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.setuptools.package-data]
-"ov1.runtime" = ["control_center.html"]
 
 [tool.ruff]
 line-length = 100

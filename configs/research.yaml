@@ -3,36 +3,3 @@ orders_enabled: false
 private_execution_enabled: false
 locked_oos_required: true
 trial_ledger_required: true
-governance_schema_version: ov1-research-governance-v1
-ledger_format_version: ov1-jsonl-hash-chain-v2
-ledger_path: data/research/trial_ledger.jsonl
-ledger_id: ov1-research-ledger-main-v1
-external_anchor_provider: NONE
-promotion_requires_external_anchor: true
-require_clean_tree_for_promotion: true
-trial_count_policy: OV1_ALL_STARTED_EXECUTIONS_COUNT_V2
-technical_failure_exclusion_policy: STARTED_ATTEMPTS_ALWAYS_COUNT_V2
-oos_policy:
-  require_frozen_design_lock: true
-  record_every_access: true
-  reveal_is_irreversible: true
-  require_new_untouched_segment_after_design_change: true
-supported_research_stages:
-  - HYPOTHESIS
-  - SANITY
-  - DEVELOPMENT
-  - WALK_FORWARD_VALIDATION
-  - TRANSACTION_COST_STRESS
-  - PARAMETER_STABILITY
-  - LOCKED_OOS
-  - BENCHMARK_COMPARISON
-  - PAPER_ELIGIBILITY_REVIEW
-baseline_registry:
-  - cash_no_trade
-  - always_atm_straddle
-  - fixed_delta_strangle
-  - simple_iv_rv_threshold
-  - simple_pre_event_rule
-  - defined_risk_weekend_short_vol
-  - fixed_hedge_schedule
-  - har_rv_forecast
