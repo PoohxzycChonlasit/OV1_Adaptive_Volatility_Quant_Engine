@@ -152,9 +152,7 @@ def verify_manifest(root: Path) -> dict[str, Any]:
 def _write_manifest(root: Path) -> dict[str, str]:
     manifest = build_manifest(root)
     (root / MANIFEST_NAME).write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     return manifest
 

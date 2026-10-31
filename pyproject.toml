@@ -45,9 +45,6 @@ ov1 = "ov1.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.package-data]
-"ov1.runtime" = ["control_center.html"]
-
 [tool.ruff]
 line-length = 100
 target-version = "py312"
