@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from math import exp
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Literal, cast
 from unittest.mock import patch
 
 from ov1.quant.contracts import CausalDataIdentity, causal_identity
@@ -50,6 +51,29 @@ class PayoffTests(unittest.TestCase):
             terminal_cash_adjustment_usdc=3.0,
         )
         self.assertAlmostEqual(terminal_payoff(portfolio, 120), 7.0)
+
+    def test_legacy_payoff_rejects_mismatched_quantity_multiplier_and_currency_units(self) -> None:
+        expiry = datetime(2026, 1, 1, tzinfo=UTC)
+        with self.assertRaisesRegex(ValueError, "quantity_unit"):
+            OptionLeg("call", 100, 1, 1.0, expiry, quantity_unit=cast(Literal["CONTRACTS"], "BTC"))
+        with self.assertRaisesRegex(ValueError, "contract_size_unit"):
+            OptionLeg(
+                "call",
+                100,
+                1,
+                1.0,
+                expiry,
+                contract_size_unit=cast(Literal["BTC_PER_CONTRACT"], "ETH_PER_CONTRACT"),
+            )
+        with self.assertRaisesRegex(ValueError, "settlement_unit"):
+            OptionLeg("call", 100, 1, 1.0, expiry, settlement_unit=cast(Literal["USDC"], "USD"))
+        with self.assertRaisesRegex(ValueError, "cash_unit"):
+            TerminalPortfolio(
+                legs=(OptionLeg("call", 100, 1, 1.0, expiry),),
+                expiry_utc=expiry,
+                terminal_cash_adjustment_usdc=0.0,
+                cash_unit=cast(Literal["USDC"], "USD"),
+            )
 
     def test_p_physical_payoff_summary_is_theoretical_and_typed(self) -> None:
         start = datetime(2026, 9, 27, 13, 0, tzinfo=UTC)

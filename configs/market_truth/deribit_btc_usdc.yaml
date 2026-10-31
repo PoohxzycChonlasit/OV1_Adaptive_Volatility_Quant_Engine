@@ -1,6 +1,6 @@
 schema_version: 2.0.0
-truth_pack_version: OV1-DERIBIT-2026-09-26.3
-created_at_utc: 2026-09-26 20:04:15+00:00
+truth_pack_version: OV1-DERIBIT-2026-10-07.1
+created_at_utc: 2026-10-07 03:14:21+00:00
 venue: Deribit
 primary_market: BTC Linear USDC Options
 source_precedence_policy:
@@ -714,6 +714,125 @@ sources:
   product_scope: Public API / instrument quantity fields
   account_scope: venue_general
   notes: Re-opened 2026-09-26 20:04:15 UTC for R2. Defines min_trade_amount as minimum amount and quantity increment; for options the amount is in the underlying base currency coin.
+- source_id: public_get_delivery_prices_20261006
+  publisher: Deribit
+  source_class: official_api_documentation
+  title: public/get_delivery_prices
+  canonical_url: https://docs.deribit.com/api-reference/market-data/public-get_delivery_prices
+  retrieved_at_utc: 2026-10-06 14:59:09.885051+00:00
+  published_at_or_updated_at: null
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: acf3d536481e773756ae6d16b5d68d847871d09d5e5101147ccf8498a88a484d
+  hash_scope: SHA-256 of retrieved HTTP response body bytes
+  environment_scope: venue
+  product_scope: Public historical delivery-price API
+  account_scope: venue_general
+  notes: Captured under evidence/OV1-000B/delivery_price_public_probe/20261006T145351Z/official_sources/; official API contract for historical settlement values.
+- source_id: prices_of_virtual_assets_20261006
+  publisher: Deribit
+  source_class: official_support_article
+  title: Prices of Virtual Assets
+  canonical_url: https://support.deribit.com/hc/en-us/articles/25954416110877-Prices-of-Virtual-Assets
+  retrieved_at_utc: 2026-10-06 14:59:10.580847+00:00
+  published_at_or_updated_at: 2025-12-18 13:34 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: 1327f5aa9213a329756f98c30a171f0da7dd53385a7125530a541fa4cbd42322
+  hash_scope: SHA-256 of retrieved HTTP response body bytes
+  environment_scope: venue
+  product_scope: Expiry-price methodology
+  account_scope: venue_general
+  notes: Captured under evidence/OV1-000B/delivery_price_public_probe/20261006T145351Z/official_sources/; states a 30-minute Deribit index TWAP at four-second index cadence and 450 recorded prices.
+- source_id: linear_usdc_options_20261006
+  publisher: Deribit
+  source_class: official_product_documentation
+  title: Linear USDC Options
+  canonical_url: https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options
+  retrieved_at_utc: 2026-10-06 14:59:11.279591+00:00
+  published_at_or_updated_at: 2026-09-15 10:24 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: 47cac3f4a19e068c994897d14a387f793437c2f1cf25598162eca11dfbbd0197
+  hash_scope: SHA-256 of retrieved HTTP response body bytes
+  environment_scope: venue
+  product_scope: BTC Linear USDC options and expiry settlement
+  account_scope: venue_general
+  notes: Captured under evidence/OV1-000B/delivery_price_public_probe/20261006T145351Z/official_sources/; states BTC-USDC product delivery/index and parity scope.
+- source_id: fees_20261007
+  publisher: Deribit
+  source_class: official_support_article
+  title: Fees
+  canonical_url: https://support.deribit.com/hc/en-us/articles/25944746248989-Fees
+  retrieved_at_utc: 2026-10-07 03:12:43+00:00
+  published_at_or_updated_at: 2026-09-25 10:24 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: null
+  hash_scope: Raw HTTP response bytes were not retained by the browser rendering; no content digest is asserted.
+  environment_scope: venue
+  product_scope: Published delivery-fee rows for BTC/ETH options and USDC Linear Options
+  account_scope: venue_general
+  notes: Reopened 2026-10-07. Generic daily exemption, distinct product rows, 0.015% USDC Linear Options row, and 12.5% option-value cap verified.
+- source_id: linear_usdc_options_20261007
+  publisher: Deribit
+  source_class: official_product_documentation
+  title: Linear USDC Options
+  canonical_url: https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options
+  retrieved_at_utc: 2026-10-07 03:12:43+00:00
+  published_at_or_updated_at: 2026-09-15 10:24 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: early April 2026 (two-stage settlement mechanics only; not a delivery-fee applicability date)
+  effective_precision: approximate_period
+  content_sha256: null
+  hash_scope: Raw HTTP response bytes were not retained by the browser rendering; no content digest is asserted.
+  environment_scope: venue
+  product_scope: BTC Linear USDC options and expiry settlement
+  account_scope: venue_general
+  notes: Reopened 2026-10-07. Confirms ITM option fee, OTM expiry, delivery TWAP, intrinsic settlement value, BTC contract multiplier, and no additional generated-future fee.
+- source_id: linear_futures_20261007
+  publisher: Deribit
+  source_class: official_product_documentation
+  title: Linear Futures
+  canonical_url: https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures
+  retrieved_at_utc: 2026-10-07 03:12:43+00:00
+  published_at_or_updated_at: 2026-09-22 13:33 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  content_sha256: null
+  hash_scope: Raw HTTP response bytes were not retained by the browser rendering; no content digest is asserted.
+  environment_scope: venue
+  product_scope: Linear futures used to settle linear options
+  account_scope: venue_general
+  notes: Reopened 2026-10-07. Independently confirms no additional delivery fee on a future created solely by ITM option settlement.
+- source_id: contract_introduction_20261007
+  publisher: Deribit
+  source_class: official_support_article
+  title: Contract Introduction Policy
+  canonical_url: https://support.deribit.com/hc/en-us/articles/25944688876957-Contract-Introduction-Policy
+  retrieved_at_utc: 2026-10-07 03:12:43+00:00
+  published_at_or_updated_at: 2026-09-15 10:25 UTC
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: early April 2026 (two-stage settlement mechanics only; not a delivery-fee applicability date)
+  effective_precision: approximate_period
+  content_sha256: null
+  hash_scope: Raw HTTP response bytes were not retained by the browser rendering; no content digest is asserted.
+  environment_scope: venue
+  product_scope: Linear options matching-expiry futures and settlement mechanics
+  account_scope: venue_general
+  notes: Reopened 2026-10-07. Early April 2026 describes the settlement-mechanism go-live only; it does not establish a delivery-fee applicability start.
 observation_files:
 - observation_id: prod_btc_usdc_futures_discovery
   file_path: evidence/OV1-000B/public_observations/prod_btc_usdc_futures_discovery.json
@@ -2170,11 +2289,12 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: 2026-09-26 18:57:46+00:00
+  retrieved_at_utc: 2026-10-07 03:12:43+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - fees
   - fees_r1_recheck
+  - fees_20261007
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -2212,14 +2332,14 @@ facts:
   account_scope: venue_general
   value:
     status: unresolved
-  unit: conflict state
-  basis: Do not assume zero or 0.015%; block daily-expiry cost decisions pending clarification.
+  unit: historical conflict state, superseded in the current truth-pack version
+  basis: Prior truth-pack version recorded a daily USDC delivery-fee ambiguity before current product-specific source review.
   effective_from_utc: null
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
   retrieved_at_utc: 2026-09-26 18:57:46+00:00
-  verification_state: CONFLICT_REQUIRES_REVIEW
+  verification_state: HISTORICAL_SUPERSEDED
   source_ids:
   - fees
   - fees_r1_recheck
@@ -2227,7 +2347,51 @@ facts:
   contradiction_ids:
   - fee_daily_usdc_option_delivery
   supersedes: []
-  notes: ''
+  notes: Retained as the prior unresolved value for historical traceability; replaced by fee.daily_option_delivery_current in this truth-pack version.
+- fact_id: fee.daily_option_delivery_current
+  category: fee
+  venue: Deribit
+  product_scope: Daily BTC Linear USDC Options expiry
+  environment_scope: venue
+  account_scope: venue_general
+  value:
+    status: CURRENT_BTC_USDC_DAILY_DELIVERY_FEE_APPLIES
+    applies_to: ITM_option_legs_only
+    base_rate: 0.00015
+    base_rate_unit: fraction_of_delivery_price_times_quantity_btc
+    cap_fraction: 0.125
+    cap_basis: intrinsic_usdc_settlement_value_per_itm_leg
+    cap_basis_derivation: Product documentation says only intrinsic value settles at expiry and gives the delivery-price/strike settlement inputs; the fee page states a 12.5-percent-of-option-value delivery cap but does not print a separate delivery-fee equation.
+    btc_contract_multiplier_btc_per_contract: 1
+    generated_future_additional_delivery_fee: false
+    true_exchange_effective_from_utc: null
+    true_exchange_effective_from_text: null
+    settlement_mechanism_live_from_text: early April 2026 (approximate; not the fee rule's effective date)
+    source_retrieved_at_utc: '2026-10-07T03:12:43Z'
+    valid_for_research_decisions_on_or_after_utc: '2026-10-07T03:13:52Z'
+    valid_for_option_expiries_after_utc: '2026-10-07T03:13:52Z'
+    durable_evidence_commit_sha: 0f74498bd82376038f32f5acad3f2ab3d712fceb
+    historical_applicability_before_authority_boundary: UNKNOWN
+    owner_effective_delivery_fee: ACCOUNT_SPECIFIC_UNVERIFIED
+  unit: public applicability and per-leg fee formula; not owner-effective account fee
+  basis: The current Fees table separates BTC/ETH Daily Options at 0% from USDC Linear Options at 0.015% capped at 12.5% of option value. The product-specific Linear USDC Options page says the usual delivery fee applies to each ITM option and the generated future has no additional fee.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-10-07 03:12:43+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - fees_20261007
+  - linear_usdc_options_20261007
+  - linear_futures_20261007
+  - contract_introduction_20261007
+  runtime_observation_ids: []
+  contradiction_ids:
+  - fee_daily_usdc_option_delivery
+  supersedes:
+  - fee.daily_option_delivery
+  notes: The Git committer timestamp of the source-review evidence commit is the conservative OV1 research-availability boundary, not a Deribit economic effective date. Earlier historical daily-expiry applicability remains unknown. The cap is interpreted per leg using its intrinsic USDC expiry settlement value as derived from the official settlement definition. No owner-specific fee tier or waiver is asserted.
 - fact_id: fee.liquidation
   category: fee
   venue: Deribit
@@ -2476,19 +2640,228 @@ facts:
     economic_result: cash equivalent intrinsic value
     effective_from_text: early April 2026
   unit: expiry mechanics
-  basis: Source states early April 2026; exact day not stated and must not be fabricated.
+  basis: Current product documentation states early April 2026; exact day not stated and must not be fabricated. This date applies to the two-stage settlement mechanism, not to the delivery-fee applicability rule.
   effective_from_utc: null
   effective_to_utc: null
   effective_from_text: early April 2026
   effective_precision: approximate_period
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-10-07 03:12:43+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - linear_usdc_options
+  - linear_usdc_options_20261007
+  - contract_introduction_20261007
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
-  notes: Effective date is approximate by source wording.
+  notes: Effective date is approximate by source wording and applies only to the two-stage settlement mechanism. It does not establish when the ITM option delivery fee became applicable.
+- fact_id: settlement.public_delivery_price_api
+  category: public_api_contract
+  venue: Deribit
+  product_scope: Historical futures and options expiry delivery prices
+  environment_scope: production
+  account_scope: venue_general
+  value:
+    method: public/get_delivery_prices
+    endpoint_path: /api/v2/public/get_delivery_prices
+    request_method: GET
+    accepted_probe_transport: query parameters
+    authentication_required: false
+    index_name:
+      required: true
+      meaning: base cryptocurrency plus quote currency
+      relevant_values:
+      - btc_usdc
+      - btc_usd
+    offset:
+      default: 0
+      purpose: pagination
+    count:
+      default: 10
+      minimum: 1
+      maximum: 1000
+    response_fields:
+    - jsonrpc
+    - result.records_total
+    - result.data[].date
+    - result.data[].delivery_price
+    - id
+    event_date_format: YYYY-MM-DD
+    event_date_timezone: UNKNOWN
+    delivery_price_definition: Settlement price for the instrument, returned only for closed state
+    covered_contracts: futures and options expiry settlement
+    ordering_guarantee: UNKNOWN; the bounded probe returned descending event dates
+    historical_revision_policy: UNKNOWN
+    exact_publication_timestamp: NOT_EXPOSED
+  unit: official public API contract
+  basis: Current official Deribit API documentation defines the historical delivery-price endpoint, pagination, response fields, and settlement meaning; an unauthenticated production query-parameter request returned HTTP 200.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-10-06 15:22:00+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - public_get_delivery_prices_20261006
+  runtime_observation_ids: []
+  temporal_class: STATIC_VERSIONED
+  contradiction_ids: []
+  supersedes: []
+  notes: The successful query-parameter responses and initial documented-GET-body errors are preserved with raw bytes, UTC retrieval times, and hashes in evidence/OV1-000B/delivery_price_public_probe/20261006T145351Z/. The documentation does not specify result ordering or a historical revision policy.
+- fact_id: settlement.btc_usdc_delivery_index_mapping
+  category: expiry_delivery_index
+  venue: Deribit
+  product_scope: BTC Linear USDC option and its matching expiry future
+  environment_scope: production
+  account_scope: venue_general
+  value:
+    option_price_index: btc_usdc
+    matching_future_price_index: btc_usdc
+    public_delivery_series: btc_usdc
+    sample_option: BTC_USDC-27SEP26-84000-C
+    sample_matching_future: BTC_USDC-27SEP26
+    sample_expiration_timestamp_ms: 1790496000000
+    join_policy: Convert exact instrument expiration_timestamp_ms to UTC YYYY-MM-DD and require one exact matching event-date row from the btc_usdc series.
+    missing_or_ambiguous_row: FAIL_CLOSED
+  unit: product-to-index and expiry-date join
+  basis: Current product documentation identifies BTC-USDC options and delivery semantics; versioned option and matching-future metadata show the same exact expiry timestamp and btc_usdc price_index.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-10-06 15:22:00+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - linear_usdc_options_20261006
+  - public_get_delivery_prices_20261006
+  - public_get_instrument
+  runtime_observation_ids: []
+  temporal_class: STATIC_VERSIONED
+  contradiction_ids: []
+  supersedes: []
+  notes: Runtime support is in option.product_contract and option.expiry_future, with evidence/OV1-000B/public_observations/prod_primary_option_metadata.json and prod_matching_expiry_future_metadata.json. The API date is only a calendar event date; its timezone is not stated. The UTC date join is the OV1 fail-closed policy for the documented 08:00 UTC daily expiry schedule; any mismatch or non-unique match blocks the outcome.
+- fact_id: settlement.delivery_price_method_detail
+  category: expiry_delivery_methodology
+  venue: Deribit
+  product_scope: BTC Linear USDC option expiry delivery
+  environment_scope: venue
+  account_scope: venue_general
+  value:
+    window_utc:
+    - 07:30
+    - 08:00
+    sample_interval_seconds: 4
+    stated_sample_count: 450
+    snapshot_phase_or_anchor: UNKNOWN
+    endpoint_inclusion_convention: UNKNOWN
+    missing_snapshot_handling: UNKNOWN
+    rounding_convention: UNKNOWN
+    reconstruction_required_for_official_outcome_authority: false
+  unit: published venue methodology and unresolved reconstruction details
+  basis: Current official Deribit product and support documentation describes the 30-minute window, four-second cadence, and 450 recorded index prices; no source inspected specifies the listed micro-methodology fields.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-10-06 15:22:00+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - prices_of_virtual_assets_20261006
+  - linear_usdc_options_20261006
+  runtime_observation_ids: []
+  temporal_class: STATIC_VERSIONED
+  contradiction_ids: []
+  supersedes: []
+  notes: The UNKNOWN fields block independent local TWAP reconstruction only. They do not block use of a directly published final delivery price as the venue outcome.
+- fact_id: settlement.btc_usdc_usd_peg_scope
+  category: index_relationship
+  venue: Deribit
+  product_scope: BTC-USDC and BTC-USD indices for derivative delivery and settlement
+  environment_scope: venue
+  account_scope: venue_general
+  value:
+    relationship: BTC-USDC index pegged to BTC-USD index
+    parity_scope: Derivatives using these indexes assume USD/USDC parity for delivery and settlement
+    scope_excludes: Series values are not guaranteed identical
+    effective_from_text: 2025-07-15 (date stated; intraday time not stated)
+  unit: documented index relationship
+  basis: The official product page states the BTC-USDC peg and USD/USDC settlement parity from 15 July 2025; bounded probe values differ between the two public series on several sampled dates.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: 2025-07-15 (date stated; intraday time not stated)
+  effective_precision: approximate_period
+  retrieved_at_utc: 2026-10-06 15:22:00+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - linear_usdc_options_20261006
+  runtime_observation_ids: []
+  temporal_class: STATIC_VERSIONED
+  contradiction_ids: []
+  supersedes: []
+  notes: Use btc_usdc for BTC-USDC options. The parity statement is scoped to derivative delivery and settlement; it does not permit substituting btc_usd for the product's index. Probe values are preserved in evidence/OV1-000B/delivery_price_public_probe/20261006T145351Z/query_parameter_probe_receipt.json.
+- fact_id: settlement.delivery_price_availability_policy
+  category: research_causality
+  venue: Deribit
+  product_scope: Historical delivery-price outcomes used by later research decisions
+  environment_scope: production
+  account_scope: venue_general
+  value:
+    availability_time: Later of the first successful response retrieval-completion UTC and the durable hash-bound evidence commit UTC.
+    durable_evidence_time_basis: Git committer timestamp of the first commit containing the raw response and its hash-linked receipt
+    missing_durable_timestamp: NOT_AVAILABLE_TO_RESEARCH
+    same_expiry_decision_use: PROHIBITED
+    later_decision_use: Only when decision_time_utc is strictly greater than the recorded availability_time
+    expiry_08_00_utc_backdating: PROHIBITED
+    exact_venue_publication_time: UNKNOWN_NOT_EXPOSED
+  unit: fail-closed outcome availability policy
+  basis: The endpoint returns a date and settlement value but does not expose the value's publication timestamp; a durable hash-bound evidence commit supplies a conservative OV1 availability bound after retrieval.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-10-06 15:22:00+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - public_get_delivery_prices_20261006
+  runtime_observation_ids: []
+  temporal_class: STATIC_VERSIONED
+  contradiction_ids: []
+  supersedes: []
+  notes: The UTC retrieval-completion timestamps and exact event-date/value response bodies are preserved in the bounded probe receipts. For committed research evidence, use the later of retrieval completion and the Git committer timestamp of the commit that first contains the raw response and hash-linked receipt. Do not infer availability at the scheduled expiry time.
+- fact_id: settlement.delivery_price_outcome_authority
+  category: realized_outcome_authority
+  venue: Deribit
+  product_scope: Historical BTC Linear USDC expiry research
+  environment_scope: production
+  account_scope: venue_general
+  value:
+    decision: OFFICIAL_DELIVERY_PRICE_IS_AUTHORITATIVE_OUTCOME
+    official_value: venue-published btc_usdc delivery_price for the exact expiry event date
+    conditions:
+    - matching BTC-USDC option and expiry-future metadata identify btc_usdc
+    - exact expiration timestamp maps to one returned event-date row
+    - response bytes, index name, retrieval completion, and SHA-256 are preserved
+    - the value is excluded from its own expiry decision state
+    not_established:
+    - local 450-snapshot TWAP reconstruction
+    - historical endpoint revision policy
+    - availability before first durable retrieval
+  unit: research outcome authority decision
+  basis: The official API defines returned delivery prices as futures/options expiry settlement prices; official product documentation and versioned instrument metadata establish the BTC-USDC index path; bounded unauthenticated public responses provide exact btc_usdc event-date values.
+  effective_from_utc: null
+  effective_to_utc: null
+  effective_from_text: null
+  effective_precision: not_stated
+  retrieved_at_utc: 2026-10-06 15:22:00+00:00
+  verification_state: DOCUMENTED_CURRENT
+  source_ids:
+  - public_get_delivery_prices_20261006
+  - linear_usdc_options_20261006
+  runtime_observation_ids: []
+  temporal_class: STATIC_VERSIONED
+  contradiction_ids: []
+  supersedes: []
+  notes: "Decision receipt and query evidence: evidence/OV1-000B/delivery_price_public_probe/20261006T145351Z/. Authority is conditional on exact series/date match and durable response evidence; it is not a claim that all possible historical dates are retained."
 - fact_id: settlement.otm
   category: final_delivery
   venue: Deribit
@@ -2526,11 +2899,13 @@ facts:
   effective_to_utc: null
   effective_from_text: null
   effective_precision: not_stated
-  retrieved_at_utc: *id001
+  retrieved_at_utc: 2026-10-07 03:12:43+00:00
   verification_state: DOCUMENTED_CURRENT
   source_ids:
   - linear_usdc_options
   - linear_futures
+  - linear_usdc_options_20261007
+  - linear_futures_20261007
   runtime_observation_ids: []
   contradiction_ids: []
   supersedes: []
@@ -3036,26 +3411,20 @@ facts:
 contradictions:
 - contradiction_id: fee_daily_usdc_option_delivery
   topic: Delivery fee exemption for daily BTC linear USDC options
-  source_a_id: fees
-  source_b_id: fees
-  observed_difference: The Fees article has a generic sentence exempting daily options, while its fee table lists
-    USDC Linear Options at 0.015% capped at 12.5% of option value without making the daily-expiry exemption clear
-    for that product row.
-  scope_difference: Generic daily-option wording versus a USDC Linear Options product row.
-  recency_difference: Same page and retrieval version; no recency ordering resolves the difference.
-  product_specificity_difference: The table is product-specific but its scope across daily expiries is unclear.
-  resolution_status: UNRESOLVED
-  resolution: Keep the non-daily published USDC Linear Options row documented; leave the daily-expiry delivery charge
-    unresolved and block daily expiry cost-model use until clarified by current primary evidence or owner-approved
-    account evidence.
-  resolution_basis: In-page text/table scope ambiguity cannot be safely reconciled by inference.
-  remaining_uncertainty: Whether the generic daily exemption overrides the USDC Linear Options delivery-fee table
-    for daily options.
+  source_a_id: fees_20261007
+  source_b_id: linear_usdc_options_20261007
+  observed_difference: The Fees article says daily options are exempt, lists BTC/ETH Daily Options at 0%, and separately lists USDC Linear Options at 0.015% capped at 12.5% of option value. The current Linear USDC Options product page says the usual delivery fee applies to an ITM option.
+  scope_difference: Generic daily-option wording and the BTC/ETH Daily Options row versus the separate BTC Linear USDC product and its product-specific settlement rule.
+  recency_difference: The Fees page is updated 2026-09-25 10:24 UTC and the Linear USDC Options page 2026-09-15 10:24 UTC; both were reopened on 2026-10-07.
+  product_specificity_difference: The USDC Linear Options page is specific to BTC_USDC linear options and its expiry mechanics; the Fees page provides separate BTC/ETH Daily Options and USDC Linear Options product rows.
+  resolution_status: RESOLVED_WITH_REMAINDER
+  resolution: For current prospective BTC_USDC daily expiry research, apply the published USDC Linear Options delivery-fee row to each ITM option leg. Read the generic exemption with the distinct BTC/ETH Daily Options row; it does not override the USDC Linear Options row. OTM options expire worthless and incur no option delivery fee, and the option-generated future incurs no additional fee. Do not backdate this rule to unsupported historical daily expiries.
+  resolution_basis: Current product-specific ITM settlement wording agrees with the separately named USDC Linear Options fee row; official source precedence gives product-specific mechanics priority over generic wording. The expiry cap basis is derived from the official intrinsic-settlement definition and is labeled as a derivation, not a separately printed fee equation.
+  remaining_uncertainty: Deribit has not stated the true exchange effective-from date for daily BTC_USDC delivery-fee applicability. Applicability for daily expiries before the durable source-evidence boundary remains unknown; this boundary is not an exchange effective date.
   blocking: true
-  blocker_level: P1
+  blocker_level: P2
   blocking_for:
-  - daily_expiry_cost_model
-  - expiry_trade_authorization
+  - historical_daily_expiry_fee_research_before_evidence_boundary
 - contradiction_id: settlement_transaction_log_sequence
   topic: Exact private transaction-log event names and row count for 2026 USDC option expiry
   source_a_id: linear_usdc_options
@@ -3220,12 +3589,12 @@ coverage_matrix:
   runtime_observed: false
   account_specific: true
   versioned: true
-  source_count: 5
+  source_count: 7
   contradiction_ids:
   - fee_daily_usdc_option_delivery
   current_consumer_ready: false
-  blocker: true
-  blocker_reason: Daily USDC expiry delivery-fee scope unresolved; account-effective fees unverified.
+  blocker: false
+  blocker_reason: Owner-effective fees remain unverified; current public research may use only the documented public schedule scenario.
 - category: published_base_fees
   documented: true
   runtime_observed: false
@@ -3261,12 +3630,12 @@ coverage_matrix:
   runtime_observed: false
   account_specific: false
   versioned: true
-  source_count: 2
+  source_count: 6
   contradiction_ids:
   - fee_daily_usdc_option_delivery
-  current_consumer_ready: false
-  blocker: true
-  blocker_reason: Daily BTC Linear USDC delivery-fee applicability remains unresolved.
+  current_consumer_ready: true
+  blocker: false
+  blocker_reason: ''
 - category: owner_effective_fees
   documented: false
   runtime_observed: false
