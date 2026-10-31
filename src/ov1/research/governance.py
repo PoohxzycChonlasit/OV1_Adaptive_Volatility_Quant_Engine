@@ -8,8 +8,11 @@ from typing import Any
 from ov1.research.git_lineage import git_commit_exists
 from ov1.research.models import (
     CANONICAL_STAGE_ORDER,
+    MATERIALIZATION_VERSION_V1,
     AcceptanceCriterion,
     ActorType,
+    CanonicalProductFamily,
+    CanonicalVenue,
     CostModelPolicy,
     DatasetSpec,
     EventType,
@@ -24,6 +27,8 @@ from ov1.research.models import (
     HypothesisStatus,
     LedgerTrustLevel,
     MaterializedDataset,
+    MaterializedDatasetSession,
+    MaterializedDatasetTemporalGap,
     OOSAccess,
     OOSContamination,
     OOSLock,
@@ -110,8 +115,17 @@ def make_materialized_dataset(
     normalization_version: str,
     transformation_version: str,
     created_at_utc: datetime,
+    materialization_version: str = MATERIALIZATION_VERSION_V1,
+    canonical_venue: CanonicalVenue | None = None,
+    canonical_product_family: CanonicalProductFamily | None = None,
+    canonical_scope_id: str | None = None,
+    canonical_market_product_scope_id: str | None = None,
+    raw_source_classes: tuple[str, ...] = (),
+    causal_timestamp_requirements: tuple[str, ...] = (),
+    constituent_sessions: tuple[MaterializedDatasetSession, ...] = (),
+    temporal_gaps: tuple[MaterializedDatasetTemporalGap, ...] = (),
 ) -> MaterializedDataset:
-    manifest = {
+    fields: dict[str, Any] = {
         "dataset_spec_id": dataset_spec_id,
         "schema_version": schema_version,
         "source_artifact_ids": source_artifact_ids,
@@ -120,20 +134,19 @@ def make_materialized_dataset(
         "partition_ids": partition_ids,
         "normalization_version": normalization_version,
         "transformation_version": transformation_version,
+        "materialization_version": materialization_version,
+        "canonical_venue": canonical_venue,
+        "canonical_product_family": canonical_product_family,
+        "canonical_scope_id": canonical_scope_id,
+        "canonical_market_product_scope_id": canonical_market_product_scope_id,
+        "raw_source_classes": raw_source_classes,
+        "causal_timestamp_requirements": causal_timestamp_requirements,
+        "constituent_sessions": constituent_sessions,
+        "temporal_gaps": temporal_gaps,
+        "created_at_utc": created_at_utc,
     }
-    dataset_id = f"sha256:{content_hash(manifest)}"
-    return MaterializedDataset(
-        dataset_id=dataset_id,
-        dataset_spec_id=dataset_spec_id,
-        schema_version=schema_version,
-        source_artifact_ids=source_artifact_ids,
-        artifact_hashes=artifact_hashes,
-        time_range=time_range,
-        partition_ids=partition_ids,
-        normalization_version=normalization_version,
-        transformation_version=transformation_version,
-        created_at_utc=created_at_utc,
-    )
+    dataset_id = f"sha256:{MaterializedDataset.identity_for(fields)}"
+    return MaterializedDataset(dataset_id=dataset_id, **fields)
 
 
 def _criterion_passes(criterion: AcceptanceCriterion, metric: str) -> bool:
