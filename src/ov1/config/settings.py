@@ -54,18 +54,3 @@ class Settings:
             test_http_url=os.getenv("DERIBIT_TEST_HTTP_URL", "https://test.deribit.com/api/v2"),
             prod_http_url=os.getenv("DERIBIT_PROD_HTTP_URL", "https://www.deribit.com/api/v2"),
         )
-
-    @classmethod
-    def for_no_order_runtime(cls) -> Settings:
-        """Read only non-secret process settings for the local public-data runtime."""
-        return cls(
-            env=os.getenv("OV1_ENV", "research"),
-            deribit_env=os.getenv("DERIBIT_ENV", "test"),
-            live_trading_enabled=_bool("OV1_LIVE_TRADING_ENABLED", False),
-            owner_live_authorized=_bool("OV1_OWNER_LIVE_AUTHORIZED", False),
-            live_promotion_receipt="",
-            deribit_client_id="",
-            deribit_client_secret="",
-            test_http_url=os.getenv("DERIBIT_TEST_HTTP_URL", "https://test.deribit.com/api/v2"),
-            prod_http_url="https://www.deribit.com/api/v2",
-        )

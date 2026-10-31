@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from decimal import Decimal
 from math import isfinite
 from typing import Literal
 
@@ -14,22 +13,6 @@ from ov1.domain.enums import (
     OrderMode,
     OrderSide,
 )
-
-# Frozen project identifier whitespace set. This matches the whitespace
-# characters recognized by Python 3.12 str.strip(), expressed explicitly so the
-# JSON Schema pattern can enforce the same rule independent of regex dialect.
-IDENTIFIER_WHITESPACE = (
-    "\u0009\u000a\u000b\u000c\u000d"
-    "\u001c\u001d\u001e\u001f"
-    "\u0020\u0085\u00a0\u1680"
-    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
-    "\u2028\u2029\u202f\u205f\u3000"
-)
-
-
-def has_identifier_content(value: object) -> bool:
-    """Return whether an identifier contains a character outside project whitespace."""
-    return isinstance(value, str) and bool(value.strip(IDENTIFIER_WHITESPACE))
 
 
 @dataclass(frozen=True)
@@ -53,39 +36,22 @@ class RiskDecision:
     candidate_id: str
     risk_capital: float
     final_fraction: float
-    quantity: Decimal
+    quantity: float
     permitted: bool
     reason: NoTradeReason | None = None
 
     def __post_init__(self) -> None:
-        if not has_identifier_content(self.candidate_id):
+        if not self.candidate_id.strip():
             raise ValueError("candidate_id must not be empty")
         for name, value in (
             ("risk_capital", self.risk_capital),
             ("final_fraction", self.final_fraction),
+            ("quantity", self.quantity),
         ):
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ValueError(f"{name} must be a numeric value")
             if not isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be finite and nonnegative")
-        quantity = self.quantity
-        if isinstance(quantity, bool):
-            raise ValueError("quantity must be a finite nonnegative decimal")
-        if isinstance(quantity, Decimal):
-            exact_quantity = quantity
-        elif isinstance(quantity, int):
-            exact_quantity = Decimal(quantity)
-        elif isinstance(quantity, float) and isfinite(quantity):
-            # Preserve the historical constructor convention for direct float
-            # inputs. Risk Authority passes its exact Decimal without conversion.
-            exact_quantity = Decimal(str(quantity))
-        else:
-            raise ValueError("quantity must be a finite nonnegative decimal")
-        if not exact_quantity.is_finite() or exact_quantity < 0:
-            raise ValueError("quantity must be a finite nonnegative decimal")
-        if exact_quantity.is_zero():
-            exact_quantity = Decimal(0)
-        object.__setattr__(self, "quantity", exact_quantity)
         if not isinstance(self.permitted, bool):
             raise ValueError("permitted must be a bool")
         if self.reason is not None and not isinstance(self.reason, NoTradeReason):
@@ -107,9 +73,7 @@ class RiskDecision:
             "decision": self.decision.value,
             "risk_capital": self.risk_capital,
             "final_fraction": self.final_fraction,
-            # JSON has no exact Decimal number type. Preserve the authorized
-            # value as decimal text rather than introducing binary float error.
-            "quantity": str(self.quantity),
+            "quantity": self.quantity,
             "permitted": self.permitted,
             "reason": self.reason.value if self.reason is not None else None,
         }
@@ -131,7 +95,7 @@ class OrderIntent:
 
     def __post_init__(self) -> None:
         for name in ("intent_id", "strategy_id", "instrument"):
-            if not has_identifier_content(getattr(self, name)):
+            if not getattr(self, name).strip():
                 raise ValueError(f"{name} must not be empty")
         if not isinstance(self.side, OrderSide):
             try:
@@ -183,7 +147,7 @@ class Fill:
     price_source: FillPriceSource
 
     def __post_init__(self) -> None:
-        if not has_identifier_content(self.fill_id) or not has_identifier_content(self.intent_id):
+        if not self.fill_id.strip() or not self.intent_id.strip():
             raise ValueError("fill_id and intent_id must not be empty")
         if (
             isinstance(self.quantity, bool)
@@ -255,7 +219,7 @@ class FillPriceSource:
         offset = self.observed_at.utcoffset()
         if self.observed_at.tzinfo is None or offset is None or offset.total_seconds() != 0:
             raise ValueError("price-source observed_at must be timezone-aware UTC")
-        if not has_identifier_content(self.reference):
+        if not isinstance(self.reference, str) or not self.reference.strip():
             raise ValueError("price-source reference must not be empty")
 
     def to_dict(self) -> dict[str, str]:
