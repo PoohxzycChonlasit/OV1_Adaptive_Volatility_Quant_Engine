@@ -1,0 +1,202 @@
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$wrapper = Join-Path $root 'tools\market_data\run_r4b1c2_resource_gap.ps1'
+$venvPython = Join-Path $root '.venv\Scripts\python.exe'
+$startingHead = 'a8656b3efa4ce3c5bf6e2b152fca5d850793c359'
+$evidenceRoot = Join-Path $root 'evidence\OV1-001\R4B1C2_PACKAGE012_STARTUP_QUALIFICATION'
+$p12PackageDir = Join-Path $root 'evidence\OV1-001\R4B1C2_INSTRUMENTED_RESOURCE_GAP_012_PREP'
+$p12Package = Join-Path $p12PackageDir 'owner-run-package.json'
+$p12Output = Join-Path $root 'evidence\OV1-001\owner_pilot_runs\R4B1C2-INSTRUMENTED-RESOURCE-GAP-012'
+$localEvidenceRoot = Join-Path $env:LOCALAPPDATA 'OV1'
+$scenarioDefinitions = @(
+    [pscustomobject]@{ name = 'delayed-progress'; expected = 'PASS' },
+    [pscustomobject]@{ name = 'immediate-progress'; expected = 'PASS' },
+    [pscustomobject]@{ name = 'exit-zero-before-progress'; expected = 'INCOMPLETE' },
+    [pscustomobject]@{ name = 'exit-nonzero-before-progress'; expected = 'INCOMPLETE' },
+    [pscustomobject]@{ name = 'cancel-starting'; expected = 'CANCELLED' },
+    [pscustomobject]@{ name = 'watchdog-starting'; expected = 'WATCHDOG' },
+    [pscustomobject]@{ name = 'wrapper-exception'; expected = 'INCOMPLETE' }
+)
+
+function Get-HashSnapshot {
+    param([string[]]$Paths)
+    $snapshot = [ordered]@{}
+    foreach ($path in $Paths) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing frozen file: $path" }
+        $snapshot[[IO.Path]::GetRelativePath($root, $path).Replace('\', '/')] =
+            (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
+    return $snapshot
+}
+
+function Get-ArtifactHashes {
+    param([string]$Directory)
+    $hashes = [ordered]@{}
+    foreach ($name in @(
+        'startup-qualification-terminal.json',
+        'owner-wrapper-heartbeat-history.jsonl',
+        'process-tree-resource-samples.jsonl',
+        'resource-gap-progress.json',
+        'synthetic-child-started.json',
+        'synthetic-child-terminal.json',
+        'synthetic-child.stdout.log',
+        'synthetic-child.stderr.log',
+        'wrapper-observed-active.json'
+    )) {
+        $path = Join-Path $Directory $name
+        if (Test-Path -LiteralPath $path -PathType Leaf) {
+            $hashes[$name] = [pscustomobject]@{
+                bytes = [long](Get-Item -LiteralPath $path).Length
+                sha256 = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            }
+        }
+    }
+    return $hashes
+}
+
+if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) { throw 'Pinned venv Python is unavailable.' }
+if (-not (Test-Path -LiteralPath $localEvidenceRoot -PathType Container)) { throw 'External OV1 evidence directory is unavailable.' }
+if ((Test-Path -LiteralPath $p12PackageDir) -or (Test-Path -LiteralPath $p12Output) -or
+    @(Get-ChildItem -LiteralPath $localEvidenceRoot -Force | Where-Object { $_.Name -like 'R4B1C2-Package012-*' }).Count -ne 0) {
+    throw 'Package012 package, output, authorization, marker, or external prelaunch evidence already exists.'
+}
+
+$frozenPaths = @(
+    (Join-Path $root 'evidence\OV1-001\R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREP\owner-run-package.json'),
+    (Join-Path $root 'evidence\OV1-001\R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREP\OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREPARATION_EVIDENCE_RECEIPT.json'),
+    (Join-Path $root 'evidence\OV1-001\R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP\owner-run-package.json'),
+    (Join-Path $root 'evidence\OV1-001\R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP\OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREPARATION_EVIDENCE_RECEIPT.json'),
+    (Join-Path $root 'evidence\OV1-001\R4B1C2_INSTRUMENTED_RESOURCE_GAP_011_PREP\owner-run-package.json'),
+    (Join-Path $root 'evidence\OV1-001\R4B1C2_INSTRUMENTED_RESOURCE_GAP_011_PREP\OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_011_PREPARATION_EVIDENCE_RECEIPT.json')
+)
+$frozenBefore = Get-HashSnapshot -Paths $frozenPaths
+$currentHead = (& git -C $root rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $currentHead -cne $startingHead) { throw 'Package012 startup qualification is at the wrong starting HEAD.' }
+$branch = (& git -C $root branch --show-current).Trim()
+if ($LASTEXITCODE -ne 0 -or $branch -cne 'task/ov1-001-historical-live-readonly-feasibility') {
+    throw 'Package012 startup qualification is on the wrong branch.'
+}
+$pathsJson = & $venvPython -c "import json; from tools.market_data.profile_r4b1c2_resource_gap009 import PACKAGE012_REQUIRED_CODE_PATHS; print(json.dumps(sorted(PACKAGE012_REQUIRED_CODE_PATHS)))"
+if ($LASTEXITCODE -ne 0) { throw 'Could not load the Package012 executable code-pin set.' }
+$implementationPaths = @($pathsJson -join "`n" | ConvertFrom-Json)
+if ($implementationPaths.Count -eq 0 -or $implementationPaths -notcontains 'tests/test_r4b1c2_package012_startup.ps1') {
+    throw 'Package012 startup test is not included in its executable code-pin set.'
+}
+$implementationSha256 = [ordered]@{}
+foreach ($relative in $implementationPaths) {
+    $path = Join-Path $root ([string]$relative).Replace('/', '\')
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Pinned implementation file is missing: $relative" }
+    $implementationSha256[[string]$relative] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+
+$runId = 'PACKAGE012-STARTUP-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 8)
+$runRoot = Join-Path $evidenceRoot $runId
+[void][IO.Directory]::CreateDirectory($runRoot)
+$pwshPath = (Get-Process -Id $PID).Path
+$scenarioEvidence = [Collections.Generic.List[object]]::new()
+Push-Location $root
+try {
+    foreach ($scenario in $scenarioDefinitions) {
+        $output = Join-Path $runRoot ("test-{0}" -f $scenario.name)
+        $consolePath = Join-Path ([IO.Path]::GetTempPath()) ("ov1-package012-startup-{0}.log" -f [Guid]::NewGuid().ToString('N'))
+        & $pwshPath -NoProfile -NonInteractive -File $wrapper `
+            -Repository $root -ExpectedHead $currentHead -PackageSha256 ('0' * 64) `
+            -StartupQualificationOnly -QualificationScenario $scenario.name `
+            -QualificationEvidencePath $output *> $consolePath
+        $processExit = $LASTEXITCODE
+        if ($processExit -ne 0) {
+            $details = Get-Content -LiteralPath $consolePath -Raw -ErrorAction SilentlyContinue
+            throw "Package012 synthetic wrapper scenario failed: $($scenario.name), exit=$processExit. $details"
+        }
+        $terminal = Get-Content -LiteralPath (Join-Path $output 'startup-qualification-terminal.json') -Raw | ConvertFrom-Json
+        $heartbeats = @(Get-Content -LiteralPath (Join-Path $output 'owner-wrapper-heartbeat-history.jsonl') | ForEach-Object { $_ | ConvertFrom-Json })
+        $starting = @($heartbeats | Where-Object { $_.progress_state -eq 'CHILD_STARTING_NO_PROGRESS_YET' })
+        $active = @($heartbeats | Where-Object { $_.progress_state -eq 'CHILD_PROGRESS_AVAILABLE' })
+        if ($terminal.expected_outcome_met -ne $true -or $terminal.scenario -cne $scenario.name -or
+            $terminal.result -cne $scenario.expected -or $terminal.measurement_child_launch_count -ne 1 -or
+            $terminal.package_009_measurement_launched -ne $false -or
+            $terminal.package_010_measurement_launched -ne $false -or
+            $terminal.package_011_measurement_launched -ne $false -or
+            $terminal.package_012_measurement_launched -ne $false -or
+            $terminal.network_activity -ne $false -or $terminal.preserved_source_read -ne $false -or
+            $terminal.fresh_production_spool_created -ne $false -or $terminal.r4b2_launched -ne $false) {
+            throw "Package012 synthetic startup scenario violated its no-production contract: $($scenario.name)"
+        }
+        if ($scenario.name -in @('delayed-progress', 'immediate-progress')) {
+            if ($terminal.child_exit_code -ne 0 -or $terminal.process_sample_count -lt 1 -or
+                $terminal.spawned_process_identity_verified -ne $true -or $active.Count -lt 1 -or
+                $terminal.starting_to_active_observed -ne $true) {
+                throw "Synthetic process identity or progress evidence is incomplete: $($scenario.name)"
+            }
+        }
+        $scenarioEvidence.Add([pscustomobject]@{
+            scenario = $scenario.name
+            result = $terminal.result
+            terminal_reason = $terminal.terminal_reason
+            expected_outcome_met = $terminal.expected_outcome_met
+            startup_heartbeat_count = $starting.Count
+            active_heartbeat_count = $active.Count
+            measurement_child_launch_count = $terminal.measurement_child_launch_count
+            child_pid = $terminal.child_pid
+            child_exit_code = $terminal.child_exit_code
+            spawned_process_identity_verified = $terminal.spawned_process_identity_verified
+            artifact_hashes = Get-ArtifactHashes -Directory $output
+        })
+        Remove-Item -LiteralPath $consolePath -Force -ErrorAction SilentlyContinue
+    }
+} finally {
+    Pop-Location
+}
+
+$frozenAfter = Get-HashSnapshot -Paths $frozenPaths
+if ((ConvertTo-Json $frozenBefore -Depth 5 -Compress) -cne (ConvertTo-Json $frozenAfter -Depth 5 -Compress)) {
+    throw 'Historical Package009–011 package or preparation receipt bytes changed during qualification.'
+}
+$p12ExternalArtifacts = @(Get-ChildItem -LiteralPath $localEvidenceRoot -Force | Where-Object { $_.Name -like 'R4B1C2-Package012-*' })
+if ((Test-Path -LiteralPath $p12Output) -or (Test-Path -LiteralPath $p12Package) -or $p12ExternalArtifacts.Count -ne 0) {
+    throw 'Synthetic qualification created Package012 production output or external authority evidence.'
+}
+$receipt = [ordered]@{
+    task_id = 'OV1-001-R4B1C2-PACKAGE012-STARTUP-QUALIFICATION'
+    schema = 'ov1.r4b1c2.package012.startup-qualification.v1'
+    result = 'PASS'
+    verdict = 'PASS'
+    starting_head = $currentHead
+    branch = $branch
+    implementation_sha256 = $implementationSha256
+    qualified_scenarios = @($scenarioEvidence | ForEach-Object { $_.scenario })
+    scenarios = @($scenarioEvidence)
+    historical_packages_before_after = [pscustomobject]@{ unchanged = $true; before = $frozenBefore; after = $frozenAfter }
+    package_009_measurement_launched = $false
+    package_010_measurement_launched = $false
+    package_011_measurement_launched = $false
+    package_012_measurement_launched = $false
+    package_012_production_output_before_after = [pscustomobject]@{ unchanged = $true; directory_preexisted = $false; before = @(); after = @() }
+    package_012_authorization_present = $false
+    package_012_external_evidence_present = $false
+    package_012_package_prepared = $false
+    r4b2_launched = $false
+    network_activity = $false
+    private_api_or_credentials = $false
+    orders_or_transfers = $false
+    preserved_source_traversal = $false
+    fresh_production_spool = $false
+    heavy_workload_run = $false
+    owner_authorization_present = $false
+    generated_at_utc = [DateTime]::UtcNow.ToString('o')
+}
+$receiptPath = Join-Path $runRoot 'OV1-001_R4B1C2_PACKAGE012_STARTUP_QUALIFICATION_RECEIPT.json'
+[IO.File]::WriteAllText($receiptPath, ($receipt | ConvertTo-Json -Depth 20) + "`n", [Text.UTF8Encoding]::new($false))
+if (@($scenarioEvidence | Where-Object { $_.expected_outcome_met -ne $true }).Count -ne 0) {
+    throw 'At least one Package012 startup qualification scenario failed.'
+}
+[pscustomobject]@{
+    result = 'PASS'
+    receipt_path = [IO.Path]::GetRelativePath($root, $receiptPath).Replace('\', '/')
+    receipt_sha256 = (Get-FileHash -LiteralPath $receiptPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    scenario_count = $scenarioEvidence.Count
+    scenarios = @($scenarioEvidence | ForEach-Object { $_.scenario })
+    implementation_pin_count = $implementationSha256.Count
+    historical_packages_unchanged = $true
+    package012_output_and_authority_absent = $true
+} | ConvertTo-Json -Depth 8
