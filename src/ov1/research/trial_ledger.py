@@ -21,6 +21,7 @@ from ov1.research.json_strict import strict_json_loads
 from ov1.research.models import (
     _ZERO_HASH,
     EVENT_ADAPTER,
+    MATERIALIZATION_VERSION_V2,
     CorrectionRecorded,
     DatasetSpec,
     EventType,
@@ -51,6 +52,8 @@ from ov1.research.models import (
     calculate_event_hash,
     canonical_decimal_string,
     canonical_json,
+    canonical_product_family_id,
+    canonical_venue_id,
     content_hash,
 )
 from ov1.research.trust import (
@@ -411,6 +414,18 @@ def _apply_event(state: ReplayState, event: LedgerEvent, ledger: Any = None) -> 
             raise LedgerIntegrityError("materialized dataset time range exceeds its planned spec")
         if value.normalization_version != spec.normalization_version_intent:
             raise LedgerIntegrityError("materialized normalization differs from planned intent")
+        if value.materialization_version == MATERIALIZATION_VERSION_V2 and (
+            value.canonical_venue != canonical_venue_id(spec.venue)
+            or value.canonical_product_family != canonical_product_family_id(spec.product_scope)
+            or value.canonical_scope_id != spec.canonical_scope_id
+            or value.canonical_market_product_scope_id != spec.canonical_market_product_scope_id
+            or value.raw_source_classes != tuple(sorted(set(spec.raw_source_classes)))
+            or value.causal_timestamp_requirements
+            != tuple(sorted(set(spec.causal_timestamp_requirements)))
+        ):
+            raise LedgerIntegrityError(
+                "composite materialized dataset differs from its registered spec scope"
+            )
         state.datasets[value.dataset_id] = value
         state.dataset_provenance[value.dataset_id] = _derived_provenance(
             ledger, source_classes=spec.raw_source_classes

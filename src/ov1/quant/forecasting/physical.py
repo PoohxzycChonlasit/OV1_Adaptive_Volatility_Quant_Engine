@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 from bisect import bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass, fields
 from datetime import UTC, datetime, timedelta, timezone
+from decimal import Decimal, localcontext
 from enum import StrEnum
 from math import ceil, exp, isfinite, log, sqrt
 from threading import RLock
@@ -13,11 +15,18 @@ from typing import Literal, Protocol, cast
 from weakref import WeakKeyDictionary
 
 from ov1.market.data import NormalizedCaptureEvent, NormalizedIndexPrice
+from ov1.market.deribit.delivery_prices import (
+    OfficialDeliveryPriceOutcome,
+    _require_outcome_identity_not_conflicted,
+    btc_usdc_daily_expiry_utc,
+    require_official_delivery_price_outcome,
+)
 from ov1.market.normalize import AuthoritativeCausalView, _VerifiedReplaySessionAPI
 from ov1.quant.contracts import (
     QUANT_TOLERANCES,
     CausalDataIdentity,
     causal_identity,
+    causal_identity_snapshot,
     require_causal_view,
 )
 
@@ -907,6 +916,734 @@ def _make_physical_api() -> tuple[
 
 estimate_physical_distribution, require_authoritative_physical_distribution = _make_physical_api()
 del _make_physical_api
+
+
+DELIVERY_PRICE_PSTAR_MODEL_ID = "ov1.physical.official_delivery_price_log_return.v1"
+DELIVERY_PRICE_TARGET_SEMANTICS = "OFFICIAL_DERIBIT_DELIVERY_PRICE_LOG_RETURN_V1"
+
+
+class DeliveryPricePStarError(ValueError):
+    """The official delivery-price physical forecast is missing a required invariant."""
+
+
+@dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
+class BtcUsdcDecisionReference:
+    """A BTC-USDC index reference captured from one verified causal replay prefix."""
+
+    dataset_identity: str
+    data_identity: CausalDataIdentity
+    decision_time_utc: datetime
+    target_expiry_utc: datetime
+    reference_available_utc: datetime
+    reference_price: Decimal
+    reference_type: str
+    reference_price_unit: Literal["USDC_PER_BTC"]
+    index_name: str
+    source_record_id: str
+    source_raw_record_sequence: int
+
+    def __init__(self, *_args: object, **_kwargs: object) -> None:
+        raise TypeError("decision references are issued from verified causal replay prefixes")
+
+
+@dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
+class OfficialDeliveryPriceReturnPair:
+    """One causal index decision reference paired to its later official expiry outcome."""
+
+    pair_identity: str
+    dataset_identity: str
+    decision_time_utc: datetime
+    decision_reference_type: str
+    decision_reference_price: Decimal
+    decision_reference_price_unit: Literal["USDC_PER_BTC"]
+    decision_reference_source_record_id: str
+    decision_reference_available_utc: datetime
+    target_expiry_utc: datetime
+    outcome_identity: str
+    outcome_availability_utc: datetime
+    horizon_microseconds: int
+    physical_log_return: Decimal
+    physical_log_return_unit: Literal["DIMENSIONLESS_LOG_RETURN"]
+    product_family: str
+    index_name: str
+    target_semantics: str
+
+    def __init__(self, *_args: object, **_kwargs: object) -> None:
+        raise TypeError("official delivery return pairs are built from attested source objects")
+
+
+@dataclass(frozen=True, slots=True)
+class SyntheticBtcUsdcDecisionReference:
+    """Synthetic decision reference for tests; rejected by official pair minting."""
+
+    dataset_identity: str
+    decision_time_utc: datetime
+    target_expiry_utc: datetime
+    reference_price: Decimal
+    source_record_id: str
+    test_scope: Literal["SYNTHETIC_TEST_ONLY"] = "SYNTHETIC_TEST_ONLY"
+
+
+@dataclass(frozen=True, slots=True)
+class SyntheticDeliveryPriceReturnPair:
+    """Explicitly synthetic test fixture; cannot enter the official P* estimator."""
+
+    pair_identity: str
+    outcome_identity: str
+    dataset_identity: str
+    decision_time_utc: datetime
+    decision_reference_price: Decimal
+    decision_reference_source_record_id: str
+    target_expiry_utc: datetime
+    outcome_availability_utc: datetime
+    delivery_price: Decimal
+    horizon_microseconds: int
+    physical_log_return: Decimal
+    index_name: str = "btc_usdc"
+    target_semantics: str = DELIVERY_PRICE_TARGET_SEMANTICS
+    test_scope: Literal["SYNTHETIC_TEST_ONLY"] = "SYNTHETIC_TEST_ONLY"
+
+
+@dataclass(frozen=True, slots=True, init=False, eq=False, weakref_slot=True)
+class DeliveryPricePhysicalDistribution:
+    """Versioned empirical P* scenarios for future official delivery-price log returns."""
+
+    model_id: str
+    target_semantics: str
+    authority_scope: Literal["OFFICIAL_EVIDENCE_BACKED", "SYNTHETIC_TEST_ONLY"]
+    decision_cutoff_utc: datetime
+    decision_reference_type: str
+    decision_reference_price: Decimal
+    decision_reference_price_unit: Literal["USDC_PER_BTC"]
+    decision_reference_source_record_id: str
+    decision_reference_dataset_identity: str
+    target_expiry_utc: datetime
+    horizon_microseconds: int
+    dataset_identities: tuple[str, ...]
+    included_pair_identities: tuple[str, ...]
+    log_returns: tuple[Decimal, ...]
+    log_return_unit: Literal["DIMENSIONLESS_LOG_RETURN"]
+    delivery_price_scenarios: tuple[Decimal, ...]
+    delivery_price_scenario_unit: Literal["USDC_PER_BTC"]
+    scenario_probabilities: tuple[Decimal, ...]
+    decimal_precision: int
+    sample_count: int
+    sample_adequacy: Literal["NOT_ASSESSED"]
+    availability_rule: str
+    validity: Literal["VALID"]
+
+    def __init__(self, *_args: object, **_kwargs: object) -> None:
+        raise TypeError("delivery-price P* distributions are minted by the causal estimator")
+
+
+_delivery_lock = RLock()
+_issued_decision_references: WeakKeyDictionary[BtcUsdcDecisionReference, tuple[object, ...]] = (
+    WeakKeyDictionary()
+)
+_issued_delivery_pairs: WeakKeyDictionary[OfficialDeliveryPriceReturnPair, tuple[object, ...]] = (
+    WeakKeyDictionary()
+)
+_issued_delivery_distributions: WeakKeyDictionary[
+    DeliveryPricePhysicalDistribution, tuple[object, ...]
+] = WeakKeyDictionary()
+_distribution_outcome_identities: WeakKeyDictionary[
+    DeliveryPricePhysicalDistribution, tuple[str, ...]
+] = WeakKeyDictionary()
+
+
+def capture_btc_usdc_decision_reference(
+    replay: _VerifiedReplaySessionAPI,
+    view: AuthoritativeCausalView,
+    *,
+    decision_time_utc: datetime,
+    target_expiry_timestamp_ms: int,
+) -> BtcUsdcDecisionReference:
+    """Bind the latest causally available btc_usdc index value in a replay prefix."""
+    decision_time = _require_delivery_utc(decision_time_utc, "decision_time_utc")
+    target_expiry = btc_usdc_daily_expiry_utc(target_expiry_timestamp_ms)
+    if target_expiry <= decision_time:
+        raise DeliveryPricePStarError("target expiry must be later than its decision time")
+    validated, records = require_causal_view(replay, view)
+    identity = causal_identity(validated)
+    if identity.observed_cutoff_utc > decision_time:
+        raise DeliveryPricePStarError(
+            "decision reference view contains information after decision time"
+        )
+    candidates = [
+        record
+        for record in records
+        if isinstance(record.payload, NormalizedIndexPrice)
+        and record.payload.index_name == "btc_usdc"
+        and record.available_to_strategy_time <= decision_time
+    ]
+    if not candidates:
+        raise DeliveryPricePStarError("causal prefix contains no eligible btc_usdc index reference")
+    latest_available = max(record.available_to_strategy_time for record in candidates)
+    latest = [
+        record for record in candidates if record.available_to_strategy_time == latest_available
+    ]
+    prices = {
+        record.payload.price
+        for record in latest
+        if isinstance(record.payload, NormalizedIndexPrice)
+    }
+    if len(prices) != 1:
+        raise DeliveryPricePStarError(
+            "conflicting btc_usdc references share the latest availability time"
+        )
+    chosen = max(latest, key=lambda record: record.raw_record_sequence)
+    payload = chosen.payload
+    if not isinstance(payload, NormalizedIndexPrice):
+        raise DeliveryPricePStarError("decision reference must be a positive btc_usdc index price")
+    _require_positive_delivery_decimal(payload.price, "decision reference price")
+    reference = object.__new__(BtcUsdcDecisionReference)
+    values: dict[str, object] = {
+        "dataset_identity": (
+            f"{identity.capture_session_id}:{identity.verified_source_identity}:"
+            f"{identity.prefix_sha256}"
+        ),
+        "data_identity": identity,
+        "decision_time_utc": decision_time,
+        "target_expiry_utc": target_expiry,
+        "reference_available_utc": _require_delivery_utc(
+            chosen.available_to_strategy_time, "reference_available_utc"
+        ),
+        "reference_price": payload.price,
+        "reference_type": "DERIBIT_BTC_USDC_INDEX_PRICE",
+        "reference_price_unit": "USDC_PER_BTC",
+        "index_name": "btc_usdc",
+        "source_record_id": chosen.record_id,
+        "source_raw_record_sequence": chosen.raw_record_sequence,
+    }
+    for field in fields(BtcUsdcDecisionReference):
+        object.__setattr__(reference, field.name, values[field.name])
+    with _delivery_lock:
+        _issued_decision_references[reference] = _decision_reference_snapshot(reference)
+    return reference
+
+
+def build_official_delivery_price_return_pair(
+    reference: BtcUsdcDecisionReference,
+    outcome: OfficialDeliveryPriceOutcome,
+) -> OfficialDeliveryPriceReturnPair:
+    """Build a physical log-return pair without using the matching future midpoint."""
+    ref = require_authoritative_btc_usdc_decision_reference(reference)
+    delivered = require_official_delivery_price_outcome(outcome)
+    if (
+        ref.target_expiry_utc != delivered.expiry_utc
+        or ref.target_expiry_utc.date() != delivered.event_date
+        or delivered.index_name != ref.index_name
+    ):
+        raise DeliveryPricePStarError("decision reference and official outcome expiry/index differ")
+    if delivered.availability_time_utc <= ref.decision_time_utc:
+        raise DeliveryPricePStarError("outcome was already available at its own decision time")
+    _require_positive_delivery_decimal(ref.reference_price, "decision reference price")
+    _require_positive_delivery_decimal(delivered.delivery_price, "official delivery price")
+    with localcontext() as context:
+        context.prec = 50
+        physical_return = (delivered.delivery_price / ref.reference_price).ln()
+    horizon_microseconds = _timedelta_microseconds(ref.target_expiry_utc - ref.decision_time_utc)
+    fields_for_identity = (
+        ref.dataset_identity,
+        ref.decision_time_utc.isoformat(),
+        ref.reference_type,
+        str(ref.reference_price),
+        ref.reference_price_unit,
+        ref.source_record_id,
+        ref.target_expiry_utc.isoformat(),
+        delivered.outcome_identity,
+        delivered.availability_time_utc.isoformat(),
+        str(physical_return),
+        delivered.product_family,
+        delivered.index_name,
+        DELIVERY_PRICE_TARGET_SEMANTICS,
+    )
+    pair_id = hashlib.sha256("\n".join(fields_for_identity).encode("utf-8")).hexdigest()
+    pair = object.__new__(OfficialDeliveryPriceReturnPair)
+    values: dict[str, object] = {
+        "pair_identity": pair_id,
+        "dataset_identity": ref.dataset_identity,
+        "decision_time_utc": ref.decision_time_utc,
+        "decision_reference_type": ref.reference_type,
+        "decision_reference_price": ref.reference_price,
+        "decision_reference_price_unit": ref.reference_price_unit,
+        "decision_reference_source_record_id": ref.source_record_id,
+        "decision_reference_available_utc": ref.reference_available_utc,
+        "target_expiry_utc": ref.target_expiry_utc,
+        "outcome_identity": delivered.outcome_identity,
+        "outcome_availability_utc": delivered.availability_time_utc,
+        "horizon_microseconds": horizon_microseconds,
+        "physical_log_return": physical_return,
+        "physical_log_return_unit": "DIMENSIONLESS_LOG_RETURN",
+        "product_family": delivered.product_family,
+        "index_name": delivered.index_name,
+        "target_semantics": DELIVERY_PRICE_TARGET_SEMANTICS,
+    }
+    for field in fields(OfficialDeliveryPriceReturnPair):
+        object.__setattr__(pair, field.name, values[field.name])
+    with _delivery_lock:
+        _issued_delivery_pairs[pair] = _delivery_pair_snapshot(pair)
+    return pair
+
+
+def estimate_official_delivery_price_pstar(
+    current_reference: BtcUsdcDecisionReference,
+    historical_pairs: tuple[OfficialDeliveryPriceReturnPair, ...],
+) -> DeliveryPricePhysicalDistribution:
+    """Estimate equal-weight P* from prior hash-bound outcomes available before cutoff."""
+    reference = require_authoritative_btc_usdc_decision_reference(current_reference)
+    if type(historical_pairs) is not tuple:
+        raise TypeError("official delivery P* requires an exact tuple of attested pairs")
+    pairs = tuple(require_authoritative_delivery_return_pair(pair) for pair in historical_pairs)
+    if len({pair.pair_identity for pair in pairs}) != len(pairs):
+        raise DeliveryPricePStarError("duplicate historical delivery pair identities")
+    target_horizon = _timedelta_microseconds(
+        reference.target_expiry_utc - reference.decision_time_utc
+    )
+    eligible = tuple(
+        pair
+        for pair in pairs
+        if pair.index_name == reference.index_name
+        and pair.target_semantics == DELIVERY_PRICE_TARGET_SEMANTICS
+        and pair.horizon_microseconds == target_horizon
+        and pair.outcome_availability_utc < reference.decision_time_utc
+        and pair.decision_time_utc < reference.decision_time_utc
+        and pair.target_expiry_utc < reference.decision_time_utc
+        and pair.target_expiry_utc != reference.target_expiry_utc
+    )
+    if not eligible:
+        raise DeliveryPricePStarError("no causally available matching-horizon delivery outcomes")
+    if len({pair.target_expiry_utc for pair in eligible}) != len(eligible):
+        raise DeliveryPricePStarError("multiple historical pairs reuse one official expiry outcome")
+    distribution = _mint_delivery_price_distribution(
+        decision_cutoff=reference.decision_time_utc,
+        decision_reference_type=reference.reference_type,
+        reference_price=reference.reference_price,
+        reference_source_record_id=reference.source_record_id,
+        reference_dataset_identity=reference.dataset_identity,
+        target_expiry=reference.target_expiry_utc,
+        pairs=tuple(
+            (pair.pair_identity, pair.dataset_identity, pair.physical_log_return)
+            for pair in eligible
+        ),
+        authority_scope="OFFICIAL_EVIDENCE_BACKED",
+    )
+    with _delivery_lock:
+        _distribution_outcome_identities[distribution] = tuple(
+            pair.outcome_identity for pair in eligible
+        )
+    return distribution
+
+
+def synthetic_delivery_return_pair_for_test(
+    *,
+    dataset_identity: str,
+    decision_time_utc: datetime,
+    decision_reference_price: Decimal,
+    decision_reference_source_record_id: str = "synthetic-reference",
+    target_expiry_utc: datetime,
+    outcome_availability_utc: datetime,
+    delivery_price: Decimal,
+) -> SyntheticDeliveryPriceReturnPair:
+    """Create explicit synthetic test data; this never mints an official outcome or P* type."""
+    decision_time = _require_delivery_utc(decision_time_utc, "decision_time_utc")
+    expiry = _require_delivery_utc(target_expiry_utc, "target_expiry_utc")
+    availability = _require_delivery_utc(outcome_availability_utc, "outcome_availability_utc")
+    btc_usdc_daily_expiry_utc(_datetime_to_epoch_milliseconds(expiry))
+    if (
+        not dataset_identity.strip()
+        or not decision_reference_source_record_id.strip()
+        or decision_reference_price <= 0
+        or delivery_price <= 0
+        or expiry <= decision_time
+        or availability <= decision_time
+    ):
+        raise DeliveryPricePStarError("synthetic delivery pair violates its explicit test contract")
+    with localcontext() as context:
+        context.prec = 50
+        physical_return = (delivery_price / decision_reference_price).ln()
+    horizon = _timedelta_microseconds(expiry - decision_time)
+    outcome_identity = hashlib.sha256(
+        "\n".join(
+            (
+                "SYNTHETIC_TEST_ONLY",
+                expiry.isoformat(),
+                str(delivery_price),
+                availability.isoformat(),
+            )
+        ).encode("utf-8")
+    ).hexdigest()
+    pair_identity = hashlib.sha256(
+        "\n".join(
+            (
+                "SYNTHETIC_TEST_ONLY",
+                dataset_identity,
+                decision_time.isoformat(),
+                str(decision_reference_price),
+                decision_reference_source_record_id,
+                outcome_identity,
+                str(physical_return),
+            )
+        ).encode("utf-8")
+    ).hexdigest()
+    return SyntheticDeliveryPriceReturnPair(
+        pair_identity=pair_identity,
+        outcome_identity=outcome_identity,
+        dataset_identity=dataset_identity,
+        decision_time_utc=decision_time,
+        decision_reference_price=decision_reference_price,
+        decision_reference_source_record_id=decision_reference_source_record_id,
+        target_expiry_utc=expiry,
+        outcome_availability_utc=availability,
+        delivery_price=delivery_price,
+        horizon_microseconds=horizon,
+        physical_log_return=physical_return,
+    )
+
+
+def synthetic_delivery_return_pair_from_official_outcome_for_test(
+    reference: SyntheticBtcUsdcDecisionReference,
+    outcome: OfficialDeliveryPriceOutcome,
+) -> SyntheticDeliveryPriceReturnPair:
+    """Exercise official outcome pairing while preserving synthetic reference scope."""
+    if (
+        type(reference) is not SyntheticBtcUsdcDecisionReference
+        or reference.test_scope != "SYNTHETIC_TEST_ONLY"
+    ):
+        raise TypeError("synthetic pair fixture requires an explicit synthetic decision reference")
+    delivered = require_official_delivery_price_outcome(outcome)
+    if reference.target_expiry_utc != delivered.expiry_utc:
+        raise DeliveryPricePStarError("synthetic reference and official outcome expiry differ")
+    return _synthetic_delivery_pair(
+        dataset_identity=reference.dataset_identity,
+        decision_time_utc=reference.decision_time_utc,
+        decision_reference_price=reference.reference_price,
+        decision_reference_source_record_id=reference.source_record_id,
+        target_expiry_utc=reference.target_expiry_utc,
+        outcome_availability_utc=delivered.availability_time_utc,
+        delivery_price=delivered.delivery_price,
+        outcome_identity=delivered.outcome_identity,
+    )
+
+
+def synthetic_btc_usdc_decision_reference_for_test(
+    *,
+    dataset_identity: str,
+    decision_time_utc: datetime,
+    target_expiry_utc: datetime,
+    reference_price: Decimal,
+    source_record_id: str,
+) -> SyntheticBtcUsdcDecisionReference:
+    decision_time = _require_delivery_utc(decision_time_utc, "decision_time_utc")
+    expiry = _require_delivery_utc(target_expiry_utc, "target_expiry_utc")
+    btc_usdc_daily_expiry_utc(_datetime_to_epoch_milliseconds(expiry))
+    if not dataset_identity.strip() or not source_record_id.strip() or expiry <= decision_time:
+        raise DeliveryPricePStarError("synthetic decision reference violates its test contract")
+    _require_positive_delivery_decimal(reference_price, "synthetic decision reference price")
+    return SyntheticBtcUsdcDecisionReference(
+        dataset_identity=dataset_identity,
+        decision_time_utc=decision_time,
+        target_expiry_utc=expiry,
+        reference_price=reference_price,
+        source_record_id=source_record_id,
+    )
+
+
+def _synthetic_delivery_pair(
+    *,
+    dataset_identity: str,
+    decision_time_utc: datetime,
+    decision_reference_price: Decimal,
+    decision_reference_source_record_id: str,
+    target_expiry_utc: datetime,
+    outcome_availability_utc: datetime,
+    delivery_price: Decimal,
+    outcome_identity: str | None = None,
+) -> SyntheticDeliveryPriceReturnPair:
+    decision_time = _require_delivery_utc(decision_time_utc, "decision_time_utc")
+    expiry = _require_delivery_utc(target_expiry_utc, "target_expiry_utc")
+    availability = _require_delivery_utc(outcome_availability_utc, "outcome_availability_utc")
+    if expiry <= decision_time or availability <= decision_time:
+        raise DeliveryPricePStarError("synthetic delivery pair must represent a later outcome")
+    _require_positive_delivery_decimal(
+        decision_reference_price, "synthetic decision reference price"
+    )
+    _require_positive_delivery_decimal(delivery_price, "synthetic delivery price")
+    with localcontext() as context:
+        context.prec = 50
+        physical_return = (delivery_price / decision_reference_price).ln()
+    resolved_outcome_id = (
+        outcome_identity
+        or hashlib.sha256(
+            "\n".join(
+                (
+                    "SYNTHETIC_TEST_ONLY",
+                    expiry.isoformat(),
+                    str(delivery_price),
+                    availability.isoformat(),
+                )
+            ).encode("utf-8")
+        ).hexdigest()
+    )
+    pair_id = hashlib.sha256(
+        "\n".join(
+            (
+                "SYNTHETIC_TEST_ONLY",
+                dataset_identity,
+                decision_time.isoformat(),
+                str(decision_reference_price),
+                decision_reference_source_record_id,
+                resolved_outcome_id,
+                str(physical_return),
+            )
+        ).encode("utf-8")
+    ).hexdigest()
+    return SyntheticDeliveryPriceReturnPair(
+        pair_identity=pair_id,
+        outcome_identity=resolved_outcome_id,
+        dataset_identity=dataset_identity,
+        decision_time_utc=decision_time,
+        decision_reference_price=decision_reference_price,
+        decision_reference_source_record_id=decision_reference_source_record_id,
+        target_expiry_utc=expiry,
+        outcome_availability_utc=availability,
+        delivery_price=delivery_price,
+        horizon_microseconds=_timedelta_microseconds(expiry - decision_time),
+        physical_log_return=physical_return,
+    )
+
+
+def estimate_synthetic_delivery_price_pstar_for_test(
+    *,
+    dataset_identity: str,
+    decision_cutoff_utc: datetime,
+    decision_reference_price: Decimal,
+    decision_reference_source_record_id: str,
+    target_expiry_utc: datetime,
+    historical_pairs: tuple[SyntheticDeliveryPriceReturnPair, ...],
+) -> DeliveryPricePhysicalDistribution:
+    """Build a labeled synthetic P* fixture for deterministic tests only."""
+    cutoff = _require_delivery_utc(decision_cutoff_utc, "decision_cutoff_utc")
+    expiry = _require_delivery_utc(target_expiry_utc, "target_expiry_utc")
+    btc_usdc_daily_expiry_utc(_datetime_to_epoch_milliseconds(expiry))
+    if (
+        not dataset_identity.strip()
+        or not decision_reference_source_record_id.strip()
+        or expiry <= cutoff
+        or type(historical_pairs) is not tuple
+    ):
+        raise DeliveryPricePStarError("synthetic P* inputs violate the explicit test contract")
+    _require_positive_delivery_decimal(decision_reference_price, "synthetic P* reference price")
+    target_horizon = _timedelta_microseconds(expiry - cutoff)
+    included: list[tuple[str, str, Decimal]] = []
+    included_expiries: set[datetime] = set()
+    for pair in historical_pairs:
+        if (
+            type(pair) is not SyntheticDeliveryPriceReturnPair
+            or pair.test_scope != "SYNTHETIC_TEST_ONLY"
+        ):
+            raise TypeError("synthetic P* accepts only explicit synthetic test pairs")
+        pair_horizon = _timedelta_microseconds(pair.target_expiry_utc - pair.decision_time_utc)
+        if (
+            pair.outcome_availability_utc < cutoff
+            and pair.decision_time_utc < cutoff
+            and pair.target_expiry_utc < cutoff
+            and pair.target_expiry_utc != expiry
+            and pair_horizon == target_horizon
+        ):
+            if pair.target_expiry_utc in included_expiries:
+                raise DeliveryPricePStarError(
+                    "synthetic P* pairs reuse one official expiry outcome"
+                )
+            included_expiries.add(pair.target_expiry_utc)
+            included.append((pair.pair_identity, pair.dataset_identity, pair.physical_log_return))
+    if not included:
+        raise DeliveryPricePStarError("no causally available matching-horizon synthetic test pairs")
+    return _mint_delivery_price_distribution(
+        decision_cutoff=cutoff,
+        decision_reference_type="SYNTHETIC_TEST_BTC_USDC_INDEX_REFERENCE",
+        reference_price=decision_reference_price,
+        reference_source_record_id=decision_reference_source_record_id,
+        reference_dataset_identity=dataset_identity,
+        target_expiry=expiry,
+        pairs=tuple(included),
+        authority_scope="SYNTHETIC_TEST_ONLY",
+    )
+
+
+def require_authoritative_btc_usdc_decision_reference(
+    value: object,
+) -> BtcUsdcDecisionReference:
+    if type(value) is not BtcUsdcDecisionReference:
+        raise TypeError("delivery P* requires a verified BTC-USDC decision reference")
+    reference = value
+    with _delivery_lock:
+        issued = _issued_decision_references.get(reference)
+    if issued is None or _decision_reference_snapshot(reference) != issued:
+        raise TypeError("BTC-USDC decision reference lacks verified replay mint authority")
+    return reference
+
+
+def require_authoritative_delivery_return_pair(
+    value: object,
+) -> OfficialDeliveryPriceReturnPair:
+    if type(value) is not OfficialDeliveryPriceReturnPair:
+        raise TypeError("official delivery P* rejects point-index or synthetic return pairs")
+    pair = value
+    with _delivery_lock:
+        issued = _issued_delivery_pairs.get(pair)
+    if issued is None or _delivery_pair_snapshot(pair) != issued:
+        raise TypeError("official delivery return pair lacks intact outcome mint authority")
+    _require_outcome_identity_not_conflicted(pair.outcome_identity)
+    return pair
+
+
+def require_authoritative_delivery_price_pstar(
+    value: object,
+) -> DeliveryPricePhysicalDistribution:
+    if type(value) is not DeliveryPricePhysicalDistribution:
+        raise TypeError("delivery payoff requires the exact versioned delivery-price P* type")
+    distribution = value
+    with _delivery_lock:
+        issued = _issued_delivery_distributions.get(distribution)
+    if issued is None or _delivery_distribution_snapshot(distribution) != issued:
+        raise TypeError("delivery-price P* lacks intact estimator mint authority")
+    if distribution.authority_scope != "OFFICIAL_EVIDENCE_BACKED":
+        raise TypeError("official delivery payoff rejects synthetic test P* distributions")
+    with _delivery_lock:
+        outcome_identities = _distribution_outcome_identities.get(distribution)
+    if outcome_identities is None:
+        raise TypeError("official delivery P* lacks retained outcome-source identities")
+    for identity in outcome_identities:
+        _require_outcome_identity_not_conflicted(identity)
+    return distribution
+
+
+def require_synthetic_delivery_price_pstar_for_test(
+    value: object,
+) -> DeliveryPricePhysicalDistribution:
+    if type(value) is not DeliveryPricePhysicalDistribution:
+        raise TypeError("synthetic payoff tests require the exact delivery-price P* type")
+    distribution = value
+    with _delivery_lock:
+        issued = _issued_delivery_distributions.get(distribution)
+    if (
+        issued is None
+        or _delivery_distribution_snapshot(distribution) != issued
+        or distribution.authority_scope != "SYNTHETIC_TEST_ONLY"
+    ):
+        raise TypeError("value is not an intact synthetic delivery-price P* fixture")
+    return distribution
+
+
+def _mint_delivery_price_distribution(
+    *,
+    decision_cutoff: datetime,
+    decision_reference_type: str,
+    reference_price: Decimal,
+    reference_source_record_id: str,
+    reference_dataset_identity: str,
+    target_expiry: datetime,
+    pairs: tuple[tuple[str, str, Decimal], ...],
+    authority_scope: Literal["OFFICIAL_EVIDENCE_BACKED", "SYNTHETIC_TEST_ONLY"],
+) -> DeliveryPricePhysicalDistribution:
+    if not pairs or any(
+        type(physical_return) is not Decimal or not physical_return.is_finite()
+        for _, _, physical_return in pairs
+    ):
+        raise DeliveryPricePStarError("delivery P* requires finite nonempty log-return scenarios")
+    _require_positive_delivery_decimal(reference_price, "delivery P* reference price")
+    if target_expiry <= decision_cutoff:
+        raise DeliveryPricePStarError("delivery P* reference and target expiry are invalid")
+    returns = tuple(item[2] for item in pairs)
+    count = len(returns)
+    with localcontext() as context:
+        context.prec = 50
+        base_probability = Decimal(1) / Decimal(count)
+        probabilities = (base_probability,) * (count - 1) + (
+            Decimal(1) - base_probability * Decimal(count - 1),
+        )
+        scenarios = tuple(reference_price * physical_return.exp() for physical_return in returns)
+    if any(not value.is_finite() or value <= 0 for value in scenarios):
+        raise DeliveryPricePStarError(
+            "delivery-price scenario reconstruction is not finite and positive"
+        )
+    values: dict[str, object] = {
+        "model_id": DELIVERY_PRICE_PSTAR_MODEL_ID,
+        "target_semantics": DELIVERY_PRICE_TARGET_SEMANTICS,
+        "authority_scope": authority_scope,
+        "decision_cutoff_utc": decision_cutoff,
+        "decision_reference_type": decision_reference_type,
+        "decision_reference_price": reference_price,
+        "decision_reference_price_unit": "USDC_PER_BTC",
+        "decision_reference_source_record_id": reference_source_record_id,
+        "decision_reference_dataset_identity": reference_dataset_identity,
+        "target_expiry_utc": target_expiry,
+        "horizon_microseconds": _timedelta_microseconds(target_expiry - decision_cutoff),
+        "dataset_identities": tuple(item[1] for item in pairs),
+        "included_pair_identities": tuple(item[0] for item in pairs),
+        "log_returns": returns,
+        "log_return_unit": "DIMENSIONLESS_LOG_RETURN",
+        "delivery_price_scenarios": scenarios,
+        "delivery_price_scenario_unit": "USDC_PER_BTC",
+        "scenario_probabilities": probabilities,
+        "decimal_precision": 50,
+        "sample_count": count,
+        "sample_adequacy": "NOT_ASSESSED",
+        "availability_rule": "OUTCOME_AVAILABILITY_STRICTLY_BEFORE_DECISION_CUTOFF",
+        "validity": "VALID",
+    }
+    distribution = object.__new__(DeliveryPricePhysicalDistribution)
+    for field in fields(DeliveryPricePhysicalDistribution):
+        object.__setattr__(distribution, field.name, values[field.name])
+    with _delivery_lock:
+        _issued_delivery_distributions[distribution] = _delivery_distribution_snapshot(distribution)
+    return distribution
+
+
+def _decision_reference_snapshot(value: BtcUsdcDecisionReference) -> tuple[object, ...]:
+    return tuple(
+        (
+            item.name,
+            causal_identity_snapshot(object.__getattribute__(value, item.name))
+            if item.name == "data_identity"
+            else object.__getattribute__(value, item.name),
+        )
+        for item in fields(value)
+    )
+
+
+def _delivery_pair_snapshot(value: OfficialDeliveryPriceReturnPair) -> tuple[object, ...]:
+    return tuple(object.__getattribute__(value, item.name) for item in fields(value))
+
+
+def _delivery_distribution_snapshot(value: DeliveryPricePhysicalDistribution) -> tuple[object, ...]:
+    return tuple(object.__getattribute__(value, item.name) for item in fields(value))
+
+
+def _require_delivery_utc(value: datetime, field_name: str) -> datetime:
+    if type(value) is not datetime or value.tzinfo is None or value.utcoffset() != timedelta(0):
+        raise DeliveryPricePStarError(f"{field_name} must be a UTC-aware datetime")
+    return value.astimezone(UTC)
+
+
+def _require_positive_delivery_decimal(value: object, field_name: str) -> Decimal:
+    if type(value) is not Decimal or not value.is_finite() or value <= 0:
+        raise DeliveryPricePStarError(f"{field_name} must be an exact finite positive Decimal")
+    return value
+
+
+def _timedelta_microseconds(value: timedelta) -> int:
+    return ((value.days * 24 * 60 * 60 + value.seconds) * 1_000_000) + value.microseconds
+
+
+def _datetime_to_epoch_milliseconds(value: datetime) -> int:
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    delta = _require_delivery_utc(value, "expiry_utc") - epoch
+    micros = _timedelta_microseconds(delta)
+    if micros % 1000 != 0:
+        raise DeliveryPricePStarError("daily expiry must have millisecond timestamp precision")
+    return micros // 1000
 
 
 def _nearest_rank_quantile(sorted_values: tuple[float, ...], probability: float) -> float:
