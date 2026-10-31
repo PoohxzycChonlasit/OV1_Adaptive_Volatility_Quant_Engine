@@ -5,26 +5,38 @@ import hashlib
 import inspect
 import io
 import json
+import os
 import pickle
 import time
 import types
+from collections.abc import Iterable
 from contextlib import redirect_stdout
 from copy import copy, deepcopy
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from threading import Event
+from typing import Any, cast
 from weakref import WeakKeyDictionary
 
 import pytest
 from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 from pydantic import ValidationError
 
+from ov1.execution.s2_capture_profile import (
+    MAX_MANIFEST_AND_RECEIPT_BYTES,
+    MAX_NORMALIZED_SESSION_BYTES,
+    S2_TERMINAL_BYTE_RESERVE,
+    S2_TERMINAL_RECORD_RESERVE,
+    S2ProfileCapLedger,
+)
 from ov1.market import normalize as normalize_module
 from ov1.market.data import (
     CaptureManifest,
     ContinuityLifecycleViolation,
     NormalizedInstrument,
+    NormalizedMarketRecord,
     RawCaptureRecord,
     canonical_json,
     require_utc,
@@ -40,17 +52,23 @@ from ov1.market.normalize import (
     VerifiedReplaySession,
     materialize_dataset_identity,
     normalize_session,
+    normalize_session_streaming,
     normalized_bytes,
     replay_session,
     verify_normalized_session,
+    verify_normalized_session_streaming,
 )
+from ov1.market.replay_spool import ReplaySpoolBuilder, _VerifiedReplaySource
 from ov1.market.storage import (
     CaptureIntegrityError,
     CaptureSessionWriter,
     load_session_manifest,
     verify_raw_session,
+    verify_raw_session_stream,
 )
 from ov1.research.models import DatasetSpec, TimeRange
+from tools.market_data.qualify_r4_replay import FROZEN_CUTOFFS
+from tools.market_data.r4a_progress import DurableProgressJournal
 
 OPTION_ID = "BTC_USDC-30JUN30-60000-C"
 PERPETUAL_ID = "BTC_USDC-PERPETUAL"
@@ -63,6 +81,185 @@ CAPTURE_METHODS = (
 )
 CHANNELS = public_capture.build_public_channels((OPTION_ID,), include_perpetual=True)
 CONFIG_HASH = "a" * 64
+
+
+def test_streaming_seal_normalization_and_two_replays_are_chunk_bounded(
+    tmp_path: Path,
+) -> None:
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="streaming-chunks-0001",
+        capture_config_hash=CONFIG_HASH,
+        capture_software_commit="test-commit",
+        source_methods=CAPTURE_METHODS,
+        max_chunk_bytes=2048,
+    )
+    for index in range(12):
+        writer.append_lifecycle(
+            "BOUNDED_STREAM_TEST", details={"index": index, "padding": "x" * 80}
+        )
+    writer.stop()
+    sealed = writer.seal()
+    assert len(sealed.raw_artifacts) > 1
+
+    raw_summary = verify_raw_session_stream(writer.directory)
+    assert raw_summary.record_count == sealed.record_count
+    normalized_summary = normalize_session_streaming(writer.directory)
+    replay_summary = verify_normalized_session_streaming(writer.directory, replay_runs=2)
+    materialized = verify_normalized_session(writer.directory)
+
+    assert replay_summary == normalized_summary
+    assert replay_summary.normalized_record_count == len(materialized)
+    assert (
+        replay_summary.normalized_sha256
+        == hashlib.sha256(normalized_bytes(materialized)).hexdigest()
+    )
+
+
+def test_r4a_progress_journal_persists_only_coarse_checkpoints(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ticks = iter((10.0, 11.0, 12.0, 13.0, 14.0, 15.0))
+    syncs: list[int] = []
+    real_fsync = os.fsync
+
+    def track_fsync(descriptor: int) -> None:
+        syncs.append(descriptor)
+        real_fsync(descriptor)
+
+    monkeypatch.setattr(os, "fsync", track_fsync)
+    path = tmp_path / "progress.jsonl"
+    with DurableProgressJournal(
+        path,
+        every_steps=3,
+        every_seconds=10.0,
+        clock=lambda: next(ticks),
+    ) as journal:
+        assert journal.append({"stage": "TRAVERSAL", "raw_step_count": 0}, force=True)
+        assert not journal.append({"stage": "TRAVERSAL", "raw_step_count": 1})
+        assert not journal.append({"stage": "TRAVERSAL", "raw_step_count": 2})
+        assert journal.append({"stage": "TRAVERSAL", "raw_step_count": 3})
+        assert not journal.append({"stage": "TRAVERSAL", "raw_step_count": 4})
+
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert [row["raw_step_count"] for row in rows] == [0, 3]
+    assert [row["journal_sequence"] for row in rows] == [0, 1]
+    assert len(syncs) == 3  # One fsync per row and one final close sync.
+
+
+def test_streaming_normalization_enforces_and_cleans_up_hard_byte_limit(
+    tmp_path: Path,
+) -> None:
+    writer = _new_writer(tmp_path, "streaming-byte-cap-0001")
+    writer.append_lifecycle("BOUNDED_STREAM_TEST", details={"padding": "x" * 80})
+    writer.stop()
+    writer.seal()
+
+    with pytest.raises(CaptureIntegrityError, match="hard byte limit"):
+        normalize_session_streaming(writer.directory, max_output_bytes=1)
+
+    assert not (writer.directory / "normalized.jsonl").exists()
+    assert not (writer.directory / "normalized.jsonl.tmp").exists()
+
+
+def test_s2_writer_rejects_before_sequence_mutation_and_seals_terminal_status(
+    tmp_path: Path,
+) -> None:
+    ledger = S2ProfileCapLedger()
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="s2-terminal-reserve-01",
+        capture_config_hash=CONFIG_HASH,
+        capture_software_commit="test-commit",
+        source_methods=("public/subscribe",),
+        s2_cap_ledger=ledger,
+        max_records=4,
+        max_session_bytes=1024 * 1024,
+        terminal_record_reserve=S2_TERMINAL_RECORD_RESERVE,
+        terminal_byte_reserve=S2_TERMINAL_BYTE_RESERVE,
+        manifest_cap_bytes=16 * 1024 * 1024,
+    )
+    next_sequence_before = writer.next_sequence
+    raw_bytes_before = ledger.usage("raw_market_bytes")
+    with pytest.raises(CaptureIntegrityError, match="CAPTURE_PROFILE_CAP_EXCEEDED"):
+        writer.append_lifecycle("ORDINARY_RECORD_AT_RESERVED_BOUNDARY")
+    assert writer.next_sequence == next_sequence_before
+    assert ledger.usage("raw_market_bytes") == raw_bytes_before
+
+    writer.begin_terminalization()
+    writer.append_lifecycle(
+        "S2_PHASE_TERMINAL_STATUS",
+        details={
+            "failure_reason": "CAPTURE_PROFILE_CAP_EXCEEDED",
+            "complete_valid_opportunity": False,
+        },
+    )
+    stopped_at = writer.stop()
+    manifest = writer.seal(ended_at_utc=stopped_at)
+    assert manifest.record_count == 4
+    assert manifest.capture_session_id == "s2-terminal-reserve-01"
+
+
+def test_s2_writer_rejects_raw_byte_overflow_without_partial_admission(tmp_path: Path) -> None:
+    ledger = S2ProfileCapLedger()
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="s2-byte-reserve-0001",
+        capture_config_hash=CONFIG_HASH,
+        capture_software_commit="test-commit",
+        source_methods=("public/subscribe",),
+        s2_cap_ledger=ledger,
+        max_records=8,
+        max_session_bytes=128 * 1024,
+        terminal_record_reserve=S2_TERMINAL_RECORD_RESERVE,
+        terminal_byte_reserve=S2_TERMINAL_BYTE_RESERVE,
+        manifest_cap_bytes=16 * 1024 * 1024,
+    )
+    next_sequence_before = writer.next_sequence
+    raw_bytes_before = writer.total_bytes_written
+    with pytest.raises(CaptureIntegrityError, match="CAPTURE_PROFILE_CAP_EXCEEDED"):
+        writer.append_lifecycle("OVERSIZED_ORDINARY_RECORD", details={"padding": "x" * (64 * 1024)})
+    assert writer.next_sequence == next_sequence_before
+    assert writer.total_bytes_written == raw_bytes_before
+    assert ledger.usage("raw_market_bytes") == raw_bytes_before
+
+    writer.begin_terminalization()
+    writer.append_lifecycle(
+        "S2_PHASE_TERMINAL_STATUS",
+        details={
+            "failure_reason": "CAPTURE_PROFILE_CAP_EXCEEDED",
+            "complete_valid_opportunity": False,
+        },
+    )
+    stopped_at = writer.stop()
+    manifest = writer.seal(ended_at_utc=stopped_at)
+    assert manifest.record_count == 4
+
+
+def test_s2_normalized_manifest_cap_failure_removes_partial_authoritative_output(
+    tmp_path: Path,
+) -> None:
+    writer = _new_writer(tmp_path, "s2-normalized-manifest-cap-0001")
+    writer.append_lifecycle("BOUNDED_STREAM_TEST", details={"padding": "x" * 80})
+    writer.stop()
+    writer.seal()
+
+    ledger = S2ProfileCapLedger()
+    ledger.admit(
+        "manifests_and_receipts_bytes",
+        MAX_MANIFEST_AND_RECEIPT_BYTES - S2_TERMINAL_BYTE_RESERVE,
+    )
+    with pytest.raises(CaptureIntegrityError, match="CAPTURE_PROFILE_CAP_EXCEEDED"):
+        normalize_session_streaming(
+            writer.directory,
+            max_output_bytes=MAX_NORMALIZED_SESSION_BYTES,
+            cap_ledger=ledger,
+        )
+
+    assert not (writer.directory / "normalized.jsonl").exists()
+    assert not (writer.directory / "normalized.jsonl.tmp").exists()
+    assert not (writer.directory / "session-manifest.json").exists()
+    assert ledger.usage("normalized_market_bytes") == 0
 
 
 def _new_writer(
@@ -501,11 +698,14 @@ def test_partial_restart_is_rejected_and_new_session_is_independent(tmp_path: Pa
     assert verify_raw_session(recovered).capture_manifest.sealed
 
 
-def test_native_exact_and_unknown_gaps_are_durable_and_replayed(tmp_path: Path) -> None:
+def test_native_change_id_gaps_are_unknown_and_replayed(tmp_path: Path) -> None:
     channel = f"book.{OPTION_ID}.none.10.100ms"
     writer = _new_writer(tmp_path, "fixture-gaps-0001", channels=(channel,))
     writer.set_instrument_ids((OPTION_ID,))
-    for change_id, prev_id in ((10, None), (15, 14), (15, 15)):
+    # A numeric jump alone is not evidence of a dropped notification. A
+    # predecessor mismatch is fail-closed, but does not prove exact missing
+    # IDs because the venue contract does not establish contiguous numbering.
+    for change_id, prev_id in ((10, None), (15, None), (21, 20), (21, 21)):
         data: dict[str, Any] = {
             "timestamp": 1780000000000 + writer.next_sequence,
             "instrument_name": OPTION_ID,
@@ -527,10 +727,7 @@ def test_native_exact_and_unknown_gaps_are_durable_and_replayed(tmp_path: Path) 
     gaps = [item for item in records if item.lifecycle_kind == "GAP_DETECTED"]
     assert [
         (item.gap_class, item.gap_first_missing_id, item.gap_last_missing_id) for item in gaps
-    ] == [
-        ("GAP_EXACT", 11, 14),
-        ("GAP_UNKNOWN", None, None),
-    ]
+    ] == [("GAP_UNKNOWN", None, None), ("GAP_UNKNOWN", None, None)]
     replayed = normalize_session(writer.directory)
     assert [
         item.payload.lifecycle_kind
@@ -1007,7 +1204,7 @@ def test_future_sequence_cutoff_attack_is_inspection_only_and_blocked(tmp_path: 
     view100_prefix_sha256 = view100.prefix_sha256
     assert not hasattr(replay, "__dict__")
     with pytest.raises(AttributeError):
-        replay._position = 300  # type: ignore[attr-defined]
+        replay._position = 300
     with pytest.raises(TypeError):
         replay.authoritative_view(300)  # type: ignore[call-arg]
     assert replay.current_arrival_sequence == 100
@@ -1016,7 +1213,7 @@ def test_future_sequence_cutoff_attack_is_inspection_only_and_blocked(tmp_path: 
     assert inspection300.authority == "INSPECTION_ONLY"
     assert max(record.raw_record_sequence for record in inspection300.records) <= 300
     with pytest.raises(ReplayCursorValidationError, match="not a minted"):
-        replay.require_authoritative_view(inspection300)  # type: ignore[arg-type]
+        replay.require_authoritative_view(cast(AuthoritativeCausalView, inspection300))
 
     fake_cutoff = type(
         "DecisionCausalCutoffLike",
@@ -1224,7 +1421,7 @@ def test_verified_replay_rejects_subclasses_and_nonexact_backend_receivers(
 ) -> None:
     with pytest.raises(TypeError, match="cannot be subclassed"):
 
-        class EqualHashReplay(VerifiedReplaySession):  # type: ignore[misc, valid-type]
+        class EqualHashReplay(VerifiedReplaySession):
             def __eq__(self, other: object) -> bool:
                 return isinstance(other, VerifiedReplaySession)
 
@@ -1240,6 +1437,10 @@ def test_verified_replay_rejects_subclasses_and_nonexact_backend_receivers(
     with pytest.raises(TypeError, match="exact VerifiedReplaySession type"):
         getattr(VerifiedReplaySession.from_directory, function_attribute)(
             unrelated_type, missing_session
+        )
+    with pytest.raises(TypeError, match="exact VerifiedReplaySession type"):
+        getattr(VerifiedReplaySession.from_directory_with_progress, function_attribute)(
+            unrelated_type, missing_session, lambda _progress: None
         )
 
     unregistered: object = object.__new__(unrelated_type)
@@ -1339,8 +1540,11 @@ def test_replay_outputs_are_detached_from_trusted_records(tmp_path: Path) -> Non
         causal_raw = view.records[0]._causal_raw_record
         assert causal_raw is not None
         object.__setattr__(causal_raw, "record_sequence", 300)
-        with pytest.raises(ReplayCursorValidationError, match="content or prefix digest"):
-            replay.require_authoritative_view(view)
+        reread = view.records[0]
+        assert reread._causal_raw_record is not causal_raw
+        assert reread._causal_raw_record is not None
+        assert reread._causal_raw_record.record_sequence == reread.raw_record_sequence
+        assert replay.require_authoritative_view(view) is view
 
     fresh_view = replay.authoritative_view()
     assert fresh_view.arrival_sequence == trusted_position
@@ -1372,6 +1576,491 @@ def test_authoritative_prefixes_match_exact_sequential_emissions(tmp_path: Path)
     assert replay_again.authoritative_view().prefix_sha256 == views[300].prefix_sha256
 
 
+def test_source_backed_view_sequence_bounds_and_repeatable_reads(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+    view = replay.authoritative_view()
+    records = view.records
+    first = records[0]
+    last = records[-1]
+
+    assert len(records) == 100
+    assert list(records) == list(records)
+    assert records[:10] == records[0:10]
+    assert records[:10][-1] == records[9]
+    assert records[10:][0] == records[10]
+    assert records[::2][0] == records[0]
+    assert records[::2][-1] == records[-2]
+    assert records[::-1][0] == last
+    assert records[::-1][-1] == first
+    assert records[10**9 :] == ()
+    assert max(row.raw_record_sequence for row in records[: 10**9]) <= 100
+    with pytest.raises(IndexError):
+        _ = records[100]
+    with pytest.raises(IndexError):
+        _ = records[-101]
+    with pytest.raises(AttributeError):
+        object.__setattr__(records, "item_count", 300)
+
+    while replay.current_arrival_sequence < 300:
+        assert replay.step() is not None
+    assert len(records) == 100
+    assert records[-1] == last
+    assert replay.require_authoritative_view(view) is view
+
+
+def test_streaming_prefix_bytes_match_legacy_canonical_oracle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    trade_channel = f"trades.{OPTION_ID}.100ms"
+    writer = _new_writer(
+        tmp_path,
+        "fixture-prefix-bytes-01",
+        channels=(trade_channel,),
+    )
+    _append_market(
+        writer,
+        {
+            "jsonrpc": "2.0",
+            "method": "subscription",
+            "params": {
+                "channel": trade_channel,
+                "data": [
+                    {
+                        "timestamp": 1780000000300,
+                        "instrument_name": OPTION_ID,
+                        "trade_id": "trade-α",
+                        "trade_seq": 7,
+                        "direction": "buy",
+                        "price": 1.25,
+                        "amount": 0.1,
+                    },
+                    {
+                        "timestamp": 1780000000400,
+                        "instrument_name": OPTION_ID,
+                        "trade_id": "trade-b",
+                        "trade_seq": 8,
+                        "direction": "sell",
+                        "price": 1.3,
+                        "amount": 0.2,
+                    },
+                ],
+            },
+        },
+        trade_channel,
+        instrument_id=OPTION_ID,
+    )
+    _append_market(
+        writer,
+        {"jsonrpc": "2.0", "id": 3, "result": {"ignored": True}},
+        "public/test",
+    )
+    writer.append_lifecycle(
+        "PREFIX_SERIALIZATION_TEST",
+        details={"nested": {"values": [None, "Δ", 'quote "']}, "escaped": "\\line\n"},
+    )
+    writer.stop()
+    writer.seal()
+    normalize_session(writer.directory)
+    directory = writer.directory
+    replay = VerifiedReplaySession.from_directory(directory)
+    steps = []
+    while True:
+        step = replay.step()
+        if step is None:
+            break
+        steps.append(step)
+    assert any(len(step.normalized_records) > 1 for step in steps)
+    assert any(not step.normalized_records for step in steps)
+
+    captured: list[bytes] = []
+    normalize_namespace = cast(Any, normalize_module)
+    real_hashlib = normalize_namespace.hashlib
+
+    class RecordingHash:
+        def __init__(self) -> None:
+            self._digest = hashlib.sha256()
+
+        def update(self, chunk: bytes) -> None:
+            captured.append(chunk)
+            self._digest.update(chunk)
+
+        def hexdigest(self) -> str:
+            return self._digest.hexdigest()
+
+    class RecordingHashModule:
+        @staticmethod
+        def sha256() -> RecordingHash:
+            return RecordingHash()
+
+    monkeypatch.setattr(normalize_namespace, "hashlib", RecordingHashModule)
+    view = replay.authoritative_view()
+    streaming_bytes = b"".join(captured)
+    oracle_bytes = canonical_json(
+        {
+            "capture_session_id": view.capture_session_id,
+            "verified_source_identity": view.verified_source_identity,
+            "arrival_sequence": view.arrival_sequence,
+            "causal_contract_version": view.causal_contract_version,
+            "records": [row.model_dump(mode="json", exclude_none=False) for row in view.records],
+        }
+    ).encode("utf-8")
+    assert streaming_bytes == oracle_bytes
+    assert hashlib.sha256(streaming_bytes).hexdigest() == view.prefix_sha256
+    assert normalize_namespace.hashlib is RecordingHashModule
+    assert real_hashlib.sha256(streaming_bytes).hexdigest() == view.prefix_sha256
+
+
+def test_repeated_prefix_digest_cache_is_single_cursor_and_source_bound(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+
+    normalize_namespace = cast(Any, normalize_module)
+    real_hashlib = normalize_namespace.hashlib
+    calls: list[None] = []
+
+    class CountingHashModule:
+        @staticmethod
+        def sha256() -> Any:
+            calls.append(None)
+            return real_hashlib.sha256()
+
+    monkeypatch.setattr(normalize_namespace, "hashlib", CountingHashModule)
+    first = replay.authoritative_view()
+    assert len(calls) == 1
+    repeated = replay.authoritative_view()
+    assert repeated.prefix_sha256 == first.prefix_sha256
+    assert len(calls) == 1
+
+    assert replay.step() is not None
+    distinct = replay.authoritative_view()
+    assert distinct.arrival_sequence == 101
+    assert distinct.prefix_sha256 != first.prefix_sha256
+    assert len(calls) == 2
+
+
+def _legacy_authoritative_prefix_payload(
+    *,
+    arrival_sequence: int,
+    capture_session_id: str,
+    source_identity: str,
+    records: Iterable[object],
+) -> bytes:
+    """Keep the pre-optimization prefix byte layout as an independent oracle."""
+    return (
+        b'{"arrival_sequence":'
+        + canonical_json(arrival_sequence).encode("utf-8")
+        + b',"capture_session_id":'
+        + canonical_json(capture_session_id).encode("utf-8")
+        + b',"causal_contract_version":'
+        + canonical_json(cast(Any, normalize_module).CAUSAL_ORDERING_CONTRACT_VERSION).encode(
+            "utf-8"
+        )
+        + b',"records":['
+        + b",".join(canonical_json(record).encode("utf-8") for record in records)
+        + b'],"verified_source_identity":'
+        + canonical_json(source_identity).encode("utf-8")
+        + b"}"
+    )
+
+
+def test_prepared_prefix_digests_match_canonical_oracle_and_avoid_raw_rescans(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    cutoffs = (1, 2, 5, 17, 100)
+    replay.prepare_authoritative_prefix_digests(cutoffs)
+
+    raw_reads: list[int] = []
+    original_read_raw_line = _VerifiedReplaySource.read_raw_line
+
+    def counted_read_raw_line(source: _VerifiedReplaySource, sequence: int) -> bytes:
+        raw_reads.append(sequence)
+        return original_read_raw_line(source, sequence)
+
+    monkeypatch.setattr(_VerifiedReplaySource, "read_raw_line", counted_read_raw_line)
+    observed: dict[int, str] = {}
+    normalized_records: list[NormalizedMarketRecord] = []
+    while replay.current_arrival_sequence < cutoffs[-1]:
+        step = replay.step()
+        assert step is not None
+        normalized_records.extend(step.normalized_records)
+        if replay.current_arrival_sequence in cutoffs:
+            view = replay.authoritative_view()
+            oracle = _legacy_authoritative_prefix_payload(
+                arrival_sequence=view.arrival_sequence,
+                capture_session_id=view.capture_session_id,
+                source_identity=view.verified_source_identity,
+                records=normalized_records,
+            )
+            observed[view.arrival_sequence] = hashlib.sha256(oracle).hexdigest()
+            assert view.prefix_sha256 == observed[view.arrival_sequence]
+
+    assert tuple(observed) == cutoffs
+    assert len(raw_reads) == cutoffs[-1]
+    assert raw_reads == list(range(1, cutoffs[-1] + 1))
+
+
+def test_incremental_prefix_serialization_matches_every_frozen_cutoff() -> None:
+    session_id = "frozen-cutoff-digest-fixture"
+    source_identity = "f" * 64
+    record = {"x": 1}
+    record_bytes = canonical_json(record).encode("utf-8")
+    states = {
+        cutoff: hashlib.sha256(
+            normalize_module._authoritative_prefix_digest_header(
+                arrival_sequence=cutoff,
+                capture_session_id=session_id,
+            )
+        )
+        for cutoff in FROZEN_CUTOFFS
+    }
+    incremental: dict[int, str] = {}
+    for position in range(FROZEN_CUTOFFS[-1]):
+        for cutoff, digest in states.items():
+            if position >= cutoff:
+                continue
+            if position:
+                digest.update(b",")
+            digest.update(record_bytes)
+            if position + 1 == cutoff:
+                digest.update(normalize_module._authoritative_prefix_digest_footer(source_identity))
+                incremental[cutoff] = digest.hexdigest()
+
+    rows = [record] * FROZEN_CUTOFFS[-1]
+    for cutoff in FROZEN_CUTOFFS:
+        canonical = _legacy_authoritative_prefix_payload(
+            arrival_sequence=cutoff,
+            capture_session_id=session_id,
+            source_identity=source_identity,
+            records=rows[:cutoff],
+        )
+        assert incremental[cutoff] == hashlib.sha256(canonical).hexdigest()
+
+
+def test_prepared_prefix_digests_reject_reconfiguration_after_consumption(
+    tmp_path: Path,
+) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    replay.prepare_authoritative_prefix_digests((1, 2, 5))
+    assert replay.step() is not None
+    with pytest.raises(ReplayCursorValidationError, match="before replay consumption"):
+        replay.prepare_authoritative_prefix_digests((1, 2, 6))
+
+
+def test_failed_step_does_not_advance_prepared_prefix_digest_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    replay.prepare_authoritative_prefix_digests((1, 2))
+    assert replay.step() is not None
+    original = _VerifiedReplaySource._read_normalized_step
+    failed_once = False
+
+    def invalid_step(
+        source: _VerifiedReplaySource,
+        raw: RawCaptureRecord,
+        *,
+        raw_sequence: int,
+        normalized_start: int,
+        normalized_count: int,
+    ) -> tuple[tuple[Any, bytes], ...]:
+        nonlocal failed_once
+        rows = original(
+            source,
+            raw,
+            raw_sequence=raw_sequence,
+            normalized_start=normalized_start,
+            normalized_count=normalized_count,
+        )
+        if raw_sequence == 2 and not failed_once:
+            failed_once = True
+            invalid: Any = type(
+                "InvalidReplayRecord", (), {"available_to_strategy_time": object()}
+            )()
+            return ((invalid, rows[0][1]),)
+        return rows
+
+    monkeypatch.setattr(_VerifiedReplaySource, "_read_normalized_step", invalid_step)
+    with pytest.raises(TypeError):
+        replay.step()
+    monkeypatch.setattr(_VerifiedReplaySource, "_read_normalized_step", original)
+    assert replay.step() is not None
+    view = replay.authoritative_view()
+    expected = _legacy_authoritative_prefix_payload(
+        arrival_sequence=view.arrival_sequence,
+        capture_session_id=view.capture_session_id,
+        source_identity=view.verified_source_identity,
+        records=list(view.records),
+    )
+    assert view.prefix_sha256 == hashlib.sha256(expected).hexdigest()
+
+
+def test_emitted_record_cannot_mutate_cached_cutoff_raw_record(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    step = replay.step()
+    assert step is not None and step.normalized_records
+    emitted_raw = step.normalized_records[0]._causal_raw_record
+    assert emitted_raw is not None
+    expected_available_utc = emitted_raw.available_to_strategy_time
+    original_view = replay.authoritative_view()
+    assert original_view.observed_available_utc == expected_available_utc
+
+    object.__setattr__(emitted_raw, "record_sequence", 500)
+    object.__setattr__(emitted_raw, "available_to_strategy_time", datetime(2000, 1, 1, tzinfo=UTC))
+
+    fresh_view = replay.authoritative_view()
+    assert fresh_view.arrival_sequence == 1
+    assert fresh_view.observed_available_utc == expected_available_utc
+    assert fresh_view.prefix_sha256 == original_view.prefix_sha256
+
+
+@pytest.mark.parametrize("mutation", ["alter", "truncate", "missing"])
+def test_authenticated_raw_spool_block_tampering_fails_before_exposure(
+    tmp_path: Path, mutation: str
+) -> None:
+    directory = _full_session(tmp_path, f"fixture-spool-block-{mutation}")
+    replay = VerifiedReplaySession.from_directory(directory)
+    spool = next((tmp_path / ".ov1-replay-spools").glob("spool-*"))
+    block = spool / "raw-block-000000.bin"
+    data = block.read_bytes()
+    if mutation == "alter":
+        block.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    elif mutation == "truncate":
+        block.write_bytes(data[:-1])
+    else:
+        block.unlink()
+    with pytest.raises(CaptureIntegrityError, match="authentication|cannot read"):
+        replay.step()
+
+
+@pytest.mark.parametrize("mutation", ["alter", "missing"])
+def test_authenticated_spool_index_tampering_fails_closed(tmp_path: Path, mutation: str) -> None:
+    directory = _full_session(tmp_path, f"fixture-spool-index-{mutation}")
+    replay = VerifiedReplaySession.from_directory(directory)
+    spool = next((tmp_path / ".ov1-replay-spools").glob("spool-*"))
+    page = spool / "raw-index-000000.bin"
+    data = page.read_bytes()
+    if mutation == "alter":
+        page.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    else:
+        page.unlink()
+    with pytest.raises(CaptureIntegrityError, match="authentication|cannot read"):
+        replay.step()
+
+
+def test_swapped_spool_blocks_fail_authentication(tmp_path: Path) -> None:
+    builder = ReplaySpoolBuilder(tmp_path / "spool-root", "a" * 64)
+    for value in range(4):
+        builder.add_raw(bytes([65 + value]) * (3 * 1024 * 1024) + b"\n", 0, 0)
+    source = builder.publish(
+        capture_session_id="fixture-swapped-blocks",
+        source_identity="a" * 64,
+        capture_manifest_sha256="b" * 64,
+        session_manifest_sha256=None,
+        normalized_sha256="c" * 64,
+        raw_artifacts=(),
+    )
+    assert len(source.raw_blocks) >= 2
+    first = source.root / source.raw_blocks[0].name
+    second = source.root / source.raw_blocks[1].name
+    first_data = first.read_bytes()
+    second_data = second.read_bytes()
+    first.write_bytes(second_data)
+    second.write_bytes(first_data)
+    with pytest.raises(CaptureIntegrityError, match="failed authentication"):
+        source.read_raw_line(1)
+
+
+def test_swapped_spool_index_pages_fail_authentication(tmp_path: Path) -> None:
+    builder = ReplaySpoolBuilder(tmp_path / "spool-root", "e" * 64)
+    for sequence in range(4097):
+        builder.add_raw(f"{sequence:04d}\n".encode(), 0, 0)
+    source = builder.publish(
+        capture_session_id="fixture-swapped-index-pages",
+        source_identity="e" * 64,
+        capture_manifest_sha256="f" * 64,
+        session_manifest_sha256=None,
+        normalized_sha256="1" * 64,
+        raw_artifacts=(),
+    )
+    assert len(source.raw_pages) == 2
+    first = source.root / source.raw_pages[0].name
+    second = source.root / source.raw_pages[1].name
+    first_data = first.read_bytes()
+    second_data = second.read_bytes()
+    first.write_bytes(second_data)
+    second.write_bytes(first_data)
+    with pytest.raises(CaptureIntegrityError, match="failed authentication"):
+        source.raw_location(1)
+
+
+@pytest.mark.parametrize("mutation", ["alter", "truncate", "missing"])
+def test_authenticated_normalized_spool_tampering_isolated_by_cache_and_rejected_after_eviction(
+    tmp_path: Path, mutation: str
+) -> None:
+    builder = ReplaySpoolBuilder(tmp_path / "spool-root", "a" * 64)
+    builder.add_raw(b"raw\n", 0, 1)
+    builder.add_normalized(b'{"value":1}\n', 1, 0)
+    source = builder.publish(
+        capture_session_id=f"fixture-normalized-tamper-{mutation}",
+        source_identity="a" * 64,
+        capture_manifest_sha256="b" * 64,
+        session_manifest_sha256=None,
+        normalized_sha256="c" * 64,
+        raw_artifacts=((1, 1, "raw", "d" * 64),),
+    )
+    original, _, _ = source.read_normalized_line(0, extent=1)
+    spool = source.root
+    block = spool / "normalized-block-000000.bin"
+    data = block.read_bytes()
+    if mutation == "alter":
+        block.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    elif mutation == "truncate":
+        block.write_bytes(data[:-1])
+    else:
+        block.unlink()
+    assert source.read_normalized_line(0, extent=1)[0] == original
+    source._block_cache.clear()
+    with pytest.raises(CaptureIntegrityError, match="authentication|cannot read"):
+        source.read_normalized_line(0, extent=1)
+
+
+def test_interrupted_spool_build_has_no_published_directory(tmp_path: Path) -> None:
+    builder = ReplaySpoolBuilder(tmp_path / "spool-root", "d" * 64)
+    builder.add_raw(b"incomplete\n", 0, 0)
+    builder.leave_incomplete()
+    entries = tuple((tmp_path / "spool-root").iterdir())
+    assert len(entries) == 1
+    assert entries[0].name.startswith(".building-")
+
+
+@pytest.mark.parametrize("mutation", ["missing", "trailing", "altered-lineage"])
+def test_normalized_source_integrity_failures_block_spool_publication(
+    tmp_path: Path, mutation: str
+) -> None:
+    directory = _full_session(tmp_path, f"fixture-normalized-spool-{mutation}")
+    normalized = directory / "normalized.jsonl"
+    data = normalized.read_bytes()
+    if mutation == "missing":
+        normalized.unlink()
+    elif mutation == "trailing":
+        normalized.write_bytes(data + b"{}\n")
+    else:
+        value = json.loads(data.splitlines()[0])
+        value["raw_record_sequence"] += 1
+        normalized.write_bytes(
+            (canonical_json(value) + "\n").encode("utf-8")
+            + b"".join(data.splitlines(keepends=True)[1:])
+        )
+    with pytest.raises(CaptureIntegrityError):
+        VerifiedReplaySession.from_directory(directory)
+
+
 @pytest.mark.parametrize(
     ("attribute", "replacement"),
     [
@@ -1380,6 +2069,7 @@ def test_authoritative_prefixes_match_exact_sequential_emissions(tmp_path: Path)
         ("_verified_source_identity", "forged-source"),
         ("_causal_contract_version", "forged-contract"),
         ("_observed_available_utc", datetime(2000, 1, 1, tzinfo=UTC)),
+        ("_effective_cutoff_utc", datetime(2000, 1, 1, tzinfo=UTC)),
         ("_records", ()),
         ("_records", None),
         ("_prefix_sha256", "0" * 64),
@@ -1401,7 +2091,17 @@ def test_authoritative_view_validator_rejects_mutated_record_content(tmp_path: P
     assert replay.step() is not None
     view = replay.authoritative_view()
     assert view.records
-    object.__setattr__(view.records[0], "raw_record_sequence", 999)
+    returned = view.records[0]
+    object.__setattr__(returned, "raw_record_sequence", 999)
+    assert view.records[0].raw_record_sequence != 999
+    assert replay.require_authoritative_view(view) is view
+
+
+def test_authoritative_view_validator_rejects_mutated_causal_gate(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_full_session(tmp_path))
+    assert replay.step() is not None
+    view = replay.authoritative_view()
+    object.__setattr__(view, "_causal_prefix_valid", not view.causal_prefix_valid)
     with pytest.raises(ReplayCursorValidationError, match="content or prefix digest"):
         replay.require_authoritative_view(view)
 
@@ -1555,11 +2255,94 @@ def test_explicit_empty_book_sides_remain_valid(tmp_path: Path) -> None:
     )
     writer.seal()
     normalized = normalize_session(writer.directory)
-    book = next(
-        record.payload for record in normalized if record.payload.record_type == "option_book"
+    book_record = next(
+        record for record in normalized if record.payload.record_type == "option_book"
     )
+    book = book_record.payload
     assert book.bids == ()
     assert book.asks == ()
+    assert book.change_id == 1
+    assert book.prev_change_id is None
+    assert book_record.event_time == datetime.fromtimestamp(1780000000, UTC)
+
+
+@pytest.mark.parametrize(
+    ("fault", "error_fragment"),
+    [
+        ("missing-instrument", "matching instrument_name"),
+        ("missing-change-id", "integer change_id"),
+        ("invalid-timestamp", "timestamp must be a nonnegative integer"),
+        ("action-row", "supported Deribit format"),
+        ("over-depth", "exceeds configured per-side depth"),
+        ("duplicate-price", "duplicate price levels"),
+    ],
+)
+def test_grouped_normalizer_enforces_documented_channel_shape(
+    tmp_path: Path,
+    fault: str,
+    error_fragment: str,
+) -> None:
+    # These fixtures test the exact grouped payload schema only; they do not
+    # assert whether subsequent grouped messages replace or patch book state.
+    channel = f"book.{OPTION_ID}.none.10.100ms"
+    writer = _new_writer(tmp_path, f"grouped-schema-{fault}", channels=(channel,))
+    writer.set_instrument_ids((OPTION_ID,))
+    bids: list[list[Any]] = [[1.2, 0.5]]
+    data: dict[str, Any] = {
+        "timestamp": 1780000000000,
+        "instrument_name": OPTION_ID,
+        "bids": bids,
+        "asks": [[1.4, 0.6]],
+        "change_id": 1,
+    }
+    if fault == "missing-instrument":
+        data.pop("instrument_name")
+    elif fault == "missing-change-id":
+        data.pop("change_id")
+    elif fault == "invalid-timestamp":
+        data["timestamp"] = "not-an-integer"
+    elif fault == "action-row":
+        data["bids"] = [["new", 1.2, 0.5]]
+    elif fault == "over-depth":
+        data["bids"] = [[20 - index, 0.5] for index in range(11)]
+    elif fault == "duplicate-price":
+        data["bids"] = [[1.2, 0.5], [1.2, 0.25]]
+    _append_market(
+        writer,
+        {"method": "subscription", "params": {"channel": channel, "data": data}},
+        channel,
+        instrument_id=OPTION_ID,
+    )
+    writer.seal()
+
+    with pytest.raises(NormalizationError, match=error_fragment):
+        normalize_session(writer.directory)
+
+
+def test_grouped_normalizer_preserves_absent_optional_source_timestamp_as_unknown(
+    tmp_path: Path,
+) -> None:
+    channel = f"book.{OPTION_ID}.none.10.100ms"
+    writer = _new_writer(tmp_path, "grouped-timestamp-absent", channels=(channel,))
+    writer.set_instrument_ids((OPTION_ID,))
+    data: dict[str, Any] = {
+        "instrument_name": OPTION_ID,
+        "bids": [[1.2, 0.5]],
+        "asks": [[1.4, 0.6]],
+        "change_id": 1,
+    }
+    _append_market(
+        writer,
+        {"method": "subscription", "params": {"channel": channel, "data": data}},
+        channel,
+        instrument_id=OPTION_ID,
+    )
+    writer.seal()
+
+    normalized = normalize_session(writer.directory)
+    record = next(item for item in normalized if item.payload.record_type == "option_book")
+    assert record.event_time is None
+    assert record.payload.change_id == 1
 
 
 def test_normalization_replay_lineage_and_dataset_identity_are_deterministic(
@@ -1662,6 +2445,87 @@ def test_manifest_mutation_and_final_dataset_manifest_hash_mismatch_fail(
         load_session_manifest(valid_directory)
 
 
+def test_legacy_v2_capture_manifest_hash_omits_r1_timing_fields() -> None:
+    from ov1.market.data import ArtifactRef, CaptureFinalizationMetadata
+
+    metadata = CaptureFinalizationMetadata(
+        target_duration_seconds=60,
+        actual_duration_seconds=60.0,
+        completion_state="DURATION_COMPLETE",
+        stop_reason="DURATION_ELAPSED",
+        last_sequence=1,
+        gap_record_sequences=(),
+        unknown_gap_record_sequences=(),
+        gap_sequence_list_complete=True,
+    )
+    draft = CaptureManifest.model_construct(
+        manifest_schema_version="ov1.capture_manifest.v2",
+        capture_session_id="legacy-v2-finalization-0001",
+        venue="DERIBIT",
+        product_scope="BTC_LINEAR_USDC_DERIVATIVES",
+        endpoint_class="PRODUCTION_PUBLIC_READ_ONLY",
+        source_methods=tuple(sorted(CAPTURE_METHODS)),
+        source_channels=(),
+        capture_config_hash="a" * 64,
+        capture_software_commit="legacy-source-commit",
+        raw_schema_version="ov1.raw_capture.v1",
+        normalizer_version="ov1.deribit_btc_usdc_normalizer.v2",
+        started_at_utc=datetime(2026, 9, 30, tzinfo=UTC),
+        ended_at_utc=datetime(2026, 9, 30, 0, 1, tzinfo=UTC),
+        sealed_at_utc=datetime(2026, 9, 30, 0, 1, 1, tzinfo=UTC),
+        sealed=True,
+        raw_artifacts=(
+            ArtifactRef(
+                artifact_id="chunk-00001",
+                file_name="chunk-00001.jsonl",
+                sha256="b" * 64,
+                record_count=1,
+                first_record_sequence=1,
+                last_record_sequence=1,
+            ),
+        ),
+        record_count=1,
+        market_message_count=0,
+        lifecycle_event_count=1,
+        normalized_record_count=0,
+        normalized_counts_by_type={},
+        normalized_artifact_id=None,
+        normalized_artifact_sha256=None,
+        raw_capture_manifest_sha256=None,
+        instrument_ids=(),
+        gap_count=0,
+        unknown_gap_count=0,
+        disconnect_count=0,
+        reconnect_count=0,
+        time_bounds=None,
+        finalization_metadata=metadata,
+        manifest_sha256="0" * 64,
+    )
+    legacy_payload = draft.canonical_payload(include_hash=False)
+    finalization_payload = legacy_payload["finalization_metadata"]
+    assert isinstance(finalization_payload, dict)
+    for field_name in (
+        "data_admission_end_at_utc",
+        "data_admission_end_elapsed_seconds",
+        "data_admission_closed_at_utc",
+        "data_admission_closed_elapsed_seconds",
+        "process_capture_stop_at_utc",
+        "process_capture_stop_elapsed_seconds",
+        "data_admission_close_reason",
+        "late_market_data_rejections",
+    ):
+        finalization_payload.pop(field_name, None)
+    manifest_hash = sha256_text(canonical_json(legacy_payload))
+    legacy_json = canonical_json({**legacy_payload, "manifest_sha256": manifest_hash})
+
+    parsed = CaptureManifest.model_validate_json(legacy_json)
+
+    assert parsed.manifest_sha256 == manifest_hash
+    parsed_payload = parsed.canonical_payload(include_hash=False)["finalization_metadata"]
+    assert isinstance(parsed_payload, dict)
+    assert "late_market_data_rejections" not in parsed_payload
+
+
 def test_operator_inspect_summary_is_valid_json(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1739,3 +2603,287 @@ def test_manifest_schema_model_rejects_private_sources(tmp_path: Path) -> None:
     value["source_channels"] = ("trades.BTC_USDC-30JUN30-60000-C.raw",)
     with pytest.raises(ValidationError, match="not public-allowlisted"):
         CaptureManifest.model_validate(value)
+
+
+def test_route_c_index_only_profile_is_exact_and_resource_bounded() -> None:
+    profile = public_capture.build_route_c_index_only_diagnostic_profile(
+        duration_seconds=30
+    )
+    assert profile.channels == ("deribit_price_index.btc_usdc",)
+    assert profile.utc_qualification_state == "UNKNOWN_UNVERIFIED_PROVENANCE"
+    assert profile.profile_sha256 == profile.profile_sha256
+    assert "same-session binding to the sealed manifest digest" in (
+        public_capture.route_c_external_utc_evidence_requirements()
+    )
+
+    with pytest.raises(ValueError, match="exactly btc_usdc index"):
+        public_capture.validate_route_c_index_only_diagnostic_profile(
+            replace(profile, channels=(*profile.channels, "platform_state"))
+        )
+    with pytest.raises(ValueError, match="exactly btc_usdc index"):
+        public_capture.validate_route_c_index_only_diagnostic_profile(
+            replace(profile, channels=("ticker.BTC_USDC-PERPETUAL.100ms",))
+        )
+    with pytest.raises(ValueError, match="duration"):
+        public_capture.build_route_c_index_only_diagnostic_profile(duration_seconds=121)
+    with pytest.raises(ValueError, match="duration"):
+        public_capture.build_route_c_index_only_diagnostic_profile(duration_seconds=True)
+    with pytest.raises(ValueError, match="byte cap"):
+        public_capture.build_route_c_index_only_diagnostic_profile(
+            duration_seconds=1,
+            max_session_bytes=public_capture.ROUTE_C_INDEX_ONLY_MAX_SESSION_BYTES + 1,
+        )
+    with pytest.raises(ValueError, match="record cap"):
+        public_capture.build_route_c_index_only_diagnostic_profile(
+            duration_seconds=1,
+            max_records=public_capture.ROUTE_C_INDEX_ONLY_MAX_RECORDS + 1,
+        )
+
+
+def _install_route_c_fake_websocket(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    extra_channel: bool = False,
+    heartbeat_response: bool = True,
+    stop_after_heartbeat: Event | None = None,
+    index_notifications: int = 1,
+    index_padding_bytes: int = 0,
+) -> None:
+    index_channel = public_capture.ROUTE_C_INDEX_ONLY_CHANNEL
+
+    class FakeWebSocket:
+        def __init__(self) -> None:
+            self.frames: list[str] = []
+
+        async def send(self, request_text: str) -> None:
+            request = json.loads(request_text)
+            if request.get("method") == "public/subscribe":
+                self.frames.append(
+                    json.dumps(
+                        {"jsonrpc": "2.0", "id": 1, "result": request["params"]["channels"]}
+                    )
+                )
+                for _ in range(index_notifications):
+                    index_data = {
+                        "index_name": "btc_usdc",
+                        "price": 65_432.125,
+                        "timestamp": 1_792_000_000_000,
+                    }
+                    if index_padding_bytes:
+                        index_data["padding"] = "x" * index_padding_bytes
+                    self.frames.append(
+                        json.dumps(
+                            {
+                                "jsonrpc": "2.0",
+                                "method": "subscription",
+                                "params": {"channel": index_channel, "data": index_data},
+                            }
+                        )
+                    )
+                if extra_channel:
+                    self.frames.append(
+                        json.dumps(
+                            {
+                                "jsonrpc": "2.0",
+                                "method": "subscription",
+                                "params": {
+                                    "channel": "platform_state",
+                                    "data": {"state": "ok"},
+                                },
+                            }
+                        )
+                    )
+                else:
+                    self.frames.append(
+                        json.dumps(
+                            {
+                                "jsonrpc": "2.0",
+                                "method": "heartbeat",
+                                "params": {"type": "test_request"},
+                            }
+                        )
+                    )
+            elif request.get("method") == "public/test" and heartbeat_response:
+                self.frames.append(
+                    json.dumps({"jsonrpc": "2.0", "id": 2, "result": True})
+                )
+
+        async def recv(self) -> str:
+            if self.frames:
+                frame = self.frames.pop(0)
+                if stop_after_heartbeat is not None:
+                    response = json.loads(frame)
+                    if isinstance(response, dict) and response.get("id") == 2:
+                        stop_after_heartbeat.set()
+                return frame
+            await asyncio.sleep(30)
+            raise TimeoutError
+
+    class FakeConnection:
+        async def __aenter__(self) -> FakeWebSocket:
+            return FakeWebSocket()
+
+        async def __aexit__(self, *_args: object) -> None:
+            return None
+
+    monkeypatch.setattr(public_capture, "_commit_id", lambda: "offline-test-commit")
+    monkeypatch.setattr(
+        public_capture.websockets,
+        "connect",
+        lambda *_args, **_kwargs: FakeConnection(),
+    )
+
+
+def test_route_c_index_only_diagnostic_seals_hashes_and_replays_offline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _install_route_c_fake_websocket(monkeypatch)
+    sync_calls: list[int] = []
+    real_fsync = os.fsync
+
+    def track_fsync(descriptor: int) -> None:
+        sync_calls.append(descriptor)
+        real_fsync(descriptor)
+
+    monkeypatch.setattr(os, "fsync", track_fsync)
+    profile = public_capture.build_route_c_index_only_diagnostic_profile(duration_seconds=1)
+    outcome = asyncio.run(
+        public_capture.capture_route_c_index_only_diagnostic_session(
+            output_root=tmp_path,
+            profile=profile,
+        )
+    )
+
+    assert outcome.status == "PASS_DIAGNOSTIC"
+    assert outcome.session_directory.exists()
+    assert outcome.manifest_sha256
+    assert sync_calls
+    manifest = load_session_manifest(outcome.session_directory)
+    verified = verify_raw_session(outcome.session_directory)
+    assert verified.records
+    assert manifest.manifest_sha256 == outcome.manifest_sha256
+    assert manifest.source_channels == (public_capture.ROUTE_C_INDEX_ONLY_CHANNEL,)
+    assert manifest.source_methods == ("public/subscribe", "public/test")
+    assert len(verified.records) <= profile.max_records
+    raw_bytes = sum(path.stat().st_size for path in outcome.session_directory.glob("*.jsonl"))
+    assert raw_bytes <= profile.max_session_bytes
+    assert all(
+        record.channel_or_method == public_capture.ROUTE_C_INDEX_ONLY_CHANNEL
+        or record.channel_or_method == "public/subscribe"
+        or record.channel_or_method == "public/test"
+        or record.channel_or_method.startswith("heartbeat.")
+        for record in verified.records
+        if record.record_type == "market_data"
+    )
+    first_replay = normalize_session(
+        outcome.session_directory, require_websocket_frame_envelopes=True
+    )
+    second_replay = normalize_session(
+        outcome.session_directory, require_websocket_frame_envelopes=True
+    )
+    assert normalized_bytes(first_replay) == normalized_bytes(second_replay)
+    profile_event = next(
+        record
+        for record in first_replay
+        if getattr(record.payload, "lifecycle_kind", None)
+        == "ROUTE_C_INDEX_ONLY_DIAGNOSTIC_PROFILE_SELECTED"
+    )
+    profile_details = json.loads(profile_event.payload.details_json)
+    assert profile_details["utc_qualification_state"] == "UNKNOWN_UNVERIFIED_PROVENANCE"
+    assert profile_details["scientific_qualification_claim"] is False
+
+
+@pytest.mark.parametrize(
+    ("extra_channel", "heartbeat_response", "expected_status", "error_fragment"),
+    [
+        (True, True, "FAIL_DIAGNOSTIC", "unrequested public channel"),
+        (False, False, "FAIL_DIAGNOSTIC", "heartbeat test response was not observed"),
+    ],
+)
+def test_route_c_index_only_fails_closed_on_extra_channel_or_heartbeat_gap(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    extra_channel: bool,
+    heartbeat_response: bool,
+    expected_status: str,
+    error_fragment: str,
+) -> None:
+    _install_route_c_fake_websocket(
+        monkeypatch,
+        extra_channel=extra_channel,
+        heartbeat_response=heartbeat_response,
+    )
+    profile = public_capture.build_route_c_index_only_diagnostic_profile(duration_seconds=1)
+    outcome = asyncio.run(
+        public_capture.capture_route_c_index_only_diagnostic_session(
+            output_root=tmp_path,
+            profile=profile,
+        )
+    )
+    assert outcome.status == expected_status
+    assert outcome.error is not None and error_fragment in outcome.error
+    assert outcome.manifest_sha256
+    assert verify_raw_session(outcome.session_directory).records
+    assert (
+        load_session_manifest(outcome.session_directory).manifest_sha256
+        == outcome.manifest_sha256
+    )
+
+
+def test_route_c_index_only_owner_stop_is_safely_sealed_as_inconclusive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stop_event = Event()
+    _install_route_c_fake_websocket(monkeypatch, stop_after_heartbeat=stop_event)
+    profile = public_capture.build_route_c_index_only_diagnostic_profile(duration_seconds=10)
+    outcome = asyncio.run(
+        public_capture.capture_route_c_index_only_diagnostic_session(
+            output_root=tmp_path,
+            profile=profile,
+            stop_event=stop_event,
+        )
+    )
+    assert outcome.status == "INCONCLUSIVE_DIAGNOSTIC"
+    assert outcome.error == "OWNER_STOP_REQUESTED"
+    assert outcome.manifest_sha256
+    normalize_session(outcome.session_directory, require_websocket_frame_envelopes=True)
+
+
+@pytest.mark.parametrize(
+    ("max_session_bytes", "max_records", "index_notifications", "index_padding_bytes"),
+    [
+        (public_capture.ROUTE_C_INDEX_ONLY_MIN_SESSION_BYTES, 2_048, 1, 90_000),
+        (public_capture.ROUTE_C_INDEX_ONLY_MAX_SESSION_BYTES, 32, 40, 0),
+    ],
+)
+def test_route_c_index_only_resource_caps_fail_closed_and_seal_within_bounds(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    max_session_bytes: int,
+    max_records: int,
+    index_notifications: int,
+    index_padding_bytes: int,
+) -> None:
+    _install_route_c_fake_websocket(
+        monkeypatch,
+        index_notifications=index_notifications,
+        index_padding_bytes=index_padding_bytes,
+    )
+    profile = public_capture.build_route_c_index_only_diagnostic_profile(
+        duration_seconds=1,
+        max_session_bytes=max_session_bytes,
+        max_records=max_records,
+    )
+    outcome = asyncio.run(
+        public_capture.capture_route_c_index_only_diagnostic_session(
+            output_root=tmp_path,
+            profile=profile,
+        )
+    )
+
+    assert outcome.status != "PASS_DIAGNOSTIC"
+    assert outcome.manifest_sha256
+    verified = verify_raw_session(outcome.session_directory)
+    assert len(verified.records) <= max_records
+    raw_bytes = sum(path.stat().st_size for path in outcome.session_directory.glob("*.jsonl"))
+    assert raw_bytes <= max_session_bytes
