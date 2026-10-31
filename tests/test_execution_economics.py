@@ -51,6 +51,7 @@ from ov1.execution.economics import (
     not_applicable_cost,
     public_standard_option_fee_schedule,
     resolve_option_quote,
+    resolve_option_quotes,
     slippage_cost_component,
     spread_cost_component,
     synthetic_execution_quote,
@@ -504,10 +505,11 @@ def test_partial_fill_and_minimum_order_are_explicit() -> None:
 
 
 def test_truth_pack_fee_scenario_is_versioned_and_owner_tier_stays_unknown() -> None:
+    truth_pack = load_truth_pack(ROOT / "configs/market_truth/deribit_btc_usdc.yaml")
     schedule = load_public_standard_option_fee_schedule(
         ROOT / "configs/market_truth/deribit_btc_usdc.yaml"
     )
-    assert schedule.version == "OV1-DERIBIT-2026-09-26.3"
+    assert schedule.version == truth_pack.truth_pack_version
     assert schedule.maker_rate == D("0.0003")
     assert schedule.taker_rate == D("0.0003")
     fee = estimate_option_trading_fee(
@@ -526,7 +528,7 @@ def test_truth_pack_fee_scenario_is_versioned_and_owner_tier_stays_unknown() -> 
     )
     assert schedule.effectivity_state == "UNVERIFIED"
     assert fee.effectivity_state == "UNVERIFIED"
-    assert "OV1-DERIBIT-2026-09-26.3" in fee.scenario_component.provenance
+    assert schedule.version in fee.scenario_component.provenance
     assert fee.account_effective_component.amount_usdc is None
     assert (
         fee.account_effective_component.failure_code
@@ -559,7 +561,8 @@ def test_truth_pack_fee_scenario_is_versioned_and_owner_tier_stays_unknown() -> 
 def test_fee_schedule_requires_canonical_truth_pack_and_path() -> None:
     canonical_path = ROOT / "configs/market_truth/deribit_btc_usdc.yaml"
     canonical_pack = load_truth_pack(canonical_path)
-    assert public_standard_option_fee_schedule(canonical_pack).version == "OV1-DERIBIT-2026-09-26.3"
+    schedule = public_standard_option_fee_schedule(canonical_pack)
+    assert schedule.version == canonical_pack.truth_pack_version
 
     fabricated_future_pack = canonical_pack.model_copy(update={"truth_pack_version": "2030-FUTURE"})
     with pytest.raises(ValueError, match="canonical repository Deribit truth pack"):
@@ -569,7 +572,7 @@ def test_fee_schedule_requires_canonical_truth_pack_and_path() -> None:
         load_public_standard_option_fee_schedule(canonical_path.parent / "missing.yaml")
 
 
-def test_delivery_fee_daily_conflict_fails_closed_and_non_daily_is_scenario() -> None:
+def test_historical_daily_fee_is_unresolved_and_non_daily_remains_scenario() -> None:
     schedule = load_public_standard_option_fee_schedule(
         ROOT / "configs/market_truth/deribit_btc_usdc.yaml"
     )
@@ -611,6 +614,68 @@ def test_delivery_fee_daily_conflict_fails_closed_and_non_daily_is_scenario() ->
     assert expires_worthless.scenario_component.failure_code is (
         ExecutionFailureCode.FEE_SCHEDULE_EFFECTIVITY_UNVERIFIED
     )
+
+
+def test_delivery_fee_prospective_rule_requires_post_evidence_decision_and_expiry() -> None:
+    schedule = load_public_standard_option_fee_schedule(
+        ROOT / "configs/market_truth/deribit_btc_usdc.yaml"
+    )
+    boundary = schedule.daily_delivery_research_authority_from_utc
+    assert boundary is not None
+    assert schedule.daily_delivery_fee_resolved
+    assert schedule.effective_from_utc is None
+    assert schedule.effectivity_state == "UNVERIFIED"
+
+    before_evidence = estimate_option_delivery_fee(
+        schedule,
+        as_of_utc=boundary - timedelta(microseconds=1),
+        expiry_utc=boundary + timedelta(days=1),
+        quantity_btc=D("1"),
+        option_price_at_delivery=D("100"),
+        underlying_index_price=D("60000"),
+        is_daily_expiry=True,
+    )
+    historical_expiry = estimate_option_delivery_fee(
+        schedule,
+        as_of_utc=boundary,
+        expiry_utc=boundary - timedelta(microseconds=1),
+        quantity_btc=D("1"),
+        option_price_at_delivery=D("100"),
+        underlying_index_price=D("60000"),
+        is_daily_expiry=True,
+    )
+    for result in (before_evidence, historical_expiry):
+        assert result.scenario_component.amount_usdc is None
+        assert result.scenario_component.failure_code is (
+            ExecutionFailureCode.DAILY_DELIVERY_FEE_UNRESOLVED
+        )
+
+    supported = estimate_option_delivery_fee(
+        schedule,
+        as_of_utc=boundary,
+        expiry_utc=boundary + timedelta(microseconds=1),
+        quantity_btc=D("1"),
+        option_price_at_delivery=D("100"),
+        underlying_index_price=D("60000"),
+        is_daily_expiry=True,
+    )
+    assert supported.scenario_amount_usdc == D("9.00000")
+    assert supported.scenario_component.amount_usdc is None
+    assert supported.scenario_component.failure_code is (
+        ExecutionFailureCode.FEE_SCHEDULE_EFFECTIVITY_UNVERIFIED
+    )
+    assert supported.account_effective_component.amount_usdc is None
+
+    capped = estimate_option_delivery_fee(
+        schedule,
+        as_of_utc=boundary,
+        expiry_utc=boundary + timedelta(seconds=1),
+        quantity_btc=D("0.25"),
+        option_price_at_delivery=D("10"),
+        underlying_index_price=D("60000"),
+        is_daily_expiry=True,
+    )
+    assert capped.scenario_amount_usdc == D("0.3125")
 
 
 def test_maker_bucket_nonfill_and_adverse_selection_contracts() -> None:
@@ -765,6 +830,20 @@ def test_quote_adapter_uses_one_causal_source_and_rejects_wrong_replay() -> None
             break
     assert early_view is not None
     early = resolve_option_quote(replay, early_view, INSTRUMENT, max_age_seconds=3600)
+    missing_instrument = "BTC_USDC-01JAN30-99999-C"
+    batch = resolve_option_quotes(
+        replay,
+        early_view,
+        (INSTRUMENT, missing_instrument),
+        max_age_seconds=3600,
+    )
+    assert batch[INSTRUMENT].error is None
+    assert batch[INSTRUMENT].quote is not None
+    assert tuple(getattr(batch[INSTRUMENT].quote, field.name) for field in fields(early)) == tuple(
+        getattr(early, field.name) for field in fields(early)
+    )
+    assert isinstance(batch[missing_instrument].error, ExecutionEconomicsError)
+    assert batch[missing_instrument].error.code is ExecutionFailureCode.INVALID_QUOTE
     assert early.source_sequence <= early_view.arrival_sequence
     assert early.source_kind in {"OPTION_BOOK", "OPTION_TICKER"}
     assert early.best_bid <= early.best_ask
@@ -772,6 +851,8 @@ def test_quote_adapter_uses_one_causal_source_and_rejects_wrong_replay() -> None
     other_replay, other_view = _final_replay()
     with pytest.raises(ReplayCursorValidationError):
         resolve_option_quote(other_replay, early_view, INSTRUMENT)
+    with pytest.raises(ReplayCursorValidationError):
+        resolve_option_quotes(other_replay, early_view, (INSTRUMENT,))
     with pytest.raises(ReplayCursorValidationError):
         resolve_option_quote(replay, replay.inspect_through(), INSTRUMENT)  # type: ignore[arg-type]
 
@@ -785,6 +866,11 @@ def test_quote_adapter_uses_one_causal_source_and_rejects_wrong_replay() -> None
     with pytest.raises(ExecutionEconomicsError) as stale:
         resolve_option_quote(replay, replay.authoritative_view(), INSTRUMENT, max_age_seconds=0)
     assert stale.value.code is ExecutionFailureCode.STALE_QUOTE
+    stale_batch = resolve_option_quotes(
+        replay, replay.authoritative_view(), (INSTRUMENT,), max_age_seconds=0
+    )
+    assert isinstance(stale_batch[INSTRUMENT].error, ExecutionEconomicsError)
+    assert stale_batch[INSTRUMENT].error.code is ExecutionFailureCode.STALE_QUOTE
 
     synthetic = _quote(causal_identity(replay.authoritative_view()))
     with pytest.raises(TypeError):
@@ -1100,7 +1186,7 @@ def test_fee_assessment_binds_exact_fill_quote_and_schedule_context() -> None:
         for item in fee_a.scenario_component.assumptions
     )
     assert any(
-        "schedule_version=OV1-DERIBIT-2026-09-26.3" in item
+        f"schedule_version={schedule.version}" in item
         for item in fee_a.scenario_component.assumptions
     )
     assert fee_a.scenario_component.failure_code is (
