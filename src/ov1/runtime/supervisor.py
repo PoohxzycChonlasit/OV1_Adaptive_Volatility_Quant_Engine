@@ -5,7 +5,8 @@ import json
 import math
 import re
 import threading
-from collections.abc import Callable
+import time
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
@@ -13,15 +14,24 @@ from enum import StrEnum
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from ov1.accounting.paper_ledger import (
+    PaperCommandResult,
+    PaperDecisionResult,
+    PaperJournal,
+    PaperJournalSnapshot,
+)
 from ov1.config.settings import Settings
+from ov1.execution.paper import PaperCommand
 from ov1.market.deribit.public_http import DeribitPublicHTTP
 
-from .store import RuntimeEvent, RuntimeStore, RuntimeStoreError
+from .store import RuntimeEvent, RuntimeEventWindow, RuntimeStore, RuntimeStoreError
 
 PUBLIC_POLL_SECONDS = 10.0
 PUBLIC_READ_TIMEOUT_SECONDS = 5.0
 DATA_FRESHNESS_LIMIT_SECONDS = 60.0
 RUNTIME_MODE = "NO_ORDER"
+SYNTHETIC_FIXTURE_RUNTIME = "SYNTHETIC_FIXTURE"
+OFFLINE_PAPER_RUNTIME = "OFFLINE_PAPER"
 NO_TRADE_REASON = (
     "Q/P_RESEARCH_ONLY_AUDIT_PENDING; PILOT_SUPPORT_INSUFFICIENT; "
     "EXECUTABLE_COST_AND_FILL_MODEL_UNAVAILABLE"
@@ -227,26 +237,77 @@ class RuntimeSupervisor:
         poll_interval_seconds: float = PUBLIC_POLL_SECONDS,
         market_data_source: str = "DERIBIT_PUBLIC_TEST_HTTP",
         market_data_source_identity: str | None = None,
+        offline_paper_worker: Callable[[], None] | None = None,
+        offline_paper_database_root: Path | None = None,
+        offline_paper_new_run: Callable[[], None] | None = None,
     ) -> None:
         if not math.isfinite(poll_interval_seconds) or not 0.01 <= poll_interval_seconds <= 60:
             raise ValueError("poll interval must be between 0.01 and 60 seconds")
         if market_data_source not in {
             "DERIBIT_PUBLIC_TEST_HTTP",
             "VERIFIED_OFFLINE_REPLAY",
+            SYNTHETIC_FIXTURE_RUNTIME,
+            OFFLINE_PAPER_RUNTIME,
         }:
             raise ValueError("unsupported runtime market-data source")
-        if market_data_source == "VERIFIED_OFFLINE_REPLAY" and (
+        if market_data_source in {
+            "VERIFIED_OFFLINE_REPLAY",
+            SYNTHETIC_FIXTURE_RUNTIME,
+            OFFLINE_PAPER_RUNTIME,
+        } and (
             market_data_source_identity is None
             or re.fullmatch(r"[0-9a-f]{64}", market_data_source_identity) is None
         ):
-            raise ValueError("offline replay requires a verified SHA-256 source identity")
+            raise ValueError("offline source requires a SHA-256 source identity")
+        if market_data_source == OFFLINE_PAPER_RUNTIME:
+            if (
+                offline_paper_worker is None
+                or offline_paper_new_run is None
+                or index_reader is not None
+            ):
+                raise ValueError(
+                    "offline paper runtime requires fixture callbacks and forbids an index reader"
+                )
+            if offline_paper_database_root is None:
+                raise ValueError("offline paper runtime requires an isolated journal root")
+            database_root = Path(offline_paper_database_root).resolve(strict=True)
+            if (
+                not database_root.is_dir()
+                or database_root.is_symlink()
+                or (hasattr(database_root, "is_junction") and database_root.is_junction())
+            ):
+                raise ValueError("offline paper journal root must be a real directory")
+            offline_paper_database_root = database_root
+        elif (
+            offline_paper_worker is not None
+            or offline_paper_database_root is not None
+            or offline_paper_new_run is not None
+        ):
+            raise ValueError("offline paper worker settings require OFFLINE_PAPER mode")
         self.store = store
         self.settings = settings or Settings.for_no_order_runtime()
-        self._index_reader = index_reader or (lambda: _read_test_index(self.settings))
+        if market_data_source == OFFLINE_PAPER_RUNTIME and (
+            self.settings.live_trading_enabled
+            or self.settings.owner_live_authorized
+            or self.settings.deribit_client_id
+            or self.settings.deribit_client_secret
+        ):
+            raise ValueError(
+                "offline paper runtime requires empty credentials and disabled authority"
+            )
+        self._index_reader = (
+            None
+            if market_data_source == OFFLINE_PAPER_RUNTIME
+            else index_reader or (lambda: _read_test_index(self.settings))
+        )
         self._poll_interval_seconds = poll_interval_seconds
         self._market_data_source = market_data_source
         self._market_data_source_identity = market_data_source_identity
+        self._offline_paper_worker = offline_paper_worker
+        self._offline_paper_database_root = offline_paper_database_root
+        self._offline_paper_new_run = offline_paper_new_run
         self._lock = threading.RLock()
+        self._condition = threading.Condition(self._lock)
         self._stop_event = threading.Event()
         self._worker: threading.Thread | None = None
         self._snapshot = _RuntimeSnapshot(
@@ -282,8 +343,15 @@ class RuntimeSupervisor:
         if not isinstance(previous_data_source, str) or previous_data_source not in (
             "DERIBIT_PUBLIC_TEST_HTTP",
             "VERIFIED_OFFLINE_REPLAY",
+            SYNTHETIC_FIXTURE_RUNTIME,
+            OFFLINE_PAPER_RUNTIME,
         ):
             raise RuntimeStoreError("persisted runtime market-data source is invalid")
+        if self._market_data_source == OFFLINE_PAPER_RUNTIME and (
+            previous_data_source != OFFLINE_PAPER_RUNTIME
+            or previous_source_identity != self._market_data_source_identity
+        ):
+            raise RuntimeStoreError("persisted offline paper runtime identity differs")
         reconnect_count = persisted.get("reconnect_count")
         reconnect_basis = persisted.get("reconnect_count_basis")
         if reconnect_count is not None:
@@ -393,6 +461,7 @@ class RuntimeSupervisor:
             )
         self._snapshot.state = new_state
         self._persist_locked(self._event_locked(level, kind, message))
+        self._condition.notify_all()
 
     def _validate_start_locked(self) -> None:
         if self._snapshot.emergency_stop_latched:
@@ -403,6 +472,52 @@ class RuntimeSupervisor:
     def start(self) -> None:
         with self._lock:
             self._validate_start_locked()
+            if self._market_data_source == SYNTHETIC_FIXTURE_RUNTIME:
+                raise RuntimeOperationError(
+                    "synthetic fixture runtime is a persistence guard and cannot be started"
+                )
+            if self._market_data_source == OFFLINE_PAPER_RUNTIME:
+                if self._offline_paper_worker is None or self._index_reader is not None:
+                    raise RuntimeOperationError("offline paper worker is unavailable")
+                now = _utc_now()
+                self._snapshot.started_at_utc = _utc_text(now)
+                self._snapshot.stopped_at_utc = None
+                self._snapshot.last_session_uptime_seconds = 0.0
+                self._snapshot.last_error = None
+                self._snapshot.market_data_status = "SYNTHETIC_FIXTURE_REPLAY"
+                self._snapshot.consecutive_poll_errors = 0
+                self._snapshot.last_decision = "NOT_EVALUATED"
+                self._snapshot.no_trade_reason = "SYNTHETIC_FIXTURE_ONLY"
+                self._stop_event = threading.Event()
+                self._transition_locked(
+                    OwnerRuntimeState.STARTING,
+                    kind="OFFLINE_PAPER_START",
+                    message=(
+                        "Offline synthetic paper replay starting; no market reader is configured."
+                    ),
+                )
+                self._transition_locked(
+                    OwnerRuntimeState.RUNNING,
+                    kind="OFFLINE_PAPER_RUNNING",
+                    message="Offline synthetic paper replay is running.",
+                )
+                self._worker = threading.Thread(
+                    target=self._run_offline_paper_worker,
+                    name="ov1-offline-paper-replay",
+                    daemon=True,
+                )
+                try:
+                    self._worker.start()
+                except RuntimeError as exc:
+                    self._snapshot.last_error = "offline paper worker could not start"
+                    self._transition_locked(
+                        OwnerRuntimeState.DEGRADED,
+                        kind="OFFLINE_PAPER_START_FAILED",
+                        message=str(exc),
+                        level="ERROR",
+                    )
+                    raise RuntimeOperationError("offline paper worker could not start") from exc
+                return
             try:
                 validate_runtime_settings(self.settings)
             except RuntimeConfigurationError as exc:
@@ -451,7 +566,11 @@ class RuntimeSupervisor:
             self._transition_locked(
                 OwnerRuntimeState.PAUSED,
                 kind="PAUSE",
-                message="Runtime paused; market-data polling and health remain active.",
+                message=(
+                    "Offline synthetic quote replay paused."
+                    if self._market_data_source == OFFLINE_PAPER_RUNTIME
+                    else "Runtime paused; market-data polling and health remain active."
+                ),
             )
 
     def resume(self) -> None:
@@ -465,14 +584,17 @@ class RuntimeSupervisor:
             age = self._market_data_age_locked()
             target = (
                 OwnerRuntimeState.RUNNING
-                if age is not None and age <= DATA_FRESHNESS_LIMIT_SECONDS
+                if self._market_data_source == OFFLINE_PAPER_RUNTIME
+                or (age is not None and age <= DATA_FRESHNESS_LIMIT_SECONDS)
                 else OwnerRuntimeState.DEGRADED
             )
             self._transition_locked(
                 target,
                 kind="RESUME",
                 message=(
-                    "Runtime resumed."
+                    "Offline synthetic quote replay resumed."
+                    if self._market_data_source == OFFLINE_PAPER_RUNTIME
+                    else "Runtime resumed."
                     if target is OwnerRuntimeState.RUNNING
                     else "Runtime resumed without fresh market data; waiting for a valid sample."
                 ),
@@ -487,14 +609,23 @@ class RuntimeSupervisor:
                 self._transition_locked(
                     OwnerRuntimeState.STOPPING,
                     kind="STOPPING",
-                    message="Stopping new evaluations and joining the public-data worker.",
+                message=(
+                    "Stopping offline replay and waiting for the current fixture step to finish."
+                    if self._market_data_source == OFFLINE_PAPER_RUNTIME
+                    else "Stopping new evaluations and joining the public-data worker."
+                ),
                 )
             self._stop_event.set()
+            self._condition.notify_all()
             worker = self._worker
         if worker is not None and worker is not threading.current_thread():
             worker.join(timeout=PUBLIC_READ_TIMEOUT_SECONDS + 3.0)
         with self._lock:
-            if worker is not None and worker.is_alive():
+            if (
+                worker is not None
+                and worker is not threading.current_thread()
+                and worker.is_alive()
+            ):
                 self._transition_locked(
                     OwnerRuntimeState.DEGRADED,
                     kind="STOP_TIMEOUT",
@@ -511,7 +642,11 @@ class RuntimeSupervisor:
                 self._transition_locked(
                     OwnerRuntimeState.STOPPED,
                     kind="STOP",
-                    message="Runtime stopped cleanly and state was persisted.",
+                    message=(
+                        "Offline paper replay stopped and state was persisted."
+                        if self._market_data_source == OFFLINE_PAPER_RUNTIME
+                        else "Runtime stopped cleanly and state was persisted."
+                    ),
                 )
 
     def restart(self) -> None:
@@ -523,6 +658,18 @@ class RuntimeSupervisor:
                 self._event_locked("INFO", "RESTART_REQUEST", "Runtime restart requested.")
             )
         self.stop()
+        if self._market_data_source == OFFLINE_PAPER_RUNTIME:
+            reset_run = self._offline_paper_new_run
+            if reset_run is None:
+                raise RuntimeOperationError("offline paper restart cannot create an isolated run")
+            try:
+                reset_run()
+            except RuntimeOperationError:
+                raise
+            except Exception as exc:
+                raise RuntimeOperationError(
+                    "offline paper restart could not create a new run"
+                ) from exc
         self.start()
 
     def emergency_stop(self) -> None:
@@ -537,6 +684,240 @@ class RuntimeSupervisor:
                     )
                 )
         self.stop()
+
+    def wait_for_offline_paper_step(self, seconds: float) -> bool:
+        """Wait for one fixture step, freezing elapsed delay while paused."""
+        if (
+            self._market_data_source != OFFLINE_PAPER_RUNTIME
+            or not math.isfinite(seconds)
+            or not 0 <= seconds <= 60
+        ):
+            raise RuntimeOperationError("offline paper step wait is outside its bounded contract")
+        deadline = time.monotonic() + seconds
+        with self._condition:
+            while True:
+                if self._stop_event.is_set() or self._snapshot.state in {
+                    OwnerRuntimeState.STOPPING,
+                    OwnerRuntimeState.STOPPED,
+                    OwnerRuntimeState.DEGRADED,
+                }:
+                    return False
+                if self._snapshot.state is OwnerRuntimeState.PAUSED:
+                    paused_at = time.monotonic()
+                    self._condition.wait()
+                    deadline += max(0.0, time.monotonic() - paused_at)
+                    continue
+                if self._snapshot.state is not OwnerRuntimeState.RUNNING:
+                    return False
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return True
+                self._condition.wait(timeout=remaining)
+
+    def process_offline_paper_decision(
+        self,
+        *,
+        journal: PaperJournal,
+        command: PaperCommand | None,
+        session_id: str,
+        quote_id: str,
+        action: str,
+        reason_code: str,
+        fixture_source_identity: str,
+        risk_decision_identity: str,
+        risk_decision: Mapping[str, object],
+        quote_time_utc: datetime,
+    ) -> PaperDecisionResult:
+        """Hash-link a fixture decision and optional fill in PaperJournal before runtime telemetry."""
+        if self._market_data_source != OFFLINE_PAPER_RUNTIME:
+            raise RuntimeOperationError("synthetic decision logging requires OFFLINE_PAPER mode")
+        if not all(
+            type(value) is str and value
+            for value in (session_id, quote_id, action, reason_code, risk_decision_identity)
+        ):
+            raise RuntimeOperationError("synthetic decision identity is invalid")
+        if action not in {"BUY", "HOLD", "CLOSE", "NO_TRADE"}:
+            raise RuntimeOperationError("synthetic decision action is invalid")
+        if re.fullmatch(r"[0-9a-f]{64}", fixture_source_identity) is None:
+            raise RuntimeOperationError("synthetic fixture source identity is invalid")
+        if re.fullmatch(r"[0-9a-f]{64}", risk_decision_identity) is None:
+            raise RuntimeOperationError("synthetic risk decision identity is invalid")
+        if not isinstance(risk_decision, Mapping):
+            raise RuntimeOperationError("synthetic risk decision record is invalid")
+        quote_time_offset = (
+            quote_time_utc.utcoffset() if isinstance(quote_time_utc, datetime) else None
+        )
+        if (
+            not isinstance(quote_time_utc, datetime)
+            or quote_time_utc.tzinfo is None
+            or quote_time_offset is None
+            or quote_time_offset.total_seconds() != 0
+        ):
+            raise RuntimeOperationError("synthetic decision time must be timezone-aware")
+        with self._lock:
+            if self._snapshot.state is not OwnerRuntimeState.RUNNING:
+                raise RuntimeOperationError(
+                    "synthetic decision is blocked while replay is not running"
+                )
+            if self._snapshot.emergency_stop_latched:
+                raise RuntimeOperationError("synthetic decision is blocked by Emergency Stop")
+            journal_state = PaperJournal.read_only_snapshot(journal.path).state
+            if journal_state is None or journal_state.session_id != session_id:
+                raise RuntimeOperationError("synthetic decision session does not match its journal")
+            if command is not None:
+                expected_side = {"BUY": "buy", "CLOSE": "sell"}.get(action)
+                if (
+                    expected_side is None
+                    or command.fill.side.value != expected_side
+                    or command.intent.fixture_id != journal_state.fixture_id
+                ):
+                    raise RuntimeOperationError(
+                        "synthetic command side does not match its decision"
+                    )
+            elif action not in {"HOLD", "NO_TRADE"}:
+                raise RuntimeOperationError("synthetic exposure decision requires a paper command")
+            result = journal.apply_synthetic_decision(
+                quote_id=quote_id,
+                action=action,
+                reason_code=reason_code,
+                source_identity=fixture_source_identity,
+                risk_decision_identity=risk_decision_identity,
+                risk_decision=risk_decision,
+                occurred_at_utc=quote_time_utc,
+                command=command,
+            )
+            if not result.already_applied:
+                self._snapshot.last_heartbeat_utc = _utc_text()
+                self._snapshot.last_model_evaluation_utc = _utc_text(quote_time_utc)
+                self._snapshot.last_model_evaluation_source = "SYNTHETIC_FIXTURE"
+                self._snapshot.last_decision = action
+                self._snapshot.no_trade_reason = reason_code
+                self._persist_locked(
+                    self._event_locked(
+                        "INFO",
+                        "PAPER_DECISION",
+                        json.dumps(
+                            {
+                                "session_id": session_id,
+                                "quote_id": quote_id,
+                                "action": action,
+                                "reason_code": reason_code,
+                                "quote_time_utc": _utc_text(quote_time_utc),
+                                "provenance": "SYNTHETIC_FIXTURE",
+                                "source_identity": fixture_source_identity,
+                                "risk_decision_identity": risk_decision_identity,
+                                "risk_decision": dict(risk_decision),
+                            },
+                            sort_keys=True,
+                            separators=(",", ":"),
+                        ),
+                    )
+                )
+            return result
+
+    def _run_offline_paper_worker(self) -> None:
+        worker = self._offline_paper_worker
+        if worker is None:
+            return
+        try:
+            worker()
+        except Exception as exc:
+            with self._lock:
+                self._snapshot.last_error = f"offline paper worker failed: {exc}"[:500]
+                if self._snapshot.state in {
+                    OwnerRuntimeState.STARTING,
+                    OwnerRuntimeState.RUNNING,
+                    OwnerRuntimeState.PAUSED,
+                }:
+                    self._transition_locked(
+                        OwnerRuntimeState.DEGRADED,
+                        kind="OFFLINE_PAPER_WORKER_FAILED",
+                        message=self._snapshot.last_error,
+                        level="ERROR",
+                    )
+
+    def apply_synthetic_paper_command(
+        self,
+        journal: PaperJournal,
+        command: PaperCommand,
+    ) -> PaperCommandResult:
+        """Serialize one typed synthetic journal command against this supervisor's E-Stop."""
+        if type(journal) is not PaperJournal or type(command) is not PaperCommand:
+            raise RuntimeOperationError("paper gate accepts only the fixture journal and command")
+        with self._lock:
+            if self._market_data_source not in {SYNTHETIC_FIXTURE_RUNTIME, OFFLINE_PAPER_RUNTIME}:
+                raise RuntimeOperationError("paper exposure requires the synthetic fixture source")
+            journal_path = Path(journal.path).resolve()
+            safety_path = Path(self.store.path).resolve()
+            if (
+                self._market_data_source == SYNTHETIC_FIXTURE_RUNTIME
+                and journal_path != safety_path
+            ):
+                raise RuntimeOperationError("paper journal must share the runtime safety database")
+            if self._market_data_source == OFFLINE_PAPER_RUNTIME:
+                database_root = self._offline_paper_database_root
+                if database_root is None:
+                    raise RuntimeOperationError("offline paper journal root is unavailable")
+                try:
+                    journal_path.relative_to(database_root)
+                except ValueError as exc:
+                    raise RuntimeOperationError(
+                        "paper journal escaped the offline run directory"
+                    ) from exc
+            if self.settings.live_trading_enabled or self.settings.owner_live_authorized:
+                raise RuntimeOperationError("paper exposure is blocked by live authority settings")
+            try:
+                persisted = self.store.load_snapshot()
+            except RuntimeStoreError as exc:
+                raise RuntimeOperationError(
+                    "paper exposure is blocked because persisted runtime state is unavailable"
+                ) from exc
+            if persisted is None:
+                raise RuntimeOperationError("paper exposure requires persisted runtime state")
+            persisted_latch = persisted.get("emergency_stop_latched")
+            if type(persisted_latch) is not bool:
+                raise RuntimeOperationError("paper exposure is blocked by an invalid stop latch")
+            if persisted_latch:
+                self._snapshot.emergency_stop_latched = True
+            if persisted_latch or self._snapshot.emergency_stop_latched:
+                raise RuntimeOperationError("emergency stop is latched; paper exposure is blocked")
+            if (
+                persisted.get("research_only") is not True
+                or self._snapshot.research_only is not True
+                or persisted.get("execution_validated") is not False
+                or self._snapshot.execution_validated is not False
+            ):
+                raise RuntimeOperationError(
+                    "paper exposure requires the unvalidated research runtime"
+                )
+            required_state = (
+                OwnerRuntimeState.RUNNING
+                if self._market_data_source == OFFLINE_PAPER_RUNTIME
+                else OwnerRuntimeState.STOPPED
+            )
+            if (
+                persisted.get("state") != required_state.value
+                or self._snapshot.state is not required_state
+            ):
+                raise RuntimeOperationError("paper exposure requires its authorized offline state")
+            expected_source = (
+                OFFLINE_PAPER_RUNTIME
+                if self._market_data_source == OFFLINE_PAPER_RUNTIME
+                else SYNTHETIC_FIXTURE_RUNTIME
+            )
+            if (
+                persisted.get("market_data_source") != expected_source
+                or persisted.get("market_data_source_identity") != self._market_data_source_identity
+            ):
+                raise RuntimeOperationError(
+                    "paper exposure offline runtime identity is inconsistent"
+                )
+            return journal.apply(command)
+
+    def read_synthetic_paper_journal(self) -> tuple[dict[str, object], PaperJournalSnapshot]:
+        """Read a consistent fixture-journal view under the runtime safety lock."""
+        with self._lock:
+            return self.status(), PaperJournal.read_only_snapshot(self.store.path)
 
     def _market_data_age_locked(self) -> float | None:
         received = _parse_utc(self._snapshot.market_data_received_at_utc)
@@ -593,6 +974,14 @@ class RuntimeSupervisor:
             for event in self.store.recent_events(limit)
             if event["level"] in {"ERROR", "WARNING"}
         ]
+
+    def recent_events(self, limit: int = 100) -> list[dict[str, str]]:
+        """Return bounded persisted runtime events for the offline operator trace."""
+        return self.store.recent_events(limit)
+
+    def recent_event_window(self, limit: int = 100) -> RuntimeEventWindow:
+        """Return bounded events with total-count completeness metadata."""
+        return self.store.recent_event_window(limit)
 
     def _run_worker(self) -> None:
         while not self._stop_event.is_set():
