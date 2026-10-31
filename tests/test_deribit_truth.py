@@ -90,6 +90,10 @@ class DeribitTruthPackTests(unittest.TestCase):
                 "linear_usdc_options_r2_recheck",
                 "api_guidance_r2_recheck",
                 "public_get_instrument_r2_recheck",
+                "fees_20261007",
+                "linear_usdc_options_20261007",
+                "linear_futures_20261007",
+                "contract_introduction_20261007",
             },
         )
 
@@ -112,6 +116,7 @@ class DeribitTruthPackTests(unittest.TestCase):
             if fact.verification_state in unavailable_states:
                 self.assertNotIn(fact.fact_id, current_ids)
         self.assertIn("fee.daily_option_delivery", {f.fact_id for f in self.pack.facts})
+        self.assertIn("fee.daily_option_delivery_current", current_ids)
 
     def test_every_runtime_fact_has_a_temporal_class(self) -> None:
         runtime_facts = [fact for fact in self.pack.facts if fact.runtime_observation_ids]
@@ -371,6 +376,7 @@ class DeribitTruthPackTests(unittest.TestCase):
         cap = facts["fee.option_cap"]
         non_daily_delivery = facts["fee.usdc_linear_delivery"]
         daily_delivery = facts["fee.daily_option_delivery"]
+        current_daily_delivery = facts["fee.daily_option_delivery_current"]
         vip7 = facts["fee.vip7_options_settlement_waiver"]
         owner_tier = facts["account.fee_tier"]
         owner_trade = facts["fee.account_effective_trading"]
@@ -387,7 +393,22 @@ class DeribitTruthPackTests(unittest.TestCase):
         self.assertEqual(non_daily_delivery.value["rate"], 0.00015)
         self.assertEqual(non_daily_delivery.value["cap"], 0.125)
         self.assertIn("non-daily", non_daily_delivery.product_scope)
-        self.assertEqual(daily_delivery.verification_state, "CONFLICT_REQUIRES_REVIEW")
+        self.assertEqual(daily_delivery.verification_state, "HISTORICAL_SUPERSEDED")
+        self.assertEqual(current_daily_delivery.verification_state, "DOCUMENTED_CURRENT")
+        self.assertEqual(
+            current_daily_delivery.product_scope,
+            "Daily BTC Linear USDC Options expiry",
+        )
+        assert isinstance(current_daily_delivery.value, dict)
+        self.assertEqual(
+            current_daily_delivery.value["status"],
+            "CURRENT_BTC_USDC_DAILY_DELIVERY_FEE_APPLIES",
+        )
+        self.assertEqual(current_daily_delivery.value["base_rate"], 0.00015)
+        self.assertEqual(current_daily_delivery.value["cap_fraction"], 0.125)
+        self.assertEqual(
+            current_daily_delivery.value["btc_contract_multiplier_btc_per_contract"], 1
+        )
         self.assertEqual(vip7.value["tier"], "VIP7")
         self.assertEqual(vip7.value["options_settlement_fee_waiver"], "full")
         self.assertEqual(vip7.account_scope, "venue_general")
@@ -410,6 +431,7 @@ class DeribitTruthPackTests(unittest.TestCase):
                 standard.fact_id,
                 cap.fact_id,
                 non_daily_delivery.fact_id,
+                current_daily_delivery.fact_id,
                 vip7.fact_id,
             }
             <= current_ids
@@ -462,9 +484,58 @@ class DeribitTruthPackTests(unittest.TestCase):
         owner_coverage = next(
             item for item in self.pack.coverage_matrix if item.category == "owner_effective_fees"
         )
-        self.assertFalse(daily_coverage.current_consumer_ready)
-        self.assertTrue(daily_coverage.blocker)
+        self.assertTrue(daily_coverage.current_consumer_ready)
+        self.assertFalse(daily_coverage.blocker)
         self.assertFalse(owner_coverage.current_consumer_ready)
+
+    def test_daily_delivery_source_time_is_separate_from_exchange_effectivity(self) -> None:
+        daily = fact_by_id(self.pack, "fee.daily_option_delivery_current")
+        assert isinstance(daily.value, dict)
+        self.assertIsNone(daily.effective_from_utc)
+        self.assertIsNone(daily.effective_from_text)
+        self.assertEqual(daily.effective_precision, "not_stated")
+        self.assertIsNone(daily.value["true_exchange_effective_from_utc"])
+        self.assertIsNone(daily.value["true_exchange_effective_from_text"])
+        self.assertEqual(
+            daily.value["valid_for_research_decisions_on_or_after_utc"],
+            "2026-10-07T03:13:52Z",
+        )
+        self.assertEqual(
+            daily.value["valid_for_option_expiries_after_utc"],
+            "2026-10-07T03:13:52Z",
+        )
+        self.assertEqual(
+            daily.value["durable_evidence_commit_sha"],
+            "0f74498bd82376038f32f5acad3f2ab3d712fceb",
+        )
+        fees_source = next(
+            source for source in self.pack.sources if source.source_id == "fees_20261007"
+        )
+        product_source = next(
+            source
+            for source in self.pack.sources
+            if source.source_id == "linear_usdc_options_20261007"
+        )
+        self.assertEqual(fees_source.published_at_or_updated_at, "2026-09-25 10:24 UTC")
+        self.assertEqual(product_source.published_at_or_updated_at, "2026-09-15 10:24 UTC")
+        self.assertEqual(
+            daily.retrieved_at_utc,
+            datetime(2026, 10, 7, 3, 12, 43, tzinfo=UTC),
+        )
+        self.assertIsNone(fees_source.content_sha256)
+        self.assertIsNone(product_source.content_sha256)
+        self.assertEqual(daily.supersedes, ["fee.daily_option_delivery"])
+        contradiction = next(
+            item
+            for item in self.pack.contradictions
+            if item.contradiction_id == "fee_daily_usdc_option_delivery"
+        )
+        self.assertEqual(contradiction.resolution_status, "RESOLVED_WITH_REMAINDER")
+        self.assertTrue(contradiction.blocking)
+        self.assertEqual(
+            contradiction.blocking_for,
+            ["historical_daily_expiry_fee_research_before_evidence_boundary"],
+        )
 
     def test_snapshot_file_normalized_hash_and_response_hash_scope_are_truthful(self) -> None:
         snapshots = self._load_snapshots()
