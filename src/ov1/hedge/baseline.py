@@ -20,7 +20,12 @@ from ov1.execution.economics import (
     unknown_cost,
     walk_marketable_order,
 )
-from ov1.market.data import BookLevel, NormalizedFuturePerpState, NormalizedInstrument
+from ov1.market.data import (
+    BookLevel,
+    NormalizedFuturePerpState,
+    NormalizedInstrument,
+    NormalizedMarketRecord,
+)
 from ov1.market.normalize import (
     AuthoritativeCausalView,
     ReplayCursorValidationError,
@@ -103,12 +108,14 @@ def resolve_hedge_market(
         instrument_id = "BTC_USDC-PERPETUAL"
         metadata_matches = True
     else:
-        matching = [
-            payload.instrument_id
-            for payload in instrument_by_id.values()
-            if payload.product_kind == "future" and payload.expiration_time_utc == expiry_utc
-        ]
-        instrument_id = matching[0] if matching else None
+        instrument_id = next(
+            (
+                payload.instrument_id
+                for payload in instrument_by_id.values()
+                if payload.product_kind == "future" and payload.expiration_time_utc == expiry_utc
+            ),
+            None,
+        )
         metadata_matches = instrument_id is not None
 
     if not metadata_matches:
@@ -130,13 +137,18 @@ def resolve_hedge_market(
             matching_expiry_utc=expiry_utc,
             note="No matching-expiry future instrument metadata exists in the authorized prefix.",
         )
-    states = [
-        record
-        for record in records
-        if isinstance(record.payload, NormalizedFuturePerpState)
-        and record.payload.instrument_id == instrument_id
-    ]
-    if not states:
+    latest_state: NormalizedMarketRecord | None = None
+    for record in records:
+        if (
+            isinstance(record.payload, NormalizedFuturePerpState)
+            and record.payload.instrument_id == instrument_id
+            and (
+                latest_state is None
+                or record.raw_record_sequence > latest_state.raw_record_sequence
+            )
+        ):
+            latest_state = record
+    if latest_state is None:
         return HedgeMarketObservation(
             instrument_kind=instrument_kind,
             availability=HedgeAvailability.HEDGE_QUOTE_UNAVAILABLE,
@@ -155,7 +167,7 @@ def resolve_hedge_market(
             matching_expiry_utc=expiry_utc,
             note="No future/perpetual quote exists in the authorized prefix.",
         )
-    record = max(states, key=lambda item: item.raw_record_sequence)
+    record = latest_state
     payload = record.payload
     assert isinstance(payload, NormalizedFuturePerpState)
     age = identity.observed_cutoff_utc - record.available_to_strategy_time

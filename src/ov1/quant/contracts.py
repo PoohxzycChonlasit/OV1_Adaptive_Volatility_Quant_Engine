@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from math import isfinite
@@ -79,7 +80,7 @@ class CausalDataIdentity:
 
 def require_causal_view(
     replay: _VerifiedReplaySessionAPI, view: AuthoritativeCausalView
-) -> tuple[AuthoritativeCausalView, tuple[NormalizedMarketRecord, ...]]:
+) -> tuple[AuthoritativeCausalView, Sequence[NormalizedMarketRecord]]:
     """Validate replay issuer authority and reject records beyond the view cutoff."""
 
     if type(replay) is not VerifiedReplaySession:
@@ -87,10 +88,10 @@ def require_causal_view(
     if type(view) is not AuthoritativeCausalView:
         raise ReplayCursorValidationError("view is not a minted AuthoritativeCausalView")
     validated = replay.require_authoritative_view(view)
-    records = validated.records
-    cutoff = _effective_cutoff(validated, records)
-    if any(record.available_to_strategy_time > cutoff for record in records):
+    if not validated.causal_prefix_valid:
         raise ReplayCursorValidationError("authoritative view contains a post-cutoff record")
+    records = validated.records
+    _effective_cutoff(validated, records)
     return validated, records
 
 
@@ -139,10 +140,12 @@ def require_matching_identity(expected: CausalDataIdentity, observed: CausalData
 
 
 def _effective_cutoff(
-    view: AuthoritativeCausalView, records: tuple[NormalizedMarketRecord, ...]
+    view: AuthoritativeCausalView, records: Sequence[NormalizedMarketRecord]
 ) -> datetime:
     if view.observed_available_utc is not None:
         return view.observed_available_utc
+    if view.effective_cutoff_utc is not None:
+        return view.effective_cutoff_utc
     if not records:
         raise ReplayCursorValidationError("authoritative view has no observed cutoff or records")
-    return max(record.available_to_strategy_time for record in records)
+    raise ReplayCursorValidationError("authoritative view has no verified effective cutoff")

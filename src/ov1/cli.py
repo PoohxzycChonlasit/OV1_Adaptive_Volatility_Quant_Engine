@@ -112,6 +112,42 @@ def main() -> None:
     )
     capture.add_argument("--duration-seconds", type=int, required=True)
     capture.add_argument("--output-dir", required=True)
+    pilot = data_sub.add_parser(
+        "pilot", help="run the bounded public-only OV1-001 derivative data pilot"
+    )
+    pilot.add_argument("--duration-seconds", type=int, required=True)
+    pilot.add_argument("--output-dir", required=True)
+    pilot.add_argument("--config", default="configs/research/ov1_001_minimum_data_pilot.yaml")
+    pilot.add_argument("--session-id", default=None, help=argparse.SUPPRESS)
+    pilot.add_argument("--owner-run-dir", default=None, help=argparse.SUPPRESS)
+    pilot_config = data_sub.add_parser("pilot-config", help="validate OV1-001 pilot configuration")
+    pilot_config.add_argument(
+        "--config", default="configs/research/ov1_001_minimum_data_pilot.yaml"
+    )
+    pilot_validate = data_sub.add_parser(
+        "pilot-validate", help="validate a sealed OV1-001 pilot session"
+    )
+    pilot_validate.add_argument("session_dir")
+    pilot_validate_mode = pilot_validate.add_mutually_exclusive_group(required=True)
+    pilot_validate_mode.add_argument("--smoke", action="store_true")
+    pilot_validate_mode.add_argument("--full", dest="smoke", action="store_false")
+    pilot_owner = data_sub.add_parser(
+        "pilot-owner", help="owner-operated process-boundary controls for the OV1-001 pilot"
+    )
+    owner_sub = pilot_owner.add_subparsers(dest="pilot_owner_cmd", required=True)
+    owner_launch = owner_sub.add_parser(
+        "launch", help="launch one explicitly authorized public pilot"
+    )
+    owner_launch.add_argument("--duration-seconds", type=int, required=True)
+    owner_launch.add_argument("--output-dir", required=True)
+    owner_launch.add_argument(
+        "--config", default="configs/research/ov1_001_minimum_data_pilot.yaml"
+    )
+    owner_launch.add_argument("--authorization-receipt", required=True)
+    owner_launch.add_argument("--run-root", default="evidence/OV1-001/owner_pilot_runs")
+    for command in ("inspect", "stop"):
+        command_parser = owner_sub.add_parser(command, help="read or gracefully stop one owner run")
+        command_parser.add_argument("run_dir")
     for command in ("validate", "normalize", "replay", "inspect"):
         command_parser = data_sub.add_parser(command)
         command_parser.add_argument("session_dir")
