@@ -4,12 +4,15 @@ import json
 from pathlib import Path
 
 from ov1.market.data import CaptureManifest, NormalizedMarketRecord, RawCaptureRecord
+from ov1.market.deribit.ov1_001_pilot import Ov1001PilotConfig, PilotFinalizationReport
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = {
     "raw_capture.schema.json": RawCaptureRecord,
     "normalized_market.schema.json": NormalizedMarketRecord,
     "capture_manifest.schema.json": CaptureManifest,
+    "ov1_001_pilot_config.schema.json": Ov1001PilotConfig,
+    "ov1_001_finalization.schema.json": PilotFinalizationReport,
 }
 PYDANTIC_DECIMAL_PATTERN = r"^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$"
 JSON_DECIMAL_PATTERN = r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$"
