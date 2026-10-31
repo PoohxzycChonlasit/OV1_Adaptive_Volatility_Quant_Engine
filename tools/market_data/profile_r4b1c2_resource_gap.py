@@ -1,0 +1,1924 @@
+"""One-use local A+B resource-gap measurement for OV1-001.
+
+This entry point uses the existing deterministic replay and proof functions,
+but writes only beneath the unique Package 005 output directory. It has no
+network or authenticated-account path.
+"""
+
+from __future__ import annotations
+
+import argparse
+import builtins
+import ctypes
+import hashlib
+import io
+import json
+import os
+import re
+import signal
+import socket
+import sys
+import threading
+import time
+import urllib.request
+from collections import defaultdict
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager, suppress
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import TracebackType
+from typing import Any, cast
+from unittest.mock import patch
+
+if str(Path(__file__).resolve().parents[2]) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from ov1.market import normalize as normalize_module
+from ov1.market.normalize import VerifiedReplaySession
+from ov1.market.replay_spool import ReplaySpoolBuilder, _VerifiedReplaySource
+from tools.market_data import qualify_r4_replay as qualification
+from tools.market_data.profile_r4a_throughput import (
+    EXPECTED_SOURCE_IDENTITY,
+    EXPECTED_SPOOL_MANIFEST_SHA256,
+    R4_RECEIPT,
+    R4_RECEIPT_SHA256,
+    SOURCE,
+    SPOOL,
+)
+from tools.market_data.r4_resource_plan import (
+    IO_HARD_CAP_BYTES,
+    PINNED_PLAN_SHA256,
+    load_resource_plan,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+PLAN = ROOT / "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json"
+GAP_REVIEW_RECEIPT = ROOT / (
+    "evidence/OV1-001/R4B1C2_RESOURCE_PLAN_V2_GAP_CLOSURE_REVIEW/"
+    "OV1-001_R4B1C2_RESOURCE_PLAN_V2_GAP_CLOSURE_REVIEW_EVIDENCE_RECEIPT.json"
+)
+PACKAGE_ID = "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-005"
+SOURCE_ID = "20260930T120436Z-adc7adb1b7"
+SOURCE_IDENTITY = "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367"
+SOURCE_BYTES = 2_489_906_215
+CAPTURE_RECEIPT_SHA256 = "300ff9568b760bd905e3e5c406f225aeb27786c7256d63874d2b00132153370e"
+R2_RECEIPT_SHA256 = "4ca4a977959d8f90127d5c0df9dbedfaebbd9a01b20b11f2407bac0aa0204500"
+CAPTURE_MANIFEST_FILE_SHA256 = "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee"
+SESSION_MANIFEST_FILE_SHA256 = "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091"
+CAPTURE_MANIFEST_SHA256 = "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1"
+SESSION_MANIFEST_SHA256 = "811287dab8089d8938759c2e0c0ba72bc0679ca958598df96fc5e5dd52c1c435"
+SPOOL_SHA256 = "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5"
+SPOOL_BYTES = 2_544_727_389
+TARGET_RAW = 671_670
+TARGET_NORMALIZED = 751_085
+RSS_CAP_BYTES = 603_979_776
+IO_CAP_BYTES = IO_HARD_CAP_BYTES
+ADMIN_STOP_SECONDS = 3_459
+HEARTBEAT_SECONDS = 5.0
+OUTPUT_RELATIVE = Path("evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005")
+PACKAGE_RELATIVE = Path(
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/owner-run-package.json"
+)
+PROGRESS_NAME = "resource-gap-progress.json"
+REPORT_NAME = "resource-gap-measurement-report.json"
+FAILURE_NAME = "resource-gap-failure-receipt.json"
+IO_LEDGER_NAME = "resource-gap-io-ledger.json"
+PHASE_TIMING_NAME = "resource-gap-phase-timing.json"
+OUTPUT_MANIFEST_NAME = "resource-gap-output-manifest.json"
+ONE_USE_NAME = "one-use-consumption.json"
+OS_PEAK_NAME = "resource-gap-os-peak-process-tree.json"
+WRAPPER_IO_NAME = "resource-gap-wrapper-io-ledger.json"
+WRAPPER_PHASE_NAME = "resource-gap-wrapper-phase-timing.json"
+EXPECTED_BRANCH = "task/ov1-001-historical-live-readonly-feasibility"
+EXPECTED_MAIN = "9daab97bfa9952436a649cceec78319cba2cb8bb"
+PLAN_FILE_SHA256 = "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e"
+ALLOWED_DELIVERY_PATHS = {
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/owner-run-package.json",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREPARATION_EVIDENCE_RECEIPT.json",
+}
+PERSISTENT_ONE_USE_MARKER_PATH_RULE = r"LOCALAPPDATA\OV1\R4B1C2-Package005-{sha256}.consumed.json"
+IO_CLASSES = (
+    "SOURCE",
+    "SPOOL_BUILD_INPUT",
+    "SPOOL_BUILD_OUTPUT",
+    "SPOOL_VERIFY",
+    "TRAVERSAL_A",
+    "A_DIGESTS",
+    "A_PROBES",
+    "A_DIAGNOSTICS",
+    "TRAVERSAL_B",
+    "B_DIGESTS",
+    "B_PROBES",
+    "COMPARISON",
+    "PROGRESS",
+    "HEARTBEAT",
+    "RESOURCE_SAMPLES",
+    "STDOUT",
+    "STDERR",
+    "REPORT",
+    "TERMINAL_RECEIPT",
+    "TEMP_FILES",
+    "MANIFEST_INVENTORY",
+    "OTHER",
+)
+_INTERRUPTED = False
+
+
+class ResourceGapError(RuntimeError):
+    """A fail-closed Package 005 measurement error."""
+
+
+@dataclass(slots=True)
+class FileIo:
+    path: str
+    io_class: str
+    read_bytes: int = 0
+    write_bytes: int = 0
+    read_operations: int = 0
+    write_operations: int = 0
+    authenticated_logical_bytes: int = 0
+
+
+class IoLedger:
+    """Logical file payload ledger; authenticated bytes are a non-additive subset."""
+
+    def __init__(self, source: Path, output: Path) -> None:
+        self.source = source.resolve()
+        self.output = output.resolve()
+        self.phase = "PACKAGE_PREFLIGHT"
+        self.files: dict[tuple[str, str], FileIo] = {}
+        self.total_read_bytes = 0
+        self._lock = threading.Lock()
+
+    def set_phase(self, phase: str) -> None:
+        self.phase = phase
+
+    def mark_authenticated(self, path: Path, count: int, observed_read_bytes: int) -> None:
+        if count < 0 or observed_read_bytes != count:
+            raise ResourceGapError(
+                "authenticated read differs from the instrumented logical file read"
+            )
+        key = str(self._canonical_path(path))
+        with self._lock:
+            io_class = self._class(path)
+            row = self.files.get((key, io_class))
+            if row is None:
+                raise ResourceGapError(
+                    "authenticated read was absent from the per-path/phase I/O ledger"
+                )
+            row.authenticated_logical_bytes += count
+
+    def _class(self, path: Path) -> str:
+        try:
+            resolved = path.resolve(strict=False)
+        except OSError:
+            resolved = path.absolute()
+        if resolved.is_relative_to(self.output) and path.name.endswith(".tmp"):
+            atomic_json = re.fullmatch(r"\.(.+\.json)\.\d+\.tmp", path.name)
+            if atomic_json is None:
+                return "TEMP_FILES"
+            resolved = (self.output / atomic_json.group(1)).resolve(strict=False)
+        try:
+            resolved.relative_to(self.output / ".ov1-replay-spools")
+            if self.phase == "SPOOL_INVENTORY":
+                return "MANIFEST_INVENTORY"
+            if self.phase in {"SPOOL_VERIFY_PRE", "SPOOL_VERIFY_POST"}:
+                return "SPOOL_VERIFY"
+            if self.phase.startswith("TRAVERSAL_A") or self.phase == "TRAVERSAL_A":
+                return "TRAVERSAL_A"
+            if self.phase.startswith("A_DIGEST"):
+                return "A_DIGESTS"
+            if self.phase.startswith("A_PROBE"):
+                return "A_PROBES"
+            if self.phase.startswith("A_DIAGNOSTIC") or self.phase.startswith("A_SNAPSHOT"):
+                return "A_DIAGNOSTICS"
+            if self.phase.startswith("TRAVERSAL_B") or self.phase == "TRAVERSAL_B":
+                return "TRAVERSAL_B"
+            if self.phase.startswith("B_DIGEST"):
+                return "B_DIGESTS"
+            if self.phase.startswith("B_PROBE"):
+                return "B_PROBES"
+            if self.phase == "COMPARISON":
+                return "COMPARISON"
+            return "SPOOL_BUILD_OUTPUT"
+        except ValueError:
+            pass
+        try:
+            resolved.relative_to(self.source)
+            if self.phase == "SOURCE_BUILD":
+                return "SPOOL_BUILD_INPUT"
+            if self.phase == "SOURCE_POST_HASH":
+                return "SOURCE"
+            if self.phase.startswith("TRAVERSAL_A"):
+                return "TRAVERSAL_A"
+            if self.phase.startswith("A_DIGEST"):
+                return "A_DIGESTS"
+            if self.phase.startswith("A_PROBE"):
+                return "A_PROBES"
+            if self.phase.startswith("A_DIAGNOSTIC") or self.phase.startswith("A_SNAPSHOT"):
+                return "A_DIAGNOSTICS"
+            if self.phase.startswith("TRAVERSAL_B"):
+                return "TRAVERSAL_B"
+            if self.phase.startswith("B_DIGEST"):
+                return "B_DIGESTS"
+            if self.phase.startswith("B_PROBE"):
+                return "B_PROBES"
+            if self.phase == "SOURCE_PRE_HASH":
+                return "SOURCE"
+            return "SOURCE"
+        except ValueError:
+            pass
+        if resolved in (PLAN, R4_RECEIPT, GAP_REVIEW_RECEIPT, ROOT / PACKAGE_RELATIVE):
+            return "MANIFEST_INVENTORY"
+        category_path = resolved
+        if category_path == self.output / PROGRESS_NAME:
+            return "PROGRESS"
+        if category_path == self.output / IO_LEDGER_NAME:
+            return "REPORT"
+        if category_path == self.output / PHASE_TIMING_NAME:
+            return "REPORT"
+        if category_path == self.output / REPORT_NAME:
+            return "REPORT"
+        if category_path == self.output / FAILURE_NAME:
+            return "REPORT"
+        if category_path == self.output / "owner-wrapper-heartbeat.json":
+            return "HEARTBEAT"
+        if category_path == self.output / "process-tree-resource-samples.jsonl":
+            return "RESOURCE_SAMPLES"
+        if category_path == self.output / "measurement.stdout.log":
+            return "STDOUT"
+        if category_path == self.output / "measurement.stderr.log":
+            return "STDERR"
+        if category_path == self.output / "owner-resource-terminal-receipt.json":
+            return "TERMINAL_RECEIPT"
+        if category_path == self.output / OUTPUT_MANIFEST_NAME:
+            return "MANIFEST_INVENTORY"
+        if resolved.is_relative_to(self.output):
+            return "TEMP_FILES" if path.name.endswith(".tmp") else "OTHER"
+        if resolved.is_relative_to(ROOT):
+            return "MANIFEST_INVENTORY"
+        return "OTHER"
+
+    def record(
+        self, path: Path, direction: str, count: int, *, authenticated: bool = False
+    ) -> None:
+        if direction not in {"read", "write"} or count < 0:
+            raise ResourceGapError("invalid logical I/O observation")
+        key = str(self._canonical_path(path))
+        with self._lock:
+            io_class = self._class(path)
+            row = self.files.get((key, io_class))
+            if row is None:
+                row = FileIo(path=key, io_class=io_class)
+                self.files[(key, io_class)] = row
+            if direction == "read":
+                row.read_bytes += count
+                row.read_operations += 1
+                self.total_read_bytes += count
+                if authenticated:
+                    row.authenticated_logical_bytes += count
+                if self.total_read_bytes > IO_CAP_BYTES:
+                    raise ResourceGapError(
+                        "cumulative logical read I/O exceeded the unchanged 64-GiB cap"
+                    )
+            else:
+                row.write_bytes += count
+                row.write_operations += 1
+
+    @staticmethod
+    def _canonical_path(path: Path) -> Path:
+        match = re.fullmatch(r"\.(.+\.json)\.\d+\.tmp", path.name)
+        return path.with_name(match.group(1)) if match else path.resolve(strict=False)
+
+    def record_operation(self, path: Path, direction: str, io_class: str) -> None:
+        if direction not in {"read", "write"} or io_class not in IO_CLASSES:
+            raise ResourceGapError("invalid zero-byte logical file operation")
+        key = str(path.resolve(strict=False))
+        with self._lock:
+            row = self.files.get((key, io_class))
+            if row is None:
+                row = FileIo(path=key, io_class=io_class)
+                self.files[(key, io_class)] = row
+            if direction == "read":
+                row.read_operations += 1
+            else:
+                row.write_operations += 1
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            rows: list[dict[str, Any]] = [
+                {
+                    "path": item.path,
+                    "class": item.io_class,
+                    "read_bytes": item.read_bytes,
+                    "write_bytes": item.write_bytes,
+                    "read_operations": item.read_operations,
+                    "write_operations": item.write_operations,
+                    "authenticated_logical_bytes_subset": item.authenticated_logical_bytes,
+                }
+                for item in sorted(self.files.values(), key=lambda item: (item.path, item.io_class))
+            ]
+            total_read_bytes = self.total_read_bytes
+        totals: dict[str, dict[str, int]] = defaultdict(
+            lambda: {
+                "read_bytes": 0,
+                "write_bytes": 0,
+                "read_operations": 0,
+                "write_operations": 0,
+                "authenticated_logical_bytes_subset": 0,
+            }
+        )
+        for row in rows:
+            total = totals[cast(str, row["class"])]
+            for name in total:
+                total[name] += cast(int, row[name])
+        io_keys = (
+            "read_bytes",
+            "write_bytes",
+            "read_operations",
+            "write_operations",
+            "authenticated_logical_bytes_subset",
+        )
+        complete_totals: dict[str, dict[str, int]] = {
+            name: {key: 0 for key in io_keys} for name in IO_CLASSES
+        }
+        for io_class, values in totals.items():
+            complete_totals[io_class] = dict(values)
+        return {
+            "semantics": (
+                "Logical payload bytes delivered to or accepted from instrumented "
+                "Python file APIs; "
+                "operation counts are API calls, not kernel syscalls. Authenticated logical bytes "
+                "are a subset annotation, never added to read_bytes. Windows process I/O transfer "
+                "counters and wrapper file observations are reported separately, not summed."
+            ),
+            "files": rows,
+            "by_class": dict(sorted(complete_totals.items())),
+            "read_bytes": total_read_bytes,
+            "write_bytes": sum(row["write_bytes"] for row in rows),
+            "read_operations": sum(row["read_operations"] for row in rows),
+            "write_operations": sum(row["write_operations"] for row in rows),
+            "authenticated_logical_bytes": sum(
+                row["authenticated_logical_bytes_subset"] for row in rows
+            ),
+        }
+
+
+class TrackedFile:
+    """File proxy that counts logical payloads from `open`, `Path.open`, and `io.open`."""
+
+    def __init__(self, stream: Any, path: Path, mode: str, ledger: IoLedger) -> None:
+        self._stream = stream
+        self._path = path
+        self._ledger = ledger
+        self._readable = "r" in mode or "+" in mode
+        self._writable = any(flag in mode for flag in "wax+")
+
+    @staticmethod
+    def _payload_size(value: Any, stream: Any) -> int:
+        if isinstance(value, bytes | bytearray | memoryview):
+            return len(value)
+        if isinstance(value, str):
+            return len(value.encode(getattr(stream, "encoding", None) or "utf-8"))
+        return 0
+
+    def read(self, size: int = -1) -> Any:
+        value = self._stream.read(size)
+        if self._readable:
+            self._ledger.record(self._path, "read", self._payload_size(value, self._stream))
+        return value
+
+    def read1(self, size: int = -1) -> Any:
+        value = self._stream.read1(size)
+        if self._readable:
+            self._ledger.record(self._path, "read", self._payload_size(value, self._stream))
+        return value
+
+    def readline(self, size: int = -1) -> Any:
+        value = self._stream.readline(size)
+        if self._readable:
+            self._ledger.record(self._path, "read", self._payload_size(value, self._stream))
+        return value
+
+    def readlines(self, hint: int = -1) -> Any:
+        values = self._stream.readlines(hint)
+        if self._readable:
+            amount = sum(self._payload_size(value, self._stream) for value in values)
+            self._ledger.record(self._path, "read", amount)
+        return values
+
+    def readinto(self, buffer: Any) -> Any:
+        count = self._stream.readinto(buffer)
+        if self._readable:
+            self._ledger.record(self._path, "read", int(count or 0))
+        return count
+
+    def write(self, value: Any) -> Any:
+        result = self._stream.write(value)
+        if self._writable:
+            if isinstance(value, str):
+                written = len(
+                    value[: result if isinstance(result, int) else len(value)].encode(
+                        getattr(self._stream, "encoding", None) or "utf-8"
+                    )
+                )
+            else:
+                written = min(len(value), result) if isinstance(result, int) else len(value)
+            self._ledger.record(self._path, "write", written)
+        return result
+
+    def writelines(self, values: Any) -> Any:
+        materialized = list(values)
+        result = self._stream.writelines(materialized)
+        if self._writable:
+            amount = sum(self._payload_size(value, self._stream) for value in materialized)
+            self._ledger.record(self._path, "write", amount)
+        return result
+
+    def __iter__(self) -> TrackedFile:
+        return self
+
+    def __next__(self) -> Any:
+        value = next(self._stream)
+        if self._readable:
+            self._ledger.record(self._path, "read", self._payload_size(value, self._stream))
+        return value
+
+    def __enter__(self) -> TrackedFile:
+        self._stream.__enter__()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> bool | None:
+        self.close()
+        return None
+
+    def close(self) -> None:
+        if self._stream.closed:
+            return
+        self._stream.close()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._stream, name)
+
+
+class TrackedTextStream:
+    """Count child stdout/stderr payloads while preserving the redirected stream."""
+
+    def __init__(self, stream: Any, path: Path, ledger: IoLedger) -> None:
+        self._stream = stream
+        self._path = path
+        self._ledger = ledger
+
+    def write(self, value: str) -> int:
+        result = self._stream.write(value)
+        written = value[:result].encode(
+            getattr(self._stream, "encoding", None) or "utf-8", errors="replace"
+        )
+        if written:
+            self._ledger.record(self._path, "write", len(written))
+        return result
+
+    def flush(self) -> None:
+        self._stream.flush()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._stream, name)
+
+
+class OpenInstrumentation:
+    def __init__(self, ledger: IoLedger) -> None:
+        self.ledger = ledger
+        self._patches: list[Any] = []
+
+    def __enter__(self) -> OpenInstrumentation:
+        for target, name in ((builtins, "open"), (io, "open")):
+            original = getattr(target, name)
+
+            def tracked_open(
+                file: Any,
+                mode: str = "r",
+                *args: Any,
+                _original: Callable[..., Any] = original,
+                **kwargs: Any,
+            ) -> Any:
+                stream = _original(file, mode, *args, **kwargs)
+                if isinstance(file, str | os.PathLike):
+                    path = Path(file)
+                    if (
+                        any(flag in mode for flag in "wax")
+                        and path.name.endswith(".tmp")
+                        and path.resolve(strict=False).is_relative_to(self.ledger.output)
+                    ):
+                        self.ledger.record_operation(path, "write", "TEMP_FILES")
+                    return TrackedFile(stream, path, mode, self.ledger)
+                return stream
+
+            patcher = patch.object(target, name, tracked_open)
+            patcher.start()
+            self._patches.append(patcher)
+        return self
+
+    def __exit__(self, *_args: Any) -> None:
+        for patcher in reversed(self._patches):
+            patcher.stop()
+
+
+@dataclass(slots=True)
+class PhaseEvent:
+    phase_id: str
+    name: str
+    start_monotonic_ns: int
+    end_monotonic_ns: int
+    wall_seconds: float
+    process_cpu_seconds: float
+    inclusion_relationship: str
+    traversal: int | None = None
+    observation_role: str = "DISJOINT_PHASE"
+    details: dict[str, Any] = field(default_factory=dict)
+
+
+class PhaseRecorder:
+    def __init__(self) -> None:
+        self.events: list[PhaseEvent] = []
+
+    @contextmanager
+    def span(
+        self,
+        phase_id: str,
+        name: str,
+        *,
+        inclusion: str = "DISJOINT; INCLUDED ONCE IN TOTAL",
+        traversal: int | None = None,
+        role: str = "DISJOINT_PHASE",
+        details: Mapping[str, Any] | None = None,
+    ) -> Iterator[PhaseEvent]:
+        start_ns = time.monotonic_ns()
+        cpu_ns = time.process_time_ns()
+        event = PhaseEvent(
+            phase_id=phase_id,
+            name=name,
+            start_monotonic_ns=start_ns,
+            end_monotonic_ns=start_ns,
+            wall_seconds=0.0,
+            process_cpu_seconds=0.0,
+            inclusion_relationship=inclusion,
+            traversal=traversal,
+            observation_role=role,
+            details=dict(details or {}),
+        )
+        try:
+            yield event
+        finally:
+            end_ns = time.monotonic_ns()
+            event.end_monotonic_ns = end_ns
+            event.wall_seconds = (end_ns - start_ns) / 1_000_000_000
+            event.process_cpu_seconds = (time.process_time_ns() - cpu_ns) / 1_000_000_000
+            self.events.append(event)
+
+    def record_aggregate(
+        self,
+        phase_id: str,
+        name: str,
+        *,
+        start_ns: int,
+        end_ns: int,
+        active_wall_seconds: float,
+        active_cpu_seconds: float,
+        calls: int,
+    ) -> None:
+        self.events.append(
+            PhaseEvent(
+                phase_id=phase_id,
+                name=name,
+                start_monotonic_ns=start_ns,
+                end_monotonic_ns=end_ns,
+                wall_seconds=active_wall_seconds,
+                process_cpu_seconds=active_cpu_seconds,
+                inclusion_relationship=(
+                    "AGGREGATED ACTIVE SUBPHASE; SUM OF NON-OVERLAPPING BUILDER CALLS; "
+                    "SUBPHASE OF SOURCE SEMANTIC VERIFICATION"
+                ),
+                observation_role="AGGREGATED_ACTIVE_SUBPHASES",
+                details={
+                    "method_calls": calls,
+                    "envelope_wall_seconds": (end_ns - start_ns) / 1_000_000_000,
+                },
+            )
+        )
+
+    def aggregate(
+        self, phase_id: str, name: str, *, subtract: set[str] | None = None
+    ) -> dict[str, Any]:
+        members = [item for item in self.events if item.phase_id == phase_id]
+        if not members:
+            return {
+                "phase_id": phase_id,
+                "name": name,
+                "classification": "UNOBSERVED",
+                "segments": [],
+                "wall_seconds": None,
+                "process_cpu_seconds": None,
+            }
+        inclusive_wall = sum(item.wall_seconds for item in members)
+        inclusive_cpu = sum(item.process_cpu_seconds for item in members)
+        parent_intervals = [(item.start_monotonic_ns, item.end_monotonic_ns) for item in members]
+        nested = [
+            item
+            for item in self.events
+            if subtract
+            and item.phase_id in subtract
+            and any(
+                item.start_monotonic_ns >= parent_start and item.end_monotonic_ns <= parent_end
+                for parent_start, parent_end in parent_intervals
+            )
+        ]
+        nested_wall = sum(item.wall_seconds for item in nested)
+        nested_cpu = sum(item.process_cpu_seconds for item in nested)
+        return {
+            "phase_id": phase_id,
+            "name": name,
+            "classification": "MEASURED_SINGLE_ATTEMPT",
+            "segments": [
+                {
+                    "start_monotonic_ns": item.start_monotonic_ns,
+                    "end_monotonic_ns": item.end_monotonic_ns,
+                    "wall_seconds": item.wall_seconds,
+                    "process_cpu_seconds": item.process_cpu_seconds,
+                    "traversal": item.traversal,
+                    "inclusion_relationship": item.inclusion_relationship,
+                    "observation_role": item.observation_role,
+                    "details": item.details,
+                }
+                for item in members
+            ],
+            "start_monotonic_ns": min(item.start_monotonic_ns for item in members),
+            "end_monotonic_ns": max(item.end_monotonic_ns for item in members),
+            "wall_seconds": max(0.0, inclusive_wall - nested_wall),
+            "process_cpu_seconds": max(0.0, inclusive_cpu - nested_cpu),
+            "inclusive_wall_seconds": inclusive_wall,
+            "inclusive_process_cpu_seconds": inclusive_cpu,
+            "subtracted_child_wall_seconds": nested_wall,
+            "subtracted_child_cpu_seconds": nested_cpu,
+            "uncertainty_seconds": None,
+            "planning_upper_seconds": None,
+            "uncertainty_reason": (
+                "One full-cutoff A+B run is not dispersion. Use only the fixed repeated "
+                "micro-measurements declared in this package and accepted comparable evidence; "
+                "leave other phase uncertainty unresolved."
+            ),
+        }
+
+
+def _phase_ledger_16(timer: PhaseRecorder) -> list[dict[str, Any]]:
+    specifications: tuple[tuple[str, str, set[str] | None], ...] = (
+        ("01", "Child package and wrapper preflight", None),
+        ("02", "Source prehash", None),
+        ("03", "Fresh spool pre-verification", None),
+        (
+            "04",
+            "Source semantic verification/normalization exclusive of fresh spool builder",
+            {"04S"},
+        ),
+        ("05", "Traversal A setup", None),
+        ("06", "Traversal A including transcript and retained diagnostics", {"07", "08", "09"}),
+        ("07", "Traversal A canonical digests", None),
+        ("08", "Traversal A bounded probes", None),
+        ("09", "Traversal A diagnostics and snapshots", None),
+        ("10", "Traversal B setup", None),
+        ("11", "Traversal B including transcript", {"12", "13"}),
+        ("12", "Traversal B canonical digests", None),
+        ("13", "Traversal B probes, foreign-view rejection, and A/B comparison", None),
+        ("14", "Source posthash", None),
+        ("15", "Fresh spool postverification", None),
+        ("16", "Durable report, terminal reporting, and child finalization", None),
+    )
+    return [
+        timer.aggregate(phase_id, name, subtract=subtract)
+        for phase_id, name, subtract in specifications
+    ]
+
+
+def _json_bytes(value: Any, *, pretty: bool = False) -> bytes:
+    text = json.dumps(
+        value,
+        indent=2 if pretty else None,
+        sort_keys=True,
+        separators=None if pretty else (",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    )
+    return (text + "\n").encode("utf-8")
+
+
+def _atomic_json(path: Path, value: Any, ledger: IoLedger) -> None:
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    ledger.set_phase("PROGRESS" if path.name == PROGRESS_NAME else "REPORT")
+    payload = _json_bytes(value, pretty=True)
+    descriptor = os.open(
+        temporary,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0),
+        0o600,
+    )
+    try:
+        offset = 0
+        while offset < len(payload):
+            written = os.write(descriptor, payload[offset:])
+            if written <= 0:
+                raise OSError("atomic JSON output made no write progress")
+            ledger.record(path, "write", written)
+            offset += written
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+    ledger.record_operation(temporary, "write", "TEMP_FILES")
+    os.replace(temporary, path)
+
+
+def _sha256(path: Path, ledger: IoLedger | None = None) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while block := stream.read(1024 * 1024):
+            digest.update(block)
+            if ledger is not None:
+                ledger.record(path, "read", len(block))
+    return digest.hexdigest()
+
+
+def validate_package(
+    package_path: Path, package_sha256: str, ledger: IoLedger | None = None
+) -> dict[str, Any]:
+    raw = package_path.read_bytes()
+    if ledger is not None:
+        ledger.record(package_path, "read", len(raw))
+    if hashlib.sha256(raw).hexdigest() != package_sha256.lower():
+        raise ResourceGapError("Package 005 SHA-256 differs from owner command")
+    package = json.loads(raw)
+    if not isinstance(package, dict) or package.get("package_id") != PACKAGE_ID:
+        raise ResourceGapError("unexpected owner resource-gap package")
+    fixed = {
+        "task_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-PACKAGE-005-PREPARATION",
+        "source_session_id": SOURCE_ID,
+        "source_identity": SOURCE_IDENTITY,
+        "source_bytes": SOURCE_BYTES,
+        "existing_spool_manifest_sha256": SPOOL_SHA256,
+        "fresh_spool_bytes_expected": SPOOL_BYTES,
+        "target_raw_cutoff": TARGET_RAW,
+        "expected_normalized_extent": TARGET_NORMALIZED,
+        "rss_cap_bytes": RSS_CAP_BYTES,
+        "authenticated_io_cap_bytes": IO_CAP_BYTES,
+        "cumulative_logical_read_io_cap_bytes": IO_CAP_BYTES,
+        "measurement_administrative_stop_seconds": ADMIN_STOP_SECONDS,
+        "max_heavy_concurrency": 1,
+        "traversal_b_enabled": True,
+        "network_enabled": False,
+        "private_api_enabled": False,
+        "credentials_enabled": False,
+        "account_access_enabled": False,
+        "orders_enabled": False,
+        "transfers_enabled": False,
+        "paper_shadow_live_enabled": False,
+        "promotion_enabled": False,
+        "automatic_restart": False,
+        "automatic_retry": False,
+        "automatic_second_attempt": False,
+        "automatic_r4b2_launch": False,
+        "owner_resource_gap_measurement_authorization_present": False,
+        "package_005_launched": False,
+        "r4b2_launched": False,
+        "plan_sha256": PINNED_PLAN_SHA256,
+        "plan_file_sha256": PLAN_FILE_SHA256,
+        "branch": EXPECTED_BRANCH,
+        "expected_main": EXPECTED_MAIN,
+        "source_capture_manifest_file_sha256": CAPTURE_MANIFEST_FILE_SHA256,
+        "source_capture_manifest_sha256": CAPTURE_MANIFEST_SHA256,
+        "source_session_manifest_file_sha256": SESSION_MANIFEST_FILE_SHA256,
+        "source_session_manifest_sha256": SESSION_MANIFEST_SHA256,
+        "capture_receipt_sha256": CAPTURE_RECEIPT_SHA256,
+        "r2_receipt_sha256": R2_RECEIPT_SHA256,
+        "r4_receipt_sha256": R4_RECEIPT_SHA256,
+        "fresh_spool_manifest_sha256": SPOOL_SHA256,
+        "persistent_one_use_marker_path_rule": PERSISTENT_ONE_USE_MARKER_PATH_RULE,
+        "upstream_ref": f"origin/{EXPECTED_BRANCH}",
+        "required_io_classes": list(IO_CLASSES),
+        "allowed_delivery_paths": sorted(ALLOWED_DELIVERY_PATHS),
+    }
+    for key, expected in fixed.items():
+        if package.get(key) != expected:
+            raise ResourceGapError(f"Package 005 invariant mismatch: {key}")
+    if ledger is None:
+        plan = load_resource_plan(PLAN, expected_sha256=PINNED_PLAN_SHA256)
+    else:
+        with OpenInstrumentation(ledger):
+            plan = load_resource_plan(PLAN, expected_sha256=PINNED_PLAN_SHA256)
+    if plan.executable or plan.t_limit_seconds is not None:
+        raise ResourceGapError("measurement package must preserve the non-executable plan v1")
+    guards = plan.document["resource_guards"]
+    if (
+        package.get("minimum_free_ram_bytes") != guards["minimum_free_ram_bytes"]
+        or package.get("minimum_free_disk_during_run_bytes")
+        != guards["startup_free_disk_reserve_bytes"]
+        or package.get("minimum_free_disk_before_start_bytes")
+        != guards["startup_free_disk_reserve_bytes"] + SPOOL_BYTES
+    ):
+        raise ResourceGapError(
+            "Package 005 resource floors differ from plan v1 or exact spool size"
+        )
+    if package.get("repository_root") != str(ROOT) or package.get("source_path") != str(SOURCE):
+        raise ResourceGapError("Package 005 repository/source path differs from pinned profile")
+    if package.get("existing_spool_path") != str(SPOOL):
+        raise ResourceGapError("Package 005 existing spool path differs from pinned profile")
+    if package.get("code_commit") != package.get("expected_package_parent"):
+        raise ResourceGapError("Package 005 code commit must be its delivery commit parent")
+    for name in ("code_commit", "expected_package_parent"):
+        if re.fullmatch(r"[0-9a-f]{40}", str(package.get(name))) is None:
+            raise ResourceGapError(f"Package 005 {name} is malformed")
+    if package.get("package_path") != str(package_path.resolve()):
+        raise ResourceGapError("Package 005 package path is not canonical")
+    if package.get("output_directory") != str(ROOT / OUTPUT_RELATIVE):
+        raise ResourceGapError("Package 005 output path differs from the unique output contract")
+    if package.get("repository_root") != str(ROOT) or package.get("source_path") != str(SOURCE):
+        raise ResourceGapError("Package 005 repository/source path differs from pinned profile")
+    if package.get("existing_spool_path") != str(SPOOL):
+        raise ResourceGapError("Package 005 existing spool path differs from pinned profile")
+    code_hashes = package.get("code_sha256")
+    if not isinstance(code_hashes, dict) or not code_hashes:
+        raise ResourceGapError("Package 005 code hash allowlist is missing")
+    required_paths = {
+        "tools/market_data/profile_r4b1c2_resource_gap.py",
+        "tools/market_data/run_r4b1c2_resource_gap.ps1",
+        "tools/market_data/r4b1c2_resource_gap_helpers.ps1",
+        "tools/market_data/r4b1c2_resource_gap_native.cs",
+        "tools/market_data/profile_r4a_throughput.py",
+        "tools/market_data/r4_resource_plan.py",
+        "tools/market_data/qualify_r4_replay.py",
+        "configs/market_truth/deribit_btc_usdc.yaml",
+        "src/ov1/market/data.py",
+        "src/ov1/market/normalize.py",
+        "src/ov1/market/replay_spool.py",
+        "tests/test_r4b1c2_resource_gap.py",
+        "tests/test_r4b1c2_resource_gap_helpers.ps1",
+        "tests/test_r4b1c2_resource_gap_native.ps1",
+    }
+    if not required_paths.issubset(code_hashes):
+        raise ResourceGapError("Package 005 must pin all measurement/proof implementation paths")
+    for relative, expected in code_hashes.items():
+        relative_path = Path(relative)
+        if (
+            relative_path.is_absolute()
+            or ".." in relative_path.parts
+            or re.fullmatch(r"[0-9a-f]{64}", str(expected)) is None
+        ):
+            raise ResourceGapError(f"Package 005 code pin is malformed: {relative}")
+        path = ROOT / relative_path
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or path.resolve(strict=True).is_relative_to(ROOT) is False
+            or _sha256(path, ledger) != expected
+        ):
+            raise ResourceGapError(f"Package 005 code pin mismatch: {relative}")
+    return cast(dict[str, Any], package)
+
+
+def _deny_network(*_args: Any, **_kwargs: Any) -> Any:
+    raise ResourceGapError("network access is disabled in Package 005")
+
+
+def _disable_network() -> None:
+    setattr(socket, "socket", _deny_network)  # noqa: B010 - runtime network guard patch
+    setattr(socket, "create_connection", _deny_network)  # noqa: B010 - runtime network guard patch
+    setattr(urllib.request, "urlopen", _deny_network)  # noqa: B010 - runtime network guard patch
+
+
+class _FileTime(ctypes.Structure):
+    _fields_ = [("low", ctypes.c_uint32), ("high", ctypes.c_uint32)]
+
+
+def _windows_process_creation_filetime(pid: int) -> int:
+    if os.name != "nt":
+        raise ResourceGapError("Package 005 measurement is supported only on Windows")
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    open_process = kernel32.OpenProcess
+    open_process.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
+    open_process.restype = ctypes.c_void_p
+    get_times = kernel32.GetProcessTimes
+    get_times.argtypes = [
+        ctypes.c_void_p,
+        ctypes.POINTER(_FileTime),
+        ctypes.POINTER(_FileTime),
+        ctypes.POINTER(_FileTime),
+        ctypes.POINTER(_FileTime),
+    ]
+    get_times.restype = ctypes.c_int
+    close_handle = kernel32.CloseHandle
+    close_handle.argtypes = [ctypes.c_void_p]
+    close_handle.restype = ctypes.c_int
+    handle = open_process(0x1000, 0, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        raise ResourceGapError(f"cannot open PID {pid} for creation-identity verification")
+    try:
+        created, exited, kernel, user = (_FileTime() for _ in range(4))
+        if not get_times(
+            handle,
+            ctypes.byref(created),
+            ctypes.byref(exited),
+            ctypes.byref(kernel),
+            ctypes.byref(user),
+        ):
+            raise ResourceGapError(f"GetProcessTimes failed for PID {pid}")
+        return int((created.high << 32) | created.low)
+    finally:
+        close_handle(handle)
+
+
+def _event_dict(event: PhaseEvent) -> dict[str, Any]:
+    return {
+        "phase_id": event.phase_id,
+        "name": event.name,
+        "start_monotonic_ns": event.start_monotonic_ns,
+        "end_monotonic_ns": event.end_monotonic_ns,
+        "wall_seconds": event.wall_seconds,
+        "process_cpu_seconds": event.process_cpu_seconds,
+        "inclusion_relationship": event.inclusion_relationship,
+        "traversal": event.traversal,
+        "observation_role": event.observation_role,
+        "details": event.details,
+    }
+
+
+def _progress_payload(
+    *,
+    package: Mapping[str, Any],
+    phase: str,
+    started_ns: int,
+    ledger: IoLedger,
+    raw_cursor: int = 0,
+    normalized_cursor: int = 0,
+    traversal: int | None = None,
+    terminal_state: str = "RUNNING",
+) -> dict[str, Any]:
+    io_snapshot = ledger.snapshot()
+    return {
+        "package_id": package["package_id"],
+        "phase": phase,
+        "raw_cursor": raw_cursor,
+        "normalized_cursor": normalized_cursor,
+        "traversal": traversal,
+        "cumulative_authenticated_logical_io_bytes": io_snapshot["authenticated_logical_bytes"],
+        "logical_io_read_bytes": io_snapshot["read_bytes"],
+        "logical_io_write_bytes": io_snapshot["write_bytes"],
+        "elapsed_seconds": (time.monotonic_ns() - started_ns) / 1_000_000_000,
+        "terminal_state": terminal_state,
+        "network_enabled": False,
+        "private_api_enabled": False,
+    }
+
+
+def run_measurement(
+    *,
+    package_path: Path,
+    package_sha256: str,
+    output: Path,
+    expected_head: str,
+    wrapper_pid: int,
+    wrapper_creation_filetime: int,
+) -> int:
+    _disable_network()
+    if output.is_symlink():
+        raise ResourceGapError("measurement output cannot be a symlink")
+    output = output.resolve()
+    if output != (ROOT / OUTPUT_RELATIVE).resolve():
+        raise ResourceGapError("measurement output differs from Package 005 output pin")
+    if output.is_symlink() or not output.is_dir():
+        raise ResourceGapError("wrapper must create a fresh output directory before child start")
+    ledger = IoLedger(SOURCE, output)
+    timer = PhaseRecorder()
+    started_ns = time.monotonic_ns()
+    deadline = time.monotonic() + ADMIN_STOP_SECONDS
+    started_cpu_ns = time.process_time_ns()
+    with timer.span("01", "CHILD_PACKAGE_HASH_AND_CODE_PIN_PREFLIGHT"):
+        package = validate_package(package_path, package_sha256, ledger)
+    with timer.span("01", "ONE_USE_MARKER_AND_PROCESS_CREATION_IDENTITY_PREFLIGHT"):
+        marker_path = output / ONE_USE_NAME
+        marker_bytes = marker_path.read_bytes()
+        ledger.record(marker_path, "read", len(marker_bytes))
+        marker = json.loads(marker_bytes)
+        if (
+            marker.get("package_id") != PACKAGE_ID
+            or marker.get("package_sha256") != package_sha256.lower()
+            or marker.get("attempt_consumed") is not True
+            or marker.get("child_creation_authorized") is not True
+        ):
+            raise ResourceGapError(
+                "one-use consumption marker does not bind this measurement child"
+            )
+        if re.fullmatch(r"[0-9a-f]{40}", expected_head) is None:
+            raise ResourceGapError("measurement child HEAD argument is malformed")
+        if wrapper_pid != os.getppid() or wrapper_pid <= 0:
+            raise ResourceGapError("measurement child was not started by the qualified wrapper")
+        actual_wrapper_creation = _windows_process_creation_filetime(wrapper_pid)
+        if actual_wrapper_creation != wrapper_creation_filetime:
+            raise ResourceGapError("owner-wrapper PID creation identity changed or was reused")
+        child_creation_filetime = _windows_process_creation_filetime(os.getpid())
+
+    progress_path = output / PROGRESS_NAME
+    report_path = output / REPORT_NAME
+    failure_path = output / FAILURE_NAME
+    io_path = output / IO_LEDGER_NAME
+    phase_path = output / PHASE_TIMING_NAME
+    heartbeat_last = 0.0
+    progress_state: dict[str, Any] = {}
+    stage = "CHILD_PREFLIGHT"
+    source_hashes_before: dict[str, str] = {}
+    publish_sources: list[_VerifiedReplaySource] = []
+    probes: dict[int, list[tuple[VerifiedReplaySession, Any]]] = {1: [], 2: []}
+    original_probe = qualification._bounded_view_witnesses
+    active_traversal = 0
+    diagnostic_rows: list[dict[str, Any]] = []
+    digest_rows: dict[int, list[dict[str, Any]]] = {1: [], 2: []}
+    probe_rows: dict[int, list[dict[str, Any]]] = {1: [], 2: []}
+    diagnostics_original = qualification._diagnostics
+    auth_read_bytes = 0
+    auth_read_ops = 0
+    cancellation = threading.Event()
+    cancel_path = output / "owner-cancel.requested"
+    stop_watcher = threading.Event()
+    original_stdout, original_stderr = sys.stdout, sys.stderr
+    sys.stdout = TrackedTextStream(original_stdout, output / "measurement.stdout.log", ledger)
+    sys.stderr = TrackedTextStream(original_stderr, output / "measurement.stderr.log", ledger)
+
+    def cancel_watch() -> None:
+        while not stop_watcher.wait(0.1):
+            if cancel_path.exists() or _INTERRUPTED:
+                cancellation.set()
+                return
+
+    watcher = threading.Thread(target=cancel_watch, name="ov1-gap-cancel-watch", daemon=True)
+    watcher.start()
+
+    def persist(
+        *,
+        force: bool = False,
+        phase: str | None = None,
+        raw_cursor: int = 0,
+        normalized_cursor: int = 0,
+        traversal: int | None = None,
+        terminal_state: str = "RUNNING",
+    ) -> None:
+        nonlocal heartbeat_last, stage
+        now = time.monotonic()
+        if not force and phase is None and now - heartbeat_last < HEARTBEAT_SECONDS:
+            return
+        actual_phase = phase or stage
+        stage = actual_phase
+        ledger.set_phase(actual_phase)
+        payload = _progress_payload(
+            package=package,
+            phase=actual_phase,
+            started_ns=started_ns,
+            ledger=ledger,
+            raw_cursor=raw_cursor,
+            normalized_cursor=normalized_cursor,
+            traversal=traversal,
+            terminal_state=terminal_state,
+        )
+        progress_state.update(payload)
+        _atomic_json(progress_path, progress_state, ledger)
+        heartbeat_last = now
+
+    def resource_progress(phase: str, raw: int, normalized: int, cursor: int) -> None:
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Package 005 child administrative deadline reached")
+        if cancellation.is_set():
+            raise KeyboardInterrupt("owner cancellation requested")
+        persist(
+            phase=phase,
+            raw_cursor=cursor,
+            normalized_cursor=normalized,
+            traversal=active_traversal,
+        )
+
+    def source_hash_progress(name: str, bytes_hashed: int) -> None:
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Package 005 child administrative deadline reached")
+        if cancellation.is_set():
+            raise KeyboardInterrupt("owner cancellation requested")
+        progress_state["artifact_name"] = name
+        progress_state["artifact_bytes_hashed"] = bytes_hashed
+        persist()
+
+    try:
+        with OpenInstrumentation(ledger):
+            with timer.span("01", "CHILD_PACKAGE_PREFLIGHT"):
+                if package["source_identity"] != EXPECTED_SOURCE_IDENTITY:
+                    raise ResourceGapError("source identity differs from locked profile")
+                if package["existing_spool_manifest_sha256"] != EXPECTED_SPOOL_MANIFEST_SHA256:
+                    raise ResourceGapError("existing spool identity differs from locked profile")
+                if R4_RECEIPT.is_symlink() or _sha256(R4_RECEIPT) != R4_RECEIPT_SHA256:
+                    raise ResourceGapError("pinned R4 receipt identity changed")
+                existing_plan = load_resource_plan(PLAN, expected_sha256=PINNED_PLAN_SHA256)
+                if existing_plan.executable or existing_plan.t_limit_seconds is not None:
+                    raise ResourceGapError("Package 005 cannot make resource plan v1 executable")
+                if cancel_path.exists():
+                    raise ResourceGapError("cancellation was requested before measurement start")
+                output_spool_root = output / ".ov1-replay-spools"
+                if output_spool_root.exists() or output_spool_root.is_symlink():
+                    raise FileExistsError("fresh spool output path already exists")
+                persist(force=True, phase="SOURCE_PRE_HASH")
+
+            with timer.span("02", "SOURCE_PRE_HASH"):
+                ledger.set_phase("SOURCE_PRE_HASH")
+                (
+                    source_hashes_before,
+                    source_sizes_before,
+                    source_read_bytes,
+                    raw_bytes,
+                    normalized_bytes,
+                ) = qualification._source_hashes(SOURCE, source_hash_progress)
+                if raw_bytes != 1_138_396_986 or normalized_bytes != 1_349_330_750:
+                    raise ResourceGapError("pinned source byte extents differ")
+                if (
+                    sum(source_sizes_before.values()) + source_sizes_before["capture-manifest.json"]
+                    != SOURCE_BYTES
+                ):
+                    raise ResourceGapError(
+                        "source size differs from the pinned 2,489,906,215 bytes"
+                    )
+                if source_read_bytes < SOURCE_BYTES:
+                    raise ResourceGapError("source prehash byte counter is incomplete")
+                persist(force=True, phase="SOURCE_BUILD")
+
+            stage = "SOURCE_SEMANTIC_VERIFICATION_AND_NORMALIZATION"
+            builder_metrics: dict[str, int | float | None] = {
+                "start_ns": None,
+                "end_ns": None,
+                "wall_ns": 0,
+                "cpu_ns": 0,
+                "calls": 0,
+            }
+
+            def record_builder_call(call: Callable[[], Any]) -> Any:
+                started = time.monotonic_ns()
+                cpu_started = time.process_time_ns()
+                try:
+                    return call()
+                finally:
+                    ended = time.monotonic_ns()
+                    cpu_ended = time.process_time_ns()
+                    if builder_metrics["start_ns"] is None:
+                        builder_metrics["start_ns"] = started
+                    builder_metrics["end_ns"] = ended
+                    builder_metrics["wall_ns"] = int(builder_metrics["wall_ns"] or 0) + (
+                        ended - started
+                    )
+                    builder_metrics["cpu_ns"] = int(builder_metrics["cpu_ns"] or 0) + (
+                        cpu_ended - cpu_started
+                    )
+                    builder_metrics["calls"] = int(builder_metrics["calls"] or 0) + 1
+
+            with timer.span(
+                "03",
+                "SOURCE_SEMANTIC_VERIFICATION_AND_NORMALIZATION_INCLUSIVE",
+                inclusion="INCLUSIVE; CONTAINS FRESH SPOOL BUILDER ACTIVE SUBPHASE 04",
+                role="INCLUSIVE_PARENT",
+            ):
+                ledger.set_phase("SOURCE_BUILD")
+                actual_plan = load_resource_plan(PLAN, expected_sha256=PINNED_PLAN_SHA256)
+                planned = actual_plan.document["source_identity"]
+                if planned.get("verified_source_identity") != SOURCE_IDENTITY:
+                    raise ResourceGapError("plan v1 does not bind the required source identity")
+                source_parent_spool = SOURCE.parent / ".ov1-replay-spools"
+                original_builder = normalize_module.ReplaySpoolBuilder
+
+                class Package005SpoolBuilder(ReplaySpoolBuilder):
+                    def __init__(self, spool_root: Path, source_identity: str | None) -> None:
+                        if spool_root.resolve(strict=False) != source_parent_spool.resolve(
+                            strict=False
+                        ):
+                            raise ResourceGapError(
+                                "verified-source builder requested an unexpected spool root"
+                            )
+                        record_builder_call(
+                            lambda: super(Package005SpoolBuilder, self).__init__(
+                                output_spool_root, source_identity
+                            )
+                        )
+
+                    def add_raw(
+                        self, line: bytes, normalized_start: int, normalized_count: int
+                    ) -> None:
+                        record_builder_call(
+                            lambda: super(Package005SpoolBuilder, self).add_raw(
+                                line, normalized_start, normalized_count
+                            )
+                        )
+
+                    def add_normalized(
+                        self, line: bytes, raw_sequence: int, item_index: int
+                    ) -> None:
+                        record_builder_call(
+                            lambda: super(Package005SpoolBuilder, self).add_normalized(
+                                line, raw_sequence, item_index
+                            )
+                        )
+
+                    def publish(self, **kwargs: Any) -> _VerifiedReplaySource:
+                        verified = record_builder_call(
+                            lambda: super(Package005SpoolBuilder, self).publish(**kwargs)
+                        )
+                        publish_sources.append(verified)
+                        return verified
+
+                normalize_module.ReplaySpoolBuilder = Package005SpoolBuilder
+                try:
+                    replay_a = VerifiedReplaySession.from_directory(SOURCE)
+                finally:
+                    normalize_module.ReplaySpoolBuilder = original_builder
+                if len(publish_sources) != 1:
+                    raise ResourceGapError("fresh spool was not built and published exactly once")
+                spool_source = publish_sources[0]
+                if (
+                    replay_a.verified_source_identity != SOURCE_IDENTITY
+                    or replay_a.capture_session_id != SOURCE_ID
+                    or spool_source.raw_count != TARGET_RAW
+                    or spool_source.normalized_count != TARGET_NORMALIZED
+                ):
+                    raise ResourceGapError(
+                        "fresh verified replay source has the wrong identity or extent"
+                    )
+                if not builder_metrics["calls"] or builder_metrics["start_ns"] is None:
+                    raise ResourceGapError("fresh spool builder timing was not captured")
+                timer.record_aggregate(
+                    "04S",
+                    "FRESH_SPOOL_BUILD_ACTIVE_BUILDER_METHODS",
+                    start_ns=int(builder_metrics["start_ns"]),
+                    end_ns=int(builder_metrics["end_ns"] or builder_metrics["start_ns"]),
+                    active_wall_seconds=int(builder_metrics["wall_ns"] or 0) / 1e9,
+                    active_cpu_seconds=int(builder_metrics["cpu_ns"] or 0) / 1e9,
+                    calls=int(builder_metrics["calls"]),
+                )
+                with timer.span("04V", "FRESH_SPOOL_OUTPUT_IDENTITY_CHECK"):
+                    fresh_spool_manifest_hash = spool_source.manifest_sha256
+                    fresh_spool_path = spool_source.root
+                    if fresh_spool_path.parent != output_spool_root.resolve(strict=True):
+                        raise ResourceGapError(
+                            "fresh spool was not written beneath Package 005 output"
+                        )
+                    if fresh_spool_manifest_hash != SPOOL_SHA256:
+                        raise ResourceGapError(
+                            "fresh deterministic spool manifest differs from pinned identity"
+                        )
+                    ledger.set_phase("SPOOL_INVENTORY")
+                    spool_inventory_paths = list(fresh_spool_path.iterdir())
+                    ledger.record(fresh_spool_path, "read", 0)
+                    spool_size = 0
+                    for inventory_path in spool_inventory_paths:
+                        ledger.record(inventory_path, "read", 0)
+                        spool_size += inventory_path.stat().st_size
+                    if spool_size != SPOOL_BYTES:
+                        raise ResourceGapError(
+                            "fresh spool byte size differs from pinned full-cutoff spool"
+                        )
+                persist(force=True, phase="SPOOL_VERIFY_PRE")
+
+            with timer.span("03", "SPOOL_PRE_VERIFICATION"):
+                ledger.set_phase("SPOOL_VERIFY_PRE")
+                spool_before = qualification._spool_snapshot(
+                    output / "snapshot-source-alias", spool_source
+                )
+                if (
+                    spool_before["manifest_sha256"] != SPOOL_SHA256
+                    or spool_before["total_bytes"] != SPOOL_BYTES
+                ):
+                    raise ResourceGapError("fresh spool failed authenticated pre-verification")
+                # The old spool is identity-checked by the wrapper; this run writes elsewhere.
+
+            original_read = _VerifiedReplaySource._read_authenticated
+
+            def count_authenticated(
+                verified: _VerifiedReplaySource,
+                name: str,
+                size: int,
+                expected_sha256: str,
+            ) -> bytes:
+                nonlocal auth_read_bytes, auth_read_ops
+                ledger_bytes_before = ledger.total_read_bytes
+                data = original_read(verified, name, size, expected_sha256)
+                if len(data) != size:
+                    raise ResourceGapError("authenticated reader returned a short block")
+                auth_read_bytes += len(data)
+                auth_read_ops += 1
+                observed_read = ledger.total_read_bytes - ledger_bytes_before
+                ledger.mark_authenticated(verified.root / name, len(data), observed_read)
+                return data
+
+            original_view = VerifiedReplaySession.authoritative_view
+
+            def timed_view(instance: VerifiedReplaySession) -> Any:
+                traversal = active_traversal
+                phase_id = "07" if traversal == 1 else "12"
+                name = "A_CANONICAL_DIGEST" if traversal == 1 else "B_CANONICAL_DIGEST"
+                ledger.set_phase("A_DIGEST" if traversal == 1 else "B_DIGEST")
+                before = auth_read_bytes
+                with timer.span(phase_id, name, traversal=traversal) as event:
+                    view = original_view(instance)
+                event.details.update({"authenticated_logical_bytes": auth_read_bytes - before})
+                digest_rows[traversal].append(_event_dict(event))
+                return view
+
+            def timed_probe(instance: VerifiedReplaySession, view: Any) -> Any:
+                traversal = active_traversal
+                ledger.set_phase("A_PROBE" if traversal == 1 else "B_PROBE")
+                before = auth_read_bytes
+                with timer.span(
+                    "08" if traversal == 1 else "13",
+                    "BOUNDED_RETAINED_VIEW_PROBE",
+                    traversal=traversal,
+                ) as event:
+                    result = original_probe(instance, view)
+                event.details.update(
+                    {
+                        "raw_cutoff": qualification._view_metadata(view)["raw_cutoff"],
+                        "authenticated_logical_bytes": auth_read_bytes - before,
+                        "probe_call_index": len(probe_rows[traversal]) + 1,
+                    }
+                )
+                probe_rows[traversal].append(_event_dict(event))
+                probes[traversal].append((instance, view))
+                return result
+
+            def timed_diagnostics(instance: Any, view: Any, snapshot: Any) -> dict[str, Any]:
+                ledger.set_phase("A_DIAGNOSTIC")
+                before = auth_read_bytes
+                with timer.span("09", "A_DIAGNOSTIC_EVALUATION", traversal=1) as event:
+                    result = diagnostics_original(instance, view, snapshot)
+                event.details.update(
+                    {
+                        "raw_cutoff": qualification._view_metadata(view)["raw_cutoff"],
+                        "authenticated_logical_bytes": auth_read_bytes - before,
+                    }
+                )
+                diagnostic_rows.append(_event_dict(event))
+                return result
+
+            original_freeze = qualification._IncrementalDiagnosticObserver.freeze
+
+            def timed_snapshot_freeze(observer: Any, **kwargs: Any) -> Any:
+                ledger.set_phase("A_SNAPSHOT")
+                with timer.span("09", "A_REQUIRED_SNAPSHOT_FREEZE", traversal=1) as event:
+                    snapshot = original_freeze(observer, **kwargs)
+                event.details.update(
+                    {
+                        "raw_cutoff": observer.raw_cursor,
+                        "normalized_extent": observer.normalized_count,
+                    }
+                )
+                return snapshot
+
+            proof_a: qualification.TraversalProof
+            proof_b: qualification.TraversalProof
+            with (
+                patch.object(_VerifiedReplaySource, "_read_authenticated", count_authenticated),
+                patch.object(VerifiedReplaySession, "authoritative_view", timed_view),
+                patch.object(qualification, "_bounded_view_witnesses", timed_probe),
+                patch.object(qualification, "_diagnostics", timed_diagnostics),
+                patch.object(
+                    qualification._IncrementalDiagnosticObserver,
+                    "freeze",
+                    timed_snapshot_freeze,
+                ),
+            ):
+                active_traversal = 1
+                with timer.span("05", "TRAVERSAL_A_SETUP"):
+                    ledger.set_phase("TRAVERSAL_A_SETUP")
+                    observer = qualification._IncrementalDiagnosticObserver(replay_a)
+                persist(force=True, phase="TRAVERSAL_1", traversal=1)
+                with timer.span(
+                    "06",
+                    "TRAVERSAL_A_FULL_CUTOFF",
+                    inclusion=(
+                        "INCLUSIVE: CONTAINS DIGEST PHASE 08 AND PROBE/DIAGNOSTIC/SNAPSHOT "
+                        "PHASE 09; REPORT EXCLUSIVE WALL AND CPU SUBTRACT CHILD EVENTS"
+                    ),
+                    traversal=1,
+                    role="INCLUSIVE_PARENT",
+                ):
+                    ledger.set_phase("TRAVERSAL_A")
+                    proof_a = qualification._traverse(
+                        replay_a,
+                        traversal=1,
+                        diagnostics=timed_diagnostics,
+                        diagnostic_observer=observer,
+                        deadline=deadline,
+                        cancellation_requested=cancellation.is_set,
+                        progress_callback=lambda key, checkpoint: persist(
+                            force=True,
+                            phase=f"TRAVERSAL_1_{key}",
+                            raw_cursor=checkpoint.raw_cursor,
+                            normalized_cursor=checkpoint.normalized_count,
+                            traversal=1,
+                        ),
+                        resource_progress_callback=resource_progress,
+                    )
+                if (
+                    not proof_a.eof_observed
+                    or proof_a.raw_steps != TARGET_RAW
+                    or proof_a.normalized_emissions != TARGET_NORMALIZED
+                ):
+                    raise ResourceGapError("Traversal A failed exact cutoff/extent/EOF contract")
+
+                active_traversal = 2
+                with timer.span("10", "TRAVERSAL_B_SETUP"):
+                    ledger.set_phase("TRAVERSAL_B_SETUP")
+                    replay_b = VerifiedReplaySession.from_directory(SOURCE)
+                    if replay_b is replay_a or id(replay_b) == id(replay_a):
+                        raise ResourceGapError("Traversal B reused A issuer")
+                persist(force=True, phase="TRAVERSAL_2", traversal=2)
+                with timer.span(
+                    "11",
+                    "TRAVERSAL_B_FULL_CUTOFF",
+                    inclusion=(
+                        "INCLUSIVE: CONTAINS DIGEST PHASE 12 AND PROBE PHASE 13; "
+                        "REPORT EXCLUSIVE WALL AND CPU SUBTRACT CHILD EVENTS"
+                    ),
+                    traversal=2,
+                    role="INCLUSIVE_PARENT",
+                ):
+                    ledger.set_phase("TRAVERSAL_B")
+                    proof_b = qualification._traverse(
+                        replay_b,
+                        traversal=2,
+                        foreign_views=proof_a.views,
+                        deadline=deadline,
+                        cancellation_requested=cancellation.is_set,
+                        progress_callback=lambda key, checkpoint: persist(
+                            force=True,
+                            phase=f"TRAVERSAL_2_{key}",
+                            raw_cursor=checkpoint.raw_cursor,
+                            normalized_cursor=checkpoint.normalized_count,
+                            traversal=2,
+                        ),
+                        resource_progress_callback=resource_progress,
+                    )
+                if (
+                    not proof_b.eof_observed
+                    or proof_b.raw_steps != TARGET_RAW
+                    or proof_b.normalized_emissions != TARGET_NORMALIZED
+                ):
+                    raise ResourceGapError("Traversal B failed exact cutoff/extent/EOF contract")
+
+                with timer.span("13", "FOREIGN_VIEW_REJECTION_AND_AB_COMPARISON"):
+                    ledger.set_phase("COMPARISON")
+                    for view in proof_b.views.values():
+                        qualification._assert_rejects_foreign_view(replay_a, view)
+                    qualification._compare_traversals(proof_a, proof_b)
+
+            if len(probe_rows[1]) != 8 or len(probe_rows[2]) != 8:
+                raise ResourceGapError("each traversal must execute exactly eight bounded probes")
+            if set(proof_a.diagnostics) != {str(cutoff) for cutoff in qualification.FROZEN_CUTOFFS}:
+                raise ResourceGapError("A diagnostics do not cover the four approved cutoffs")
+            if proof_b.diagnostics:
+                raise ResourceGapError("B unexpectedly produced downstream diagnostics")
+
+            # Fixed repeated micro-measurements: bounded operations only, never a replay traversal.
+            micro: dict[str, Any] = {"fixed_repeats": 5, "full_replays_repeated": 0}
+
+            def run_authenticated_probe(instance: Any, view: Any) -> Any:
+                with patch.object(
+                    _VerifiedReplaySource, "_read_authenticated", count_authenticated
+                ):
+                    return original_probe(instance, view)
+
+            with timer.span("MICRO_PROBE", "FIVE_REPEATS_OF_EACH_OF_EIGHT_PROBES_PER_TRAVERSAL"):
+                samples: list[dict[str, Any]] = []
+                for traversal in (1, 2):
+                    for repeat in range(1, 6):
+                        for operation_index, (instance, view) in enumerate(
+                            probes[traversal], start=1
+                        ):
+                            ledger.set_phase("A_PROBE_MICRO" if traversal == 1 else "B_PROBE_MICRO")
+                            start_ns = time.monotonic_ns()
+                            cpu_ns = time.process_time_ns()
+                            before_auth = auth_read_bytes
+                            run_authenticated_probe(instance, view)
+                            end_ns = time.monotonic_ns()
+                            cpu_end_ns = time.process_time_ns()
+                            samples.append(
+                                {
+                                    "traversal": traversal,
+                                    "repeat": repeat,
+                                    "operation_index": operation_index,
+                                    "raw_cutoff": qualification._view_metadata(view)["raw_cutoff"],
+                                    "start_monotonic_ns": start_ns,
+                                    "end_monotonic_ns": end_ns,
+                                    "wall_seconds": (end_ns - start_ns) / 1_000_000_000,
+                                    "process_cpu_seconds": (cpu_end_ns - cpu_ns) / 1_000_000_000,
+                                    "authenticated_logical_bytes": auth_read_bytes - before_auth,
+                                }
+                            )
+                micro["bounded_probe_repeat_samples"] = samples
+
+            comparison_samples: list[dict[str, Any]] = []
+            with timer.span("MICRO_COMPARE", "FIVE_REPEATS_OF_IN_MEMORY_COMPARISON"):
+                for repeat in range(1, 6):
+                    start_ns = time.monotonic_ns()
+                    cpu_ns = time.process_time_ns()
+                    for view in proof_b.views.values():
+                        qualification._assert_rejects_foreign_view(replay_a, view)
+                    qualification._compare_traversals(proof_a, proof_b)
+                    end_ns = time.monotonic_ns()
+                    cpu_end_ns = time.process_time_ns()
+                    comparison_samples.append(
+                        {
+                            "repeat": repeat,
+                            "start_monotonic_ns": start_ns,
+                            "end_monotonic_ns": end_ns,
+                            "wall_seconds": (end_ns - start_ns) / 1_000_000_000,
+                            "process_cpu_seconds": (cpu_end_ns - cpu_ns) / 1_000_000_000,
+                        }
+                    )
+            micro["comparison_repeat_samples"] = comparison_samples
+
+            inventory_samples: list[dict[str, Any]] = []
+            with timer.span("MICRO_INVENTORY", "FIVE_BOUNDED_SPOOL_DIRECTORY_INVENTORIES"):
+                for repeat in range(1, 6):
+                    sample_start = time.monotonic_ns()
+                    sample_cpu = time.process_time_ns()
+                    ledger.set_phase("SPOOL_INVENTORY")
+                    ledger.record(fresh_spool_path, "read", 0)
+                    inventory = sorted(
+                        (item.name, item.stat().st_size)
+                        for item in fresh_spool_path.iterdir()
+                        if item.is_file() and not item.is_symlink()
+                    )
+                    for entry in inventory:
+                        ledger.record(fresh_spool_path / entry[0], "read", 0)
+                    sample_end = time.monotonic_ns()
+                    cpu_end = time.process_time_ns()
+                    if len(inventory) != len(spool_before["files"]):
+                        raise ResourceGapError("bounded spool inventory extent changed")
+                    inventory_samples.append(
+                        {
+                            "repeat": repeat,
+                            "entries": len(inventory),
+                            "start_monotonic_ns": sample_start,
+                            "end_monotonic_ns": sample_end,
+                            "wall_seconds": (sample_end - sample_start) / 1_000_000_000,
+                            "process_cpu_seconds": (cpu_end - sample_cpu) / 1_000_000_000,
+                            "inventory_sha256": hashlib.sha256(_json_bytes(inventory)).hexdigest(),
+                        }
+                    )
+            micro["spool_inventory_repeat_samples"] = inventory_samples
+
+            with timer.span("14", "SOURCE_POST_HASH"):
+                ledger.set_phase("SOURCE_POST_HASH")
+                (
+                    source_hashes_after,
+                    source_sizes_after,
+                    source_read_bytes_after,
+                    raw_bytes_after,
+                    normalized_bytes_after,
+                ) = qualification._source_hashes(SOURCE, source_hash_progress)
+                if (
+                    source_hashes_after != source_hashes_before
+                    or raw_bytes_after != 1_138_396_986
+                    or normalized_bytes_after != 1_349_330_750
+                    or source_sizes_after != source_sizes_before
+                ):
+                    raise ResourceGapError("preserved source changed during the measurement")
+
+            with timer.span("15", "SPOOL_POST_VERIFICATION"):
+                ledger.set_phase("SPOOL_VERIFY_POST")
+                spool_after = qualification._spool_snapshot(
+                    output / "snapshot-source-alias", spool_source
+                )
+                if spool_after != spool_before:
+                    raise ResourceGapError("fresh spool identity changed during A+B measurement")
+                persist(force=True, phase="REPORT_FINALIZATION", traversal=2)
+
+            phase16_start_ns = time.monotonic_ns()
+            phase16_start_cpu_ns = time.process_time_ns()
+            report: dict[str, Any] = {
+                "package_id": PACKAGE_ID,
+                "result": "MEASUREMENT_COMPLETE",
+                "repository": {"head": expected_head, "branch": package["branch"]},
+                "owner_wrapper": {
+                    "pid": wrapper_pid,
+                    "creation_filetime": wrapper_creation_filetime,
+                },
+                "measurement_child": {
+                    "pid": os.getpid(),
+                    "creation_filetime": child_creation_filetime,
+                    "creation_identity_source": "Windows GetProcessTimes FILETIME",
+                },
+                "resource_plan_sha256": PINNED_PLAN_SHA256,
+                "source": {
+                    "session_id": SOURCE_ID,
+                    "identity": SOURCE_IDENTITY,
+                    "raw_records": TARGET_RAW,
+                    "normalized_records": TARGET_NORMALIZED,
+                    "source_hashes_before": source_hashes_before,
+                    "source_hashes_after": source_hashes_after,
+                    "source_bytes_before": SOURCE_BYTES,
+                    "source_bytes_after": SOURCE_BYTES,
+                },
+                "fresh_spool": {
+                    "built": True,
+                    "path": str(fresh_spool_path),
+                    "manifest_sha256": fresh_spool_manifest_hash,
+                    "bytes": spool_size,
+                    "before": spool_before,
+                    "after": spool_after,
+                    "existing_spool_mutated": False,
+                },
+                "traversal_a": qualification._proof_dict(proof_a),
+                "traversal_b": qualification._proof_dict(proof_b),
+                "traversal_counts": {
+                    "a_eof": proof_a.eof_observed,
+                    "b_eof": proof_b.eof_observed,
+                    "a_raw": proof_a.raw_steps,
+                    "b_raw": proof_b.raw_steps,
+                    "a_normalized": proof_a.normalized_emissions,
+                    "b_normalized": proof_b.normalized_emissions,
+                    "issuer_identities_distinct": proof_a.issuer_identity
+                    != proof_b.issuer_identity,
+                },
+                "logical_io": {
+                    "cumulative_logical_read_bytes": ledger.total_read_bytes,
+                    "cumulative_logical_read_cap_bytes": IO_CAP_BYTES,
+                    "cap_exceeded": ledger.total_read_bytes > IO_CAP_BYTES,
+                    "authenticated_logical_read_bytes_subset": auth_read_bytes,
+                    "authenticated_read_operations": auth_read_ops,
+                },
+                "authenticated_logical_io": {
+                    "bytes": auth_read_bytes,
+                    "operations": auth_read_ops,
+                    "cap_bytes": IO_CAP_BYTES,
+                    "exceeded": auth_read_bytes > IO_CAP_BYTES,
+                },
+                "io_ledger_snapshot_at_report_construction": ledger.snapshot(),
+                "source_read_bytes_after_hash": source_read_bytes_after,
+                "timing": {
+                    "admin_stop_seconds": ADMIN_STOP_SECONDS,
+                    "is_r4b2_t_limit": False,
+                    "phase_events": [_event_dict(item) for item in timer.events],
+                    "phase_ledger_16": _phase_ledger_16(timer),
+                    "additional_phases": {
+                        "fresh_spool_build": timer.aggregate("04S", "Fresh spool construction"),
+                        "comparison": timer.aggregate("13", "Foreign-view and A/B comparison"),
+                        "micro_probe": [
+                            _event_dict(item)
+                            for item in timer.events
+                            if item.phase_id == "MICRO_PROBE"
+                        ],
+                        "micro_comparison": [
+                            _event_dict(item)
+                            for item in timer.events
+                            if item.phase_id == "MICRO_COMPARE"
+                        ],
+                        "micro_repeat_samples": micro,
+                        "report_serialization": [],
+                    },
+                    "finite_r4b2_t_limit_derived": False,
+                    "uncertainty_policy": (
+                        "NO SINGLE RUN DISPERSION CLAIM; retain unresolved phase uncertainty "
+                        "unless preregistered repeats or comparable evidence justify an upper"
+                    ),
+                },
+                "diagnostic_evaluation": diagnostic_rows,
+                "canonical_digest_timings": {str(key): value for key, value in digest_rows.items()},
+                "bounded_probe_timings": {str(key): value for key, value in probe_rows.items()},
+                "micro_measurements": micro,
+                "resource_gates": {
+                    "rss_cap_bytes": RSS_CAP_BYTES,
+                    "authenticated_io_cap_bytes": IO_CAP_BYTES,
+                    "minimum_free_ram_bytes": package["minimum_free_ram_bytes"],
+                    "minimum_free_disk_during_run_bytes": package[
+                        "minimum_free_disk_during_run_bytes"
+                    ],
+                    "max_heavy_concurrency": 1,
+                    "package_005_launched": True,
+                    "r4b2_launched": False,
+                },
+                "safety": {
+                    "network": False,
+                    "private_api_or_credentials": False,
+                    "account_or_order_activity": False,
+                    "trading_or_promotion": False,
+                    "automatic_retry": False,
+                },
+            }
+            phase16_end_ns = time.monotonic_ns()
+            phase16_end_cpu_ns = time.process_time_ns()
+            timer.events.append(
+                PhaseEvent(
+                    phase_id="16",
+                    name="DURABLE_REPORT_AND_CHILD_FINALIZATION_PREPARATION",
+                    start_monotonic_ns=phase16_start_ns,
+                    end_monotonic_ns=phase16_end_ns,
+                    wall_seconds=(phase16_end_ns - phase16_start_ns) / 1_000_000_000,
+                    process_cpu_seconds=(phase16_end_cpu_ns - phase16_start_cpu_ns) / 1_000_000_000,
+                    inclusion_relationship=(
+                        "DISJOINT REPORT CONSTRUCTION SEGMENT; report serialization, payload "
+                        "hashing, and atomic sidecar writes are measured separately in "
+                        "additional_phases and "
+                        "the external wrapper timing ledger."
+                    ),
+                    observation_role="REPORT_FINALIZATION_PREPARATION",
+                    details={
+                        "boundary": "before fixed-repeat serialization and durable report writes"
+                    },
+                )
+            )
+            report["timing"]["phase_events"] = [_event_dict(item) for item in timer.events]
+            report["timing"]["phase_ledger_16"] = _phase_ledger_16(timer)
+
+            serialization_samples: list[dict[str, Any]] = []
+            serialized_report = b""
+            for repeat in range(1, 6):
+                start_ns = time.monotonic_ns()
+                cpu_ns = time.process_time_ns()
+                serialized_report = _json_bytes(report)
+                end_ns = time.monotonic_ns()
+                cpu_end_ns = time.process_time_ns()
+                serialization_samples.append(
+                    {
+                        "repeat": repeat,
+                        "start_monotonic_ns": start_ns,
+                        "end_monotonic_ns": end_ns,
+                        "wall_seconds": (end_ns - start_ns) / 1_000_000_000,
+                        "process_cpu_seconds": (cpu_end_ns - cpu_ns) / 1_000_000_000,
+                        "serialized_bytes": len(serialized_report),
+                    }
+                )
+            report["timing"]["additional_phases"]["report_serialization"] = serialization_samples
+            report["micro_measurements"]["report_serialization_samples"] = serialization_samples
+            terminal_hash_samples: list[dict[str, Any]] = []
+            for repeat in range(1, 6):
+                hash_start = time.monotonic_ns()
+                hash_cpu = time.process_time_ns()
+                digest = hashlib.sha256(serialized_report).hexdigest()
+                hash_end = time.monotonic_ns()
+                hash_cpu_end = time.process_time_ns()
+                terminal_hash_samples.append(
+                    {
+                        "repeat": repeat,
+                        "start_monotonic_ns": hash_start,
+                        "end_monotonic_ns": hash_end,
+                        "wall_seconds": (hash_end - hash_start) / 1_000_000_000,
+                        "process_cpu_seconds": (hash_cpu_end - hash_cpu) / 1_000_000_000,
+                        "sha256": digest,
+                        "serialized_bytes": len(serialized_report),
+                    }
+                )
+            report["micro_measurements"]["report_payload_hash_samples"] = terminal_hash_samples
+
+            terminal_template = {
+                "schema": "ov1.r4b1c2.terminal-receipt.v1",
+                "package_id": PACKAGE_ID,
+                "result": "MEASUREMENT_COMPLETE",
+                "child_exit_code": 0,
+                "source_identity": SOURCE_IDENTITY,
+                "raw_cutoff": TARGET_RAW,
+                "normalized_extent": TARGET_NORMALIZED,
+                "network_activity": False,
+                "one_use_consumed": True,
+            }
+            terminal_template_bytes = _json_bytes(terminal_template, pretty=True)
+            terminal_micro_samples: list[dict[str, Any]] = []
+            ledger.set_phase("TEMP_TERMINAL_MICRO")
+            for repeat in range(1, 6):
+                micro_path = output / f".terminal-receipt-micro-{repeat}.tmp"
+                start_ns = time.monotonic_ns()
+                cpu_ns = time.process_time_ns()
+                with micro_path.open("xb") as micro_stream:
+                    micro_stream.write(terminal_template_bytes)
+                    micro_stream.flush()
+                    os.fsync(micro_stream.fileno())
+                digest = _sha256(micro_path, ledger)
+                end_ns = time.monotonic_ns()
+                cpu_end_ns = time.process_time_ns()
+                micro_path.unlink()
+                terminal_micro_samples.append(
+                    {
+                        "repeat": repeat,
+                        "start_monotonic_ns": start_ns,
+                        "end_monotonic_ns": end_ns,
+                        "wall_seconds": (end_ns - start_ns) / 1_000_000_000,
+                        "process_cpu_seconds": (cpu_end_ns - cpu_ns) / 1_000_000_000,
+                        "serialized_bytes": len(terminal_template_bytes),
+                        "sha256": digest,
+                        "purpose": (
+                            "fixed-size terminal receipt serialization, write, close, "
+                            "and hash micro-sample"
+                        ),
+                    }
+                )
+            report["micro_measurements"]["terminal_receipt_write_hash_samples"] = (
+                terminal_micro_samples
+            )
+            report["timing"]["additional_phases"]["terminal_receipt_write_hash"] = (
+                terminal_micro_samples
+            )
+            report["timing"]["child_wall_seconds"] = (
+                time.monotonic_ns() - started_ns
+            ) / 1_000_000_000
+            report["timing"]["child_process_cpu_seconds"] = (
+                time.process_time_ns() - started_cpu_ns
+            ) / 1_000_000_000
+            report["timing"]["terminal_file_write_finalization"] = (
+                "Measured by the external wrapper and recorded in its wrapper-phase timing "
+                "and terminal receipts; "
+                "child report bytes are not self-referentially included in their own write timing."
+            )
+            persist(force=True, phase="REPORT_FINALIZATION", terminal_state="FINALIZING")
+            _atomic_json(report_path, report, ledger)
+            phase_payload = {
+                "package_id": PACKAGE_ID,
+                "events": [_event_dict(item) for item in timer.events],
+                "phase_ledger_16": report["timing"]["phase_ledger_16"],
+                "additional_micro_measurements": report["micro_measurements"],
+                "uncertainty_policy": report["timing"]["uncertainty_policy"],
+            }
+            _atomic_json(phase_path, phase_payload, ledger)
+            persist(force=True, phase="CHILD_COMPLETE", terminal_state="COMPLETE")
+            # This sidecar is authoritative for child per-path I/O through all
+            # report, timing, and final progress writes. Its own single atomic
+            # write is recorded by the wrapper from the closed file's exact size.
+            _atomic_json(io_path, ledger.snapshot(), ledger)
+        return 0
+    except BaseException as exc:
+        interrupted = isinstance(exc, (TimeoutError, KeyboardInterrupt, InterruptedError))
+        progress_state.update(
+            _progress_payload(
+                package=package,
+                phase=stage,
+                started_ns=started_ns,
+                ledger=ledger,
+                terminal_state="INTERRUPTED" if interrupted else "FAILED",
+            )
+        )
+        try:
+            _atomic_json(progress_path, progress_state, ledger)
+            if not failure_path.exists():
+                _atomic_json(
+                    failure_path,
+                    {
+                        "package_id": PACKAGE_ID,
+                        "result": "INCOMPLETE" if interrupted else "FAIL",
+                        "stage": stage,
+                        "failure_type": type(exc).__name__,
+                        "failure": str(exc),
+                        "progress": progress_state,
+                        "network": False,
+                    },
+                    ledger,
+                )
+        except Exception as receipt_error:
+            with suppress(Exception):
+                sys.stderr.write(
+                    f"Package 005 failure receipt could not be finalized: {receipt_error}\n"
+                )
+        return 124 if isinstance(exc, TimeoutError) else 130 if interrupted else 2
+    finally:
+        stop_watcher.set()
+        watcher.join(timeout=1.0)
+        sys.stdout, sys.stderr = original_stdout, original_stderr
+
+
+def _signal(_signum: int, _frame: Any) -> None:
+    global _INTERRUPTED
+    _INTERRUPTED = True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package", type=Path, required=True)
+    parser.add_argument("--package-sha256", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--expected-head", required=True)
+    parser.add_argument("--wrapper-pid", type=int, required=True)
+    parser.add_argument("--wrapper-creation-filetime", type=int, required=True)
+    args = parser.parse_args()
+    signal.signal(signal.SIGINT, _signal)
+    if hasattr(signal, "SIGTERM"):
+        signal.signal(signal.SIGTERM, _signal)
+    return run_measurement(
+        package_path=args.package.resolve(),
+        package_sha256=args.package_sha256,
+        output=args.output,
+        expected_head=args.expected_head,
+        wrapper_pid=args.wrapper_pid,
+        wrapper_creation_filetime=args.wrapper_creation_filetime,
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
