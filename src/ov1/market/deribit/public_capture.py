@@ -5,10 +5,12 @@ import hashlib
 import json
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from threading import Event
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -18,7 +20,9 @@ import websockets
 from ov1.market.data import (
     PUBLIC_DERIBIT_METHOD_ALLOWLIST,
     canonical_json,
+    is_allowlisted_future_id,
     is_allowlisted_instrument_id,
+    is_allowlisted_option_id,
     is_allowlisted_public_channel,
     sha256_text,
     utc_from_epoch_ms,
@@ -26,7 +30,11 @@ from ov1.market.data import (
 )
 from ov1.market.deribit.public_http import require_public_read_method
 from ov1.market.normalize import NormalizationError, normalize_session
-from ov1.market.storage import CaptureSessionWriter, load_session_manifest
+from ov1.market.storage import (
+    CaptureAdmissionClosed,
+    CaptureSessionWriter,
+    load_session_manifest,
+)
 
 PRODUCTION_HTTP_URL = "https://www.deribit.com/api/v2"
 PRODUCTION_WS_URL = "wss://www.deribit.com/ws/api/v2"
@@ -35,6 +43,11 @@ PREFERRED_CAPTURE_SECONDS = 30
 MAX_OPTION_INSTRUMENTS = 2
 OPTION_DEPTH = 10
 MAX_HTTP_RESPONSE_BYTES = 16 * 1024 * 1024
+MAX_WS_MESSAGE_BYTES = 4 * 1024 * 1024
+MAX_CONSECUTIVE_WS_FAILURES = 8
+WS_RECONNECT_INITIAL_BACKOFF_SECONDS = 1.0
+WS_RECONNECT_MAX_BACKOFF_SECONDS = 30.0
+WS_RECONNECT_STABLE_RESET_SECONDS = 60.0
 PUBLIC_CAPTURE_METHODS = PUBLIC_DERIBIT_METHOD_ALLOWLIST
 
 
@@ -111,6 +124,50 @@ def validate_public_channels(
         raise ValueError("requested channel set does not match the bounded BTC public feed")
     if not all(is_allowlisted_public_channel(channel) for channel in channels):
         raise ValueError("subscription channels are outside the public channel allowlist")
+
+
+def build_public_pilot_channels(
+    option_ids: tuple[str, ...], future_ids: tuple[str, ...]
+) -> tuple[str, ...]:
+    if len(option_ids) != 12 or len(set(option_ids)) != 12:
+        raise ValueError("OV1-001 requires twelve unique paired BTC USDC option instruments")
+    if any(not is_allowlisted_option_id(item) for item in option_ids):
+        raise ValueError("OV1-001 option instruments must be BTC Linear USDC options")
+    if len(future_ids) > 2 or len(set(future_ids)) != len(future_ids):
+        raise ValueError("OV1-001 allows at most one matching future per selected expiry")
+    if any(not is_allowlisted_future_id(item) for item in future_ids):
+        raise ValueError("OV1-001 future instruments must be BTC Linear USDC futures")
+    if set(option_ids) & set(future_ids):
+        raise ValueError("option and future instrument sets must be disjoint")
+    channels = [
+        "deribit_price_index.btc_usdc",
+        "platform_state",
+        "instrument.state.option.USDC",
+        "instrument.state.future.USDC",
+    ]
+    for instrument_id in (*option_ids, *future_ids, "BTC_USDC-PERPETUAL"):
+        channels.extend(
+            (
+                f"book.{instrument_id}.none.{OPTION_DEPTH}.100ms",
+                f"ticker.{instrument_id}.100ms",
+                f"trades.{instrument_id}.100ms",
+            )
+        )
+    channels.append("perpetual.BTC_USDC-PERPETUAL.100ms")
+    selected = tuple(sorted(channels))
+    if len(selected) > 64 or len(selected) != len(set(selected)):
+        raise ValueError("OV1-001 channel set exceeds or duplicates its bounded universe")
+    return selected
+
+
+def validate_public_pilot_channels(
+    channels: tuple[str, ...], option_ids: tuple[str, ...], future_ids: tuple[str, ...]
+) -> None:
+    expected = build_public_pilot_channels(option_ids, future_ids)
+    if channels != expected:
+        raise ValueError("requested channels do not match the bounded OV1-001 public feed")
+    if not all(is_allowlisted_public_channel(channel) for channel in channels):
+        raise ValueError("OV1-001 subscription channels are outside the public allowlist")
 
 
 def _session_id() -> str:
@@ -328,6 +385,51 @@ def _channel_instrument(channel: str) -> str | None:
     return None
 
 
+def _record_selected_market_staleness(
+    writer: CaptureSessionWriter,
+    *,
+    last_seen_by_kind: dict[str, dict[str, float]],
+    stale_alerted: dict[tuple[str, str], float],
+    now_monotonic: float,
+    stale_after_seconds: float,
+    continuity_id: str,
+    connection_id: str,
+) -> None:
+    for market_data_kind, observations in last_seen_by_kind.items():
+        for instrument_id, last_seen in observations.items():
+            key = (market_data_kind, instrument_id)
+            age_seconds = max(0.0, now_monotonic - last_seen)
+            if age_seconds > stale_after_seconds and key not in stale_alerted:
+                writer.append_lifecycle(
+                    "PILOT_MARKET_DATA_STALE",
+                    details={
+                        "instrument_id": instrument_id,
+                        "market_data_kind": market_data_kind,
+                        "stale_seconds": round(age_seconds, 3),
+                        "stale_threshold_seconds": stale_after_seconds,
+                    },
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                    instrument_id=instrument_id,
+                )
+                stale_alerted[key] = now_monotonic
+            elif age_seconds <= stale_after_seconds and key in stale_alerted:
+                writer.append_lifecycle(
+                    "PILOT_MARKET_DATA_RECOVERED",
+                    details={
+                        "instrument_id": instrument_id,
+                        "market_data_kind": market_data_kind,
+                        "stale_episode_duration_seconds": round(
+                            now_monotonic - stale_alerted[key], 3
+                        ),
+                    },
+                    continuity_id=continuity_id,
+                    connection_id=connection_id,
+                    instrument_id=instrument_id,
+                )
+                del stale_alerted[key]
+
+
 async def _receive_public_stream(
     writer: CaptureSessionWriter,
     *,
@@ -335,8 +437,23 @@ async def _receive_public_stream(
     option_ids: tuple[str, ...],
     include_perpetual: bool,
     deadline: float,
+    future_ids: tuple[str, ...] = (),
+    pilot_mode: bool = False,
+    selected_instrument_ids: tuple[str, ...] = (),
+    progress_callback: Callable[[], None] | None = None,
+    resource_callback: Callable[[int | None], str | None] | None = None,
+    stop_event: Event | None = None,
+    startup_timeout_seconds: float = 120.0,
+    index_stale_seconds: float = 60.0,
+    ticker_stale_seconds: float = 120.0,
+    session_soft_limit_bytes: int = 400 * 1024 * 1024,
 ) -> tuple[bool, bool, str | None]:
-    validate_public_channels(channels, option_ids, include_perpetual=include_perpetual)
+    if pilot_mode:
+        if not include_perpetual:
+            raise ValueError("OV1-001 requires the BTC USDC perpetual")
+        validate_public_pilot_channels(channels, option_ids, future_ids)
+    else:
+        validate_public_channels(channels, option_ids, include_perpetual=include_perpetual)
     allowed_channels = channels
     subscription_confirmed = False
     received_subscription_data = False
@@ -344,12 +461,54 @@ async def _receive_public_stream(
     ever_connected = False
     pending_gap_sequence: int | None = None
     pending_gap_connection_id: str | None = None
-    for attempt in range(2):
+    stream_started = time.monotonic()
+    last_index_seen = stream_started
+    last_progress = stream_started
+    last_resource_check = stream_started
+    last_ticker_by_instrument: dict[str, float] = {}
+    last_book_by_instrument: dict[str, float] = {}
+    stale_alerted: dict[tuple[str, str], float] = {}
+    books_seen: set[str] = set()
+    tickers_seen: set[str] = set()
+    required_ids = set(selected_instrument_ids)
+    attempt = 0
+    consecutive_failures = 0
+    retry_delay_seconds = 0.0
+    while time.monotonic() < deadline:
+        if attempt > 0 and retry_delay_seconds > 0:
+            retry_deadline = min(deadline, time.monotonic() + retry_delay_seconds)
+            while time.monotonic() < retry_deadline:
+                if stop_event is not None and stop_event.is_set():
+                    writer.close_data_admission(reason="OWNER_STOP")
+                    writer.append_lifecycle(
+                        "OWNER_STOP_REQUESTED",
+                        details={"safe_shutdown": True},
+                        continuity_id="continuity-000",
+                    )
+                    return (
+                        subscription_confirmed,
+                        received_subscription_data,
+                        "OWNER_STOP_REQUESTED",
+                    )
+                await asyncio.sleep(min(1.0, retry_deadline - time.monotonic()))
         if time.monotonic() >= deadline:
             break
+        if stop_event is not None and stop_event.is_set():
+            writer.close_data_admission(reason="OWNER_STOP")
+            writer.append_lifecycle(
+                "OWNER_STOP_REQUESTED",
+                details={"safe_shutdown": True},
+                continuity_id="continuity-000",
+            )
+            return (
+                subscription_confirmed,
+                received_subscription_data,
+                "OWNER_STOP_REQUESTED",
+            )
         connection_id = f"ws-{attempt:03d}-{uuid.uuid4().hex[:8]}"
         continuity_id = f"continuity-{attempt:03d}"
         connected = False
+        connected_at: float | None = None
         if attempt > 0:
             writer.append_lifecycle(
                 "RECONNECTING" if ever_connected else "CONNECT_RETRYING",
@@ -414,10 +573,11 @@ async def _receive_public_stream(
                 close_timeout=2,
                 ping_interval=20,
                 ping_timeout=10,
-                max_size=MAX_HTTP_RESPONSE_BYTES,
+                max_size=MAX_WS_MESSAGE_BYTES,
                 max_queue=32,
             ) as websocket:
                 connected = True
+                connected_at = time.monotonic()
                 writer.append_lifecycle(
                     "CONNECTED",
                     details={"endpoint_class": "PRODUCTION_PUBLIC_READ_ONLY"},
@@ -466,13 +626,101 @@ async def _receive_public_stream(
                 )
                 await websocket.send(request_text)
                 while time.monotonic() < deadline:
+                    now_monotonic = time.monotonic()
+                    if stop_event is not None and stop_event.is_set():
+                        writer.append_lifecycle(
+                            "OWNER_STOP_REQUESTED",
+                            details={"safe_shutdown": True},
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                        )
+                        return (
+                            subscription_confirmed,
+                            received_subscription_data,
+                            "OWNER_STOP_REQUESTED",
+                        )
+                    if pilot_mode:
+                        stop_reason: str | None = None
+                        if writer.total_bytes_written >= session_soft_limit_bytes:
+                            stop_reason = "SESSION_SOFT_BYTE_LIMIT_REACHED"
+                        elif writer.raw_record_count >= writer.max_records - 1000:
+                            stop_reason = "SESSION_RECORD_SAFETY_LIMIT_REACHED"
+                        elif now_monotonic - last_index_seen > index_stale_seconds:
+                            stop_reason = "INDEX_DATA_STALE"
+                        elif now_monotonic - stream_started > startup_timeout_seconds and (
+                            required_ids - books_seen or required_ids - tickers_seen
+                        ):
+                            stop_reason = "REQUIRED_INSTRUMENT_BOOK_OR_TICKER_MISSING"
+                        if stop_reason is not None:
+                            writer.append_lifecycle(
+                                "PILOT_STOP_HEALTH_OR_RESOURCE_LIMIT",
+                                details={"reason": stop_reason},
+                                continuity_id=continuity_id,
+                                connection_id=connection_id,
+                            )
+                            return subscription_confirmed, received_subscription_data, stop_reason
+                        _record_selected_market_staleness(
+                            writer,
+                            last_seen_by_kind={
+                                "book": last_book_by_instrument,
+                                "ticker": last_ticker_by_instrument,
+                            },
+                            stale_alerted=stale_alerted,
+                            now_monotonic=now_monotonic,
+                            stale_after_seconds=ticker_stale_seconds,
+                            continuity_id=continuity_id,
+                            connection_id=connection_id,
+                        )
+                    if (
+                        pilot_mode
+                        and resource_callback is not None
+                        and now_monotonic - last_resource_check >= 1.0
+                    ):
+                        queue_depth: int | None = None
+                        receive_messages = getattr(websocket, "recv_messages", None)
+                        frames = getattr(receive_messages, "frames", None)
+                        qsize = getattr(frames, "qsize", None)
+                        if callable(qsize):
+                            try:
+                                queue_depth = int(qsize())
+                            except (TypeError, ValueError):
+                                queue_depth = None
+                        elif frames is not None:
+                            try:
+                                queue_depth = len(frames)
+                            except (TypeError, ValueError):
+                                queue_depth = None
+                        resource_reason = resource_callback(queue_depth)
+                        last_resource_check = now_monotonic
+                        if resource_reason is not None:
+                            writer.close_data_admission(reason="CAPTURE_STOP")
+                            writer.append_lifecycle(
+                                "PILOT_STOP_RESOURCE_LIMIT",
+                                details={"reason": resource_reason},
+                                continuity_id=continuity_id,
+                                connection_id=connection_id,
+                            )
+                            return (
+                                subscription_confirmed,
+                                received_subscription_data,
+                                f"RESOURCE_SAFETY:{resource_reason}",
+                            )
+                    if progress_callback is not None and now_monotonic - last_progress >= 30.0:
+                        progress_callback()
+                        last_progress = now_monotonic
                     remaining = deadline - time.monotonic()
                     try:
                         raw_text = await asyncio.wait_for(
-                            websocket.recv(), timeout=max(0.05, remaining)
+                            websocket.recv(),
+                            timeout=min(1.0, remaining) if pilot_mode else max(0.05, remaining),
                         )
                     except TimeoutError:
+                        if pilot_mode and time.monotonic() < deadline:
+                            continue
                         break
+                    if writer.close_data_admission_if_deadline_elapsed():
+                        writer.note_late_market_data_rejection()
+                        return subscription_confirmed, received_subscription_data, None
                     if not isinstance(raw_text, str):
                         raise PublicIntegrationBlocked(
                             "unexpected non-text Deribit WebSocket frame"
@@ -503,6 +751,9 @@ async def _receive_public_stream(
                                     "subscription payload instrument does not match its channel"
                                 )
                             instrument_id = channel_instrument_id
+                        elif channel.startswith("instrument.state."):
+                            if instrument_id not in required_ids:
+                                instrument_id = None
                         elif instrument_id is not None:
                             raise PublicIntegrationBlocked(
                                 "instrument-bearing payload arrived on a non-instrument channel"
@@ -517,6 +768,39 @@ async def _receive_public_stream(
                             instrument_id=instrument_id,
                         )
                         received_subscription_data = True
+                        observed_at = time.monotonic()
+                        if channel == "deribit_price_index.btc_usdc":
+                            last_index_seen = observed_at
+                        if channel.startswith("ticker.") and instrument_id is not None:
+                            tickers_seen.add(instrument_id)
+                            last_ticker_by_instrument[instrument_id] = observed_at
+                        if channel.startswith("book.") and instrument_id is not None:
+                            books_seen.add(instrument_id)
+                            last_book_by_instrument[instrument_id] = observed_at
+                        if (
+                            pilot_mode
+                            and channel.startswith("instrument.state.")
+                            and instrument_id in required_ids
+                            and isinstance(data, dict)
+                            and data.get("state") != "open"
+                        ):
+                            state_value = data.get("state")
+                            writer.close_data_admission(reason="CAPTURE_STOP")
+                            writer.append_lifecycle(
+                                "PILOT_STOP_INSTRUMENT_STATE_TRANSITION",
+                                details={"instrument_id": instrument_id, "state": state_value},
+                                continuity_id=continuity_id,
+                                connection_id=connection_id,
+                                instrument_id=instrument_id,
+                            )
+                            return (
+                                subscription_confirmed,
+                                received_subscription_data,
+                                f"UNEXPECTED_SELECTED_INSTRUMENT_STATE:{state_value}",
+                            )
+                        if progress_callback is not None and observed_at - last_progress >= 30.0:
+                            progress_callback()
+                            last_progress = observed_at
                     elif isinstance(message, dict) and message.get("id") == 1:
                         writer.append_market_message(
                             raw_payload_text=raw_text,
@@ -593,8 +877,12 @@ async def _receive_public_stream(
                             "unrecognized Deribit public WebSocket response"
                         )
                 if time.monotonic() >= deadline:
+                    writer.close_data_admission(reason="DURATION_ELAPSED")
                     return subscription_confirmed, received_subscription_data, None
                 return subscription_confirmed, received_subscription_data, None
+        except CaptureAdmissionClosed:
+            writer.close_data_admission(reason="DURATION_ELAPSED")
+            return subscription_confirmed, received_subscription_data, None
         except (
             OSError,
             TimeoutError,
@@ -621,8 +909,25 @@ async def _receive_public_stream(
             )
             pending_gap_sequence = gap_record.record_sequence
             pending_gap_connection_id = connection_id
-            if attempt == 1 or time.monotonic() >= deadline:
+            if isinstance(exc, PublicIntegrationBlocked):
                 break
+            failed_at = time.monotonic()
+            if connected_at is not None and failed_at - connected_at >= (
+                WS_RECONNECT_STABLE_RESET_SECONDS
+            ):
+                consecutive_failures = 1
+            else:
+                consecutive_failures += 1
+            if consecutive_failures >= MAX_CONSECUTIVE_WS_FAILURES or failed_at >= deadline:
+                if failed_at >= deadline:
+                    writer.close_data_admission(reason="DURATION_ELAPSED")
+                break
+            retry_delay_seconds = min(
+                WS_RECONNECT_MAX_BACKOFF_SECONDS,
+                WS_RECONNECT_INITIAL_BACKOFF_SECONDS * (2 ** (consecutive_failures - 1)),
+            )
+            attempt += 1
+    writer.close_data_admission_if_deadline_elapsed()
     return subscription_confirmed, received_subscription_data, last_error
 
 
