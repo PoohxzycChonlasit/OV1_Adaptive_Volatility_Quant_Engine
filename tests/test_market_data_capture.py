@@ -13,7 +13,7 @@ from copy import copy, deepcopy
 from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from weakref import WeakKeyDictionary
 
 import pytest
@@ -40,15 +40,19 @@ from ov1.market.normalize import (
     VerifiedReplaySession,
     materialize_dataset_identity,
     normalize_session,
+    normalize_session_streaming,
     normalized_bytes,
     replay_session,
     verify_normalized_session,
+    verify_normalized_session_streaming,
 )
+from ov1.market.replay_spool import ReplaySpoolBuilder
 from ov1.market.storage import (
     CaptureIntegrityError,
     CaptureSessionWriter,
     load_session_manifest,
     verify_raw_session,
+    verify_raw_session_stream,
 )
 from ov1.research.models import DatasetSpec, TimeRange
 
@@ -63,6 +67,54 @@ CAPTURE_METHODS = (
 )
 CHANNELS = public_capture.build_public_channels((OPTION_ID,), include_perpetual=True)
 CONFIG_HASH = "a" * 64
+
+
+def test_streaming_seal_normalization_and_two_replays_are_chunk_bounded(
+    tmp_path: Path,
+) -> None:
+    writer = CaptureSessionWriter(
+        tmp_path,
+        session_id="streaming-chunks-0001",
+        capture_config_hash=CONFIG_HASH,
+        capture_software_commit="test-commit",
+        source_methods=CAPTURE_METHODS,
+        max_chunk_bytes=2048,
+    )
+    for index in range(12):
+        writer.append_lifecycle(
+            "BOUNDED_STREAM_TEST", details={"index": index, "padding": "x" * 80}
+        )
+    writer.stop()
+    sealed = writer.seal()
+    assert len(sealed.raw_artifacts) > 1
+
+    raw_summary = verify_raw_session_stream(writer.directory)
+    assert raw_summary.record_count == sealed.record_count
+    normalized_summary = normalize_session_streaming(writer.directory)
+    replay_summary = verify_normalized_session_streaming(writer.directory, replay_runs=2)
+    materialized = verify_normalized_session(writer.directory)
+
+    assert replay_summary == normalized_summary
+    assert replay_summary.normalized_record_count == len(materialized)
+    assert (
+        replay_summary.normalized_sha256
+        == hashlib.sha256(normalized_bytes(materialized)).hexdigest()
+    )
+
+
+def test_streaming_normalization_enforces_and_cleans_up_hard_byte_limit(
+    tmp_path: Path,
+) -> None:
+    writer = _new_writer(tmp_path, "streaming-byte-cap-0001")
+    writer.append_lifecycle("BOUNDED_STREAM_TEST", details={"padding": "x" * 80})
+    writer.stop()
+    writer.seal()
+
+    with pytest.raises(CaptureIntegrityError, match="hard byte limit"):
+        normalize_session_streaming(writer.directory, max_output_bytes=1)
+
+    assert not (writer.directory / "normalized.jsonl").exists()
+    assert not (writer.directory / "normalized.jsonl.tmp").exists()
 
 
 def _new_writer(
@@ -1007,7 +1059,7 @@ def test_future_sequence_cutoff_attack_is_inspection_only_and_blocked(tmp_path: 
     view100_prefix_sha256 = view100.prefix_sha256
     assert not hasattr(replay, "__dict__")
     with pytest.raises(AttributeError):
-        replay._position = 300  # type: ignore[attr-defined]
+        replay._position = 300
     with pytest.raises(TypeError):
         replay.authoritative_view(300)  # type: ignore[call-arg]
     assert replay.current_arrival_sequence == 100
@@ -1016,7 +1068,7 @@ def test_future_sequence_cutoff_attack_is_inspection_only_and_blocked(tmp_path: 
     assert inspection300.authority == "INSPECTION_ONLY"
     assert max(record.raw_record_sequence for record in inspection300.records) <= 300
     with pytest.raises(ReplayCursorValidationError, match="not a minted"):
-        replay.require_authoritative_view(inspection300)  # type: ignore[arg-type]
+        replay.require_authoritative_view(cast(AuthoritativeCausalView, inspection300))
 
     fake_cutoff = type(
         "DecisionCausalCutoffLike",
@@ -1224,7 +1276,7 @@ def test_verified_replay_rejects_subclasses_and_nonexact_backend_receivers(
 ) -> None:
     with pytest.raises(TypeError, match="cannot be subclassed"):
 
-        class EqualHashReplay(VerifiedReplaySession):  # type: ignore[misc, valid-type]
+        class EqualHashReplay(VerifiedReplaySession):
             def __eq__(self, other: object) -> bool:
                 return isinstance(other, VerifiedReplaySession)
 
@@ -1339,8 +1391,11 @@ def test_replay_outputs_are_detached_from_trusted_records(tmp_path: Path) -> Non
         causal_raw = view.records[0]._causal_raw_record
         assert causal_raw is not None
         object.__setattr__(causal_raw, "record_sequence", 300)
-        with pytest.raises(ReplayCursorValidationError, match="content or prefix digest"):
-            replay.require_authoritative_view(view)
+        reread = view.records[0]
+        assert reread._causal_raw_record is not causal_raw
+        assert reread._causal_raw_record is not None
+        assert reread._causal_raw_record.record_sequence == reread.raw_record_sequence
+        assert replay.require_authoritative_view(view) is view
 
     fresh_view = replay.authoritative_view()
     assert fresh_view.arrival_sequence == trusted_position
@@ -1372,6 +1427,315 @@ def test_authoritative_prefixes_match_exact_sequential_emissions(tmp_path: Path)
     assert replay_again.authoritative_view().prefix_sha256 == views[300].prefix_sha256
 
 
+def test_source_backed_view_sequence_bounds_and_repeatable_reads(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+    view = replay.authoritative_view()
+    records = view.records
+    first = records[0]
+    last = records[-1]
+
+    assert len(records) == 100
+    assert list(records) == list(records)
+    assert records[:10] == records[0:10]
+    assert records[:10][-1] == records[9]
+    assert records[10:][0] == records[10]
+    assert records[::2][0] == records[0]
+    assert records[::2][-1] == records[-2]
+    assert records[::-1][0] == last
+    assert records[::-1][-1] == first
+    assert records[10**9 :] == ()
+    assert max(row.raw_record_sequence for row in records[: 10**9]) <= 100
+    with pytest.raises(IndexError):
+        _ = records[100]
+    with pytest.raises(IndexError):
+        _ = records[-101]
+    with pytest.raises(AttributeError):
+        object.__setattr__(records, "item_count", 300)
+
+    while replay.current_arrival_sequence < 300:
+        assert replay.step() is not None
+    assert len(records) == 100
+    assert records[-1] == last
+    assert replay.require_authoritative_view(view) is view
+
+
+def test_streaming_prefix_bytes_match_legacy_canonical_oracle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    trade_channel = f"trades.{OPTION_ID}.100ms"
+    writer = _new_writer(
+        tmp_path,
+        "fixture-prefix-bytes-01",
+        channels=(trade_channel,),
+    )
+    _append_market(
+        writer,
+        {
+            "jsonrpc": "2.0",
+            "method": "subscription",
+            "params": {
+                "channel": trade_channel,
+                "data": [
+                    {
+                        "timestamp": 1780000000300,
+                        "instrument_name": OPTION_ID,
+                        "trade_id": "trade-α",
+                        "trade_seq": 7,
+                        "direction": "buy",
+                        "price": 1.25,
+                        "amount": 0.1,
+                    },
+                    {
+                        "timestamp": 1780000000400,
+                        "instrument_name": OPTION_ID,
+                        "trade_id": "trade-b",
+                        "trade_seq": 8,
+                        "direction": "sell",
+                        "price": 1.3,
+                        "amount": 0.2,
+                    },
+                ],
+            },
+        },
+        trade_channel,
+        instrument_id=OPTION_ID,
+    )
+    _append_market(
+        writer,
+        {"jsonrpc": "2.0", "id": 3, "result": {"ignored": True}},
+        "public/test",
+    )
+    writer.append_lifecycle(
+        "PREFIX_SERIALIZATION_TEST",
+        details={"nested": {"values": [None, "Δ", 'quote "']}, "escaped": "\\line\n"},
+    )
+    writer.stop()
+    writer.seal()
+    normalize_session(writer.directory)
+    directory = writer.directory
+    replay = VerifiedReplaySession.from_directory(directory)
+    steps = []
+    while True:
+        step = replay.step()
+        if step is None:
+            break
+        steps.append(step)
+    assert any(len(step.normalized_records) > 1 for step in steps)
+    assert any(not step.normalized_records for step in steps)
+
+    captured: list[bytes] = []
+    normalize_namespace = cast(Any, normalize_module)
+    real_hashlib = normalize_namespace.hashlib
+
+    class RecordingHash:
+        def __init__(self) -> None:
+            self._digest = hashlib.sha256()
+
+        def update(self, chunk: bytes) -> None:
+            captured.append(chunk)
+            self._digest.update(chunk)
+
+        def hexdigest(self) -> str:
+            return self._digest.hexdigest()
+
+    class RecordingHashModule:
+        @staticmethod
+        def sha256() -> RecordingHash:
+            return RecordingHash()
+
+    monkeypatch.setattr(normalize_namespace, "hashlib", RecordingHashModule)
+    view = replay.authoritative_view()
+    streaming_bytes = b"".join(captured)
+    oracle_bytes = canonical_json(
+        {
+            "capture_session_id": view.capture_session_id,
+            "verified_source_identity": view.verified_source_identity,
+            "arrival_sequence": view.arrival_sequence,
+            "causal_contract_version": view.causal_contract_version,
+            "records": [row.model_dump(mode="json", exclude_none=False) for row in view.records],
+        }
+    ).encode("utf-8")
+    assert streaming_bytes == oracle_bytes
+    assert hashlib.sha256(streaming_bytes).hexdigest() == view.prefix_sha256
+    assert normalize_namespace.hashlib is RecordingHashModule
+    assert real_hashlib.sha256(streaming_bytes).hexdigest() == view.prefix_sha256
+
+
+def test_repeated_prefix_digest_cache_is_single_cursor_and_source_bound(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    replay = VerifiedReplaySession.from_directory(_long_index_session(tmp_path))
+    while replay.current_arrival_sequence < 100:
+        assert replay.step() is not None
+
+    normalize_namespace = cast(Any, normalize_module)
+    real_hashlib = normalize_namespace.hashlib
+    calls: list[None] = []
+
+    class CountingHashModule:
+        @staticmethod
+        def sha256() -> Any:
+            calls.append(None)
+            return real_hashlib.sha256()
+
+    monkeypatch.setattr(normalize_namespace, "hashlib", CountingHashModule)
+    first = replay.authoritative_view()
+    assert len(calls) == 1
+    repeated = replay.authoritative_view()
+    assert repeated.prefix_sha256 == first.prefix_sha256
+    assert len(calls) == 1
+
+    assert replay.step() is not None
+    distinct = replay.authoritative_view()
+    assert distinct.arrival_sequence == 101
+    assert distinct.prefix_sha256 != first.prefix_sha256
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("mutation", ["alter", "truncate", "missing"])
+def test_authenticated_raw_spool_block_tampering_fails_before_exposure(
+    tmp_path: Path, mutation: str
+) -> None:
+    directory = _full_session(tmp_path, f"fixture-spool-block-{mutation}")
+    replay = VerifiedReplaySession.from_directory(directory)
+    spool = next((tmp_path / ".ov1-replay-spools").glob("spool-*"))
+    block = spool / "raw-block-000000.bin"
+    data = block.read_bytes()
+    if mutation == "alter":
+        block.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    elif mutation == "truncate":
+        block.write_bytes(data[:-1])
+    else:
+        block.unlink()
+    with pytest.raises(CaptureIntegrityError, match="authentication|cannot read"):
+        replay.step()
+
+
+@pytest.mark.parametrize("mutation", ["alter", "missing"])
+def test_authenticated_spool_index_tampering_fails_closed(tmp_path: Path, mutation: str) -> None:
+    directory = _full_session(tmp_path, f"fixture-spool-index-{mutation}")
+    replay = VerifiedReplaySession.from_directory(directory)
+    spool = next((tmp_path / ".ov1-replay-spools").glob("spool-*"))
+    page = spool / "raw-index-000000.bin"
+    data = page.read_bytes()
+    if mutation == "alter":
+        page.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    else:
+        page.unlink()
+    with pytest.raises(CaptureIntegrityError, match="authentication|cannot read"):
+        replay.step()
+
+
+def test_swapped_spool_blocks_fail_authentication(tmp_path: Path) -> None:
+    builder = ReplaySpoolBuilder(tmp_path / "spool-root", "a" * 64)
+    for value in range(4):
+        builder.add_raw(bytes([65 + value]) * (3 * 1024 * 1024) + b"\n", 0, 0)
+    source = builder.publish(
+        capture_session_id="fixture-swapped-blocks",
+        source_identity="a" * 64,
+        capture_manifest_sha256="b" * 64,
+        session_manifest_sha256=None,
+        normalized_sha256="c" * 64,
+        raw_artifacts=(),
+    )
+    assert len(source.raw_blocks) >= 2
+    first = source.root / source.raw_blocks[0].name
+    second = source.root / source.raw_blocks[1].name
+    first_data = first.read_bytes()
+    second_data = second.read_bytes()
+    first.write_bytes(second_data)
+    second.write_bytes(first_data)
+    with pytest.raises(CaptureIntegrityError, match="failed authentication"):
+        source.read_raw_line(1)
+
+
+def test_swapped_spool_index_pages_fail_authentication(tmp_path: Path) -> None:
+    builder = ReplaySpoolBuilder(tmp_path / "spool-root", "e" * 64)
+    for sequence in range(4097):
+        builder.add_raw(f"{sequence:04d}\n".encode(), 0, 0)
+    source = builder.publish(
+        capture_session_id="fixture-swapped-index-pages",
+        source_identity="e" * 64,
+        capture_manifest_sha256="f" * 64,
+        session_manifest_sha256=None,
+        normalized_sha256="1" * 64,
+        raw_artifacts=(),
+    )
+    assert len(source.raw_pages) == 2
+    first = source.root / source.raw_pages[0].name
+    second = source.root / source.raw_pages[1].name
+    first_data = first.read_bytes()
+    second_data = second.read_bytes()
+    first.write_bytes(second_data)
+    second.write_bytes(first_data)
+    with pytest.raises(CaptureIntegrityError, match="failed authentication"):
+        source.raw_location(1)
+
+
+@pytest.mark.parametrize("mutation", ["alter", "truncate", "missing"])
+def test_authenticated_normalized_spool_tampering_isolated_by_cache_and_rejected_after_eviction(
+    tmp_path: Path, mutation: str
+) -> None:
+    builder = ReplaySpoolBuilder(tmp_path / "spool-root", "a" * 64)
+    builder.add_raw(b"raw\n", 0, 1)
+    builder.add_normalized(b'{"value":1}\n', 1, 0)
+    source = builder.publish(
+        capture_session_id=f"fixture-normalized-tamper-{mutation}",
+        source_identity="a" * 64,
+        capture_manifest_sha256="b" * 64,
+        session_manifest_sha256=None,
+        normalized_sha256="c" * 64,
+        raw_artifacts=((1, 1, "raw", "d" * 64),),
+    )
+    original, _, _ = source.read_normalized_line(0, extent=1)
+    spool = source.root
+    block = spool / "normalized-block-000000.bin"
+    data = block.read_bytes()
+    if mutation == "alter":
+        block.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    elif mutation == "truncate":
+        block.write_bytes(data[:-1])
+    else:
+        block.unlink()
+    assert source.read_normalized_line(0, extent=1)[0] == original
+    source._block_cache.clear()
+    with pytest.raises(CaptureIntegrityError, match="authentication|cannot read"):
+        source.read_normalized_line(0, extent=1)
+
+
+def test_interrupted_spool_build_has_no_published_directory(tmp_path: Path) -> None:
+    builder = ReplaySpoolBuilder(tmp_path / "spool-root", "d" * 64)
+    builder.add_raw(b"incomplete\n", 0, 0)
+    builder.leave_incomplete()
+    entries = tuple((tmp_path / "spool-root").iterdir())
+    assert len(entries) == 1
+    assert entries[0].name.startswith(".building-")
+
+
+@pytest.mark.parametrize("mutation", ["missing", "trailing", "altered-lineage"])
+def test_normalized_source_integrity_failures_block_spool_publication(
+    tmp_path: Path, mutation: str
+) -> None:
+    directory = _full_session(tmp_path, f"fixture-normalized-spool-{mutation}")
+    normalized = directory / "normalized.jsonl"
+    data = normalized.read_bytes()
+    if mutation == "missing":
+        normalized.unlink()
+    elif mutation == "trailing":
+        normalized.write_bytes(data + b"{}\n")
+    else:
+        value = json.loads(data.splitlines()[0])
+        value["raw_record_sequence"] += 1
+        normalized.write_bytes(
+            (canonical_json(value) + "\n").encode("utf-8")
+            + b"".join(data.splitlines(keepends=True)[1:])
+        )
+    with pytest.raises(CaptureIntegrityError):
+        VerifiedReplaySession.from_directory(directory)
+
+
 @pytest.mark.parametrize(
     ("attribute", "replacement"),
     [
@@ -1380,6 +1744,7 @@ def test_authoritative_prefixes_match_exact_sequential_emissions(tmp_path: Path)
         ("_verified_source_identity", "forged-source"),
         ("_causal_contract_version", "forged-contract"),
         ("_observed_available_utc", datetime(2000, 1, 1, tzinfo=UTC)),
+        ("_effective_cutoff_utc", datetime(2000, 1, 1, tzinfo=UTC)),
         ("_records", ()),
         ("_records", None),
         ("_prefix_sha256", "0" * 64),
@@ -1401,7 +1766,17 @@ def test_authoritative_view_validator_rejects_mutated_record_content(tmp_path: P
     assert replay.step() is not None
     view = replay.authoritative_view()
     assert view.records
-    object.__setattr__(view.records[0], "raw_record_sequence", 999)
+    returned = view.records[0]
+    object.__setattr__(returned, "raw_record_sequence", 999)
+    assert view.records[0].raw_record_sequence != 999
+    assert replay.require_authoritative_view(view) is view
+
+
+def test_authoritative_view_validator_rejects_mutated_causal_gate(tmp_path: Path) -> None:
+    replay = VerifiedReplaySession.from_directory(_full_session(tmp_path))
+    assert replay.step() is not None
+    view = replay.authoritative_view()
+    object.__setattr__(view, "_causal_prefix_valid", not view.causal_prefix_valid)
     with pytest.raises(ReplayCursorValidationError, match="content or prefix digest"):
         replay.require_authoritative_view(view)
 
@@ -1660,6 +2035,87 @@ def test_manifest_mutation_and_final_dataset_manifest_hash_mismatch_fail(
     final_path.write_text(json.dumps(final), encoding="utf-8")
     with pytest.raises(CaptureIntegrityError, match="session manifest failed validation"):
         load_session_manifest(valid_directory)
+
+
+def test_legacy_v2_capture_manifest_hash_omits_r1_timing_fields() -> None:
+    from ov1.market.data import ArtifactRef, CaptureFinalizationMetadata
+
+    metadata = CaptureFinalizationMetadata(
+        target_duration_seconds=60,
+        actual_duration_seconds=60.0,
+        completion_state="DURATION_COMPLETE",
+        stop_reason="DURATION_ELAPSED",
+        last_sequence=1,
+        gap_record_sequences=(),
+        unknown_gap_record_sequences=(),
+        gap_sequence_list_complete=True,
+    )
+    draft = CaptureManifest.model_construct(
+        manifest_schema_version="ov1.capture_manifest.v2",
+        capture_session_id="legacy-v2-finalization-0001",
+        venue="DERIBIT",
+        product_scope="BTC_LINEAR_USDC_DERIVATIVES",
+        endpoint_class="PRODUCTION_PUBLIC_READ_ONLY",
+        source_methods=tuple(sorted(CAPTURE_METHODS)),
+        source_channels=(),
+        capture_config_hash="a" * 64,
+        capture_software_commit="legacy-source-commit",
+        raw_schema_version="ov1.raw_capture.v1",
+        normalizer_version="ov1.deribit_btc_usdc_normalizer.v2",
+        started_at_utc=datetime(2026, 9, 30, tzinfo=UTC),
+        ended_at_utc=datetime(2026, 9, 30, 0, 1, tzinfo=UTC),
+        sealed_at_utc=datetime(2026, 9, 30, 0, 1, 1, tzinfo=UTC),
+        sealed=True,
+        raw_artifacts=(
+            ArtifactRef(
+                artifact_id="chunk-00001",
+                file_name="chunk-00001.jsonl",
+                sha256="b" * 64,
+                record_count=1,
+                first_record_sequence=1,
+                last_record_sequence=1,
+            ),
+        ),
+        record_count=1,
+        market_message_count=0,
+        lifecycle_event_count=1,
+        normalized_record_count=0,
+        normalized_counts_by_type={},
+        normalized_artifact_id=None,
+        normalized_artifact_sha256=None,
+        raw_capture_manifest_sha256=None,
+        instrument_ids=(),
+        gap_count=0,
+        unknown_gap_count=0,
+        disconnect_count=0,
+        reconnect_count=0,
+        time_bounds=None,
+        finalization_metadata=metadata,
+        manifest_sha256="0" * 64,
+    )
+    legacy_payload = draft.canonical_payload(include_hash=False)
+    finalization_payload = legacy_payload["finalization_metadata"]
+    assert isinstance(finalization_payload, dict)
+    for field_name in (
+        "data_admission_end_at_utc",
+        "data_admission_end_elapsed_seconds",
+        "data_admission_closed_at_utc",
+        "data_admission_closed_elapsed_seconds",
+        "process_capture_stop_at_utc",
+        "process_capture_stop_elapsed_seconds",
+        "data_admission_close_reason",
+        "late_market_data_rejections",
+    ):
+        finalization_payload.pop(field_name, None)
+    manifest_hash = sha256_text(canonical_json(legacy_payload))
+    legacy_json = canonical_json({**legacy_payload, "manifest_sha256": manifest_hash})
+
+    parsed = CaptureManifest.model_validate_json(legacy_json)
+
+    assert parsed.manifest_sha256 == manifest_hash
+    parsed_payload = parsed.canonical_payload(include_hash=False)["finalization_metadata"]
+    assert isinstance(parsed_payload, dict)
+    assert "late_market_data_rejections" not in parsed_payload
 
 
 def test_operator_inspect_summary_is_valid_json(
