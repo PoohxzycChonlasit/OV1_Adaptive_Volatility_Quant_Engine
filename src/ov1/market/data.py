@@ -5,20 +5,35 @@ import json
 import re
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    field_validator,
+    model_validator,
+)
 
 RAW_SCHEMA_VERSION: Literal["ov1.raw_capture.v1"] = "ov1.raw_capture.v1"
 NORMALIZED_SCHEMA_VERSION: Literal["ov1.normalized_market.v1"] = "ov1.normalized_market.v1"
+NORMALIZED_SCHEMA_VERSION_V2: Literal["ov1.normalized_market.v2"] = "ov1.normalized_market.v2"
 NORMALIZER_VERSION: Literal["ov1.deribit_btc_usdc_normalizer.v1"] = (
     "ov1.deribit_btc_usdc_normalizer.v1"
 )
+NORMALIZER_VERSION_V2: Literal["ov1.deribit_btc_usdc_normalizer.v2"] = (
+    "ov1.deribit_btc_usdc_normalizer.v2"
+)
 MANIFEST_SCHEMA_VERSION: Literal["ov1.capture_manifest.v1"] = "ov1.capture_manifest.v1"
+MANIFEST_SCHEMA_VERSION_V2: Literal["ov1.capture_manifest.v2"] = "ov1.capture_manifest.v2"
+OPTION_PRODUCT_SCOPE: Literal["BTC_LINEAR_USDC_OPTIONS"] = "BTC_LINEAR_USDC_OPTIONS"
+DERIVATIVE_PRODUCT_SCOPE: Literal["BTC_LINEAR_USDC_DERIVATIVES"] = "BTC_LINEAR_USDC_DERIVATIVES"
 CAUSAL_ORDERING_CONTRACT_VERSION = "ov1.raw_record_sequence_causal_position.v1"
 MAX_BOOK_LEVELS_PER_SIDE = 10
 SHA256_PATTERN = r"^[0-9a-f]{64}$"
 _OPTION_INSTRUMENT = re.compile(r"^BTC_USDC-[0-9]{1,2}[A-Z]{3}[0-9]{2}-[0-9]+(?:\.[0-9]+)?-[CP]$")
+_FUTURE_INSTRUMENT = re.compile(r"^BTC_USDC-[0-9]{1,2}[A-Z]{3}[0-9]{2}$")
 PUBLIC_DERIBIT_METHOD_ALLOWLIST = frozenset(
     {
         "public/get_instruments",
@@ -35,23 +50,31 @@ def is_allowlisted_public_channel(channel: str) -> bool:
         return True
     if "private" in channel.lower() or ".raw" in channel.lower():
         return False
+    if channel in {"instrument.state.option.USDC", "instrument.state.future.USDC"}:
+        return True
     book_match = re.fullmatch(r"book\.(.+)\.none\.10\.100ms", channel)
     if book_match is not None:
-        return _OPTION_INSTRUMENT.fullmatch(book_match.group(1)) is not None
+        return is_allowlisted_instrument_id(book_match.group(1))
     for prefix in ("ticker", "trades"):
         match = re.fullmatch(rf"{prefix}\.(.+)\.100ms", channel)
         if match is not None:
-            instrument_id = match.group(1)
-            if prefix == "ticker" and instrument_id == "BTC_USDC-PERPETUAL":
-                return True
-            return _OPTION_INSTRUMENT.fullmatch(instrument_id) is not None
+            return is_allowlisted_instrument_id(match.group(1))
     return channel == "perpetual.BTC_USDC-PERPETUAL.100ms"
 
 
 def is_allowlisted_instrument_id(instrument_id: str) -> bool:
     return instrument_id == "BTC_USDC-PERPETUAL" or (
         _OPTION_INSTRUMENT.fullmatch(instrument_id) is not None
+        or _FUTURE_INSTRUMENT.fullmatch(instrument_id) is not None
     )
+
+
+def is_allowlisted_option_id(instrument_id: str) -> bool:
+    return _OPTION_INSTRUMENT.fullmatch(instrument_id) is not None
+
+
+def is_allowlisted_future_id(instrument_id: str) -> bool:
+    return _FUTURE_INSTRUMENT.fullmatch(instrument_id) is not None
 
 
 def validate_capture_request_params(
@@ -60,11 +83,18 @@ def validate_capture_request_params(
     if method not in PUBLIC_DERIBIT_METHOD_ALLOWLIST or not isinstance(params, dict):
         raise ValueError("request is outside the public Deribit capture allowlist")
     expected_params_by_method: dict[str, dict[str, object]] = {
-        "public/get_instruments": {"currency": "USDC", "kind": "option", "expired": False},
         "public/get_index_price": {"index_name": "btc_usdc"},
         "public/get_instrument": {"instrument_name": "BTC_USDC-PERPETUAL"},
         "public/test": {},
     }
+    if method == "public/get_instruments":
+        allowed_catalog_queries = (
+            {"currency": "USDC", "kind": "option", "expired": False},
+            {"currency": "USDC", "kind": "future", "expired": False},
+        )
+        if params not in allowed_catalog_queries:
+            raise ValueError("instrument discovery is outside the bounded BTC USDC catalog")
+        return
     expected = expected_params_by_method.get(method)
     if expected is not None:
         if params != expected:
@@ -117,7 +147,14 @@ def utc_from_epoch_ms(value: object) -> datetime:
 
 def canonical_json(value: object) -> str:
     if isinstance(value, BaseModel):
-        value = value.model_dump(mode="json", exclude_none=False)
+        if "CaptureManifest" in globals() and isinstance(value, CaptureManifest):
+            value = value.canonical_payload()
+        elif "RawCaptureRecord" in globals() and isinstance(value, RawCaptureRecord):
+            value = value.model_dump(mode="json", exclude_none=False)
+            if value["market_data_admission_elapsed_seconds"] is None:
+                value.pop("market_data_admission_elapsed_seconds")
+        else:
+            value = value.model_dump(mode="json", exclude_none=False)
     return json.dumps(
         value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")
     )
@@ -145,6 +182,9 @@ class RawCaptureRecord(StrictDataModel):
     received_time: datetime | None = None
     ingested_time: datetime | None = None
     available_to_strategy_time: datetime | None = None
+    market_data_admission_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
     native_change_id: int | None = Field(default=None, ge=0)
     native_prev_change_id: int | None = Field(default=None, ge=0)
     native_sequence_values: tuple[Annotated[int, Field(ge=0)], ...] = ()
@@ -220,6 +260,7 @@ class RawCaptureRecord(StrictDataModel):
                         self.received_time,
                         self.ingested_time,
                         self.available_to_strategy_time,
+                        self.market_data_admission_elapsed_seconds,
                         self.native_change_id,
                         self.native_prev_change_id,
                     )
@@ -458,18 +499,125 @@ class ArtifactRef(StrictDataModel):
     last_record_sequence: int = Field(ge=1)
 
 
+class CaptureFinalizationMetadata(StrictDataModel):
+    target_duration_seconds: int = Field(ge=1)
+    actual_duration_seconds: float = Field(ge=0, allow_inf_nan=False)
+    completion_state: Literal["DURATION_COMPLETE", "INTERRUPTED"]
+    stop_reason: Literal[
+        "DURATION_ELAPSED",
+        "NETWORK",
+        "OWNER_STOP",
+        "RESOURCE_SAFETY",
+        "PUBLIC_CONTRACT",
+        "CAPTURE_ERROR",
+        "DEADLINE",
+    ]
+    last_sequence: int = Field(ge=1)
+    gap_record_sequences: tuple[int, ...] = Field(max_length=8192)
+    unknown_gap_record_sequences: tuple[int, ...] = Field(max_length=8192)
+    gap_sequence_list_complete: bool
+    data_admission_end_at_utc: datetime | None = None
+    data_admission_end_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    data_admission_closed_at_utc: datetime | None = None
+    data_admission_closed_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    process_capture_stop_at_utc: datetime | None = None
+    process_capture_stop_elapsed_seconds: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False
+    )
+    data_admission_close_reason: (
+        Literal["DURATION_ELAPSED", "OWNER_STOP", "CAPTURE_STOP", "ADMISSION_FAILURE"] | None
+    ) = None
+    late_market_data_rejections: int = Field(default=0, ge=0)
+
+    @field_validator(
+        "data_admission_end_at_utc",
+        "data_admission_closed_at_utc",
+        "process_capture_stop_at_utc",
+    )
+    @classmethod
+    def phase_times_are_utc(cls, value: datetime | None, info: object) -> datetime | None:
+        if value is None:
+            return None
+        return require_utc(value, getattr(info, "field_name", "timestamp"))
+
+    @model_validator(mode="after")
+    def finalization_is_consistent(self) -> CaptureFinalizationMetadata:
+        phase_values = (
+            self.data_admission_end_at_utc,
+            self.data_admission_end_elapsed_seconds,
+            self.data_admission_closed_at_utc,
+            self.data_admission_closed_elapsed_seconds,
+            self.process_capture_stop_at_utc,
+            self.process_capture_stop_elapsed_seconds,
+            self.data_admission_close_reason,
+        )
+        if any(value is not None for value in phase_values) and any(
+            value is None for value in phase_values
+        ):
+            raise ValueError("capture phase timing must be complete when present")
+        if self.completion_state == "DURATION_COMPLETE":
+            if self.stop_reason != "DURATION_ELAPSED":
+                raise ValueError("duration-complete metadata requires an elapsed deadline")
+            if self.data_admission_end_elapsed_seconds is None:
+                if self.actual_duration_seconds < self.target_duration_seconds:
+                    raise ValueError(
+                        "legacy duration-complete metadata requires measured target duration"
+                    )
+            elif (
+                self.data_admission_end_elapsed_seconds != self.target_duration_seconds
+                or self.data_admission_close_reason != "DURATION_ELAPSED"
+                or self.process_capture_stop_elapsed_seconds is None
+                or self.process_capture_stop_elapsed_seconds < self.target_duration_seconds
+                or self.actual_duration_seconds != self.process_capture_stop_elapsed_seconds
+            ):
+                raise ValueError("duration completion conflicts with measured capture phases")
+        if self.completion_state == "INTERRUPTED" and self.stop_reason == "DURATION_ELAPSED":
+            raise ValueError("interrupted metadata cannot claim duration completion")
+        if self.data_admission_end_elapsed_seconds is not None:
+            assert self.data_admission_closed_elapsed_seconds is not None
+            assert self.process_capture_stop_elapsed_seconds is not None
+            if self.data_admission_end_elapsed_seconds > self.target_duration_seconds:
+                raise ValueError("data admission end exceeds its configured duration bound")
+            if self.data_admission_closed_elapsed_seconds < self.data_admission_end_elapsed_seconds:
+                raise ValueError("data admission enforcement closed before its authority end")
+            if (
+                self.process_capture_stop_elapsed_seconds
+                < self.data_admission_closed_elapsed_seconds
+            ):
+                raise ValueError("process capture stopped before data admission enforcement closed")
+        if tuple(sorted(set(self.gap_record_sequences))) != self.gap_record_sequences:
+            raise ValueError("finalization gap identities must be unique and sorted")
+        if tuple(sorted(set(self.unknown_gap_record_sequences))) != (
+            self.unknown_gap_record_sequences
+        ):
+            raise ValueError("unknown finalization gap identities must be unique and sorted")
+        if not set(self.unknown_gap_record_sequences) <= set(self.gap_record_sequences):
+            raise ValueError("unknown finalization gaps must belong to the complete gap list")
+        return self
+
+
 class CaptureManifest(StrictDataModel):
-    manifest_schema_version: Literal["ov1.capture_manifest.v1"] = MANIFEST_SCHEMA_VERSION
+    manifest_schema_version: Literal["ov1.capture_manifest.v1", "ov1.capture_manifest.v2"] = (
+        MANIFEST_SCHEMA_VERSION
+    )
     capture_session_id: str = Field(min_length=1)
     venue: Literal["DERIBIT"] = "DERIBIT"
-    product_scope: Literal["BTC_LINEAR_USDC_OPTIONS"] = "BTC_LINEAR_USDC_OPTIONS"
+    product_scope: Literal["BTC_LINEAR_USDC_OPTIONS", "BTC_LINEAR_USDC_DERIVATIVES"] = (
+        OPTION_PRODUCT_SCOPE
+    )
     endpoint_class: Literal["PRODUCTION_PUBLIC_READ_ONLY"]
     source_methods: tuple[str, ...]
     source_channels: tuple[str, ...]
     capture_config_hash: str = Field(pattern=SHA256_PATTERN)
     capture_software_commit: str = Field(min_length=1)
     raw_schema_version: Literal["ov1.raw_capture.v1"] = RAW_SCHEMA_VERSION
-    normalizer_version: Literal["ov1.deribit_btc_usdc_normalizer.v1"] = NORMALIZER_VERSION
+    normalizer_version: Literal[
+        "ov1.deribit_btc_usdc_normalizer.v1", "ov1.deribit_btc_usdc_normalizer.v2"
+    ] = NORMALIZER_VERSION
     started_at_utc: datetime
     ended_at_utc: datetime
     sealed_at_utc: datetime
@@ -489,7 +637,37 @@ class CaptureManifest(StrictDataModel):
     disconnect_count: int = Field(ge=0)
     reconnect_count: int = Field(ge=0)
     time_bounds: tuple[datetime, datetime] | None = None
+    finalization_metadata: CaptureFinalizationMetadata | None = None
     manifest_sha256: str = Field(pattern=SHA256_PATTERN)
+
+    def canonical_payload(self, *, include_hash: bool = True) -> dict[str, Any]:
+        excluded = set[str]()
+        if not include_hash:
+            excluded.add("manifest_sha256")
+        if self.finalization_metadata is None:
+            excluded.add("finalization_metadata")
+        payload = self.model_dump(mode="json", exclude=excluded)
+        if self.finalization_metadata is not None:
+            # R1 added optional timing fields to v2 finalization metadata. Preserve
+            # the hash of manifests written before those fields existed by omitting
+            # fields that were absent from the source document. Explicitly supplied
+            # values, including explicit nulls, remain part of the canonical hash.
+            added_timing_fields = (
+                "data_admission_end_at_utc",
+                "data_admission_end_elapsed_seconds",
+                "data_admission_closed_at_utc",
+                "data_admission_closed_elapsed_seconds",
+                "process_capture_stop_at_utc",
+                "process_capture_stop_elapsed_seconds",
+                "data_admission_close_reason",
+                "late_market_data_rejections",
+            )
+            metadata_payload = payload.get("finalization_metadata")
+            if isinstance(metadata_payload, dict):
+                for field_name in added_timing_fields:
+                    if field_name not in self.finalization_metadata.model_fields_set:
+                        metadata_payload.pop(field_name, None)
+        return payload
 
     @field_validator("started_at_utc", "ended_at_utc", "sealed_at_utc")
     @classmethod
@@ -511,6 +689,31 @@ class CaptureManifest(StrictDataModel):
             raise ValueError("manifest time bounds are not ordered")
         if self.record_count != sum(item.record_count for item in self.raw_artifacts):
             raise ValueError("manifest record count does not match its raw artifacts")
+        if self.finalization_metadata is not None:
+            if (
+                self.product_scope != DERIVATIVE_PRODUCT_SCOPE
+                or self.finalization_metadata.last_sequence != self.record_count
+            ):
+                raise ValueError("finalization metadata is outside the pilot manifest scope")
+            timing = self.finalization_metadata
+            if timing.data_admission_end_elapsed_seconds is not None:
+                if (
+                    timing.process_capture_stop_at_utc != self.ended_at_utc
+                    or timing.process_capture_stop_elapsed_seconds != timing.actual_duration_seconds
+                ):
+                    raise ValueError("manifest end does not match measured process capture stop")
+                if timing.data_admission_end_elapsed_seconds == timing.target_duration_seconds:
+                    expected_data_end = self.started_at_utc + timedelta(
+                        seconds=timing.target_duration_seconds
+                    )
+                    if timing.data_admission_end_at_utc != expected_data_end:
+                        raise ValueError("data admission deadline differs from start plus duration")
+            if self.finalization_metadata.gap_sequence_list_complete and (
+                len(self.finalization_metadata.gap_record_sequences) != self.gap_count
+                or len(self.finalization_metadata.unknown_gap_record_sequences)
+                != self.unknown_gap_count
+            ):
+                raise ValueError("complete finalization gap IDs disagree with manifest counts")
         if self.gap_count < self.unknown_gap_count:
             raise ValueError("unknown gap count cannot exceed total gaps")
         if self.disconnect_count < self.reconnect_count:
@@ -524,11 +727,25 @@ class CaptureManifest(StrictDataModel):
             is_allowlisted_public_channel(item) for item in self.source_channels
         ):
             raise ValueError("manifest channels are duplicate, unsorted, or not public-allowlisted")
-        if len(self.source_channels) > 10:
-            raise ValueError("manifest exceeds the bounded public channel universe")
+        pilot_profile = self.product_scope == DERIVATIVE_PRODUCT_SCOPE
+        if pilot_profile:
+            if (
+                self.manifest_schema_version != MANIFEST_SCHEMA_VERSION_V2
+                or self.normalizer_version != NORMALIZER_VERSION_V2
+            ):
+                raise ValueError("derivative pilot manifests require schema and normalizer v2")
+        elif (
+            self.manifest_schema_version != MANIFEST_SCHEMA_VERSION
+            or self.normalizer_version != NORMALIZER_VERSION
+        ):
+            raise ValueError("the original options profile requires schema and normalizer v1")
+        channel_limit = 64 if pilot_profile else 10
+        instrument_limit = 15 if pilot_profile else 3
+        if len(self.source_channels) > channel_limit:
+            raise ValueError("manifest exceeds its bounded public channel universe")
         if (
             tuple(sorted(set(self.instrument_ids))) != self.instrument_ids
-            or len(self.instrument_ids) > 3
+            or len(self.instrument_ids) > instrument_limit
             or any(not is_allowlisted_instrument_id(item) for item in self.instrument_ids)
         ):
             raise ValueError("manifest instrument scope is not bounded to BTC Linear USDC")
@@ -537,10 +754,19 @@ class CaptureManifest(StrictDataModel):
             for channel in self.source_channels
             if channel.startswith(("book.", "ticker.", "trades."))
             and len(channel.split(".")) > 2
-            and channel.split(".")[1] != "BTC_USDC-PERPETUAL"
+            and is_allowlisted_option_id(channel.split(".")[1])
         }
-        if len(option_ids) > 2:
-            raise ValueError("manifest exceeds the two-option instrument cap")
+        future_ids = {
+            channel.split(".")[1]
+            for channel in self.source_channels
+            if channel.startswith(("book.", "ticker.", "trades."))
+            and len(channel.split(".")) > 2
+            and is_allowlisted_future_id(channel.split(".")[1])
+        }
+        if (not pilot_profile and (len(option_ids) > 2 or future_ids)) or (
+            pilot_profile and (len(option_ids) > 12 or len(future_ids) > 2)
+        ):
+            raise ValueError("manifest exceeds its selected derivative instrument caps")
         artifact_ids = tuple(item.artifact_id for item in self.raw_artifacts)
         artifact_names = tuple(item.file_name for item in self.raw_artifacts)
         if len(set(artifact_ids)) != len(artifact_ids) or len(set(artifact_names)) != len(
@@ -576,9 +802,7 @@ class CaptureManifest(StrictDataModel):
             )
         if self.time_bounds is not None and self.time_bounds[0] > self.time_bounds[1]:
             raise ValueError("manifest time bounds are reversed")
-        expected = sha256_text(
-            canonical_json(self.model_dump(mode="json", exclude={"manifest_sha256"}))
-        )
+        expected = sha256_text(canonical_json(self.canonical_payload(include_hash=False)))
         if expected != self.manifest_sha256:
             raise ValueError("capture manifest SHA-256 does not match its fields")
         return self
@@ -644,6 +868,34 @@ class NormalizedOptionBook(NormalizedPayload):
         if len(self.bids) > MAX_BOOK_LEVELS_PER_SIDE or len(self.asks) > MAX_BOOK_LEVELS_PER_SIDE:
             raise ValueError("normalized book exceeds the configured per-side depth")
         return self
+
+
+class NormalizedFutureBook(NormalizedPayload):
+    record_type: Literal["future_book"]
+    instrument_id: str
+    bids: tuple[BookLevel, ...]
+    asks: tuple[BookLevel, ...]
+    change_id: int | None = None
+    prev_change_id: int | None = None
+    update_semantics: Literal["VENUE_REPORTED_LEVELS"] = "VENUE_REPORTED_LEVELS"
+
+    @model_validator(mode="after")
+    def bounded_depth(self) -> NormalizedFutureBook:
+        if len(self.bids) > MAX_BOOK_LEVELS_PER_SIDE or len(self.asks) > MAX_BOOK_LEVELS_PER_SIDE:
+            raise ValueError("normalized future book exceeds the configured per-side depth")
+        return self
+
+
+class NormalizedInstrumentState(NormalizedPayload):
+    record_type: Literal["instrument_state"]
+    instrument_id: str
+    state: str = Field(min_length=1)
+    venue_timestamp_utc: datetime | None = None
+
+    @field_validator("venue_timestamp_utc")
+    @classmethod
+    def state_time_is_utc(cls, value: datetime | None) -> datetime | None:
+        return None if value is None else require_utc(value, "venue_timestamp_utc")
 
 
 class NormalizedOptionTicker(NormalizedPayload):
@@ -742,6 +994,8 @@ class NormalizedCaptureEvent(NormalizedPayload):
 type PayloadUnion = Annotated[
     NormalizedInstrument
     | NormalizedOptionBook
+    | NormalizedFutureBook
+    | NormalizedInstrumentState
     | NormalizedOptionTicker
     | NormalizedTrade
     | NormalizedIndexPrice
@@ -770,12 +1024,18 @@ class NormalizedMarketRecord(StrictDataModel):
     _causal_raw_records: tuple[RawCaptureRecord, ...] | None = PrivateAttr(default=None)
     _causal_raw_record: RawCaptureRecord | None = PrivateAttr(default=None)
 
-    normalized_schema_version: Literal["ov1.normalized_market.v1"] = NORMALIZED_SCHEMA_VERSION
-    normalizer_version: Literal["ov1.deribit_btc_usdc_normalizer.v1"] = NORMALIZER_VERSION
+    normalized_schema_version: Literal["ov1.normalized_market.v1", "ov1.normalized_market.v2"] = (
+        NORMALIZED_SCHEMA_VERSION
+    )
+    normalizer_version: Literal[
+        "ov1.deribit_btc_usdc_normalizer.v1", "ov1.deribit_btc_usdc_normalizer.v2"
+    ] = NORMALIZER_VERSION
     record_id: str = Field(pattern=SHA256_PATTERN)
     capture_session_id: str = Field(min_length=1)
     venue: Literal["DERIBIT"] = "DERIBIT"
-    product_scope: Literal["BTC_LINEAR_USDC_OPTIONS"] = "BTC_LINEAR_USDC_OPTIONS"
+    product_scope: Literal["BTC_LINEAR_USDC_OPTIONS", "BTC_LINEAR_USDC_DERIVATIVES"] = (
+        OPTION_PRODUCT_SCOPE
+    )
     source_channel_or_method: str = Field(min_length=1)
     instrument_id: str | None = None
     raw_artifact_id: str = Field(min_length=1)
@@ -808,6 +1068,17 @@ class NormalizedMarketRecord(StrictDataModel):
 
     @model_validator(mode="after")
     def identity_matches_lineage(self) -> NormalizedMarketRecord:
+        if self.product_scope == DERIVATIVE_PRODUCT_SCOPE:
+            if (
+                self.normalized_schema_version != NORMALIZED_SCHEMA_VERSION_V2
+                or self.normalizer_version != NORMALIZER_VERSION_V2
+            ):
+                raise ValueError("derivative normalized records require schema and normalizer v2")
+        elif (
+            self.normalized_schema_version != NORMALIZED_SCHEMA_VERSION
+            or self.normalizer_version != NORMALIZER_VERSION
+        ):
+            raise ValueError("the original options records require schema and normalizer v1")
         expected = normalized_record_id(
             capture_session_id=self.capture_session_id,
             raw_artifact_id=self.raw_artifact_id,
@@ -816,6 +1087,7 @@ class NormalizedMarketRecord(StrictDataModel):
             raw_record_sha256=self.raw_record_sha256,
             item_index=self.item_index,
             normalizer_version=self.normalizer_version,
+            normalized_schema_version=self.normalized_schema_version,
         )
         if expected != self.record_id:
             raise ValueError("normalized record ID does not match raw lineage")
@@ -864,6 +1136,7 @@ def normalized_record_id(
     raw_record_sha256: str,
     item_index: int,
     normalizer_version: str = NORMALIZER_VERSION,
+    normalized_schema_version: str = NORMALIZED_SCHEMA_VERSION,
 ) -> str:
     identity = {
         "capture_session_id": capture_session_id,
@@ -873,6 +1146,6 @@ def normalized_record_id(
         "raw_record_sha256": raw_record_sha256,
         "item_index": item_index,
         "normalizer_version": normalizer_version,
-        "normalized_schema_version": NORMALIZED_SCHEMA_VERSION,
+        "normalized_schema_version": normalized_schema_version,
     }
     return sha256_text(canonical_json(identity))

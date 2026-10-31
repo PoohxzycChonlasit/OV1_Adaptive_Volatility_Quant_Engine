@@ -77,6 +77,30 @@ def _manifest_summary(path: Path) -> dict[str, Any]:
 
 
 def run_data_command(args: Namespace) -> int:
+    if args.data_cmd == "pilot-owner":
+        from ov1.market.process_lifetime import (
+            inspect_and_print,
+            launch_owner_pilot,
+            stop_and_print,
+        )
+
+        if args.pilot_owner_cmd == "inspect":
+            return inspect_and_print(Path(args.run_dir))
+        if args.pilot_owner_cmd == "stop":
+            return stop_and_print(Path(args.run_dir))
+        try:
+            result = launch_owner_pilot(
+                authorization_path=Path(args.authorization_receipt),
+                duration_seconds=args.duration_seconds,
+                output_root=Path(args.output_dir),
+                config_path=Path(args.config),
+                run_root=Path(args.run_root),
+            )
+        except (OSError, ValueError, TypeError) as exc:
+            _print({"result": "LAUNCH_BLOCKED", "error": str(exc), "child_spawned": False})
+            return 3
+        _print(result)
+        return 0
     if args.data_cmd == "capture":
         if not 1 <= args.duration_seconds <= MAX_CAPTURE_SECONDS:
             _print(
@@ -106,6 +130,118 @@ def run_data_command(args: Namespace) -> int:
             }
         )
         return 0 if outcome.status == "PASS" else 3
+    if args.data_cmd == "pilot-config":
+        from ov1.market.deribit.ov1_001_pilot import load_pilot_config
+
+        try:
+            config, config_sha256 = load_pilot_config(Path(args.config))
+        except (OSError, ValueError) as exc:
+            _print({"result": "FAIL", "error": str(exc)})
+            return 2
+        _print(
+            {
+                "result": "PASS",
+                "configuration_sha256": config_sha256,
+                "configuration": config.model_dump(mode="json"),
+                "four_hour_run_started": False,
+            }
+        )
+        return 0
+    if args.data_cmd == "pilot":
+        from ov1.market.deribit.ov1_001_pilot import (
+            PilotResourcePreflightBlocked,
+            capture_public_pilot_session_sync,
+        )
+        from ov1.market.process_lifetime import validate_owner_pilot_child
+
+        owner_run_dir = getattr(args, "owner_run_dir", None)
+        if owner_run_dir is None:
+            _print(
+                {
+                    "result": "OWNER_WRAPPER_REQUIRED",
+                    "error": "public OV1-001 pilot capture must be launched by pilot-owner",
+                    "four_hour_run_started": False,
+                }
+            )
+            return 3
+        try:
+            validate_owner_pilot_child(
+                Path(owner_run_dir),
+                duration_seconds=args.duration_seconds,
+                output_root=Path(args.output_dir),
+                config_path=Path(args.config),
+                session_id=getattr(args, "session_id", None),
+            )
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _print(
+                {
+                    "result": "OWNER_LAUNCH_VALIDATION_FAILED",
+                    "error": str(exc),
+                    "four_hour_run_started": False,
+                }
+            )
+            return 3
+        try:
+            pilot_outcome = capture_public_pilot_session_sync(
+                output_root=Path(args.output_dir),
+                duration_seconds=args.duration_seconds,
+                config_path=Path(args.config),
+                **(
+                    {"session_id": args.session_id}
+                    if getattr(args, "session_id", None) is not None
+                    else {}
+                ),
+            )
+        except PilotResourcePreflightBlocked as exc:
+            _print({"result": "RESOURCE_PREFLIGHT_BLOCKED", "error": str(exc)})
+            return 3
+        except Exception as exc:
+            _print(
+                {
+                    "result": "PILOT_START_FAILED",
+                    "error": f"{type(exc).__name__}: {str(exc)[:512]}",
+                    "four_hour_run_started": False,
+                }
+            )
+            return 2
+        _print(
+            {
+                "result": pilot_outcome.status,
+                "capture_session_id": pilot_outcome.session_id,
+                "session_directory": str(pilot_outcome.session_directory.resolve()),
+                "manifest_sha256": pilot_outcome.manifest_sha256,
+                "completion_state": pilot_outcome.completion_state,
+                "stop_reason": pilot_outcome.stop_reason,
+                "finalization_state": pilot_outcome.finalization_state,
+                "finalization_report": str(pilot_outcome.finalization_report_path.resolve()),
+                "normalized_record_count": pilot_outcome.normalized_record_count,
+                "elapsed_seconds": round(pilot_outcome.elapsed_seconds, 3),
+                "selection": pilot_outcome.selection.to_dict() if pilot_outcome.selection else None,
+                "channel_count": pilot_outcome.channel_count,
+                "error": pilot_outcome.error,
+                "private_api_allowed": False,
+                "authenticated": False,
+                "orders_enabled": False,
+                "paper_execution_enabled": False,
+                "live_trading_enabled": False,
+                "owner_live_authorized": False,
+            }
+        )
+        if pilot_outcome.status == "PASS":
+            return 0
+        if pilot_outcome.status in {"FINALIZATION_FAILED", "UNSEALABLE"}:
+            return 4
+        return 3
+    if args.data_cmd == "pilot-validate":
+        from ov1.market.deribit.ov1_001_pilot import validate_pilot_session
+
+        try:
+            summary = validate_pilot_session(Path(args.session_dir), smoke_only=args.smoke)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _print({"result": "FAIL", "error": str(exc)})
+            return 3
+        _print(summary)
+        return 0
     session_path = Path(args.session_dir)
     if args.data_cmd == "validate":
         raw = verify_raw_session(session_path)

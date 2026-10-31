@@ -51,6 +51,7 @@ from ov1.execution.economics import (
     not_applicable_cost,
     public_standard_option_fee_schedule,
     resolve_option_quote,
+    resolve_option_quotes,
     slippage_cost_component,
     spread_cost_component,
     synthetic_execution_quote,
@@ -765,6 +766,20 @@ def test_quote_adapter_uses_one_causal_source_and_rejects_wrong_replay() -> None
             break
     assert early_view is not None
     early = resolve_option_quote(replay, early_view, INSTRUMENT, max_age_seconds=3600)
+    missing_instrument = "BTC_USDC-01JAN30-99999-C"
+    batch = resolve_option_quotes(
+        replay,
+        early_view,
+        (INSTRUMENT, missing_instrument),
+        max_age_seconds=3600,
+    )
+    assert batch[INSTRUMENT].error is None
+    assert batch[INSTRUMENT].quote is not None
+    assert tuple(getattr(batch[INSTRUMENT].quote, field.name) for field in fields(early)) == tuple(
+        getattr(early, field.name) for field in fields(early)
+    )
+    assert isinstance(batch[missing_instrument].error, ExecutionEconomicsError)
+    assert batch[missing_instrument].error.code is ExecutionFailureCode.INVALID_QUOTE
     assert early.source_sequence <= early_view.arrival_sequence
     assert early.source_kind in {"OPTION_BOOK", "OPTION_TICKER"}
     assert early.best_bid <= early.best_ask
@@ -772,6 +787,8 @@ def test_quote_adapter_uses_one_causal_source_and_rejects_wrong_replay() -> None
     other_replay, other_view = _final_replay()
     with pytest.raises(ReplayCursorValidationError):
         resolve_option_quote(other_replay, early_view, INSTRUMENT)
+    with pytest.raises(ReplayCursorValidationError):
+        resolve_option_quotes(other_replay, early_view, (INSTRUMENT,))
     with pytest.raises(ReplayCursorValidationError):
         resolve_option_quote(replay, replay.inspect_through(), INSTRUMENT)  # type: ignore[arg-type]
 
@@ -785,6 +802,11 @@ def test_quote_adapter_uses_one_causal_source_and_rejects_wrong_replay() -> None
     with pytest.raises(ExecutionEconomicsError) as stale:
         resolve_option_quote(replay, replay.authoritative_view(), INSTRUMENT, max_age_seconds=0)
     assert stale.value.code is ExecutionFailureCode.STALE_QUOTE
+    stale_batch = resolve_option_quotes(
+        replay, replay.authoritative_view(), (INSTRUMENT,), max_age_seconds=0
+    )
+    assert isinstance(stale_batch[INSTRUMENT].error, ExecutionEconomicsError)
+    assert stale_batch[INSTRUMENT].error.code is ExecutionFailureCode.STALE_QUOTE
 
     synthetic = _quote(causal_identity(replay.authoritative_view()))
     with pytest.raises(TypeError):
