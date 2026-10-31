@@ -431,6 +431,7 @@ def make_trial(
         check=True,
         capture_output=True,
         text=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     ).stdout.strip()
     return TrialStarted(
         trial_id=trial_id,

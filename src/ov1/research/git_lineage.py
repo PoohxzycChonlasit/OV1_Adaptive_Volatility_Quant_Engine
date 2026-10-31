@@ -19,6 +19,7 @@ def git_commit_exists(commit: str, identity: ProjectRepositoryIdentity) -> bool:
             check=False,
             capture_output=True,
             timeout=5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (OSError, subprocess.TimeoutExpired):
         return False

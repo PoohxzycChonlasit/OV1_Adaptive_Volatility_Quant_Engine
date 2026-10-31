@@ -56,6 +56,7 @@ def _git_paths(root: Path, *args: str) -> list[str]:
         ["git", "-C", str(root), "ls-files", *args, "-z"],
         check=True,
         capture_output=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     return [item.decode("utf-8", errors="strict") for item in result.stdout.split(b"\0") if item]
 

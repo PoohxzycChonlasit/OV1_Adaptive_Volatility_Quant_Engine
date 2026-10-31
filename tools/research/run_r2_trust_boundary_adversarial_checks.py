@@ -407,12 +407,13 @@ def run_checks() -> dict[str, Any]:
             capture_output=True,
             text=True,
             check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         ).stdout.strip()
         if git_commit_exists(outer_commit, identity):
             raise AssertionError("outer F:/quant repository commit passed OV1 identity check")
         unrelated = base / "unrelated-repository"
         unrelated.mkdir()
-        subprocess.run(["git", "init", "-q"], cwd=unrelated, check=True)
+        subprocess.run(["git", "init", "-q"], cwd=unrelated, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         subprocess.run(
             [
                 "git",
@@ -430,9 +431,11 @@ def run_checks() -> dict[str, Any]:
             cwd=unrelated,
             capture_output=True,
             check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         foreign_commit = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=unrelated, capture_output=True, text=True, check=True
+            ["git", "rev-parse", "HEAD"], cwd=unrelated, capture_output=True, text=True, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         ).stdout.strip()
         if git_commit_exists(foreign_commit, identity):
             raise AssertionError("unrelated temporary-repository commit passed OV1 identity check")

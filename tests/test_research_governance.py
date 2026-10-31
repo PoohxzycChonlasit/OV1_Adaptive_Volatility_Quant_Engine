@@ -76,6 +76,40 @@ from tests.research_fixtures import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _initialize_synthetic_git_repository(path: Path) -> str:
+    path.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=path, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "user.name=OV1 Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "--allow-empty",
+            "-m",
+            f"synthetic fixture {path.name}",
+        ],
+        cwd=path,
+        capture_output=True,
+        check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=path,
+        capture_output=True,
+        text=True,
+        check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    ).stdout.strip()
+
+
 SCHEMA_PATH = ROOT / "schemas" / "research_governance.schema.json"
 
 
@@ -1615,50 +1649,18 @@ class ResearchGovernanceTests(unittest.TestCase):
 
         identity = ProjectRepositoryIdentity.discover_ov1()
         inner = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         ).stdout.strip()
-        outer_result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=ROOT.parent,
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        outer = outer_result.stdout.strip()
+        unrelated = self.temp_path / "unrelated-git"
+        foreign = _initialize_synthetic_git_repository(unrelated)
+        outer = _initialize_synthetic_git_repository(self.temp_path / "outer-git")
         self.assertTrue(identity.is_canonical_ov1)
         self.assertTrue(git_commit_exists(inner, identity))
         self.assertFalse(git_commit_exists(outer, identity))
         self.assertFalse(git_commit_exists(inner[:12], identity))
         self.assertFalse(git_commit_exists("f" * 40, identity))
 
-        unrelated = self.temp_path / "unrelated-git"
-        unrelated.mkdir()
-        subprocess.run(["git", "init", "-q"], cwd=unrelated, check=True)
-        subprocess.run(
-            [
-                "git",
-                "-c",
-                "commit.gpgsign=false",
-                "-c",
-                "user.name=OV1 Test",
-                "-c",
-                "user.email=test@example.invalid",
-                "commit",
-                "--allow-empty",
-                "-m",
-                "fixture",
-            ],
-            cwd=unrelated,
-            capture_output=True,
-            check=True,
-        )
-        foreign = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=unrelated,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
         test_identity = ProjectRepositoryIdentity.for_synthetic_test(unrelated)
         self.assertFalse(test_identity.is_canonical_ov1)
         self.assertTrue(git_commit_exists(foreign, test_identity))
@@ -1699,21 +1701,16 @@ class ResearchGovernanceTests(unittest.TestCase):
 
     def test_removed_initializer_rejects_audit_003_trust_injection(self) -> None:
         provider = SyntheticTestWitness()
-        outer_identity = ProjectRepositoryIdentity.for_synthetic_test(ROOT.parent)
-        outer_commit = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=ROOT.parent,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
+        unrelated = self.temp_path / "initializer-injection-git"
+        outer_commit = _initialize_synthetic_git_repository(unrelated)
+        outer_identity = ProjectRepositoryIdentity.for_synthetic_test(unrelated)
         production = TrialLedger(self.temp_path / "production-no-injection.jsonl")
 
         with self.assertRaises(AttributeError):
             production._initialize(  # type: ignore[attr-defined]
                 production.path,
                 ledger_id="audit-003-direct-initializer-repro",
-                artifact_root=ROOT.parent,
+                artifact_root=unrelated,
                 repository_identity=outer_identity,
                 execution_trust_domain=ExecutionTrustDomain.PRODUCTION,
                 anchor_provider=provider,

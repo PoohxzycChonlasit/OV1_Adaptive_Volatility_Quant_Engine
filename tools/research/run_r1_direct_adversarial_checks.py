@@ -444,6 +444,7 @@ def main() -> int:
                     check=True,
                     capture_output=True,
                     text=True,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 ).stdout.strip(),
                 "attack_results": results,
                 "successful_safety_bypasses": 0,

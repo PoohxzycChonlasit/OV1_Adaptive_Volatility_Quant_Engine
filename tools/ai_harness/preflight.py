@@ -10,7 +10,7 @@ REQUIRED = [
     "SKILLS.md",
     "docs/canonical/VOLUME_I_CANONICAL_THESIS.md",
     "docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md",
-    ".env",
+    ".env.example",
     ".gitignore",
 ]
 
@@ -30,13 +30,13 @@ def main() -> int:
     for rel in REQUIRED:
         if not (ROOT / rel).exists():
             errors.append(f"missing required file: {rel}")
-    env = parse_env(ROOT / ".env") if (ROOT / ".env").exists() else {}
+    env = parse_env(ROOT / ".env.example") if (ROOT / ".env.example").exists() else {}
     if env.get("OV1_LIVE_TRADING_ENABLED", "false").lower() != "false":
-        errors.append("starter .env must keep OV1_LIVE_TRADING_ENABLED=false")
+        errors.append("starter .env.example must keep OV1_LIVE_TRADING_ENABLED=false")
     if env.get("OV1_OWNER_LIVE_AUTHORIZED", "false").lower() != "false":
-        errors.append("starter .env must keep OV1_OWNER_LIVE_AUTHORIZED=false")
+        errors.append("starter .env.example must keep OV1_OWNER_LIVE_AUTHORIZED=false")
     if env.get("DERIBIT_CLIENT_SECRET", ""):
-        errors.append("starter .env must not contain DERIBIT_CLIENT_SECRET")
+        errors.append("starter .env.example must not contain DERIBIT_CLIENT_SECRET")
     if errors:
         print("PRE-FLIGHT FAIL")
         for e in errors:
