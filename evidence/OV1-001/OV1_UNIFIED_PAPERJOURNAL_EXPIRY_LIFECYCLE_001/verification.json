@@ -1,0 +1,82 @@
+{
+  "attempt": 1,
+  "authorization": {
+    "approval_id": "OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001_OWNER_AUTH_20261022",
+    "approved_at_utc": "2026-10-22T16:27:19Z",
+    "authorization_expires_at_utc": "2026-10-23T16:00:00Z",
+    "owner_authorization_sha256": "e6f8a365c3fd8f153844874201262e2d5c9b55b2c6c2a7ba3408d26f8f6a7df6"
+  },
+  "captured_at_utc": "2026-10-22T16:53:27.128419Z",
+  "coverage": [
+    "Main PaperJournal 100 USDC synthetic OTM and ATM expiry: cash, fees, realized PnL, position closure, flat cash equity and journal replay.",
+    "ITM call and put conversion through normalized internal future conversion and cash settlement events, exact Decimal reconciliation, and no second generated-future delivery fee.",
+    "Stable settlement identity; exact duplicate is idempotent after journal reopen; changed TWAP is rejected.",
+    "Atomic ITM rollback on injected failure between conversion and cash-settlement event; persisted incomplete conversion sequence is rejected on replay.",
+    "Legacy untyped paper call events remain replayable and cannot be expired without typed contract metadata.",
+    "Read-only GET /api/paper projects main-journal cash, fees, realized PnL and events; open-position liquidation equity is UNKNOWN; database/WAL/SHM bytes remain unchanged on GET.",
+    "Offline API suite clients use loopback; the new API test uses an index reader that fails if invoked. No external market-data endpoint was called and no exchange order capability was invoked."
+  ],
+  "independent_decimal_reconciliation": {
+    "atm_final_cash_usdc": "100 - 1 - 0.125 = 98.8750",
+    "contract_multiplier_btc_per_contract": "1",
+    "entry_fee_debit_usdc": "0.1250 (synthetic oracle input, not owner/account fee evidence)",
+    "entry_premium_debit_usdc": "1.00 (synthetic fixture input)",
+    "fees_total": "OTM/ATM 0.1250; ITM call 0.3125; ITM put 0.2375",
+    "itm_call_delivery_fee_usdc": "0.01 \u00d7 125000 \u00d7 0.00015 = 0.1875 (published-schedule scenario; effectivity/account applicability not verified)",
+    "itm_call_final_cash_usdc": "100 - 1 - 0.125 - 0.1875 + 250 = 348.6875",
+    "itm_call_intrinsic_usdc": "0.01 \u00d7 (125000 - 100000) = 250",
+    "itm_put_delivery_fee_usdc": "0.01 \u00d7 75000 \u00d7 0.00015 = 0.1125 (published-schedule scenario; effectivity/account applicability not verified)",
+    "itm_put_final_cash_usdc": "100 - 1 - 0.125 - 0.1125 + 250 = 348.7625",
+    "itm_put_intrinsic_usdc": "0.01 \u00d7 (100000 - 75000) = 250",
+    "otm_final_cash_usdc": "100 - 1 - 0.125 = 98.8750",
+    "quantity_contracts": "0.01"
+  },
+  "limitations": {
+    "OS_process_restart": "NOT_RUN; a fresh PaperJournal instance reopened and replayed the persistent SQLite journal in-process.",
+    "account_effective_fees": "UNKNOWN; public scenario fee schedule is not owner account fee evidence.",
+    "actual_deribit_private_event_names": "UNKNOWN; normalized internal event names only.",
+    "actual_market_quotes_fills_or_net_ev": "NOT_TESTED_OR_ESTABLISHED.",
+    "open_position_equity": "UNKNOWN; no executable liquidation valuation is supported.",
+    "preexisting_future_netting": "NOT_IMPLEMENTED; main PaperJournal has no coherent pre-existing-future position model."
+  },
+  "mission_id": "OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001",
+  "repository_identity": {
+    "baseline_modified_entries_reported": 32,
+    "baseline_status_entries_reported": 737,
+    "baseline_untracked_entries_reported": 705,
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "reconciliation": "Before writing this receipt, current status is 743 = 32 modified + 711 untracked, zero staged. The six additional untracked entries relative to baseline are the five mission evidence artifacts now present and tests/test_unified_paper_journal_expiry.py. No other status-count change is explained by this mission.",
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "staged_entries": 0,
+    "status_entries_after_verification_receipt": 744,
+    "status_entries_before_verification_receipt": 743,
+    "worktree_sha256_at_receipt": "dd1bce344da499bf1ba02ae96bce6008719cb7ba7e78946d3730b1337d88ccb4"
+  },
+  "result": "VERIFIED",
+  "safety": {
+    "credentials_wallet_signing": "not used",
+    "exchange_orders": 0,
+    "external_market_data_requests": 0,
+    "frozen_s2_m033_changes": 0,
+    "git_mutations": 0
+  },
+  "static_checks": {
+    "mypy": "NOT_RUN_UNAVAILABLE; importlib.util.find_spec returned false, no dependency installed.",
+    "ruff": "NOT_RUN_UNAVAILABLE; importlib.util.find_spec returned false, no dependency installed."
+  },
+  "step_id": "VERIFY",
+  "test_command": "$env:PYTHONPATH = 'src'; $env:PYTHONDONTWRITEBYTECODE = '1'; python -m pytest -o addopts='' -q -p no:cacheprovider tests/test_unified_paper_journal_expiry.py tests/test_linear_usdc_settlement_ledger.py tests/test_paper_round_trip.py tests/test_paper_journal_api.py tests/test_offline_paper_app.py tests/test_paper_decision_loop.py tests/test_control_room_adapter.py",
+  "test_result": {
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 92,
+    "pytest_reported_elapsed": "56.73s"
+  },
+  "verified_files_sha256": {
+    "src/ov1/accounting/paper_ledger.py": "ab087911f692c2792260b9f0637c358ef631461428454d907e910539bb34849b",
+    "src/ov1/execution/paper.py": "6a487a9b370972f50afba98ce5b2f4286f26ce9439cf0822ae52cb917e2990f4",
+    "src/ov1/runtime/control_api.py": "d421396e747ba9cec1f78c2280692698cbc0e860a7a1bd7a33b45d7d9c465b39",
+    "tests/test_unified_paper_journal_expiry.py": "69cb58cad443c5826b240fad0609edb8de95592e290376485994f0b9f4a6bc1d"
+  }
+}

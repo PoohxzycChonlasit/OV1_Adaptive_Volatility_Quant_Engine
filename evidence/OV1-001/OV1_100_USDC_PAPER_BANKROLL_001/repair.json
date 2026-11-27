@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "elapsed_seconds": 14.761795,
+  "mission_id": "OV1_100_USDC_PAPER_BANKROLL_001",
+  "recorded_at_utc": "2026-10-22T05:38:41.963091Z",
+  "remaining_verification": "Full focused suite, local package build/install, fresh 100 USDC offline run, journal/API/UI and cleanup.",
+  "repair": "Assert the exact API reason field and the JavaScript data binding used to render it. No production code change was needed.",
+  "root_cause": "The UI renders the canonical USD/USDC tier caveat from the runtime Control Room payload; the previous test incorrectly required dynamic API text to appear as a literal in static HTML.",
+  "status": "VERIFIED",
+  "step": "REPAIR",
+  "test_command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_control_room_adapter.py::test_control_room_api_and_page_are_loopback_read_only",
+  "test_exit_code": 0,
+  "test_output": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/repair-test-output.log",
+  "tests_passed": 1
+}

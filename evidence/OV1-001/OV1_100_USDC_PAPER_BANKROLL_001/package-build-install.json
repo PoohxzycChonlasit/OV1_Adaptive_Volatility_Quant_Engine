@@ -1,0 +1,26 @@
+{
+  "actual_run_command": "python -m ov1.cli paper-app --scenario favorable --data-dir <fresh sibling temp dir> --port 0 --pace-seconds 0.05 --initial-cash-usdc 100.00 --evidence-root F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001",
+  "actual_run_exit": "completed then graceful Ctrl+C; server process ended; loopback listener released",
+  "browser_access": "NOT_AVAILABLE; Work settings disabled local browser use",
+  "build_backend": "setuptools.build_meta; existing setuptools 84.0.0",
+  "build_command": ".venv\\Scripts\\python.exe -m pip wheel --no-deps --no-build-isolation --no-index --wheel-dir <temp> .",
+  "build_exit_code": 0,
+  "dependencies_downloaded_or_installed": false,
+  "install_command": ".venv\\Scripts\\python.exe -m pip install --no-deps --no-index --target <temp> <wheel>",
+  "install_exit_code": 0,
+  "isolated_target": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001\\installed",
+  "mission_id": "OV1_100_USDC_PAPER_BANKROLL_001",
+  "module_resolution": {
+    "offline_paper_app": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001\\installed\\ov1\\runtime\\offline_paper_app.py",
+    "ov1": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001\\installed\\ov1\\__init__.py",
+    "source_tree_imported": false
+  },
+  "observed_at_utc": "2026-10-22T05:45:50.085938Z",
+  "wheel": {
+    "bytes": 502406,
+    "durable_copy": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+    "name": "ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+    "sha256": "027fbecb8303bdd2fb4dff5227bcaaa7dda587f7bad8e2044ebd3626dba0baa2"
+  },
+  "working_directory_for_import_and_run": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001"
+}

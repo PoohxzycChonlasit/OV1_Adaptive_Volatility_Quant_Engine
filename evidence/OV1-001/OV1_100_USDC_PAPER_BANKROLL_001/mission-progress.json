@@ -1,0 +1,182 @@
+{
+  "approval_provenance_sha256": "dcc1a67f663c4d2446c92d00afeefcc63b6ce31a609df3dca08cb4ee3417dd63",
+  "cancellation": null,
+  "contract_sha256": "d9f1c371fa136ddc02a4162dc4bbfd5b2a353f9b7301b6d43c52c0b77ffed68f",
+  "evidence_hashes": [
+    {
+      "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/final-report.json",
+      "sha256": "c65d09320aaad7928c521e36656b60ed2ce6848c52ebe195276c6f9fef54ad3e"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/implementation.json",
+      "sha256": "3b524e092dc77fafd96dcc1f149684b3faab7a7b61ca3e915d4927b18d492d82"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/mission-contract.json",
+      "sha256": "0c34ae78c4532d7f7771b68df36863b1bd23d38b40b03d11edb73f16d1a08252"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/preflight.json",
+      "sha256": "e26f4f406a8865c592008c01014fcea59eb662e0ece87b758317b42f13f804ac"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/repair.json",
+      "sha256": "428b764fda7bfed87e46aaa5b6107a0b1fbf8c4ddbef5aaa00dea2b483a89554"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification-retry-1.json",
+      "sha256": "ac6a5db1d20788b9ca7a23dbca209cae90be4f73abd8075b27c5eb37b39252f5"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification.json",
+      "sha256": "d506b65151a589131868c8b0dd877be7b8c97cd768cd412b517ff1edd510cc7b"
+    }
+  ],
+  "metrics": {
+    "automatic_repairs": 1,
+    "cancellation_cleanup_attempts": 0,
+    "internal_steps_completed": 5,
+    "internal_steps_started": 6,
+    "owner_attention_seconds": "UNKNOWN",
+    "owner_handoffs": 0,
+    "resume_count": 0,
+    "resume_elapsed_seconds": 0.0,
+    "runtime_seconds": 841.676706,
+    "tests_passed": 113,
+    "token_usage": "UNKNOWN",
+    "unexpected_handoffs": 0
+  },
+  "mission_id": "OV1_100_USDC_PAPER_BANKROLL_001",
+  "next_step_id": null,
+  "open_blockers": [],
+  "repository_identity": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "worktree_sha256": "be736e7c3f377d11fe93009553b38e0f082b495d473d5079e8baf6e07d730551"
+  },
+  "single_writer_id": "codex-root-ov1-100-usdc-paper-bankroll-001",
+  "step_attempts": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 0.4,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/mission-contract.json",
+          "sha256": "0c34ae78c4532d7f7771b68df36863b1bd23d38b40b03d11edb73f16d1a08252"
+        },
+        {
+          "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/preflight.json",
+          "sha256": "e26f4f406a8865c592008c01014fcea59eb662e0ece87b758317b42f13f804ac"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "3f370667842748db1c79269abfcd847e93bb7c8342643256ad881e6745d7ebed"
+      },
+      "status": "VERIFIED",
+      "step_id": "PREFLIGHT",
+      "tests_passed": 1
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 255.851985,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/implementation.json",
+          "sha256": "3b524e092dc77fafd96dcc1f149684b3faab7a7b61ca3e915d4927b18d492d82"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "ec0e84b4155b675e8cc4b32134a80bd2e6e331bc6d0f32a39e5895e67cf032f7"
+      },
+      "status": "VERIFIED",
+      "step_id": "IMPLEMENT",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 74.314702,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification.json",
+          "sha256": "d506b65151a589131868c8b0dd877be7b8c97cd768cd412b517ff1edd510cc7b"
+        }
+      ],
+      "reason": "Control Room HTML assertion expected the runtime conversion caveat as a literal HTML string. The UI correctly renders the reason dynamically from canonical_capital_tier_reason; the test had not asserted that API field and its render binding. No application behavior failure is evidenced.",
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "7357fb38ba453157a45af7483c4d941515867b1e230761be76861901cdf2a1c0"
+      },
+      "status": "FAILED",
+      "step_id": "VERIFY",
+      "tests_passed": 55
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 14.761795,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/repair.json",
+          "sha256": "428b764fda7bfed87e46aaa5b6107a0b1fbf8c4ddbef5aaa00dea2b483a89554"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "d20460140175bfe796530e2c1c0ea46357d15955944cbcb9f2bc3b83fe9d83d6"
+      },
+      "status": "VERIFIED",
+      "step_id": "REPAIR",
+      "tests_passed": 1
+    },
+    {
+      "attempt": 2,
+      "elapsed_seconds": 455.442197,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification-retry-1.json",
+          "sha256": "ac6a5db1d20788b9ca7a23dbca209cae90be4f73abd8075b27c5eb37b39252f5"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "be736e7c3f377d11fe93009553b38e0f082b495d473d5079e8baf6e07d730551"
+      },
+      "status": "VERIFIED",
+      "step_id": "VERIFY",
+      "tests_passed": 56
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 40.906027,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/final-report.json",
+          "sha256": "c65d09320aaad7928c521e36656b60ed2ce6848c52ebe195276c6f9fef54ad3e"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "be736e7c3f377d11fe93009553b38e0f082b495d473d5079e8baf6e07d730551"
+      },
+      "status": "VERIFIED",
+      "step_id": "FINALIZE",
+      "tests_passed": 0
+    }
+  ],
+  "terminal_outcome": "COMPLETED",
+  "updated_at_utc": "2026-10-22T05:47:18.426594Z"
+}

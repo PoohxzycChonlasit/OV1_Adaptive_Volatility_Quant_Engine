@@ -1,0 +1,36 @@
+{
+  "mission_id": "OV1_OPTIONS_5H_AUTONOMOUS_PAPER_RUNTIME_V2_001",
+  "review_mode": "read-only specialist review; primary agent implemented fixes",
+  "review_areas": [
+    "architecture and process-state boundaries",
+    "USDT currency, current NAV, cash, fee and risk authority",
+    "journal, settlement, restart, idempotency and safe-stop behavior"
+  ],
+  "findings": [
+    {
+      "severity": "P1",
+      "finding": "A missing uses_borrowing field could be interpreted as false by a truthiness/default expression.",
+      "repair": "Candidate parsing now requires the explicit nested contract and quote field sets and validates required boolean fields as actual booleans; it does not infer a safe default.",
+      "regression": "tests/test_options_paper_offline_runtime.py::test_missing_or_non_boolean_borrowing_flag_is_not_assumed_false",
+      "status": "FIXED_AND_VERIFIED"
+    },
+    {
+      "severity": "P1",
+      "finding": "A state file link, hard link, or directory reparse point could redirect durable writes outside the selected state directory.",
+      "repair": "State paths, ancestors, runtime children and journal files are checked for reparse points and multi-link regular files before use.",
+      "regression": "Writer hard-link rejection executes on Windows; a deterministic marked-reparse guard test exercises directory containment. The direct symbolic-link creation test is skipped because this process lacks Windows symbolic-link privilege (WinError 1314).",
+      "status": "FIXED_WITH_PLATFORM_TEST_LIMITATION"
+    },
+    {
+      "severity": "P1",
+      "finding": "A stop request could race between the outer halt check and a new risk approval/entry.",
+      "repair": "A separate interprocess risk-admission lock now serializes the stop marker against the risk decision and entry sequence.",
+      "regression": "tests/test_options_paper_offline_runtime.py::test_stop_request_wins_race_before_new_risk_admission uses a subprocess barrier at the race point and verifies zero approval and zero fill.",
+      "status": "FIXED_AND_VERIFIED"
+    }
+  ],
+  "additional_review": {
+    "result": "No further P0/P1 counterexample identified in the reviewed architecture, USDT-risk, or journal/recovery seams.",
+    "scope_limit": "This review is for the offline controlled-fixture runtime; it is not venue, account, legal, or trading-acceptance evidence."
+  }
+}

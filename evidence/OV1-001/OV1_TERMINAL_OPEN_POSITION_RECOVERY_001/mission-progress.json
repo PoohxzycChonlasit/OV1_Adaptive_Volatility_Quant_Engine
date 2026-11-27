@@ -1,0 +1,66 @@
+{
+  "approval_provenance_sha256": "bd1ae4aa7c8418d4bf75606db07a434d64c96b1c9502615da601eabcde49e41a",
+  "cancellation": null,
+  "contract_sha256": "49d51efdf89adf93fe8178ee33f8d0d1fc67632152daa56f7813dc5277164040",
+  "evidence_hashes": [
+    {
+      "path": "evidence/OV1-001/OV1_TERMINAL_OPEN_POSITION_RECOVERY_001/preflight.json",
+      "sha256": "5589c91b2c5c4a530a569dc3b75fd21f55acc22a231e7ccdd22fd6ea692076e6"
+    }
+  ],
+  "metrics": {
+    "automatic_repairs": 0,
+    "cancellation_cleanup_attempts": 0,
+    "internal_steps_completed": 1,
+    "internal_steps_started": 2,
+    "owner_attention_seconds": "UNKNOWN",
+    "owner_handoffs": 0,
+    "resume_count": 0,
+    "resume_elapsed_seconds": 0.0,
+    "runtime_seconds": 2.118007499957457,
+    "tests_passed": 1,
+    "token_usage": "UNKNOWN",
+    "unexpected_handoffs": 0
+  },
+  "mission_id": "OV1_TERMINAL_OPEN_POSITION_RECOVERY_001",
+  "next_step_id": null,
+  "open_blockers": [
+    "step IMPLEMENT attempt 1 is consumed and must be resolved; do not rerun it"
+  ],
+  "repository_identity": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "worktree_sha256": "0eec03addb1ae3a766a84025d90f72e86a70e04b3f0dd6ec79360fbe2fb74699"
+  },
+  "single_writer_id": "codex-root-ov1-terminal-open-position-recovery-001",
+  "step_attempts": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 2.118007499957457,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_TERMINAL_OPEN_POSITION_RECOVERY_001/preflight.json",
+          "sha256": "5589c91b2c5c4a530a569dc3b75fd21f55acc22a231e7ccdd22fd6ea692076e6"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "0eec03addb1ae3a766a84025d90f72e86a70e04b3f0dd6ec79360fbe2fb74699"
+      },
+      "status": "VERIFIED",
+      "step_id": "PREFLIGHT",
+      "tests_passed": 1
+    },
+    {
+      "attempt": 1,
+      "evidence": [],
+      "status": "RESERVED",
+      "step_id": "IMPLEMENT"
+    }
+  ],
+  "terminal_outcome": "IN_PROGRESS",
+  "updated_at_utc": "2026-10-23T05:47:53Z"
+}

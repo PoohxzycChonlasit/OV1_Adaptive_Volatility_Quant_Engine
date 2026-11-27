@@ -1,0 +1,177 @@
+{
+  "mission": "OV1_TERMINAL_JOURNAL_COMMIT_CRASH_WINDOW_001",
+  "recorded_at_utc": "2026-10-23T06:55:21.0956632Z",
+  "product_verdict": "PASS_BOUNDED_SYNTHETIC_COMMIT_SNAPSHOT_RECOVERY",
+  "grant": {
+    "reused_mission": "OV1_TERMINAL_OPEN_POSITION_RECOVERY_001",
+    "approval_id": "OV1_TERMINAL_OPEN_POSITION_RECOVERY_001_OWNER_AUTH_20261023",
+    "approved_at_utc": "2026-10-23T05:41:05Z",
+    "expires_at_utc": "2026-10-24T12:00:00Z",
+    "approval_provenance_sha256": "bd1ae4aa7c8418d4bf75606db07a434d64c96b1c9502615da601eabcde49e41a",
+    "mission_contract_sha256_recorded": "49d51efdf89adf93fe8178ee33f8d0d1fc67632152daa56f7813dc5277164040",
+    "scope": "bounded local recovery source/test/docs/evidence edits, offline synthetic multi-process verification; restrictions preserved",
+    "reuse_basis": "The test kills separate CLI processes after a PaperJournal commit and before RuntimeSupervisor persists the decision snapshot/event, directly within the approved cross-process interruption/restart and recovery verification scope.",
+    "expiry_valid_for_run": true
+  },
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "status_entries_before_mission_evidence": 754,
+    "status_entries_after_log": 755,
+    "status_entries_final_expected": 758,
+    "staged_entries": 0,
+    "preexisting_worktree_preserved": true,
+    "git_mutations": false,
+    "owner_process_12396_touched": false
+  },
+  "experiment": {
+    "scenario": "FAVORABLE / SYNTHETIC_FIXTURE",
+    "injection": "After PaperJournal.apply_synthetic_decision returns from durable SQLite commit; os._exit(73) before RuntimeSupervisor persists runtime PAPER_DECISION",
+    "process_a": {
+      "pid": 45648,
+      "exit_code": 73,
+      "boundary": "BUY committed, runtime decision snapshot/event absent"
+    },
+    "process_b": {
+      "pid": 2568,
+      "exit_code": 73,
+      "boundary": "CLOSE committed, runtime decision snapshot/event absent"
+    },
+    "process_c": {
+      "pid": 39352,
+      "exit_code": 0,
+      "recovery_status": "RESUMED",
+      "restored_quote_cursor": 3
+    },
+    "run_id": "3e532c065ba3477f9601b4d297b32b41",
+    "session_id": "offline-favorable-3e532c065ba3477f9601b4d297b32b41",
+    "journal_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_TERMINAL_JOURNAL_COMMIT_CRASH_WINDOW_20261023_FINAL\\test_terminal_recovers_durable0\\commit-boundary-paper\\sessions\\3e532c065ba3477f9601b4d297b32b41\\paper.sqlite3",
+    "live_trading_enabled": false,
+    "journal_sha256_before_restart": "d3d1e1da631f6ce0c2c304064e1670ee799b74f8d7c651f64a1104e9cf3fb695",
+    "journal_sha256_after_restart": "d3d1e1da631f6ce0c2c304064e1670ee799b74f8d7c651f64a1104e9cf3fb695",
+    "event_count_after_restart": 6,
+    "final_event_hash": "23eec34b729a269a2e2bb5a19ca061834b049ae6a2dc4a1098cdf58c285c418f",
+    "events": [
+      {
+        "command_id": "offline-favorable-3e532c065ba3477f9601b4d297b32b41:SESSION_OPENED",
+        "event_hash": "05497941f638697c4ea29ff0d79bbbbeca297f69245d32673cdb28c37fd28888",
+        "event_type": "SESSION_OPENED",
+        "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "sequence": 1
+      },
+      {
+        "command_id": "offline-favorable-3e532c065ba3477f9601b4d297b32b41:decision:entry",
+        "event_hash": "18008ff57d2787afe9a63270fcd94a7464cbc3139515f44d4601148979822600",
+        "event_type": "PAPER_DECISION",
+        "previous_hash": "05497941f638697c4ea29ff0d79bbbbeca297f69245d32673cdb28c37fd28888",
+        "sequence": 2
+      },
+      {
+        "command_id": "offline-favorable-3e532c065ba3477f9601b4d297b32b41-entry-buy",
+        "event_hash": "354035fc447bebc276983cdbfaba9cc48abe21c094ed84f6ff6e7f9e27a80e4a",
+        "event_type": "PAPER_BUY_OPEN",
+        "previous_hash": "18008ff57d2787afe9a63270fcd94a7464cbc3139515f44d4601148979822600",
+        "sequence": 3
+      },
+      {
+        "command_id": "offline-favorable-3e532c065ba3477f9601b4d297b32b41:decision:hold",
+        "event_hash": "c346d45595ad2929652d38f68750cabcdd7b051be0dac338401dba5570b12486",
+        "event_type": "PAPER_DECISION",
+        "previous_hash": "354035fc447bebc276983cdbfaba9cc48abe21c094ed84f6ff6e7f9e27a80e4a",
+        "sequence": 4
+      },
+      {
+        "command_id": "offline-favorable-3e532c065ba3477f9601b4d297b32b41:decision:target",
+        "event_hash": "ffad651fceab946bccbd3d4a11a25ae72e7b057c1733394211367d352af729bb",
+        "event_type": "PAPER_DECISION",
+        "previous_hash": "c346d45595ad2929652d38f68750cabcdd7b051be0dac338401dba5570b12486",
+        "sequence": 5
+      },
+      {
+        "command_id": "offline-favorable-3e532c065ba3477f9601b4d297b32b41-target-sell",
+        "event_hash": "23eec34b729a269a2e2bb5a19ca061834b049ae6a2dc4a1098cdf58c285c418f",
+        "event_type": "PAPER_SELL_CLOSE",
+        "previous_hash": "ffad651fceab946bccbd3d4a11a25ae72e7b057c1733394211367d352af729bb",
+        "sequence": 6
+      }
+    ],
+    "after_buy": {
+      "cash_usdc": "94.90",
+      "fees_usdc": "0.10",
+      "position_contracts": "1",
+      "realized_pnl_usdc": "0"
+    },
+    "after_close": {
+      "cash_usdc": "100.80",
+      "fees_usdc": "0.20",
+      "journal_sha256": "d3d1e1da631f6ce0c2c304064e1670ee799b74f8d7c651f64a1104e9cf3fb695",
+      "position_contracts": "0",
+      "realized_pnl_usdc": "0.80"
+    },
+    "after_restart": {
+      "cash_usdc": "100.80",
+      "event_count": 6,
+      "fees_usdc": "0.20",
+      "journal_sha256": "d3d1e1da631f6ce0c2c304064e1670ee799b74f8d7c651f64a1104e9cf3fb695",
+      "last_event_hash": "23eec34b729a269a2e2bb5a19ca061834b049ae6a2dc4a1098cdf58c285c418f",
+      "position_contracts": "0",
+      "realized_pnl_usdc": "0.80",
+      "recovery_status": "RESUMED"
+    },
+    "duplicate_command_results": [
+      {
+        "action": "BUY",
+        "already_applied": true,
+        "cash_usdc": "100.80",
+        "fees_usdc": "0.20",
+        "last_hash_unchanged": true,
+        "quote_id": "entry"
+      },
+      {
+        "action": "CLOSE",
+        "already_applied": true,
+        "cash_usdc": "100.80",
+        "fees_usdc": "0.20",
+        "last_hash_unchanged": true,
+        "quote_id": "target"
+      }
+    ]
+  },
+  "verification": {
+    "focused_suite": "tests/test_offline_paper_app.py; tests/test_paper_journal_api.py; tests/test_paper_round_trip.py; tests/test_control_room_adapter.py; tests/test_unified_paper_journal_expiry.py",
+    "collected_tests": 82,
+    "exit_code": 0,
+    "command": "PYTHONPATH=<repo>\\src python -m pytest -p no:cacheprovider --basetemp <external-temp> -q tests/test_offline_paper_app.py tests/test_paper_journal_api.py tests/test_paper_round_trip.py tests/test_control_room_adapter.py tests/test_unified_paper_journal_expiry.py",
+    "log": "evidence/OV1-001/OV1_TERMINAL_JOURNAL_COMMIT_CRASH_WINDOW_001/focused-regressions.log",
+    "compileall_exit_code": 0,
+    "ruff": "NOT_RUN: python -m ruff --version exited 1 (module unavailable)",
+    "mypy": "NOT_RUN: python -m mypy --version exited 1 (module unavailable)",
+    "coverage": "Crash-after-BUY and crash-after-CLOSE are exercised in independent OS processes; ambiguous completed-journal recovery is fail-closed; existing terminal scenario, journal, API, round-trip, Control Room and expiry regressions passed."
+  },
+  "workflow": {
+    "prior_mission": "OV1_TERMINAL_OPEN_POSITION_RECOVERY_001",
+    "contract_path": "evidence/OV1-001/OV1_TERMINAL_OPEN_POSITION_RECOVERY_001/mission-contract.json",
+    "contract_present": false,
+    "mission_progress_path": "evidence/OV1-001/OV1_TERMINAL_OPEN_POSITION_RECOVERY_001/mission-progress.json",
+    "implement_attempt_1": "RESERVED",
+    "terminal_outcome": "IN_PROGRESS",
+    "status": "NOT_CLOSED",
+    "modified": false,
+    "reason": "Authoritative contract file is absent; mission progress remains reserved/in progress. This experiment does not alter or fabricate workflow history."
+  },
+  "changed_paths": [
+    "src/ov1/runtime/offline_paper_app.py",
+    "src/ov1/cli.py",
+    "tests/test_offline_paper_app.py",
+    "evidence/OV1-001/OV1_TERMINAL_JOURNAL_COMMIT_CRASH_WINDOW_001/focused-regressions.log",
+    "evidence/OV1-001/OV1_TERMINAL_JOURNAL_COMMIT_CRASH_WINDOW_001/paper-journal-crash-window-receipt.json",
+    "evidence/OV1-001/OV1_TERMINAL_JOURNAL_COMMIT_CRASH_WINDOW_001/verification-summary.json",
+    "evidence/OV1-001/OV1_TERMINAL_JOURNAL_COMMIT_CRASH_WINDOW_001/SHA256SUMS.txt"
+  ],
+  "source_sha256": {
+    "tests/test_offline_paper_app.py": "ad54ffbe5f4e90d540686bd8046e24e28ad5eab79570af8d653af0581bb7a815",
+    "src/ov1/cli.py": "8eff7859837841ba41503df65ff653282514fbbe2c8cdbd954b125d9fcf41c1a",
+    "src/ov1/runtime/offline_paper_app.py": "a91dc02c720199cb88710d346c33ca22bcdc2c66db1f97805a63692f50c968ec"
+  }
+}

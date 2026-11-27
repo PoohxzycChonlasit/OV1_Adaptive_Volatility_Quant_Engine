@@ -1,0 +1,301 @@
+{
+  "old_wheel_diagnostic": {
+    "http_statuses": [
+      200,
+      200
+    ],
+    "result": "UI/API available; fixed evidence root resolved against temporary site-packages and appeared unavailable",
+    "http_gets": 2,
+    "endpoints": [
+      "/control-room",
+      "/api/control-room"
+    ],
+    "test_controller_shutdown_posts": 1,
+    "shutdown_http_status": 200
+  },
+  "final_installed_wheel": {
+    "test_controller_shutdown_posts": 1,
+    "direct_harness_gets": [
+      "/control-room",
+      "/api/control-room",
+      "/api/control-room",
+      "/api/control-room",
+      "/api/control-room",
+      "/api/control-room"
+    ],
+    "page_fetch_method": "GET",
+    "control_room_page_method": "GET",
+    "url": "http://127.0.0.1:55876",
+    "browser_background_same_origin_poll_count": "UNKNOWN; no HTTP request journal was enabled",
+    "browser_control_posts": "none initiated",
+    "shutdown_http_status": 200,
+    "shutdown_endpoint": "/api/shutdown",
+    "browser_page_gets": [
+      "/control-room initial navigation",
+      "/control-room reload"
+    ],
+    "bind": "127.0.0.1",
+    "direct_harness_get_statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  "api_readonly": {
+    "http_statuses": [
+      200,
+      200
+    ],
+    "test_records": [
+      {
+        "run_id": "zz-test-missing-journal",
+        "journal_status": "UNAVAILABLE",
+        "provenance": "UNKNOWN",
+        "cash": null,
+        "position": null,
+        "error": "paper journal file is missing or unsafe"
+      },
+      {
+        "run_id": "zz-test-corrupt-journal",
+        "journal_status": "CORRUPT",
+        "provenance": "UNKNOWN",
+        "cash": null,
+        "position": null,
+        "error": "paper journal integrity verification failed"
+      }
+    ],
+    "runtime_tree_unchanged": true,
+    "files_before": [
+      {
+        "path": "\\runtime-state\\runtime-safety.sqlite3",
+        "bytes": 20480,
+        "sha256": "14AB77A0A3A8A5001D3540DD4E35E6641F67487D0C7985B5202FC35CBE8C44D4",
+        "last_write_utc": "2026-10-22T04:40:33.9662719Z"
+      },
+      {
+        "path": "\\runtime-state\\sessions\\e5f4fc1239ce439f8c34c292069f3b0e\\paper.sqlite3",
+        "bytes": 16384,
+        "sha256": "B5A62B30FA2F9313123374C813ADB06AB77D3616E6A50827AB02B96DA57371AC",
+        "last_write_utc": "2026-10-22T04:40:33.9295025Z"
+      },
+      {
+        "path": "\\runtime-state\\sessions\\zz-test-corrupt-journal\\paper.sqlite3",
+        "bytes": 16384,
+        "sha256": "0CF14B67E5EEAD5BD3742449C9233843CC79CE5BA94A3245BEBAC670C1156A02",
+        "last_write_utc": "2026-10-22T04:41:09.3330083Z"
+      }
+    ],
+    "files_after": [
+      {
+        "path": "\\runtime-state\\runtime-safety.sqlite3",
+        "bytes": 20480,
+        "sha256": "14AB77A0A3A8A5001D3540DD4E35E6641F67487D0C7985B5202FC35CBE8C44D4",
+        "last_write_utc": "2026-10-22T04:40:33.9662719Z"
+      },
+      {
+        "path": "\\runtime-state\\sessions\\e5f4fc1239ce439f8c34c292069f3b0e\\paper.sqlite3",
+        "bytes": 16384,
+        "sha256": "B5A62B30FA2F9313123374C813ADB06AB77D3616E6A50827AB02B96DA57371AC",
+        "last_write_utc": "2026-10-22T04:40:33.9295025Z"
+      },
+      {
+        "path": "\\runtime-state\\sessions\\zz-test-corrupt-journal\\paper.sqlite3",
+        "bytes": 16384,
+        "sha256": "0CF14B67E5EEAD5BD3742449C9233843CC79CE5BA94A3245BEBAC670C1156A02",
+        "last_write_utc": "2026-10-22T04:41:09.3330083Z"
+      }
+    ],
+    "listener": {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 55876,
+      "OwningProcess": 44008
+    }
+  },
+  "evidence_readonly": {
+    "result_http": 200,
+    "evidence_integrity_unchanged_by_GET": true,
+    "before": [
+      {
+        "path": "OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP\\OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json",
+        "bytes": 6335,
+        "sha256": "CB92D722F20D85F4C9B28865381A9CBDB15BC154CB5DA6E43C627C084443B571",
+        "last_write_utc": "2026-10-21T13:52:55.1357264Z"
+      },
+      {
+        "path": "OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP\\OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json.sha256",
+        "bytes": 125,
+        "sha256": "4FC4C1B56050AEEB607D47089CC4A0C0190F550B15044AF7EF46C422F018AEE1",
+        "last_write_utc": "2026-10-21T13:53:05.0043531Z"
+      },
+      {
+        "path": "OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE\\verification.json",
+        "bytes": 5503,
+        "sha256": "10DF8784F0E3AD917ABC8EAC8EA3C52C89891D293177CC73865AA21E6CD8C6D0",
+        "last_write_utc": "2026-10-21T20:10:07.0911571Z"
+      },
+      {
+        "path": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\p1j-retained\\edge-verified-run-03\\p1j-final-evidence-receipt.json",
+        "bytes": 22440,
+        "sha256": "6DB88027EC5FCD1C4047829DF7FD5BE5A02F4162063E2EA71365661C2DB29058",
+        "last_write_utc": "2026-10-21T21:07:28.5327557Z"
+      },
+      {
+        "path": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\p1j-retained\\edge-verified-run-03\\p1j-final-evidence-receipt.sha256",
+        "bytes": 99,
+        "sha256": "D5267CC18FB8B5FB69466BCB32053BC4CB2B61591765B37F5571404B2E32E91D",
+        "last_write_utc": "2026-10-21T21:07:28.5458062Z"
+      },
+      {
+        "path": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\p1k-final-soak-receipt.json",
+        "bytes": 10403,
+        "sha256": "849861E5D8695DC7645E893014173112D6B1B1FB1442DCAB8D3EFC44707A8F3A",
+        "last_write_utc": "2026-10-21T22:26:28.4577759Z"
+      },
+      {
+        "path": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\p1k-final-soak-receipt.json.sha256",
+        "bytes": 95,
+        "sha256": "65D6651F9B7D4B9DE0A2491E9DE95DDBBB74477B18C789DF2775D4F745430E4A",
+        "last_write_utc": "2026-10-21T22:26:28.4653322Z"
+      }
+    ],
+    "after": [
+      {
+        "path": "OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP\\OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json",
+        "bytes": 6335,
+        "sha256": "CB92D722F20D85F4C9B28865381A9CBDB15BC154CB5DA6E43C627C084443B571",
+        "last_write_utc": "2026-10-21T13:52:55.1357264Z"
+      },
+      {
+        "path": "OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP\\OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json.sha256",
+        "bytes": 125,
+        "sha256": "4FC4C1B56050AEEB607D47089CC4A0C0190F550B15044AF7EF46C422F018AEE1",
+        "last_write_utc": "2026-10-21T13:53:05.0043531Z"
+      },
+      {
+        "path": "OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE\\verification.json",
+        "bytes": 5503,
+        "sha256": "10DF8784F0E3AD917ABC8EAC8EA3C52C89891D293177CC73865AA21E6CD8C6D0",
+        "last_write_utc": "2026-10-21T20:10:07.0911571Z"
+      },
+      {
+        "path": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\p1j-retained\\edge-verified-run-03\\p1j-final-evidence-receipt.json",
+        "bytes": 22440,
+        "sha256": "6DB88027EC5FCD1C4047829DF7FD5BE5A02F4162063E2EA71365661C2DB29058",
+        "last_write_utc": "2026-10-21T21:07:28.5327557Z"
+      },
+      {
+        "path": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\p1j-retained\\edge-verified-run-03\\p1j-final-evidence-receipt.sha256",
+        "bytes": 99,
+        "sha256": "D5267CC18FB8B5FB69466BCB32053BC4CB2B61591765B37F5571404B2E32E91D",
+        "last_write_utc": "2026-10-21T21:07:28.5458062Z"
+      },
+      {
+        "path": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\p1k-final-soak-receipt.json",
+        "bytes": 10403,
+        "sha256": "849861E5D8695DC7645E893014173112D6B1B1FB1442DCAB8D3EFC44707A8F3A",
+        "last_write_utc": "2026-10-21T22:26:28.4577759Z"
+      },
+      {
+        "path": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\p1k-final-soak-receipt.json.sha256",
+        "bytes": 95,
+        "sha256": "65D6651F9B7D4B9DE0A2491E9DE95DDBBB74477B18C789DF2775D4F745430E4A",
+        "last_write_utc": "2026-10-21T22:26:28.4653322Z"
+      }
+    ],
+    "installed_api_hashes": [
+      {
+        "artifact_id": "p1a-paper-loop",
+        "sha256": "cb92d722f20d85f4c9b28865381a9cbdb15bc154cb5da6e43c627c084443b571",
+        "availability": "AVAILABLE",
+        "sidecar": "MATCH"
+      },
+      {
+        "artifact_id": "p1i-verification",
+        "sha256": "10df8784f0e3ad917abc8eac8ea3c52c89891d293177cc73865aa21e6cd8c6d0",
+        "availability": "AVAILABLE",
+        "sidecar": "NOT_CONFIGURED"
+      },
+      {
+        "artifact_id": "p1j-browser-acceptance",
+        "sha256": "6db88027ec5fcd1c4047829df7fd5be5a02f4162063e2ea71365661c2db29058",
+        "availability": "AVAILABLE",
+        "sidecar": "MATCH"
+      },
+      {
+        "artifact_id": "p1k-synthetic-soak",
+        "sha256": "849861e5d8695dc7645e893014173112d6b1b1fb1442dcab8d3efc44707a8f3a",
+        "availability": "AVAILABLE",
+        "sidecar": "MATCH"
+      }
+    ],
+    "owned_processes": [
+      {
+        "ProcessId": 9180,
+        "ParentProcessId": 29036,
+        "Name": "ov1.exe",
+        "CommandLine": "\"C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\venv\\Scripts\\ov1.exe\" paper-app --scenario no-opportunity --data-dir C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\runtime-state --port 0 --pace-seconds 0.05 --evidence-root F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001"
+      },
+      {
+        "ProcessId": 16980,
+        "ParentProcessId": 9180,
+        "Name": "python.exe",
+        "CommandLine": "\"C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\venv\\Scripts\\python.exe\"  \"C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\venv\\Scripts\\ov1.exe\" paper-app --scenario no-opportunity --data-dir C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\runtime-state --port 0 --pace-seconds 0.05 --evidence-root F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001"
+      },
+      {
+        "ProcessId": 44008,
+        "ParentProcessId": 16980,
+        "Name": "python.exe",
+        "CommandLine": "\"C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\venv\\Scripts\\ov1.exe\" paper-app --scenario no-opportunity --data-dir C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\runtime-state --port 0 --pace-seconds 0.05 --evidence-root F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001"
+      }
+    ],
+    "sockets": [
+      {
+        "pid": 44008,
+        "State": 2,
+        "LocalAddress": "127.0.0.1",
+        "LocalPort": 55876,
+        "RemoteAddress": "0.0.0.0",
+        "RemotePort": 0
+      }
+    ],
+    "missing_fixture_still_has_no_database": true
+  },
+  "post_shutdown_integrity": {
+    "runtime_state_files": [
+      {
+        "path": "\\runtime-safety.sqlite3",
+        "bytes": 20480,
+        "sha256": "14AB77A0A3A8A5001D3540DD4E35E6641F67487D0C7985B5202FC35CBE8C44D4"
+      },
+      {
+        "path": "\\sessions\\e5f4fc1239ce439f8c34c292069f3b0e\\paper.sqlite3",
+        "bytes": 16384,
+        "sha256": "B5A62B30FA2F9313123374C813ADB06AB77D3616E6A50827AB02B96DA57371AC"
+      },
+      {
+        "path": "\\sessions\\zz-test-corrupt-journal\\paper.sqlite3",
+        "bytes": 16384,
+        "sha256": "0CF14B67E5EEAD5BD3742449C9233843CC79CE5BA94A3245BEBAC670C1156A02"
+      }
+    ],
+    "main_journal_snapshot": {
+      "status": "AVAILABLE",
+      "events": 1,
+      "session_id": "offline-no_opportunity-e5f4fc1239ce439f8c34c292069f3b0e",
+      "fixture_id": "offline-paper-v1-no_opportunity",
+      "cash_balance": "1000.00",
+      "realized_pnl": "0",
+      "fees_paid": "0",
+      "position_quantity": "0",
+      "source": "installed-package-read-only-snapshot"
+    },
+    "main_journal_wal": false,
+    "main_journal_shm": false,
+    "runtime_safety_wal": false
+  },
+  "total_mission_test_controller_shutdown_posts": 2,
+  "shutdown_context": "One local /api/shutdown POST for the old-wheel diagnostic and one for the final installed-wheel run; no browser control POSTs."
+}

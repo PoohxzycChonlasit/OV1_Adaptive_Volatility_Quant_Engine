@@ -1,0 +1,88 @@
+{
+  "commands": [
+    {
+      "command": "$env:PYTHONPATH='src'; pytest -q tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+      "network": "0 HTTP requests, 0 real WebSocket sessions; test transports are fake",
+      "result": "PASS",
+      "tests_passed": 53
+    },
+    {
+      "command": "python -m compileall -q src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/eth_usdc_precommit.py tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/Scripts/ruff.exe check --select E4,E7,E9,F src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/eth_usdc_precommit.py tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/Scripts/ruff.exe check --statistics src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/eth_usdc_precommit.py tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+      "result": "112? see below"
+    },
+    {
+      "command": ".venv/Scripts/mypy.exe src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/eth_usdc_precommit.py tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+      "result": "39 existing errors; zero errors in changed logic ranges"
+    }
+  ],
+  "decision": "SCHEDULING_REPAIR_VERIFIED",
+  "file_sha256": {
+    "src/ov1/market/deribit/eth_usdc_precommit.py": "d3f396bf586be33af141f0d40d9bed6658f7f096e0a61d7bd0635bf7b523fb88",
+    "src/ov1/market/deribit/public_capture.py": "8ac6052e19c225364a0d1ced32c211d083590b1e1378959ad8e01c6655df74e7",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py": "203360b8ca2313dfad86cb0c049e39a518c626d67ad24d25c834096c7e7f9a16",
+    "tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py": "8e62e4e29067479f4c7f21f0eaef91d89a7a82c7adc8c42695084e423f00fce3"
+  },
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001",
+  "negative_and_positive_cases": [
+    "exact T_SELECT",
+    "async wakeup +1ns, +1ms, +1s",
+    "callback processing +1ns, +1ms, +1s with pre-cutoff receipt",
+    "post-cutoff source timestamp rejected",
+    "post-cutoff local availability rejected",
+    "unknown forward quality rejected",
+    "missed priming deadline abstains before WebSocket"
+  ],
+  "parent_preservation": {
+    "capture_allowance": "CONSUMED; not reused",
+    "checkpoint_sha256_unchanged": "f6d7406f8b6adb11c2dbd964ed63d1b92339b23c904869194c8246e3b529bb23",
+    "contract_sha256_unchanged": "a81443409e0d21f8a1ab2510a68c20866c6a7e7ba49292f29d4937448ce1576a",
+    "terminal_outcome": "BLOCKED"
+  },
+  "project_state": {
+    "Alpha": "NOT VALIDATED",
+    "PAPER_ENGINE_READY": "NOT ESTABLISHED",
+    "S1": "PARKED 0/100",
+    "overall_MVP": "NOT CLOSED"
+  },
+  "safety": {
+    "aggregate_risk_usdc": "0",
+    "decision_quantity": "0",
+    "end_cash_usdc": "100",
+    "exchange_orders": 0,
+    "fills": 0,
+    "paper_orders": 0,
+    "real_http_requests": 0,
+    "real_websocket_sessions": 0,
+    "start_cash_usdc": "100",
+    "strategy_evaluations": 0
+  },
+  "scheduling_invariants": {
+    "absolute_clock_bound": "UNKNOWN",
+    "actionability": "PARKED",
+    "lateness_ns_recorded": true,
+    "local_availability_must_be_at_or_before_cutoff": true,
+    "pair_reselection_allowed": false,
+    "processing_deadline": "existing T0 - 61 minute snapshot deadline; equality retained, later abstains",
+    "quality_identity_source_hashes_retained": true,
+    "selection_computation_utc_and_monotonic_recorded": true,
+    "selection_data_cutoff_monotonic_ns": "T_SELECT unchanged",
+    "selection_data_cutoff_utc": "T_SELECT unchanged",
+    "selection_processing_may_start_after_cutoff": true,
+    "source_event_time_must_be_at_or_before_cutoff": true,
+    "unknown_quality_rejected": true
+  },
+  "static_check_detail": {
+    "full_ruff_current": "111 findings: 110 E501 and 1 SIM102; the new logic ranges have no new violations; I001 was resolved.",
+    "mypy_current": "39 errors across the four targeted files; none fall in the changed scheduler, selection-model, or test-assertion ranges. Existing unrelated fixture typing and pre-existing nullable/type-narrowing findings remain."
+  },
+  "status": "VERIFIED",
+  "verification_attempt": 2
+}

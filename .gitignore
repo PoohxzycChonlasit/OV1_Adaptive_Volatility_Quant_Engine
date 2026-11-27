@@ -20,6 +20,8 @@ data/cache/*
 data/logs/*
 data/models/*
 data/evidence/runtime/*
+# Local authenticated replay spools are derived caches and stay out of Git.
+**/.ov1-replay-spools/
 !data/**/.gitkeep
 !data/**/README.md
 .ai/generated/*
@@ -35,3 +37,11 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+# Preserved local OV1-001 failed-rerun raw evidence; SHA-256 inventory is tracked.
+evidence/OV1-001/public_four_hour_rerun/*/chunk-*
+evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7/
+
+# Owner-operated process receipts, console logs, and one-use authorization claims.
+evidence/OV1-001/owner_pilot_runs/
+evidence/OV1-001/owner_authorization_claims/

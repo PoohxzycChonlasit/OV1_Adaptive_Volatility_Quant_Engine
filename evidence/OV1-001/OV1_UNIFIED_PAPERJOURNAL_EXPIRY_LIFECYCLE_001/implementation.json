@@ -1,0 +1,42 @@
+{
+  "attempt": 1,
+  "authorization": {
+    "approval_id": "OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001_OWNER_AUTH_20261022",
+    "approved_at_utc": "2026-10-22T16:27:19Z",
+    "authorization_expires_at_utc": "2026-10-23T16:00:00Z",
+    "owner_authorization_sha256": "e6f8a365c3fd8f153844874201262e2d5c9b55b2c6c2a7ba3408d26f8f6a7df6"
+  },
+  "captured_at_utc": "2026-10-22T16:50:06.412790Z",
+  "elapsed_seconds_basis": "Wall-clock from the reserved checkpoint timestamp through this reconciliation, including any idle/resume time; this is not active coding time.",
+  "implementation_paths": {
+    "src/ov1/accounting/paper_ledger.py": "ab087911f692c2792260b9f0637c358ef631461428454d907e910539bb34849b",
+    "src/ov1/execution/paper.py": "6a487a9b370972f50afba98ce5b2f4286f26ce9439cf0822ae52cb917e2990f4",
+    "src/ov1/runtime/control_api.py": "d421396e747ba9cec1f78c2280692698cbc0e860a7a1bd7a33b45d7d9c465b39",
+    "tests/test_unified_paper_journal_expiry.py": "69cb58cad443c5826b240fad0609edb8de95592e290376485994f0b9f4a6bc1d"
+  },
+  "implementation_status": "IMPLEMENTED",
+  "implementation_summary": [
+    "Added typed synthetic BTC_USDC call/put contract metadata while retaining legacy paper command replay.",
+    "Extended the existing PaperJournal reducer and atomic SQLite transaction for synthetic OTM, ATM, and ITM expiry; PaperJournal remains the sole cash authority.",
+    "Added stable settlement identity, exact completed synthetic TWAP verification, idempotent duplicate handling, rollback and incomplete-sequence rejection.",
+    "ITM option conversion and future cash settlement are recorded atomically; the generated future has zero second delivery fee.",
+    "Reused local contract truth and fee primitives; fee schedule effectivity is retained as UNVERIFIED when applicable, and account-specific fees remain unknown.",
+    "Extended the read-only paper API with authoritative cash, flat equity or UNKNOWN open-position liquidation value, fees, settlement state, and event history.",
+    "Added focused synthetic regression tests for cash oracles, both option types, fees, restart, duplicates, rollback, incomplete sequences, legacy compatibility, API projection, and GET non-mutation."
+  ],
+  "limitations": [
+    "No coherent pre-existing-future position model exists in the main PaperJournal; standalone netting against an existing future is not implemented.",
+    "Synthetic fee scenario amounts do not establish the owner account fee tier or current fee applicability.",
+    "Venue private event names, live fills, executable prices, and open-position liquidation value are not asserted."
+  ],
+  "mission_id": "OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001",
+  "repository_identity": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "worktree_sha256_at_receipt": "dd1bce344da499bf1ba02ae96bce6008719cb7ba7e78946d3730b1337d88ccb4"
+  },
+  "reservation_to_resolution_wall_seconds": 928.635,
+  "step_id": "IMPLEMENT",
+  "verification_status": "Pending the separately recorded VERIFY step; no mission-wide closure is asserted by this implementation receipt."
+}

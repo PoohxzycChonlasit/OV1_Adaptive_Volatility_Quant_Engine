@@ -1,0 +1,218 @@
+{
+  "artifacts": [
+    ".ai/generated/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001_MISSION_CONTRACT.json",
+    "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/MISSION_RECEIPT.json",
+    "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/OWNER_AUTHORIZATION.txt",
+    "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/implementation.json",
+    "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/preflight.json",
+    "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/repair_notes.json",
+    "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/verification_attempt_1.json",
+    "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/verification_attempt_2.json",
+    "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/cleanup.json"
+  ],
+  "claims": [
+    {
+      "claim": "Owner authorization provenance and expiry are recorded; preflight is reserved before its evidence is written.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/OWNER_AUTHORIZATION.txt; .ai/generated/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001_MISSION_CONTRACT.json; {'outcome': 'BLOCKED', 'terminal': False, 'next_step': None, 'blockers': ['step PREFLIGHT attempt 1 is consumed and must be resolved; do not rerun it'], 'remaining_budgets': {}}"
+    },
+    {
+      "claim": "Preflight verified: 758 pre-existing status entries, zero staged paths, current branch/HEAD and worktree fingerprint match the authorized baseline.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/preflight.json"
+    },
+    {
+      "claim": "Adapter and focused test sources are implemented; verification remains pending.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/implementation.json"
+    },
+    {
+      "claim": "Mission-owned temporary test directories were absent at final check; the unrelated pytest-17357 directory was preserved.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/cleanup.json"
+    }
+  ],
+  "commands": [
+    "initialize_checkpoint",
+    "reserve_step(PREFLIGHT)",
+    "read-only preflight and mission_workflow.record_step_result(PREFLIGHT)",
+    "mission_workflow.reserve_step(IMPLEMENT)",
+    "record_step_result(IMPLEMENT attempt 1) followed by reserve_step(VERIFY attempt 1)",
+    "VERIFY attempt 1: focused adapter + journal/API/runtime regressions; 28 failures and 55 passes; failure recorded, no retry of attempt 1.",
+    "REPAIR attempt 1: adjusted only synthetic test fixture timestamps; retained PaperJournal ordering guard; VERIFY attempt 2 scheduled.",
+    "VERIFY attempt 2: 83 focused/regression tests passed; Ruff and strict MyPy results recorded as non-gating static findings.",
+    "CLEANUP attempt 1: verified mission-owned temporary directories absent, no process references, unrelated pytest-17357 preserved; no deletion required."
+  ],
+  "mission_progress": {
+    "approval_provenance_sha256": "d59b39743fc3307ca50784b231bf8794740249bdd14c63ac25cd3f0650ecef08",
+    "cancellation": null,
+    "contract_sha256": "5271ce3d2b688805136eae16666a888734ac6681cf3cc029e566c845b7505a9e",
+    "evidence_hashes": [
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/cleanup.json",
+        "sha256": "8bf45183cc52e6ca9d21385fdfd039a63a0b7849e30adfab9417dfc10a3bb9a6"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/implementation.json",
+        "sha256": "d834506fbbcb0c4573c1c6508e8de82d854fab6dc426df17a365c07770973a1f"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/preflight.json",
+        "sha256": "75bf13402d7eb59bb9cfe65cb1dfc60d1906a5026cf8aa89d894f4dacab1a87f"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/repair_notes.json",
+        "sha256": "6cc12db631ef617e87ede5b2fcf0abf9bd88bf54bcc79468abb91853f1d9af1d"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/verification_attempt_1.json",
+        "sha256": "9476be7e7ce7761f3e30fdfd9876169cc5e6d287aa1722db3f4651b734972570"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/verification_attempt_2.json",
+        "sha256": "783e229a84feecb28ad3cbd76934267390bece249d4b4c573f0542ee863a68f1"
+      }
+    ],
+    "metrics": {
+      "automatic_repairs": 1,
+      "cancellation_cleanup_attempts": 0,
+      "internal_steps_completed": 5,
+      "internal_steps_started": 6,
+      "owner_attention_seconds": "UNKNOWN",
+      "owner_handoffs": 0,
+      "resume_count": 0,
+      "resume_elapsed_seconds": 0.0,
+      "runtime_seconds": 1159.772297,
+      "tests_passed": 138,
+      "token_usage": "UNKNOWN",
+      "unexpected_handoffs": 0
+    },
+    "mission_id": "OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001",
+    "next_step_id": null,
+    "open_blockers": [],
+    "repository_identity": {
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+      "worktree_sha256": "3217038eadb92811cef74b9d0ab8dde8883d3bfcf23d5c9ffec1bef8031228c9"
+    },
+    "single_writer_id": "codex-primary",
+    "step_attempts": [
+      {
+        "attempt": 1,
+        "elapsed_seconds": 30.0,
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/preflight.json",
+            "sha256": "75bf13402d7eb59bb9cfe65cb1dfc60d1906a5026cf8aa89d894f4dacab1a87f"
+          }
+        ],
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "1ebe95982659a53552fe322ee1c2f2250e2938ac2461fd2b7b622d93a22555aa"
+        },
+        "status": "VERIFIED",
+        "step_id": "PREFLIGHT",
+        "tests_passed": 0
+      },
+      {
+        "attempt": 1,
+        "elapsed_seconds": 803.0,
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/implementation.json",
+            "sha256": "d834506fbbcb0c4573c1c6508e8de82d854fab6dc426df17a365c07770973a1f"
+          }
+        ],
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "797936d6faf9a7b60361384ff8ee0396475b4fac3d0d6e22884ff6b7c7106406"
+        },
+        "status": "VERIFIED",
+        "step_id": "IMPLEMENT",
+        "tests_passed": 0
+      },
+      {
+        "attempt": 1,
+        "elapsed_seconds": 55.6,
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/verification_attempt_1.json",
+            "sha256": "9476be7e7ce7761f3e30fdfd9876169cc5e6d287aa1722db3f4651b734972570"
+          }
+        ],
+        "reason": "28/83 focused regressions failed because the fixed synthetic quote timestamps precede the PaperJournal real-time opening event; preserve journal timestamp regression protection and repair fixture clock alignment.",
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "e01f837c1354678d14556c1537606660533281eae92e1190a02343c07278fe9b"
+        },
+        "status": "FAILED",
+        "step_id": "VERIFY",
+        "tests_passed": 55
+      },
+      {
+        "attempt": 1,
+        "elapsed_seconds": 44.044509,
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/repair_notes.json",
+            "sha256": "6cc12db631ef617e87ede5b2fcf0abf9bd88bf54bcc79468abb91853f1d9af1d"
+          }
+        ],
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "3217038eadb92811cef74b9d0ab8dde8883d3bfcf23d5c9ffec1bef8031228c9"
+        },
+        "status": "VERIFIED",
+        "step_id": "REPAIR",
+        "tests_passed": 0
+      },
+      {
+        "attempt": 2,
+        "elapsed_seconds": 226.827788,
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/verification_attempt_2.json",
+            "sha256": "783e229a84feecb28ad3cbd76934267390bece249d4b4c573f0542ee863a68f1"
+          }
+        ],
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "3217038eadb92811cef74b9d0ab8dde8883d3bfcf23d5c9ffec1bef8031228c9"
+        },
+        "status": "VERIFIED",
+        "step_id": "VERIFY",
+        "tests_passed": 83
+      },
+      {
+        "attempt": 1,
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001/cleanup.json",
+            "sha256": "8bf45183cc52e6ca9d21385fdfd039a63a0b7849e30adfab9417dfc10a3bb9a6"
+          }
+        ],
+        "status": "VERIFIED",
+        "step_id": "CLEANUP",
+        "repository_identity": {
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "worktree_sha256": "3217038eadb92811cef74b9d0ab8dde8883d3bfcf23d5c9ffec1bef8031228c9"
+        },
+        "tests_passed": 0,
+        "elapsed_seconds": 0.3
+      }
+    ],
+    "terminal_outcome": "COMPLETED",
+    "updated_at_utc": "2026-10-23T14:06:12Z"
+  },
+  "task_id": "OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001",
+  "verdict": "CLOSED"
+}

@@ -1,0 +1,204 @@
+{
+  "all_process_exit_metrics_complete": true,
+  "artifacts": [
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/measurement.stderr.log",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/measurement.stdout.log",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/one-use-consumption.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/owner-resource-terminal-receipt.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/owner-wrapper-heartbeat-history.jsonl",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/owner-wrapper-heartbeat.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/process-tree-resource-samples.jsonl",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-failure-receipt.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-os-peak-process-tree.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-output-manifest.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-progress.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-wrapper-io-ledger.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-wrapper-phase-timing.json",
+    "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-authorization.json",
+    "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9.consumed.json",
+    "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-PRELAUNCH-3e574d6d37164e9dc4f150b5c4377ede2972eade.json",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREP/owner-run-package.json",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREPARATION_EVIDENCE_RECEIPT.json"
+  ],
+  "attempt_id": "d5b7fdab-0f9e-4c6e-aaf1-b0b806f17de3",
+  "authorization_consumed": true,
+  "authorization_receipt_sha256": "acb3763b3c36bcdf10f2454874c6014d2b67a734366133de86bf4c7aaf1e2d61",
+  "child_exit_code": 2,
+  "child_io_ledger_present": false,
+  "child_started": true,
+  "claims": [
+    {
+      "claim": "Exactly one owner-authorized Package008 attempt crossed the CreateNew one-use consumption boundary; attempt d5b7fdab-0f9e-4c6e-aaf1-b0b806f17de3 is consumed and no retry is permitted.",
+      "evidence": "Persistent consumption marker and run-local one-use receipt bind package SHA, delivery HEAD, authorization receipt ID and attempt ID; hashes are in material_artifacts."
+    },
+    {
+      "claim": "The measurement child started and exited with code 2. The terminal result is INCOMPLETE / CHILD_NONZERO_EXIT after the source prehash rejected the pinned source-size check.",
+      "evidence": "owner-resource-terminal-receipt.json and resource-gap-failure-receipt.json; failure stage SOURCE_PRE_HASH; exact source-size error is preserved."
+    },
+    {
+      "claim": "Job process accounting closed for two retained process identities; both have complete exit metrics. The partial-attempt conservative lifetime RSS envelope was 325853184 bytes, below the 603979776-byte cap, but does not certify the full A+B workload.",
+      "evidence": "owner-resource-terminal-receipt.json and resource-gap-os-peak-process-tree.json; process_accounting_complete=true and metrics_complete=true for both members."
+    },
+    {
+      "claim": "Progress identity and sequence are valid and monotonic for sequences 1 through 4; all updates match the package SHA, attempt ID, PID and creation FILETIME.",
+      "evidence": "owner-wrapper-heartbeat-history.jsonl, resource-gap-progress.json and terminal progress_transitions."
+    },
+    {
+      "claim": "Logical I/O accounting did not close. The child I/O ledger is absent and child classification is false; overall classification_complete=false. Final wrapper-ledger write bytes are 162594 while the terminal snapshot reports 162387, a 207-byte difference.",
+      "evidence": "resource-gap-wrapper-io-ledger.json and owner-resource-terminal-receipt.json; neither file certifies complete child logical I/O."
+    },
+    {
+      "claim": "Traversal A and Traversal B did not start; raw and normalized cursors remain zero, no measurement report exists, and no fresh spool was created. No empirical resource gap closed; R4B2 remains not ready.",
+      "evidence": "resource-gap-progress.json, output manifest and terminal receipt; traversal=null, raw_cursor=0, normalized_cursor=0, report absent, and no spool build phases."
+    },
+    {
+      "claim": "The prelaunch passed, but post-attempt source/spool integrity is not established. The source prehash failed because the measured source-size aggregate differed from the pinned 2489906215 bytes; the actual aggregate size and final source hashes were not durably recorded.",
+      "evidence": "External final-prelaunch record plus resource-gap-failure-receipt.json and resource-gap-progress.json. No missing size or hash is inferred."
+    },
+    {
+      "claim": "No network, private/account API, order, transfer, trading, promotion or R4B2 activity was recorded. The attempt is terminal and no matching OV1 process remains active.",
+      "evidence": "Terminal receipt safety fields, zero active Job processes at final sample, and post-terminal process inspection."
+    }
+  ],
+  "code_commit": "88633ffee65086daa71eab1ff2310642d1d438d1",
+  "commands": [
+    "pwsh -NoProfile -File tools/market_data/run_r4b1c2_resource_gap.ps1 -ExpectedHead 3e574d6d37164e9dc4f150b5c4377ede2972eade -PackageSha256 3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9 -AuthorizationReceipt %LOCALAPPDATA%\\OV1\\R4B1C2-Package008-authorization.json (single invocation; exit 2)",
+    "Read-only terminal/progress/process/I-O reconciliation and SHA-256 verification of all 13 run-directory files plus three external receipts (manifest-listed hashes matched)",
+    "Read-only prepare_r4b1c2_package008._check_package007_consumption() (PASS; 12 frozen Package007 files unchanged)"
+  ],
+  "generated_at_utc": "2026-10-03T13:48:29.553800Z",
+  "launch_head": "3e574d6d37164e9dc4f150b5c4377ede2972eade",
+  "live": "BLOCKED",
+  "logical_io_accounting_closed": false,
+  "material_artifacts": [
+    {
+      "bytes": 0,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/measurement.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/measurement.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 914,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/one-use-consumption.json",
+      "sha256": "ebf2034f2d36c0f1b09086deee64d8e597017d4394b2ddf5b305b5161fc94c69"
+    },
+    {
+      "bytes": 7086,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/owner-resource-terminal-receipt.json",
+      "sha256": "9808aac7db210acc0389d299fca0fbe6134f8998a657cda696bee99cd636d4b2"
+    },
+    {
+      "bytes": 6787,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/owner-wrapper-heartbeat-history.jsonl",
+      "sha256": "6417a3871fa5e7b99abfe16732673ef051239aa854bcbcc4aaa93c46af2f98b1"
+    },
+    {
+      "bytes": 1762,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/owner-wrapper-heartbeat.json",
+      "sha256": "57e20427ff9e4cc56502058a642f7ba4a44197768cb84c293c1a82deb1736c3b"
+    },
+    {
+      "bytes": 81038,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/process-tree-resource-samples.jsonl",
+      "sha256": "4bfbd47c6ce96329c3d2f7aea6ad3f1fedde43acc967518feda2a90708cb561a"
+    },
+    {
+      "bytes": 1032,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-failure-receipt.json",
+      "sha256": "ed2cf1c67d7b5ea7f3617957a00ac63940c27ebdcc99e961cc09ea0a806aa885"
+    },
+    {
+      "bytes": 2401,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-os-peak-process-tree.json",
+      "sha256": "9f9c9bd603c7a7c1d6222bf55a9380bdf5faa4d72954c2b93932b880e2262c4d"
+    },
+    {
+      "bytes": 2434,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-output-manifest.json",
+      "sha256": "d35e25940aa6460b378cda267ade7b2a24f3b7113223b77e1021a53bd7c7697b"
+    },
+    {
+      "bytes": 730,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-progress.json",
+      "sha256": "12bee6cd40086dea482b1dda463616dbabb7adbe3f3dff7994c4b3bee37c2171"
+    },
+    {
+      "bytes": 51953,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-wrapper-io-ledger.json",
+      "sha256": "7f846ff26df649a77cc9d37b04b5347a9aa4f65018a0bffaad31c01dbe5c57c9"
+    },
+    {
+      "bytes": 1260,
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-wrapper-phase-timing.json",
+      "sha256": "f24bc301d91ae60dcadb084f9846ebd2a30c8d14e3ef87b98559aefa0351b494"
+    },
+    {
+      "bytes": 1598,
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-authorization.json",
+      "sha256": "acb3763b3c36bcdf10f2454874c6014d2b67a734366133de86bf4c7aaf1e2d61"
+    },
+    {
+      "bytes": 815,
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9.consumed.json",
+      "sha256": "553023448836ca55c7f89b4d7f034b0cef8361bff1fc9035a361599e3b8abc93"
+    },
+    {
+      "bytes": 3109,
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-PRELAUNCH-3e574d6d37164e9dc4f150b5c4377ede2972eade.json",
+      "sha256": "213fe6bc52626f9ce122207fb5c46c2f73b0750244f86dd7e6c675eeade1e3ca"
+    },
+    {
+      "bytes": 35340,
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREP/owner-run-package.json",
+      "sha256": "3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9"
+    },
+    {
+      "bytes": 16865,
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREPARATION_EVIDENCE_RECEIPT.json",
+      "sha256": "3bb256955c3f66e7339d3cefa76eb2bb8eeba1437c285eb4b8d0e20861dd8eb7"
+    }
+  ],
+  "measurement_complete": false,
+  "observed_source_size_bytes": null,
+  "output_manifest_listed_hashes_match": true,
+  "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-008",
+  "package_sha256": "3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9",
+  "partial_timing_seconds": 16.5485044,
+  "pinned_source_bytes": 2489906215,
+  "process_accounting_closed": true,
+  "process_job_total": 2,
+  "progress_identity_monotonicity": "PASS",
+  "progress_sequences": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "r4b2_launched": false,
+  "r4b2_ready": false,
+  "resource_gaps_closed": [],
+  "retained_process_identities": 2,
+  "retry_permitted": false,
+  "rss_cap_bytes": 603979776,
+  "rss_cap_exceeded": false,
+  "rss_lifetime_envelope_bytes": 325853184,
+  "schema": "ov1.r4b1c2.package008.terminal-adjudication.v1",
+  "source_spool_integrity": "NOT_ESTABLISHED_SOURCE_SIZE_MISMATCH",
+  "task_id": "OV1-001-R4B1C2-PACKAGE008-TERMINAL-ADJUDICATION",
+  "terminal_reason": "CHILD_NONZERO_EXIT",
+  "terminal_reported_ledger_read_bytes": 1534059,
+  "terminal_reported_ledger_write_bytes": 162387,
+  "terminal_result": "INCOMPLETE",
+  "terminal_vs_ledger_write_delta_bytes": 207,
+  "timing_complete_for_locked_workload": false,
+  "traversal_a_started": false,
+  "traversal_b_started": false,
+  "verdict": "FAIL",
+  "wrapper_io_classification_complete": false,
+  "wrapper_ledger_read_bytes": 1534059,
+  "wrapper_ledger_write_bytes": 162594
+}

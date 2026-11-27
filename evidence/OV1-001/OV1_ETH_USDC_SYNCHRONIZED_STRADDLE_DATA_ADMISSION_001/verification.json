@@ -1,0 +1,43 @@
+{
+  "mission_id": "OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001",
+  "verified_utc": "2026-11-09T07:36:44Z",
+  "result": "CLOSED_DATA_INSUFFICIENT",
+  "repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "git_stage_commit_push_pr_merge_deploy": "NONE"
+  },
+  "checks": {
+    "allowlist_created_before_market_data_inspection": true,
+    "only_allowlisted_local_evidence_used": true,
+    "protected_m033_oos_material_opened_or_searched": false,
+    "mission013_quarantined_records_opened_or_searched": false,
+    "contamination_assessment_basis": "Existing incident metadata only",
+    "preregistered_s1_parameters_changed": false,
+    "market_data_requests": 0,
+    "websocket_subscriptions": 0,
+    "paid_acquisition": false,
+    "private_api_or_credentials": false,
+    "exchange_orders_or_capital": false,
+    "source_code_changed": false,
+    "admitted_observations": 0,
+    "risk_or_fee_calculation_from_unobserved_quotes": false,
+    "synthetic_fill_or_alpha_claim": false
+  },
+  "local_integrity_checks": {
+    "json_parse": "PASSED for all four JSON artifacts after final artifact writes",
+    "sha256_manifest": "PASSED after the final verification.json write; all 18 listed paths recomputed and matched; manifest itself is excluded",
+    "existing_strategy_regression_tests": "NOT_RUN; no product code changed and no market observation was admitted"
+  },
+  "reproducible_commands": [
+    "PowerShell ConvertFrom-Json on each mission JSON artifact",
+    "PowerShell Get-FileHash -Algorithm SHA256 on each path listed in SHA256SUMS.txt",
+    "PowerShell comparison of calculated hashes with SHA256SUMS.txt"
+  ],
+  "disposition": {
+    "mission": "CLOSED / DATA_INSUFFICIENT",
+    "overall_paper_mvp": "NOT_CLOSED",
+    "alpha": "NOT_VALIDATED",
+    "strategy_mode": "NO_TRADE"
+  }
+}

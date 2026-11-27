@@ -1,0 +1,126 @@
+{
+  "schema": "ov1.low-resource-v1.launch-cpu-observability-repair.v1",
+  "task_id": "OV1-001_LOW_RESOURCE_V1_LAUNCH_CPU_OBSERVABILITY_REPAIR",
+  "status_id": "LOW_RESOURCE_V1_LAUNCH_CPU_OBSERVABILITY_REPAIR_COMPLETE_AWAITING_FRESH_CPU_CONTROL_QUALIFICATION",
+  "starting_head": "661be82ca425fbf766382c06b1bf9e8d9e00e222",
+  "starting_branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "starting_worktree_clean": true,
+  "latest_consumed_cpu_attempt": "22d222b5-077c-45fb-aa2d-59d7a5a955e4",
+  "latest_consumed_cpu_attempt_result": "CPU_CONTROL_QUALIFICATION_FAIL",
+  "latest_failure": "READINESS_TIMEOUT / EXPLICIT_ATTRIBUTION_PENDING_AT_TIMEOUT",
+  "root_cause_classification": "ROOT_CAUSE_PARTIALLY_VERIFIED",
+  "verified_repeated_pattern": "Three comparable attempts recorded launch-start, likely descendant appearance within approximately 39-42 ms, no durable launch-return or writer-entry, then Job termination.",
+  "causality_limit": "This pattern does not prove a Start-Process defect, parent or child starvation, hard-cap saturation, conhost causality, or resource-policy incompatibility.",
+  "repair": {
+    "process_cpu_fields": ["user_cpu_100ns", "kernel_cpu_100ns", "total_cpu_100ns"],
+    "job_cpu_fields": [
+      "job_total_user_time_100ns",
+      "job_total_kernel_time_100ns",
+      "job_this_period_total_user_time_100ns",
+      "job_this_period_total_kernel_time_100ns"
+    ],
+    "cpu_counter_unit": "100ns",
+    "io_fields_in_compact_snapshots": [
+      "read_operations",
+      "write_operations",
+      "other_operations",
+      "read_transfer_bytes",
+      "write_transfer_bytes",
+      "other_transfer_bytes"
+    ],
+    "io_units": {"operation_fields": "operations", "transfer_fields": "bytes"},
+    "unknown_counter_semantics": "Nullable CPU, Job, and I/O values serialize as null; no missing value is replaced with zero.",
+    "sample_fields": [
+      "sample_index",
+      "sampled_at_utc",
+      "monotonic_clock",
+      "monotonic_timestamp_ticks",
+      "monotonic_frequency",
+      "monotonic_elapsed_ms",
+      "phase",
+      "phase_elapsed_ms",
+      "readiness_observation"
+    ],
+    "job_policy_facts_retained": [
+      "logical_processor_count",
+      "cpu_rate_control_flags",
+      "cpu_rate_basis_points",
+      "cpu_budget_cores"
+    ],
+    "launch_events": [
+      "PARENT_CHILD_LAUNCH_STARTED",
+      "PARENT_CHILD_LAUNCH_RETURNED",
+      "PARENT_CHILD_PID_OBSERVED",
+      "PID_PUBLICATION_STARTED",
+      "PID_PUBLICATION_SUCCEEDED"
+    ],
+    "launch_order_semantics": "Launch-return is timestamped immediately after Start-Process returns, before PID extraction. PID-observed is timestamped immediately after extracting the returned process object's PID. The two events are durably appended after those timestamps are captured.",
+    "unobservable_start_process_internals": [
+      "native child creation inside Start-Process",
+      "internal process-handle binding",
+      "internal child resume completion"
+    ],
+    "termination_events": ["JOB_TERMINATION_REQUESTED", "JOB_TERMINATION_COMPLETED"],
+    "termination_request_persisted_before_call": true,
+    "termination_logging_failure_blocks_termination": false,
+    "hard_cap_saturation_directly_measured": false,
+    "hard_cap_raw_evidence_available": true,
+    "hard_cap_saturation_boolean_emitted": false
+  },
+  "bounds": {
+    "readiness_poll_trace_max_records": 64,
+    "readiness_poll_trace_max_bytes": 65536,
+    "retained_snapshots_max": 24,
+    "parent_launch_trace_max_bytes": 8192,
+    "writer_stage_trace_max_bytes": 8192,
+    "supervisor_lifecycle_trace_max_records": 8,
+    "supervisor_lifecycle_trace_max_bytes": 4096,
+    "success_result_max_bytes": 131072,
+    "failure_evidence_max_bytes": 262144
+  },
+  "existing_success_evidence_preserved": [
+    "configured_thread_policy",
+    "actual_writer_environment",
+    "actual_writer_environment_binding",
+    "writer identity chain",
+    "phase-budget evidence",
+    "process accounting"
+  ],
+  "resource_policy_changed": false,
+  "cpu_qualification_run": false,
+  "cpu_qualification_status": "NOT PASSED",
+  "replay_smoke_run": false,
+  "replay_smoke_status": "NOT RUN",
+  "package014_prepared": false,
+  "r4b2_ready": "NO",
+  "live_status": "BLOCKED",
+  "authorization_created_or_consumed": false,
+  "verification": {
+    "native_csharp_compile_and_cpu_serialization": "PASS via Add-Type in the deterministic observability fixture; no process was started.",
+    "observability_serialization_and_lifecycle_tests": "PASS: tests/test_r4b1c2_low_resource_v1_observability.ps1",
+    "transient_test_harness_issue_resolved": "An initial standalone test call targeted a private module helper and failed; the assertion was moved to the public attribution result and the focused rerun passed.",
+    "readiness_phase_budget_writer_attribution_and_environment_regressions": "PASS: tests/test_r4b1c2_low_resource_v1_readiness.ps1; no CPU synthetic launched.",
+    "low_resource_v1_python_tests": "PASS: 29 tests via .venv/Scripts/python.exe -m pytest tests/test_r4b1c2_low_resource_v1.py -q.",
+    "powershell_ast_parse": "PASS for readiness module, runner, readiness fixtures, and observability test.",
+    "repository_preflight": "PASS: python tools/ai_harness/preflight.py.",
+    "git_diff_check": "PASS.",
+    "manifest": "PASS: 2623 indexed entries; no missing, unexpected, mismatched, or untracked files.",
+    "ruff_compileall_mypy": "NOT RUN; Python sources were untouched."
+  },
+  "material_artifacts": [
+    {"path": "HANDOFF.md", "sha256": "ad89d9b49a67e3f183fb72a7c7410a5086f004a2d52534b6c0f0ea69c518257a"},
+    {"path": "PROJECT_STATUS.md", "sha256": "a327d172b73edce5af846e912233129e2dbfa1096e81b3842fa165b7bb8d6473"},
+    {"path": "tests/low_resource_v1_readiness.psm1", "sha256": "ffbcc5df85ba307a4cbc1303f33b9f14515e4bbd164dd08fab5f77018b8cbaec"},
+    {"path": "tests/test_r4b1c2_low_resource_v1.ps1", "sha256": "eccbe6aba0314a6c6ade8be98eba5709e286ba8afc29607b194e56783455f60c"},
+    {"path": "tests/test_r4b1c2_low_resource_v1_readiness.ps1", "sha256": "ff688332c88fed2723a6484e6c146a3efa9b892675f0221167f2fcc1e8591c58"},
+    {"path": "tests/test_r4b1c2_low_resource_v1_observability.ps1", "sha256": "b111d809c25c9ec157e5b9e8e105a42909b78b6176fc482d4ba595dbd9eb0ff0"},
+    {"path": "tools/market_data/r4b1c2_resource_gap_native.cs", "sha256": "00fd26ef347a47427dc9f84ad259b1d460b5e16664be6d3b8125665fd2dd9ac4"},
+    {"path": "MANIFEST_SHA256.json", "sha256": "4850c3151c38036be8be6e60a2f48f0012baf91c8bfc6ffe521b0bf49b9a104c"}
+  ],
+  "closure": {
+    "required_commit_count": 1,
+    "commit_sha_is_recorded_by_git": true,
+    "required_final_worktree_and_index": "CLEAN",
+    "exactly_one_next_action": "After this repair is committed, deterministic checks pass, the repository is clean, and resource policy is unchanged, run one fresh bounded one-use CPU-control qualification. This receipt does not authorize or execute it."
+  }
+}

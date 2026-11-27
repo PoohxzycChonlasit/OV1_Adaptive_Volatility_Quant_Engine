@@ -1,0 +1,88 @@
+{
+  "algorithm": "SHA-256",
+  "created_at_utc": "2026-11-11T18:56:40.892205Z",
+  "exclusions": [
+    "this manifest itself",
+    "final-receipt.json (references this manifest digest)",
+    "checkpoint.json (workflow state updated by finalization)"
+  ],
+  "file_count": 15,
+  "files": [
+    {
+      "path": "PROJECT_STATUS.md",
+      "sha256": "59b801fb252286d5a774bc04d233294365fd04f84f79e953099fc381f7c48680",
+      "size_bytes": 238894
+    },
+    {
+      "path": "src/ov1/market/deribit/public_capture.py",
+      "sha256": "baf40a9c6e6464bf808cb1679bf977758ff6ea1eb3b63cd7a00eb8e901773bf9",
+      "size_bytes": 230918
+    },
+    {
+      "path": "src/ov1/market/deribit/eth_usdc_precommit.py",
+      "sha256": "bce1bf15bbb692499ccaed25ed22ae1049c1a53fa7f65397e97f96aba9fad0f0",
+      "size_bytes": 38236
+    },
+    {
+      "path": "src/ov1/market/deribit/eth_usdc_options.py",
+      "sha256": "25c16edfaff4ba1422dd96cce48e669afdc86cb7797118fb3716d93cf44fd677",
+      "size_bytes": 87259
+    },
+    {
+      "path": "tests/test_eth_usdc_precommit_recorder_integration_001.py",
+      "sha256": "0f84fd1cfc8592e078cd0478ecd30ce4c4df1478b79bcdf77b49936f2b90d090",
+      "size_bytes": 38386
+    },
+    {
+      "path": "tools/ai_harness/mission_workflow.py",
+      "sha256": "ad2ec8c487c453b28aee3dea4835725ebfa92d3581adc747006cd84f2a795d09",
+      "size_bytes": 87808
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/mission-contract.json",
+      "sha256": "a81443409e0d21f8a1ab2510a68c20866c6a7e7ba49292f29d4937448ce1576a",
+      "size_bytes": 11907
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/authorization-provenance.json",
+      "sha256": "52df8f0bc7bccecbefb89985a23e3117e769f9cf2d8ac76e15ccc8993c22c8c6",
+      "size_bytes": 1200
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/preflight.json",
+      "sha256": "69b49ed19524c77c4a0c9f0647d09b7724661bc15d0c7befd775bff940359a62",
+      "size_bytes": 2695
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/implementation.json",
+      "sha256": "82ec7dad275269351005c2f3ca9d3a0cbe22e12a832ec48521e4b001333b997d",
+      "size_bytes": 1874
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/verification.json",
+      "sha256": "720d84d942508957b2db2573f0a1d395b9477f41d5f029b068dcd15ecf9dda2d",
+      "size_bytes": 2278
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/capture-launcher.py",
+      "sha256": "35ec522e755cbd359346e30f54a5514acdc44b34eeae7d7da7f29a40dcd4c4e2",
+      "size_bytes": 5811
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/capture-invocation.json",
+      "sha256": "ac5d4bea60f3e7c1846dfbce0d427d944bcbfcb27d4cff6c9a9c9887380e7d0c",
+      "size_bytes": 1115
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/capture.json",
+      "sha256": "207d5f5d7e6362eeaee0389af0713b749cab69e187ea63b4c52958d369e18b0e",
+      "size_bytes": 7106
+    },
+    {
+      "path": "external_local_evidence/20261111T184012Z-d3cc3a87d9/sha256-manifest.json",
+      "sha256": "0ea470deea1170111c1cbea50fc761724d9fd8581466bf48ec479f0b20601282",
+      "size_bytes": 2280
+    }
+  ],
+  "schema": "ov1.precommit_public_source_validation_manifest.v1"
+}

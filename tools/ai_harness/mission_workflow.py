@@ -15,6 +15,7 @@ import json
 import math
 import os
 import re
+import stat
 import subprocess
 from collections.abc import Iterable
 from datetime import UTC, datetime
@@ -67,6 +68,7 @@ RESUME_PRECONDITIONS = {
     "SINGLE_WRITER_CONFIRMED",
 }
 MAX_FINGERPRINT_FILES = 2048
+MAX_FINGERPRINT_PATH_CHARS = 512
 MAX_FINGERPRINT_BYTES = 128 * 1024 * 1024
 MAX_EVIDENCE_FILES = 2048
 MAX_EVIDENCE_BYTES = 128 * 1024 * 1024
@@ -152,6 +154,49 @@ def sha256_file(path: Path, *, max_bytes: int = MAX_APPROVAL_BYTES) -> str:
     return digest.hexdigest()
 
 
+def _is_reparse_path(path: Path, info: os.stat_result) -> bool:
+    """Reject symlinks and Windows junction/reparse points before opening bytes."""
+    if stat.S_ISLNK(info.st_mode) or path.is_symlink():
+        return True
+    is_junction = getattr(path, "is_junction", None)
+    if callable(is_junction) and is_junction():
+        return True
+    reparse_attribute = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+    return bool(getattr(info, "st_file_attributes", 0) & reparse_attribute)
+
+
+def _validate_fingerprint_path(root: Path, relative: str) -> Path | None:
+    """Validate one exact allowlisted file without following aliases."""
+    rel = _safe_relative_path(relative)
+    parts = rel.split("/")
+    if any(part.casefold() == ".git" for part in parts):
+        raise ValueError(f"fingerprint path cannot enter Git metadata: {relative}")
+    if os.name == "nt" and any(":" in part for part in parts):
+        raise ValueError(f"fingerprint path cannot name an NTFS alternate stream: {relative}")
+
+    current = root
+    for index, part in enumerate(parts):
+        current = current / part
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
+            return None
+        if _is_reparse_path(current, info):
+            raise ValueError(f"fingerprint path traverses a symlink or junction: {relative}")
+        if index < len(parts) - 1 and not stat.S_ISDIR(info.st_mode):
+            raise ValueError(f"fingerprint path parent is not a directory: {relative}")
+        if index == len(parts) - 1:
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError(f"fingerprint path is not a regular file: {relative}")
+            if getattr(info, "st_nlink", 1) > 1:
+                raise ValueError(f"fingerprint path has a hard-link alias: {relative}")
+            resolved = current.resolve(strict=True)
+            if resolved != root and root not in resolved.parents:
+                raise ValueError(f"fingerprint path escapes its approved root: {relative}")
+            return current
+    raise ValueError(f"fingerprint path is invalid: {relative}")
+
+
 def _hash_relative_file(root: Path, relative: str, *, max_bytes: int) -> tuple[str, int]:
     rel = _safe_relative_path(relative)
     resolved_root = root.resolve(strict=True)
@@ -159,17 +204,25 @@ def _hash_relative_file(root: Path, relative: str, *, max_bytes: int) -> tuple[s
     parts = rel.split("/")
     for part in parts[:-1]:
         current = current / part
-        if current.is_symlink():
-            raise ValueError(f"evidence path traverses a symlink: {relative}")
+        try:
+            parent_info = current.lstat()
+        except FileNotFoundError:
+            raise ValueError(f"evidence path parent does not exist: {relative}") from None
+        if _is_reparse_path(current, parent_info):
+            raise ValueError(f"evidence path traverses a symlink or junction: {relative}")
+        if not stat.S_ISDIR(parent_info.st_mode):
+            raise ValueError(f"evidence path parent is not a directory: {relative}")
     target = current / parts[-1]
-    if target.is_symlink():
-        raise ValueError(f"evidence path is a symlink: {relative}")
+    info = target.lstat()
+    if _is_reparse_path(target, info):
+        raise ValueError(f"evidence path is a symlink or junction: {relative}")
     resolved_target = target.resolve(strict=True)
     if resolved_root not in resolved_target.parents:
         raise ValueError(f"evidence path escapes repository root: {relative}")
-    info = target.stat()
-    if not target.is_file():
+    if not stat.S_ISREG(info.st_mode):
         raise ValueError(f"evidence path is not a regular file: {relative}")
+    if getattr(info, "st_nlink", 1) > 1:
+        raise ValueError(f"evidence path has a hard-link alias: {relative}")
     if info.st_size > max_bytes:
         raise ValueError(f"evidence file exceeds {max_bytes} byte limit: {relative}")
     return sha256_file(target, max_bytes=max_bytes), info.st_size
@@ -181,17 +234,21 @@ def _declared_output_exists(root: Path, relative: str) -> bool:
     parts = rel.split("/")
     for part in parts[:-1]:
         current = current / part
-        if current.is_symlink():
-            raise ValueError(f"declared output path traverses a symlink: {relative}")
-        if not current.exists():
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
             return False
-        if not current.is_dir():
+        if _is_reparse_path(current, info):
+            raise ValueError(f"declared output path traverses a symlink or junction: {relative}")
+        if not stat.S_ISDIR(info.st_mode):
             raise ValueError(f"declared output parent is not a directory: {relative}")
     target = current / parts[-1]
     try:
-        target.lstat()
+        target_info = target.lstat()
     except FileNotFoundError:
         return False
+    if _is_reparse_path(target, target_info):
+        raise ValueError(f"declared output path is a symlink or junction: {relative}")
     return True
 
 
@@ -222,65 +279,115 @@ def _git(root: Path, *args: str) -> bytes:
     return result.stdout
 
 
-def repository_identity(root: Path, *, excluded_paths: Iterable[str] = ()) -> dict[str, str]:
-    """Return a bounded identity for Git-visible source state.
+def repository_identity(
+    root: Path,
+    *,
+    fingerprint_paths: Iterable[str],
+    excluded_paths: Iterable[str] = (),
+) -> dict[str, Any]:
+    """Return a scoped identity for an explicit list of exact files.
 
-    Staged, unstaged, and non-ignored untracked paths are included. Mission
-    checkpoint and predeclared evidence outputs can be excluded because their
-    bytes are validated separately. Ignored files are outside this identity.
+    Paths are selected and validated before Git status or file-content reads.
+    This is intentionally not a complete repository fingerprint.
     """
     resolved = root.resolve(strict=True)
+    raw_scope = list(fingerprint_paths)
+    if not raw_scope:
+        raise ValueError("an explicit non-empty fingerprint_paths allowlist is required")
+    if len(raw_scope) > MAX_FINGERPRINT_FILES:
+        raise ValueError(f"fingerprint scope exceeds {MAX_FINGERPRINT_FILES} exact paths")
+    scope: list[str] = []
+    seen: set[str] = set()
+    for raw_path in raw_scope:
+        relative = _safe_relative_path(raw_path)
+        if len(relative) > MAX_FINGERPRINT_PATH_CHARS:
+            raise ValueError(
+                f"fingerprint path exceeds {MAX_FINGERPRINT_PATH_CHARS} characters"
+            )
+        folded = relative.casefold()
+        if folded in seen:
+            raise ValueError(f"fingerprint paths contain a duplicate or case alias: {relative}")
+        if relative.casefold() == "evidence":
+            raise ValueError("the repository evidence root cannot be a fingerprint path")
+        seen.add(folded)
+        scope.append(relative)
+    scope.sort()
+
+    excluded = {_safe_relative_path(path) for path in excluded_paths}
+    if os.name == "nt":
+        excluded_folded = {path.casefold() for path in excluded}
+        selected = [path for path in scope if path.casefold() not in excluded_folded]
+    else:
+        selected = [path for path in scope if path not in excluded]
+    if not selected:
+        raise ValueError("no fingerprint paths remain after declared evidence exclusions")
+
+    # Resolve all selected paths before invoking Git or reading any file bytes.
+    validated = {path: _validate_fingerprint_path(resolved, path) for path in selected}
+
     top_level = Path(os.fsdecode(_git(resolved, "rev-parse", "--show-toplevel").strip())).resolve()
     if top_level != resolved:
         raise ValueError(f"repository root mismatch: expected {resolved}, Git reports {top_level}")
-    excluded = {_safe_relative_path(path) for path in excluded_paths}
+
     branch = os.fsdecode(_git(resolved, "branch", "--show-current").strip())
     head = os.fsdecode(_git(resolved, "rev-parse", "HEAD").strip())
-    status = _git(
-        resolved,
-        "status",
-        "--porcelain=v1",
-        "-z",
-        "--untracked-files=all",
-        "--no-renames",
-    )
-    entries = [item for item in status.split(b"\0") if item]
-    if len(entries) > MAX_FINGERPRINT_FILES:
-        raise ValueError(f"worktree has more than {MAX_FINGERPRINT_FILES} changed files")
 
     changes: list[dict[str, str]] = []
     total_bytes = 0
-    for entry in entries:
-        if len(entry) < 4 or entry[2:3] != b" ":
-            raise ValueError("unrecognized Git porcelain status entry")
-        relative = os.fsdecode(entry[3:]).replace("\\", "/")
-        if relative in excluded:
-            continue
-        path = resolved.joinpath(*relative.split("/"))
-        item: dict[str, str] = {"status": os.fsdecode(entry[:2]), "path": relative}
-        try:
-            info = path.lstat()
-        except FileNotFoundError:
+    status_by_path: dict[str, str] = {}
+    literal_pathspecs = [f":(literal){relative}" for relative in selected]
+    for offset in range(0, len(literal_pathspecs), 8):
+        batch = literal_pathspecs[offset : offset + 8]
+        status_raw = _git(
+            resolved,
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all",
+            "--no-renames",
+            "--",
+            *batch,
+        )
+        for entry in (item for item in status_raw.split(b"\0") if item):
+            if len(entry) < 4 or entry[2:3] != b" ":
+                raise ValueError("unrecognized Git porcelain status entry")
+            observed_path = os.fsdecode(entry[3:]).replace("\\", "/")
+            if observed_path not in selected:
+                raise ValueError(f"Git returned an aliased fingerprint path: {observed_path}")
+            if observed_path in status_by_path:
+                raise ValueError(f"Git returned a duplicate fingerprint path: {observed_path}")
+            status_by_path[observed_path] = os.fsdecode(entry[:2])
+
+    for relative in selected:
+        path = validated[relative]
+        item: dict[str, str] = {
+            "status": status_by_path.get(relative, "  "),
+            "path": relative,
+        }
+        if path is None:
             item["content_sha256"] = "MISSING"
         else:
-            if path.is_symlink():
-                item["content_sha256"] = hashlib.sha256(os.fsencode(os.readlink(path))).hexdigest()
-            elif path.is_file():
-                total_bytes += info.st_size
-                if total_bytes > MAX_FINGERPRINT_BYTES:
-                    raise ValueError(
-                        f"changed files exceed {MAX_FINGERPRINT_BYTES} byte fingerprint limit"
-                    )
-                item["content_sha256"] = sha256_file(path, max_bytes=MAX_FINGERPRINT_BYTES)
-            else:
-                raise ValueError(f"changed path is not a file or symlink: {relative}")
+            size = path.stat().st_size
+            total_bytes += size
+            if total_bytes > MAX_FINGERPRINT_BYTES:
+                raise ValueError(
+                    f"scoped files exceed {MAX_FINGERPRINT_BYTES} byte fingerprint limit"
+                )
+            item["content_sha256"] = sha256_file(path, max_bytes=MAX_FINGERPRINT_BYTES)
         changes.append(item)
 
+    scoped_payload = {
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": selected,
+        "changes": changes,
+    }
     return {
         "repository_root": str(resolved),
         "branch": branch,
         "head": head,
-        "worktree_sha256": canonical_sha256(changes),
+        "worktree_sha256": canonical_sha256(scoped_payload),
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": selected,
     }
 
 
@@ -291,6 +398,7 @@ def _identity_exclusions(
 ) -> set[str]:
     mission = contract["mission"]
     excluded = {mission["checkpoint_artifact"]}
+    excluded.add(mission["authorization"]["provenance_path"])
     excluded.update(
         path
         for step in mission["steps"]
@@ -311,10 +419,11 @@ def mission_repository_identity(
     progress: dict[str, Any] | None = None,
     *,
     additional_exclusions: Iterable[str] = (),
-) -> dict[str, str]:
+) -> dict[str, Any]:
     """Compute an identity with only the contract-declared output paths excluded."""
     return repository_identity(
         root,
+        fingerprint_paths=contract["mission"]["fingerprint_paths"],
         excluded_paths=_identity_exclusions(contract, progress, additional_exclusions),
     )
 
@@ -336,6 +445,28 @@ def validate_contract(contract: dict[str, Any]) -> list[str]:
     mission = contract.get("mission")
     if not isinstance(mission, dict):
         return ["mission object is required for mission workflow validation"]
+
+    try:
+        fingerprint_paths = [
+            _safe_relative_path(path) for path in mission["fingerprint_paths"]
+        ]
+    except (KeyError, TypeError, ValueError) as exc:
+        return [f"mission fingerprint_paths is unsafe or missing: {exc}"]
+    folded_paths = [path.casefold() for path in fingerprint_paths]
+    if len(folded_paths) != len(set(folded_paths)):
+        errors.append("mission fingerprint_paths contains duplicate or case-aliased files")
+    if any(path.casefold() == "evidence" for path in fingerprint_paths):
+        errors.append("mission fingerprint_paths cannot include the broad evidence directory")
+    folded_set = set(folded_paths)
+    if any(
+        any(
+            f"{path.casefold()}/".startswith(f"{other}/")
+            for other in folded_set
+            if other != path.casefold()
+        )
+        for path in fingerprint_paths
+    ):
+        errors.append("mission fingerprint_paths cannot contain overlapping file and parent paths")
 
     authorization = mission["authorization"]
     expiry_value = authorization.get("authorization_expires_at_utc")
@@ -1265,6 +1396,8 @@ def _checkpoint_preflight(
             ("branch", "branch"),
             ("head", "HEAD"),
             ("worktree_sha256", "worktree fingerprint"),
+            ("fingerprint_mode", "fingerprint mode"),
+            ("fingerprint_paths", "fingerprint scope"),
         ):
             if identity.get(key) != saved_identity.get(key):
                 errors.append(f"{label} drift since checkpoint")

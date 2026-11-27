@@ -1,0 +1,53 @@
+{
+  "task_id": "P2-OV1-MISSION-AUTH-EXPIRY-001",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "commands": [
+    "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe -m pytest -q tests/test_mission_workflow.py::MissionWorkflowTests::test_expiry_validity_uses_workflow_utc_and_blocks_boundary_reservations tests/test_mission_workflow.py::MissionWorkflowTests::test_expiry_is_required_for_new_initialization_and_validated_against_approval tests/test_mission_workflow.py::MissionWorkflowTests::test_reserved_result_is_recorded_after_expiry_without_authorizing_next_step tests/test_mission_workflow.py::MissionWorkflowTests::test_legacy_terminal_replay_and_cumulative_runtime_budget_are_preserved — exit 0, 4 passed",
+    "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe -m pytest -q tests/test_mission_workflow.py — exit 0, 27 passed",
+    "PYTHONPATH=C:\\w\\ov1ex2-0dcd6c37422e\\src F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe -m pytest -q tests/test_json_schema_validation.py — exit 0, 6 passed",
+    "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe -m pytest -q tests/test_mission_workflow.py::MissionWorkflowTests::test_owner_only_step_blocks_before_reservation — exit 0, 1 passed",
+    "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\ruff.exe check tools/ai_harness/mission_workflow.py tests/test_mission_workflow.py — exit 0",
+    "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\ruff.exe format --check tools/ai_harness/mission_workflow.py tests/test_mission_workflow.py — exit 0, 2 files already formatted",
+    "git diff --check — exit 0",
+    "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe -m pytest --collect-only -q tests/test_mission_workflow.py — exit 0, 27 collected",
+    "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe tools/ai_harness/manifest.py generate — exit 0, 2,750 entries generated",
+    "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\.venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify — exit 0, PASS, 2,750 entries, zero missing/unexpected/mismatched/untracked files"
+  ],
+  "artifacts": [
+    "Isolated candidate C:\\w\\ov1ex2-0dcd6c37422e is detached at base HEAD 4e83eff006ba53cd236db75bdb5a23eca3696d4d; its intended base branch is task/ov1-001-historical-live-readonly-feasibility.",
+    "Candidate source SHA-256: .ai/harness/task_contract.schema.json=cf1574267dafcbe10a183bccd2d68150e48dbae049d5d25b49da8406f40d4745; AI_HARNESS.md=c7f577cb0a932688012e8f4abcb6abab38d32ff40c2866cef75584b2a5926fc5; tools/ai_harness/mission_workflow.py=8f3664db77fcbc944879067e5aed800a83e88fa945154429cac9a7dbc6cc60e7; tests/test_mission_workflow.py=475b95ffc5e586e88efc1fc3dfd83c96a1f086cb21734ccb78d3eaa2f0eb1ab.",
+    "The 416-line owner-added synthetic pilot block is absent from the isolated candidate; the primary checkout test file remains byte-identical to its preflight SHA-256 1123917e6e4de6021bf19d091cf8d3171854f17d408bc4e34f35afebb1b02944.",
+    "Only a P2-owned formatting correction was made after patch provenance review: one multiline call was wrapped according to Ruff format in tests/test_mission_workflow.py; it changes no assertion or workflow behavior.",
+    "Prior P2 triage identified four legacy IN_PROGRESS checkpoints without expiry. This closure did not inspect or modify them, backfill expiry, or reauthorize them; they require separate owner reauthorization.",
+    "No capture, market-data collection, private API use, scientific admission change, live-order action, push, merge, or deployment was performed.",
+    "Generated MANIFEST_SHA256.json SHA-256: 3009dc303aa829f9873664b5d0aa5fdc6da06e1d3e78830f2c24d4adcffd9901.",
+    "The existing repository manifest generator and verifier completed successfully over the 2,750-file Git-index scope; receipt JSON is excluded from the manifest by project policy.",
+    "The candidate patch contains four P2 source files, the generated integrity manifest, and this authorized receipt; one final independent read-only review of the staged candidate remains pending."
+  ],
+  "claims": [
+    {
+      "claim": "The authorization-expiry regression set passes at the expiry boundary and after expiry, requires explicit expiry for initialization, records an already reserved result safely, and preserves legacy terminal replay and cumulative runtime budget behavior.",
+      "evidence": "The four named focused expiry tests passed; the complete 27-case tests/test_mission_workflow.py suite also passed. Source hashes are recorded above."
+    },
+    {
+      "claim": "The owner-only verify action remains blocked before reservation.",
+      "evidence": "tests/test_mission_workflow.py::MissionWorkflowTests::test_owner_only_step_blocks_before_reservation passed; production gate was not modified by this P2 patch."
+    },
+    {
+      "claim": "Contract/schema validation passes for the expiry pilot.",
+      "evidence": "tests/test_json_schema_validation.py passed all 6 tests; .ai/harness/task_contract.schema.json SHA-256 is recorded above."
+    },
+    {
+      "claim": "The changed Python files pass Ruff lint and formatting checks, and the candidate diff passes whitespace validation.",
+      "evidence": "Ruff check, Ruff format --check, and git diff --check all exited 0."
+    },
+    {
+      "claim": "Four prior legacy IN_PROGRESS checkpoints remain outside this closure and require separate owner reauthorization; this closure did not modify their state.",
+      "evidence": "Prior P2 expiry triage in this task history; the current candidate change set contains only the four recorded P2 source files plus this receipt."
+    },
+    {
+      "claim": "The repository integrity manifest matches the current candidate worktree across its documented Git-index scope.",
+      "evidence": "tools/ai_harness/manifest.py generate exited 0 with 2,750 entries; verify exited 0 with PASS and zero missing, unexpected, mismatched, or untracked files. MANIFEST_SHA256.json SHA-256 is recorded above."
+    }
+  ]
+}

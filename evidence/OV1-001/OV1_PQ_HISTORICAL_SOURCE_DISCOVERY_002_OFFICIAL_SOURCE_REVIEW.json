@@ -1,0 +1,48 @@
+{
+  "classification": {
+    "DVOL_BTC_USDC_options_universe_equivalence": "UNKNOWN",
+    "DVOL_resolution_name_consistency": "CONTRADICTED (prose says vix_resolution; table/examples say resolution)",
+    "current_DVOL_methodology_parameters": "UNKNOWN (official overview is descriptive and says defaults can change)",
+    "documented_method_parameters": "VERIFIED",
+    "historical_vintage_revision_and_publication_time": "UNKNOWN",
+    "range_1m_exact_extent": "UNKNOWN",
+    "range_1m_literal_supported": "VERIFIED"
+  },
+  "not_contacted_support": true,
+  "official_api_requests_made_during_documentation_review": 0,
+  "reviewed_at_utc": "2026-10-10T13:38:43Z",
+  "sources": [
+    {
+      "observations": [
+        "The method is listed among public GET methods and the parameters are presented under Query Parameters.",
+        "The query parameter table requires currency, start_timestamp, end_timestamp, and resolution; currency BTC is listed; timestamps are milliseconds since Unix epoch.",
+        "The resolution enum includes 1D. The result is an object with candles as arrays of five values [timestamp_ms, open, high, low, close] and a continuation field.",
+        "A prose sentence says vix_resolution, conflicting with the schema/table/examples that use resolution.",
+        "Code examples show GET with a JSON body; this mission follows the separately documented query-parameter schema and sends no GET body."
+      ],
+      "title": "Deribit public/get_volatility_index_data",
+      "url": "https://docs.deribit.com/api-reference/market-data/public-get_volatility_index_data"
+    },
+    {
+      "observations": [
+        "The method is listed among public GET methods and the parameters are presented under Query Parameters.",
+        "btc_usdc is a listed index_name; range is a required enum and includes literal 1m.",
+        "The page describes range only as the range of data to return; it provides no exact duration or absolute interval for 1m.",
+        "The response is an array of [timestamp_ms, average_index_price] rows and is documented as chronological.",
+        "Code examples show GET with a JSON body; this mission follows the separately documented query-parameter schema and sends no GET body."
+      ],
+      "title": "Deribit public/get_index_chart_data",
+      "url": "https://docs.deribit.com/api-reference/market-data/public-get_index_chart_data"
+    },
+    {
+      "observations": [
+        "Describes DVOL as a forward-looking, annualized 30-day volatility expectation based on Deribit Bitcoin options.",
+        "Describes selecting two expiries bracketing 30 days, using option depth with trade/mark fallback conditions, variance-swap calculation and interpolation, then smoothing with EMA over 240 points.",
+        "The page states parameters shown are examples/defaults and may change; current methodology version for the requested historical data is not established."
+      ],
+      "title": "Deribit Insights: DVOL - Deribit Implied Volatility Index",
+      "url": "https://insights.deribit.com/exchange-updates/dvol-deribit-implied-volatility-index/"
+    }
+  ],
+  "transport_decision": "The owner authorization explicitly requires HTTPS GET query parameters and zero request-body bytes. The current official method pages expose the parameters in their Query Parameters tables; no alternative endpoint or body transport is substituted."
+}

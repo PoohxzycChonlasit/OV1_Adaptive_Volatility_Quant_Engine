@@ -1,0 +1,10 @@
+{
+  "captured_at_utc": "2026-10-23T15:06:30Z",
+  "classification": "TEST_INVOCATION_CONFIGURATION",
+  "mission_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001",
+  "repair": "Run the same bounded regressions with PowerShell PYTHONPATH set to the repository src directory. No source or test logic changed for this invocation issue.",
+  "repair_of": "VERIFY attempt 1",
+  "root_cause": "The repository package is src-layout and is not installed in this environment; the failed command omitted PYTHONPATH=src.",
+  "source_or_test_changes_for_repair": [],
+  "verification_attempt_1_preserved": true
+}

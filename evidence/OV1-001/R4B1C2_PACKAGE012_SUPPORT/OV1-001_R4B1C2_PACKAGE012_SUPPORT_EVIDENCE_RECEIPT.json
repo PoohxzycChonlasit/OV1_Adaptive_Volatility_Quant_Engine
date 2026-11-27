@@ -1,0 +1,317 @@
+{
+  "artifact_bindings": {
+    "runtime_eligibility_repair_receipt_sha256": "b9e6d70371f3f60363024f147770d2ea1f74cc86ce9557a03ef927220d7bde4e",
+    "startup_qualification": {
+      "path": "evidence/OV1-001/R4B1C2_PACKAGE012_STARTUP_QUALIFICATION/PACKAGE012-STARTUP-25691004T190819Z-74ad2ac9/OV1-001_R4B1C2_PACKAGE012_STARTUP_QUALIFICATION_RECEIPT.json",
+      "sha256": "e38c41739d1ce3962f0285a26c1fb59fc043117c44bdb583aebb4bef2bcbe912"
+    }
+  },
+  "attempt_notes": [
+    "An initial synthetic startup scenario failed because the fixture did not allow the Package012 qualification evidence root; the root allowlist was extended and the final seven-scenario qualification passed.",
+    "A prior seven-scenario startup PASS bound an earlier code hash set and is not used as final qualification evidence. The final receipt binds all 32 current executable code paths.",
+    "An initial Package012 unit fixture synthesized Package010 disposition; it now invokes the existing immutable Package010 verifier.",
+    "An initial strict mypy invocation collided on module naming; the repository strict flags with explicit package bases passed.",
+    "The pinned Package011 record stores runtime_eligibility_adjudication in lowercase; the Package012 verifier and regression test now match that exact hash-pinned schema.",
+    "A first direct-child startup invocation stopped before scenario launch because the qualifier required the baseline HEAD; its guard now accepts the baseline or its direct implementation child and records both identities.",
+    "A new Package012 historical-record regression initially used the wrong disposition nesting; it was corrected and the final five-test Package012 suite passed.",
+    "The final Package012 startup receipt was rerun after formatting and binds the final 32-path code hash map.",
+    "A single Package012 preparation invocation stopped before writing its package because the verifier returned package009_disposition/package010_disposition while the builder requested package009/package010; the disposition aliases and direct regression coverage were corrected before any Package012 path was created.",
+    "The final startup qualification receipt was rerun against the corrected preparer and unit-test hashes; all 32 executable code pins match."
+  ],
+  "checks": [
+    {
+      "check_id": "package012_tests",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/test_r4b1c2_package012.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "package011_immutability_regression",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/test_r4b1c2_package011.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "eligibility_contract_tests",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/test_r4b1c2_eligibility_contract.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "mapping_signature_tests",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "tests/test_r4b1c2_device_mapping_signature.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "backing_device_observer_tests",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "tests/test_r4b1c2_backing_device_observer.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "host_guard_tests",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "tests/test_r4b1c2_host_resource_guard.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "source_build_progress_tests",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/test_r4b1c2_source_build_progress.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "stale_guard_tests",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "tests/test_r4b1c2_resource_gap_helpers.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "source_byte_accounting_tests",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/test_r4b1c2_source_byte_accounting.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "startup_wrapper_qualification",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "tests/test_r4b1c2_package012_startup.ps1"
+      ],
+      "exit_code": 0,
+      "receipt_path": "evidence/OV1-001/R4B1C2_PACKAGE012_STARTUP_QUALIFICATION/PACKAGE012-STARTUP-25691004T190819Z-74ad2ac9/OV1-001_R4B1C2_PACKAGE012_STARTUP_QUALIFICATION_RECEIPT.json",
+      "receipt_sha256": "e38c41739d1ce3962f0285a26c1fb59fc043117c44bdb583aebb4bef2bcbe912",
+      "result": "PASS"
+    },
+    {
+      "check_id": "native_lifecycle_tests",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "tests/test_r4b1c2_resource_gap_native.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "profile_resource_plan_schema",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/test_r4b1c2_package009.py",
+        "tests/test_r4b1c2_package010.py",
+        "tests/test_r4_resource_plan.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "evidence_schema_validation",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-c",
+        "Draft202012Validator validates the final support verification receipt; _verify_focused_verification confirms all required check IDs and current code hashes"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "powershell_ast_parse",
+      "command": [
+        "PowerShell Parser.ParseFile",
+        "tools/market_data/run_r4b1c2_resource_gap.ps1",
+        "tests/test_r4b1c2_package012_startup.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "ruff_check_and_format",
+      "command": [
+        ".venv/Scripts/python.exe -m ruff check <4 changed Python paths>",
+        ".venv/Scripts/python.exe -m ruff format --check <4 changed Python paths>"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "strict_mypy",
+      "command": [
+        "MYPYPATH=src",
+        ".venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--explicit-package-bases",
+        "--disable-error-code",
+        "valid-type",
+        "--disable-error-code",
+        "import-untyped",
+        "tools/market_data/profile_r4b1c2_resource_gap009.py",
+        "tools/market_data/prepare_r4b1c2_package012.py",
+        "tests/test_r4b1c2_package012.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "compileall",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "<4 changed Python paths>"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "repository_preflight",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "tools/ai_harness/preflight.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "manifest_verification",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "tools/ai_harness/manifest.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "git_diff_check",
+      "command": [
+        "git diff --check",
+        "git diff --cached --check"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "generated_at_utc": "2026-10-04T19:09:50.585599Z",
+  "heavy_workload_run": false,
+  "implementation_sha256": {
+    "configs/market_truth/deribit_btc_usdc.yaml": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+    "src/ov1/market/data.py": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+    "src/ov1/market/normalize.py": "00806898a8913080993cceabd28c477259d60f691de554c76dd70fdf66155215",
+    "src/ov1/market/replay_spool.py": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+    "src/ov1/market/storage.py": "80002793d5fdd095134ccff69c3f54059e5caaf963c28c6e0bc2f68b27c29175",
+    "tests/fixtures/r4b1c2_delayed_progress_child.py": "dbda36a4c4cb46fd853b8e992d87aa86b79206813a6d460a53dc8ed23ec890e8",
+    "tests/test_r4b1c2_backing_device_observer.ps1": "6646d2a31108864ba6862c1c96dd5ff9865bfc3a66888f5d3a77cb347f5a513a",
+    "tests/test_r4b1c2_eligibility_contract.py": "10120551757c8860a17ac5831c9764cb1ff5a9b871ec09afaaa95cd624ab0797",
+    "tests/test_r4b1c2_host_resource_guard.ps1": "0e69deab3ebba2cbe58236e08c5938d100e7baf5ea404efe27d50e1bf0752250",
+    "tests/test_r4b1c2_package009.py": "d5df00ecebcdecaac916f3b8fe08446688457129108276246fb3bb343208406c",
+    "tests/test_r4b1c2_package010.py": "af256830c52abeef4e6bacdd8a2cc294e3c0705b9ea5025d5ec628492fdf08ef",
+    "tests/test_r4b1c2_package011.py": "71146ceab90fcb92ba89e4fecd04221f94a5484dafc46c334de147cd24e29a98",
+    "tests/test_r4b1c2_package011_startup.ps1": "5ecdc509a623022559c53ffef7329d212b53f182155e7c8bf8d36c2d92262ab8",
+    "tests/test_r4b1c2_package012.py": "ea0f93f8e618a9531caef6f59c947cb56fec27116b908657e4f27672442377e5",
+    "tests/test_r4b1c2_package012_startup.ps1": "f31a162521b41aeb317701671a6070c46e1655d11f8a7173ff59322560bca280",
+    "tests/test_r4b1c2_resource_gap.py": "e842ddad2a6ae3f94ca8815727275a7226b28ebd15772887becf9c11f93a3516",
+    "tests/test_r4b1c2_resource_gap_helpers.ps1": "d6ed77ceea4c8abc718b54b55320c8bcf8b1ee749cd390948cd6ddc48ec0dfb2",
+    "tests/test_r4b1c2_resource_gap_native.ps1": "35a7e2ef1580549fc5dcfb85e4b82d9e894c32b2e229cabb91de7c8e7476c7e5",
+    "tests/test_r4b1c2_resource_gap_package009_startup.ps1": "0d8284c208e531e48cf4eb27e3694d95e3d6dd9d7f8c108e7cb94b26317af142",
+    "tests/test_r4b1c2_source_byte_accounting.py": "025d9b5be430d4bd109c3d56a50497cd36dac9d77c5021d7b6ff8bb31b209b72",
+    "tools/market_data/prepare_r4b1c2_package009.py": "16e8c1d46ee0badd2deca684a6996abbe688df92e69d9f7543e8dabbcfbcd3eb",
+    "tools/market_data/prepare_r4b1c2_package010.py": "18283d67a46fc9f23150afd28e18bebae260182295c7385ee7e493358ff75769",
+    "tools/market_data/prepare_r4b1c2_package011.py": "40a8b694f197de295c293a74e977187cfe52072a55aacb1b6e088e6d92b8e3f5",
+    "tools/market_data/prepare_r4b1c2_package012.py": "f93bdc22cea542a68aa853850c16473d3695a4f44b627ffa3fbf3a6d89203f42",
+    "tools/market_data/profile_r4a_throughput.py": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+    "tools/market_data/profile_r4b1c2_resource_gap009.py": "559f47f6546067d7aff7594d760d40bf179db02d195122e3fd761a01f5ff8cdc",
+    "tools/market_data/qualify_r4_replay.py": "9b8519dd05f548099dafd720b56c772d8f1fd10a99c3f4f13e2d5683e27f7103",
+    "tools/market_data/r4_resource_plan.py": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+    "tools/market_data/r4b1c2_eligibility.py": "5f71035da9ec2c8245892838835ac0710899daea5352ec8e3d845687b8992bb2",
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1": "a3c555be4d89ecb87ebfe0f670d0c7306a52eae3c15883f58f28346cf03c7f1d",
+    "tools/market_data/r4b1c2_resource_gap_native.cs": "cf1b3e194fce9a2de6b85127517578a7c5223ccc724429499c4820a918057cd8",
+    "tools/market_data/run_r4b1c2_resource_gap.ps1": "2f42a04d56f19be1565d798052462df74ae90a09c0927703ebea00d3bad8b91d"
+  },
+  "package012_authorization_present": false,
+  "package012_consumption_marker_present": false,
+  "package012_measurement_authorized": false,
+  "package012_measurement_output_present": false,
+  "provenance_status": "PARTIAL",
+  "result": "PASS",
+  "schema": "ov1.r4b1c2.package012.support-verification.v1",
+  "starting_head": "a8656b3efa4ce3c5bf6e2b152fca5d850793c359"
+}

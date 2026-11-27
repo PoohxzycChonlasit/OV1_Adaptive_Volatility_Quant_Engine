@@ -1,0 +1,92 @@
+{
+  "mission_id": "OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE",
+  "step_id": "VERIFY",
+  "attempt": 1,
+  "status": "VERIFIED",
+  "recorded_at_utc": "2026-10-21T20:10:07.076473Z",
+  "elapsed_seconds": 44.34,
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "git_mutations": 0,
+    "staged_paths": 0
+  },
+  "focused_tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests/test_offline_paper_app.py tests/test_runtime_control_api.py tests/test_runtime_supervisor.py -v",
+    "result": "25 passed in 12.58s",
+    "test_modules": [
+      "tests/test_offline_paper_app.py",
+      "tests/test_runtime_control_api.py",
+      "tests/test_runtime_supervisor.py"
+    ],
+    "coverage_observed": [
+      "Offline loopback API, runtime lifecycle, synthetic ledger reconciliation, and external-reader/socket guards.",
+      "Emergency Stop over local HTTP during active replay returned HTTP 200, persisted latch, stopped replay, preserved the open fixture position, and left GET status/paper endpoints responding.",
+      "Repeated status GETs retained the E-stop latch; Start after latch returned HTTP 409; paper journal event count remained unchanged after the stop.",
+      "Application reopen retained the latch and rejected Start/Restart; existing Control Center confirmation remains cancel-safe."
+    ]
+  },
+  "static_checks": [
+    {
+      "command": ".venv\\Scripts\\ruff.exe check src/ov1/runtime/offline_paper_app.py tests/test_offline_paper_app.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv\\Scripts\\mypy.exe --strict src/ov1/runtime/offline_paper_app.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m py_compile src/ov1/runtime/offline_paper_app.py tests/test_offline_paper_app.py",
+      "result": "PASS"
+    },
+    {
+      "command": "node --check evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/control-center.inline.js",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check on P1I source/test/docs/status paths (read-only)",
+      "result": "PASS",
+      "note": "Git emitted an informational CRLF-to-LF normalization warning for dirty PROJECT_STATUS.md; content was not normalized."
+    }
+  ],
+  "additional_non_gate_check": {
+    "command": ".venv\\Scripts\\ruff.exe format --check src/ov1/runtime/offline_paper_app.py tests/test_offline_paper_app.py",
+    "result": "NOT_CLEAN",
+    "note": "Only pre-existing formatting blocks outside P1I edits remained in inherited dirty source/test files; no formatter rewrite was applied to preserve existing dirty content."
+  },
+  "inline_javascript_sha256": "8ca67dfb5032848cbd8e240f963e0f3499c1de6c06dc2e4c046c70f43b61c9d7",
+  "file_sha256": {
+    "src/ov1/runtime/offline_paper_app.py": "ad8428ca8c12cd1d82397a03a0cbc94b874b800aeaf7218d6c9273418e14e24f",
+    "src/ov1/runtime/control_center.html": "e63c173872b193c93b9a5df8991e15add8ae424520bf90cff4bed4bb5a1ba6fa",
+    "tests/test_offline_paper_app.py": "c80ad18cff171a77c5a24c1216fe1c0681cf807a7015a8f6c2664d5ff9c5e000",
+    "tests/test_runtime_control_api.py": "cd4720817095577712fab15087288e238f5450d5bd114909ba086f863716ddf7",
+    "tests/test_runtime_supervisor.py": "bdfe266ba207772f0b4ab11da7f1258360e358ad2ced98cee895eabd097af9b7",
+    "docs/engineering/OFFLINE_PAPER_BOT.md": "e23e652fcf17eba22b93e04d46b9fc68fe2cad5a365f3c5edd2b90c371c8bee9",
+    "PROJECT_STATUS.md": "6174290e6e3fe7bc28713e349bece5a29b8293f88e4822207cf0a20e78944d38",
+    "HANDOFF.md": "dab273e3136aac3973c76e8b158c3a2408694f93aa8cbb1f1b70c787bb047b1f",
+    "evidence\\OV1-001\\OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE\\control-center.inline.js": "8ca67dfb5032848cbd8e240f963e0f3499c1de6c06dc2e4c046c70f43b61c9d7"
+  },
+  "safety": {
+    "external_market_data_requests": 0,
+    "exchange_orders": 0,
+    "credentials_wallets_or_signing": 0,
+    "browser_session_launched": false,
+    "persistent_runtime_launched": false,
+    "temporary_loopback_test_servers": "closed by test fixture teardown; test command exited",
+    "e_stop_http_test": "local API request with loopback Origin header; not a browser-origin observation"
+  },
+  "verified": [
+    "Offline status API exposes distinct PAPER state, replay status/activity, and emergency-stop latch state.",
+    "Successful local status responses establish SERVER_ONLINE independently from PAPER_STOPPED, REPLAY_COMPLETED, or EMERGENCY_STOP_LATCHED.",
+    "Status read failure sets SERVER_STATUS_UNAVAILABLE and disables controls without overwriting the displayed paper state.",
+    "UI copy explicitly states Stop and Emergency Stop do not shut down the HTTP server; Emergency Stop does not liquidate a fixture position; Ctrl+C shuts down the app.",
+    "No exchange order endpoint or credential path was introduced; no journal mutation is performed by the status/journal GET path under existing tests."
+  ],
+  "reported_or_unknown": [
+    "Owner-reported browser HTTP 200 Emergency Stop evidence was not independently authenticated during P1I.",
+    "Direct desktop/mobile browser rendering and JavaScript console outcome are NOT_OBSERVED."
+  ],
+  "browser_acceptance": "NOT_OBSERVED",
+  "product_acceptance": "P1I code and offline API/UI integration criteria pass; separate P0B owner browser acceptance remains NOT_CLOSED."
+}

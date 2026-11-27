@@ -1,0 +1,368 @@
+{
+  "deliverables": [
+    "synthetic end-to-end pilot regression test",
+    "M01 evidence receipt",
+    "workflow checkpoint",
+    "updated handoff"
+  ],
+  "mission": {
+    "acceptance_predicates": [
+      "p_preflight",
+      "p_implementation",
+      "p_pilot",
+      "p_final_verify",
+      "p_handoff",
+      "p_cleanup",
+      "p_commit",
+      "p_no_blockers",
+      "p_tests"
+    ],
+    "authorization": {
+      "approval_id": "OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010",
+      "approved_at_utc": "2026-10-10T16:46:06Z",
+      "approved_by": "owner",
+      "approved_operations": [
+        "cleanup_synthetic_state",
+        "edit_focused_tests",
+        "git_commit",
+        "manifest_generation",
+        "manifest_verification",
+        "repository_verification",
+        "run_focused_tests",
+        "run_static_checks",
+        "schema_validation",
+        "synthetic_workflow_pilot",
+        "update_handoff",
+        "write_evidence"
+      ],
+      "provenance_path": "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_OWNER_AUTHORIZATION.txt",
+      "provenance_reference": "Owner-submitted V2 campaign attachment; source hash 199bf64d24725cee7a24012c693a74af8e3766635e6c2f7056f721ecfde42398. Attachment LastWriteTime was 2026-10-10T23:46:06+07:00; filesystem time is metadata and not asserted as exact UI submission time.",
+      "provenance_sha256": "199bf64d24725cee7a24012c693a74af8e3766635e6c2f7056f721ecfde42398",
+      "status": "AUTHORIZED"
+    },
+    "authorized_operations": [
+      "cleanup_synthetic_state",
+      "edit_focused_tests",
+      "git_commit",
+      "manifest_generation",
+      "manifest_verification",
+      "repository_verification",
+      "run_focused_tests",
+      "run_static_checks",
+      "schema_validation",
+      "synthetic_workflow_pilot",
+      "update_handoff",
+      "write_evidence"
+    ],
+    "baseline": {
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "911c148081ee090d47075522003d49b21f769624",
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "worktree_sha256": "6cc6284739284ca87f4a78a7ea269472395cac3c9df70faeda8800010ea42b89"
+    },
+    "budgets": {
+      "max_cancellation_cleanup_attempts": 1,
+      "max_heavy_concurrency": 1,
+      "max_internal_steps": 10,
+      "max_repair_attempts": 1,
+      "max_wall_clock_seconds": 5400
+    },
+    "cancel_cleanup_step_id": "CLEANUP",
+    "cancellation_cleanup_operations": [
+      "cleanup_synthetic_state"
+    ],
+    "checkpoint_artifact": ".ai/generated/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_CHECKPOINT.json",
+    "forbidden_actions": [
+      "network_or_api",
+      "market_capture",
+      "support_contact",
+      "source_admission",
+      "s2_unfreeze",
+      "strategy_trial",
+      "backtest",
+      "locked_oos_access",
+      "paper_or_live_order",
+      "live_gate_promotion",
+      "package_installation",
+      "git_push",
+      "git_merge",
+      "git_rebase",
+      "git_reset",
+      "git_clean"
+    ],
+    "mission_id": "OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01",
+    "objective": "Close the verified gap between one-mission harness implementation and an actual bounded synthetic pilot.",
+    "predicates": [
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_preflight",
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_implementation",
+        "step_id": "PILOT_IMPLEMENT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_pilot",
+        "step_id": "RUN_PILOT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_repair",
+        "step_id": "REPAIR_PILOT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_final_verify",
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_handoff",
+        "step_id": "HANDOFF_RECEIPT"
+      },
+      {
+        "kind": "CLEANUP_COMPLETE",
+        "predicate_id": "p_cleanup",
+        "step_id": "CLEANUP"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_commit",
+        "step_id": "COMMIT"
+      },
+      {
+        "kind": "NO_OPEN_BLOCKERS",
+        "predicate_id": "p_no_blockers"
+      },
+      {
+        "kind": "MIN_TESTS_PASSED",
+        "minimum": 1,
+        "predicate_id": "p_tests"
+      }
+    ],
+    "resume_preconditions": [
+      "APPROVAL_PROVENANCE_HASH_MATCHES",
+      "CUMULATIVE_BUDGETS_REMAIN",
+      "EVIDENCE_HASHES_MATCH",
+      "MISSION_CONTRACT_HASH_MATCHES",
+      "SAME_BRANCH",
+      "SAME_HEAD",
+      "SAME_REPOSITORY",
+      "SINGLE_WRITER_CONFIRMED",
+      "WORKTREE_FINGERPRINT_MATCHES"
+    ],
+    "single_writer_id": "primary-luna",
+    "steps": [
+      {
+        "depends_on": [],
+        "exit_predicates": [
+          "p_preflight"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_PREFLIGHT.json",
+          "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_MISSION_CONTRACT.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "repository_verification",
+          "write_evidence"
+        ],
+        "order": 1,
+        "owner_approval_required": false,
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "depends_on": [
+          "PREFLIGHT"
+        ],
+        "exit_predicates": [
+          "p_implementation"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_IMPLEMENTATION.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "edit_focused_tests",
+          "write_evidence"
+        ],
+        "order": 2,
+        "owner_approval_required": false,
+        "step_id": "PILOT_IMPLEMENT"
+      },
+      {
+        "depends_on": [
+          "PILOT_IMPLEMENT"
+        ],
+        "exit_predicates": [
+          "p_pilot"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_PILOT_RESULTS.json"
+        ],
+        "kind": "VERIFICATION",
+        "operations": [
+          "synthetic_workflow_pilot",
+          "run_focused_tests",
+          "write_evidence"
+        ],
+        "order": 3,
+        "owner_approval_required": false,
+        "retry_evidence": [
+          "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_PILOT_RETRY_RESULTS.json"
+        ],
+        "step_id": "RUN_PILOT"
+      },
+      {
+        "depends_on": [
+          "RUN_PILOT"
+        ],
+        "exit_predicates": [
+          "p_repair"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_REPAIR.json"
+        ],
+        "kind": "REPAIR",
+        "operations": [
+          "edit_focused_tests"
+        ],
+        "order": 4,
+        "owner_approval_required": false,
+        "repair_of": "RUN_PILOT",
+        "step_id": "REPAIR_PILOT"
+      },
+      {
+        "depends_on": [
+          "RUN_PILOT"
+        ],
+        "exit_predicates": [
+          "p_final_verify"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_FINAL_VERIFICATION.json"
+        ],
+        "kind": "VERIFICATION",
+        "operations": [
+          "run_focused_tests",
+          "run_static_checks",
+          "schema_validation",
+          "repository_verification",
+          "manifest_generation",
+          "manifest_verification",
+          "write_evidence"
+        ],
+        "order": 5,
+        "owner_approval_required": false,
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "depends_on": [
+          "FINAL_VERIFY"
+        ],
+        "exit_predicates": [
+          "p_handoff"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_HANDOFF_VERIFICATION.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "update_handoff",
+          "write_evidence"
+        ],
+        "order": 6,
+        "owner_approval_required": false,
+        "step_id": "HANDOFF_RECEIPT"
+      },
+      {
+        "depends_on": [
+          "HANDOFF_RECEIPT"
+        ],
+        "exit_predicates": [
+          "p_cleanup"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_CLEANUP.json"
+        ],
+        "kind": "CLEANUP",
+        "operations": [
+          "cleanup_synthetic_state"
+        ],
+        "order": 7,
+        "owner_approval_required": false,
+        "step_id": "CLEANUP"
+      },
+      {
+        "depends_on": [
+          "CLEANUP"
+        ],
+        "exit_predicates": [
+          "p_commit"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_COMMIT_VERIFICATION.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "manifest_generation",
+          "manifest_verification",
+          "git_commit",
+          "repository_verification",
+          "write_evidence"
+        ],
+        "order": 8,
+        "owner_approval_required": false,
+        "step_id": "COMMIT"
+      }
+    ],
+    "stop_conditions": [
+      "campaign active or hard time boundary",
+      "repair budget exhaustion",
+      "identity or approval drift",
+      "owner-only action",
+      "safety failure"
+    ]
+  },
+  "objective": "Verify a bounded, multi-step end-to-end synthetic pilot of the existing one-mission workflow, filling only evidenced pilot-coverage gaps.",
+  "out_of_scope": [
+    "market or private API",
+    "capture",
+    "source admission",
+    "strategy trials or backtests",
+    "locked OOS",
+    "paper/live orders or gate promotion",
+    "production workflow redesign"
+  ],
+  "risks": [
+    "synthetic pilot could be mistaken for owner authentication or operational production readiness",
+    "test fixture must preserve terminal failure and ancestor immutability"
+  ],
+  "scope": [
+    "existing mission_workflow API",
+    "tests/test_mission_workflow.py",
+    "campaign-local evidence receipt and handoff"
+  ],
+  "success_criteria": [
+    "all required pilot state transitions are exercised using synthetic fixtures",
+    "a serialized checkpoint is reloaded before resume",
+    "replay is rejected and recovery uses a distinct identity",
+    "repair success and repair exhaustion both fail or complete truthfully",
+    "the final checkpoint recomputes COMPLETED only when all predicates pass",
+    "final verification and local atomic commit are recorded"
+  ],
+  "task_id": "OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01",
+  "verification": [
+    "focused deterministic pilot test",
+    "mission workflow suite",
+    "Ruff",
+    "strict mypy",
+    "Python compilation",
+    "receipt/checkpoint schema",
+    "repository preflight",
+    "manifest and Git checks"
+  ]
+}

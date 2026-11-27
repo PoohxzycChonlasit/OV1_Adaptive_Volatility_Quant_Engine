@@ -1,0 +1,157 @@
+{
+  "task_id": "OV1-001-R4B1C2A_ATTEMPT_001_FORENSIC_AND_BOUNDED_REPAIR",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "status": "OV1-001_R4B1C2A_ATTEMPT_001_INCOMPLETE_BOUNDED_REPAIR_COMPLETE_AWAITING_OWNER_AUTHORIZATION",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "18e74f52c417067d69a20710d95b4adf959d90b8",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "starting_worktree": "clean",
+    "starting_cached_upstream_relation": {
+      "ahead": 11,
+      "behind": 0,
+      "upstream": "origin/task/ov1-001-historical-live-readonly-feasibility"
+    },
+    "network_operations": false
+  },
+  "attempt": {
+    "package_id": "OV1-001-R4B1C2-FULL-CUTOFF-RESOURCE-001",
+    "package_sha256": "1926a9504c9f9cd39a7d09fb6e670fa5145b6fb61fde76212ceb747112fd5787",
+    "package_expected_wrapper_sha256": "c0ba534413849439d4871c00c15a70e69c6b5e1966cfb67fca8c1478b8367f48",
+    "repaired_wrapper_sha256": "ac41afd879061d05c04f13bcae4419cd69611f2d4314de59607c1a26ae6b173b",
+    "package_reusable": false,
+    "package_was_relaunched": false,
+    "measurement_child_started": true,
+    "measurement_entry_reached": false,
+    "failure": "Script-level import failed before main(): ModuleNotFoundError: No module named 'tools' at profile_r4b1c2_resource.py line 21 while importing tools.market_data.qualify_r4_replay.",
+    "owner_wrapper_pid": 31068,
+    "child_pid_from_process_sample": 54352,
+    "highest_raw_cursor_recorded": null,
+    "highest_raw_cutoff_reached": false,
+    "normalized_count_recorded": null,
+    "authenticated_logical_io_recorded_bytes": 0,
+    "eof_observed": false,
+    "measurement_complete_emitted": false,
+    "child_exit_status": {
+      "exact_status_durably_recorded": null,
+      "likely_status": 1,
+      "basis": "The child emitted an uncaught Python traceback during module import. Python ordinarily exits 1 for this failure, but Attempt 001 has no terminal receipt or other durable Process.ExitCode field; 1 is an inference, not an observed exit code."
+    },
+    "sampler_terminal_state": "UNRECORDED; the sole resource sample and initial heartbeat both show CHILD_STARTUP. No terminal heartbeat or owner terminal receipt exists.",
+    "attempt_directory_mutated_by_forensic_task": false,
+    "attempt_directory": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001"
+  },
+  "preserved_artifacts": [
+    {
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/measurement.stderr.log",
+      "bytes": 275,
+      "sha256": "2d042486aaada13dd8071eec7b99b721a6e4ec2b42c59661fd5c0398b855c7a4",
+      "finding": "Traceback ends with ModuleNotFoundError: No module named 'tools'."
+    },
+    {
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/measurement.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finding": "Empty."
+    },
+    {
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/owner-wrapper-heartbeat.json",
+      "bytes": 253,
+      "sha256": "30d2fe8e9bbe9865f406689095164f23dac22669b9a62d5b513a596dfb6fdc1a",
+      "finding": "Initial CHILD_STARTUP heartbeat; child_pid null; sample_count 0."
+    },
+    {
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/process-tree-resource-samples.jsonl",
+      "bytes": 298,
+      "sha256": "857566dee382e5c3ddac2b3ddabb137222b28a775cb3e05a8698971c0ebb08d8",
+      "finding": "One sample at 820307100 ns, CHILD_STARTUP, raw_cursor null, normalized_count null, I/O 0, PIDs 31068 and 54352, RSS 120193024 bytes, available RAM 12102701056 bytes, free disk 319576399872 bytes. Get-FileHash now succeeds with the same SHA-256 supplied by the owner."
+    }
+  ],
+  "forensic_conclusions": {
+    "startup_failure": "The PowerShell wrapper started a Python child. The child failed while importing the script's tools namespace, before argparse main, package validation, measurement initialization, source/spool verification, replay, or record admission.",
+    "raw_cutoff": "No measurement cursor was reached. The only sample has null raw_cursor; import failure occurred before measurement entry, so the target cutoff 671670 was not reached.",
+    "eof_and_completion": "EOF was not observed; MEASUREMENT_COMPLETE was not emitted.",
+    "lifecycle_order": "The wrapper wrote an initial heartbeat with child_pid null, launched the child, sampled the wrapper/child process tree once, then lacked progress and a child receipt. No durable parent terminal result or exit code was written.",
+    "sample_hash_ordering": "Write-TerminalReceipt hashes process-tree-resource-samples.jsonl while sampleWriter is still open. The outer catch attempts terminalization again before finally flushes/disposes that writer. The post-failure successful hash and source ordering support a transient finalization/file-handle ordering race; the parent-side exception text itself is absent.",
+    "null_dereference": "The exact null expression and parent exception cannot be proven from preserved artifacts: wrapper stdout/stderr and owner-resource-terminal-receipt.json are absent. The known missing-progress/null fields exposed the premature finalization path, but attributing a specific null dereference would be speculation.",
+    "unknown_processes": "Owner reports pwsh PID 62840 belongs to unrelated Codex/Polymarket worktree enumeration; generic PowerShell PIDs 47832, 55844, and 61940 remain unclassified and were not terminated. No Python process was present at the owner's read-only check."
+  },
+  "bounded_repair": {
+    "files_changed": [
+      "tools/market_data/run_r4b1c2_resource.ps1",
+      "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1",
+      "tests/test_r4b1c2_resource.py"
+    ],
+    "changes": [
+      "Include the repository root and src directory in the child PYTHONPATH so direct script execution can import tools.market_data and ov1.",
+      "Close and clear the sampler writer before hashing its file; the same close-before-hash helper is used in the catch and finally paths.",
+      "Record child executable, exact exit code when observable, stdout/stderr hashes, final progress, and wrapper exception in terminal evidence.",
+      "Classify nonzero child exit before progress validation; a child with no progress is recorded as CHILD_STARTUP_FAILED."
+    ],
+    "attempt_001_mutated": false,
+    "package_001_reused": false,
+    "new_measurement_or_attempt_started": false,
+    "r4b2_started": false
+  },
+  "verification": {
+    "focused_tests": "PASS: 8 tests in 3.58 seconds, including child-script import with the repaired path and a synthetic PowerShell writer-close/hash check in a temporary directory.",
+    "ruff_check_and_format": "PASS",
+    "strict_mypy": "PASS for the focused test/import graph with MYPYPATH=src. A direct file-list invocation was discarded because namespace-module discovery duplicated the same module and resolved untyped installed ov1; the final scoped command passed.",
+    "python_compileall": "PASS",
+    "powershell_parser": "PASS for run_r4b1c2_resource.ps1 and r4b1c2_resource_wrapper_helpers.ps1.",
+    "git_diff_check": "PASS",
+    "owner_measurement": "NOT RUN"
+  },
+  "resource_plan": {
+    "canonical_sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+    "raw_file_sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+    "modified": false,
+    "executable": false,
+    "t_limit_seconds": null
+  },
+  "safety_and_gates": {
+    "attempt_001": "INCOMPLETE; preserve as forensic evidence; never retry this package.",
+    "R4B2_READY": "NO",
+    "FOUR_HOUR_RERUN_READY": "NO",
+    "OWNER_CAPTURE_AUTHORIZATION_PRESENT": "NO",
+    "LAUNCH_PERMITTED": "NO",
+    "network_or_private_api": false,
+    "orders_transfers_paper_shadow_live": false,
+    "promotion": false,
+    "automatic_retry": false,
+    "OV1_000A_through_OV1_000G": "CLOSED_UNCHANGED"
+  },
+  "next_action": "Prepare a replacement one-use resource package pinned to the repaired wrapper and helper. Require fresh explicit owner authorization before any replacement measurement; do not launch it or start R4B2 in this task.",
+  "commands": [
+    ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_r4b1c2_resource.py: 8 passed in 3.58s",
+    "Ruff check and format on tools/market_data/profile_r4b1c2_resource.py and tests/test_r4b1c2_resource.py: PASS",
+    "MYPYPATH=src .venv\\Scripts\\python.exe -m mypy --strict tests/test_r4b1c2_resource.py: PASS",
+    ".venv\\Scripts\\python.exe -m compileall -q tools/market_data/profile_r4b1c2_resource.py tests/test_r4b1c2_resource.py: PASS",
+    "Windows PowerShell Parser.ParseFile on run_r4b1c2_resource.ps1 and r4b1c2_resource_wrapper_helpers.ps1: PASS",
+    "git diff --check: PASS"
+  ],
+  "artifacts": [
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/measurement.stderr.log",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/measurement.stdout.log",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/owner-wrapper-heartbeat.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/process-tree-resource-samples.jsonl",
+    "tools/market_data/run_r4b1c2_resource.ps1",
+    "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1",
+    "tests/test_r4b1c2_resource.py"
+  ],
+  "claims": [
+    {
+      "claim": "Attempt 001 launched the child but did not enter the measurement or reach a raw cutoff.",
+      "evidence": "Child traceback at profile_r4b1c2_resource.py:21, sole sampler row with CHILD_STARTUP and null raw_cursor, zero logical I/O, and absence of progress/report/failure/terminal receipts."
+    },
+    {
+      "claim": "The exact child exit code and parent null-dereference text are not available from durable Attempt 001 evidence.",
+      "evidence": "All four existing run files were enumerated and hashed; no terminal receipt, wrapper log, child progress, or child failure receipt exists."
+    },
+    {
+      "claim": "The repaired wrapper passes focused synthetic startup and sample finalization checks without reusing Attempt 001.",
+      "evidence": "8 passed in tests/test_r4b1c2_resource.py; wrapper and helper PowerShell parse passed; Attempt 001 run directory hashes remain unchanged."
+    }
+  ]
+}

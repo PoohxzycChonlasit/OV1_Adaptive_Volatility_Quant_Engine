@@ -1,0 +1,37 @@
+{
+  "mission_id": "OV1_ETH_USDC_S1_SELECTIVE_LONG_GAMMA_NET_EV_FEASIBILITY_001",
+  "created_before_market_outcome_inspection_utc": "2026-11-09T06:43:56Z",
+  "updated_utc": "2026-11-09T07:04:47Z",
+  "allowed_paths": [
+    "evidence/OV1-001/OV1_ETH_USDC_PRODUCT_AND_PUBLISHED_FEE_RULE_CAPTURE_002/scope_access_incident.md",
+    "conversation transcript for the previous recursive rg tool call",
+    "evidence/OV1-001/OV1_ETH_USDC_PRODUCT_AND_PUBLISHED_FEE_RULE_CAPTURE_002/qualification.json",
+    "evidence/OV1-001/OV1_ETH_USDC_PRODUCT_AND_PUBLISHED_FEE_RULE_CAPTURE_002/reconciliation.json",
+    "evidence/OV1-001/OV1_ETH_USDC_PRODUCT_AND_PUBLISHED_FEE_RULE_CAPTURE_002/requests.json",
+    "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/reconciliation.json",
+    "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/requests.json",
+    "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/raw/004_exact_instrument.raw",
+    "evidence/OV1-001/OV1_ETH_USDC_EVENT_DRIVEN_PUBLIC_ACCEPTANCE_010/report.md",
+    "evidence/OV1-001/OV1_ETH_USDC_EVENT_DRIVEN_PUBLIC_ACCEPTANCE_010/verification.json",
+    "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_BOOK_STREAM_008/report.md",
+    "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_BOOK_STREAM_008/verification.json",
+    "docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md",
+    "docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md",
+    "docs/market_truth/deribit/FEES.md",
+    "configs/market_truth/deribit_btc_usdc.yaml",
+    "src/ov1/execution/eth_usdc_options_paper.py",
+    "src/ov1/market/deribit/eth_usdc_options.py",
+    "tests/test_eth_usdc_options_paper_003.py",
+    "tests/test_linear_usdc_settlement_ledger.py",
+    "tests/test_eth_usdc_fee_rule_qualification_002.py"
+  ],
+  "prohibited_paths": [
+    "evidence/OV1-001/OV1_M033_PROSPECTIVE_MOMENTUM_OOS/**",
+    "any other protected OOS, holdout, or M033-derived outcome files",
+    "F:/quant/reports/OV1_ETH_USDC_REAL_EXPIRY_PAIR_013_PREPARED_20261104/report.md",
+    "F:/quant/reports/OV1_ETH_USDC_REAL_EXPIRY_PAIR_013_20261106/**",
+    "unlisted recursive evidence scans"
+  ],
+  "network": "No new public or private network requests in this mission.",
+  "access_rule": "Read only the exact listed files. If a listed file is missing, record it as missing; do not search for substitutes."
+}

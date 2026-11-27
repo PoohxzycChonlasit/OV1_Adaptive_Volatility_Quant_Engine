@@ -1,0 +1,60 @@
+{
+  "invariants": {
+    "T_SELECT_input_cutoff_unchanged": true,
+    "actionability": "PARKED",
+    "aggregate_risk_usdc": "0",
+    "clock_uncertainty": "UNKNOWN",
+    "decision_quantity": "0",
+    "future_source_event_and_receive_cutoff_validation_unchanged": true,
+    "paper_cash_usdc": "100",
+    "snapshot_deadline_policy_unchanged": true,
+    "strategy_and_orders": 0
+  },
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001",
+  "narrow_fix": {
+    "change": "Removed exact equality between asyncio wake time and T_SELECT. T_SELECT remains passed as the fixed selection-as-of value. The pre-sleep late-processing guard remains pending validation.",
+    "path": "src/ov1/market/deribit/public_capture.py"
+  },
+  "network_activity": {
+    "real_http_requests": 0,
+    "real_websocket_connections": 0,
+    "transports": "fake in-process REST/WebSocket only"
+  },
+  "observed_test_result": {
+    "failed": 0,
+    "meaning": "Three delayed sleep wakeups proceed after the equality fix; three callback-processing delays still assert and preserve the remaining precheck rejection for the verification/repair stage.",
+    "passed": 6
+  },
+  "parent_preservation": "No parent mission file or original capture was modified.",
+  "reproduction": {
+    "async_sleep_overshoot_cases_ns": [
+      1,
+      1000000,
+      1000000000
+    ],
+    "fake_clock": "monotonic integer nanoseconds",
+    "scheduler_cases": [
+      {
+        "processing_delay_after_cutoff_ns": 1,
+        "result": "reproduced false SELECTION_CUTOFF_MISSED before scheduler fix"
+      },
+      {
+        "processing_delay_after_cutoff_ns": 1000000,
+        "result": "reproduced false SELECTION_CUTOFF_MISSED before scheduler fix"
+      },
+      {
+        "processing_delay_after_cutoff_ns": 1000000000,
+        "result": "reproduced false SELECTION_CUTOFF_MISSED before scheduler fix"
+      }
+    ],
+    "timely_future_event": "venue timestamp 20 ms before T_SELECT",
+    "timely_local_availability": "receipt captured before T_SELECT"
+  },
+  "source_hashes": {
+    "src/ov1/market/deribit/public_capture.py": "5168efb6db10d6eadf76eb320c7c6793e1a03204ac24c4ad9a65b1fe1c84411f",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py": "f119da198de2b3cf11ced2fecc901388a2370817188555f287a16e6e98ca2d82"
+  },
+  "stage": "DETERMINISTIC_REPRODUCTION_AND_FIRST_NARROW_FIX",
+  "test_command": "$env:PYTHONPATH='src'; pytest -q tests/test_eth_usdc_precommit_recorder_integration_001.py -k 'lateness_reproduces or overshoot_reproduces'",
+  "test_file": "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+}

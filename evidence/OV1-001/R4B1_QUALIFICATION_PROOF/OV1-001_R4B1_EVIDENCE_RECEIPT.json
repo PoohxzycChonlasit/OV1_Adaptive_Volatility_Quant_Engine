@@ -1,0 +1,227 @@
+{
+  "task_id": "OV1-001-R4B1_QUALIFICATION_PROOF_HARNESS_REPAIR",
+  "result": "PASS_WITH_BLOCKERS",
+  "exact_project_status": "OV1-001_R4B1_QUALIFICATION_PROOF_HARNESS_REPAIRED",
+  "repository": {
+    "root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "46a501a6da611af4421f349f38f32be1797f47d9",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "clean_at_start": true,
+    "upstream_relation_at_start": {
+      "remote_only": 0,
+      "local_only": 2,
+      "local_only_commits": [
+        "a637c48ee0d4c7a6ceb028a78a0ecf24e9524a4b",
+        "46a501a6da611af4421f349f38f32be1797f47d9"
+      ]
+    },
+    "implementation_commit": "b3d8008cdfe17a1bded603654acc19e6df103105",
+    "head_when_receipt_authored": "b3d8008cdfe17a1bded603654acc19e6df103105",
+    "main_changed": false,
+    "push_performed": false
+  },
+  "method_decision": {
+    "authenticated_spool_runtime": "RETAIN",
+    "canonical_prefix_digest": "RETAIN_UNCHANGED",
+    "verified_replay_public_semantics": "RETAIN",
+    "OV1_000D_REOPEN_REQUIRED": false,
+    "qualification_method_change": true,
+    "time_budget_seconds": 1800,
+    "decision_authority": "Sol 6.1 approved composed proof method; no additional architecture checkpoint required"
+  },
+  "implementation": {
+    "changed_files": [
+      "tools/market_data/qualify_r4_replay.py",
+      "tests/test_r4_qualification_proof.py",
+      "PROJECT_STATUS.md",
+      "HANDOFF.md",
+      "MANIFEST_SHA256.json",
+      "evidence/OV1-001/R4B1_QUALIFICATION_PROOF/OV1-001_R4B1_EVIDENCE_RECEIPT.json"
+    ],
+    "production_replay_authority_changed": false,
+    "production_economics_changed": false,
+    "full_view_content_identities_in_full_run": false,
+    "complete_old_view_rereads_in_full_run": false,
+    "traversal_b_diagnostics": false,
+    "canonical_digest_formula_changed": false,
+    "frozen_raw_cutoffs": [167918, 335835, 503753, 671670],
+    "frozen_normalized_extents": [191944, 385159, 569252, 751085]
+  },
+  "qualification_transcript": {
+    "formula": "For each returned step in order: UTF-8(canonical_json(step.raw_record)) + LF, then for each emitted normalized record in order: UTF-8(canonical_json(record.model_dump(mode=json, exclude_none=False))) + LF.",
+    "hash": "Incremental SHA-256 over exactly those bytes.",
+    "checkpoints": [167918, 335835, 503753, 671670, "EOF"],
+    "checkpoint_fields": [
+      "raw_count",
+      "normalized_count",
+      "raw_cursor",
+      "normalized_extent",
+      "source_identity",
+      "session_id",
+      "causal_contract",
+      "transcript_sha256",
+      "canonical_prefix_sha256_at_raw_cutoff"
+    ],
+    "authority": "Qualification evidence only; cannot mint replay or promotion authority and is not consumed by production validators."
+  },
+  "canonical_prefix_digest": {
+    "implementation": "Existing VerifiedReplaySession.authoritative_view path and formula.",
+    "count": 8,
+    "traversal_a": 4,
+    "traversal_b": 4,
+    "matching_cutoff_bindings_require": [
+      "canonical_prefix_digest",
+      "raw_cutoff",
+      "normalized_extent",
+      "source_identity",
+      "session_identity",
+      "causal_contract",
+      "observed/effective cutoff metadata",
+      "causal validity"
+    ]
+  },
+  "old_view_proof": {
+    "retained_original_minted_views": true,
+    "issuer_rechecked_after_advancement": true,
+    "metadata_rechecked_after_advancement": true,
+    "bounded_witnesses": [
+      "first",
+      "last",
+      "bounded interior",
+      "slice of at most 3",
+      "reverse slice of at most 3",
+      "negative last index",
+      "positive and negative exact out-of-range rejection",
+      "empty extent"
+    ],
+    "witnessed_before_and_after_advancement": true
+  },
+  "issuer_and_diagnostic_proof": {
+    "distinct_replay_issuers": true,
+    "shared_verified_source_capability": true,
+    "independent_source_normalizations_claimed": false,
+    "traversal_a_rejects_b_views": true,
+    "traversal_b_rejects_a_views": true,
+    "q_pstar_000f_invocation": "Once for each relevant frozen traversal-A view, reusing that minted view.",
+    "traversal_b_diagnostic_calls": 0,
+    "diagnostic_promotion_or_order_leakage_guard": true,
+    "existing_economics_and_validity_semantics_changed": false
+  },
+  "source_and_spool_integrity_design": {
+    "full_source_verification_before_and_after": true,
+    "source_exact_names_sizes_sha256": true,
+    "pinned_capture_and_r2_receipt_identity": true,
+    "complete_spool_verification_before_and_after": true,
+    "spool_manifest_bytes_hash_format_identity_counts_ranges_layout": true,
+    "spool_exact_file_set_safe_unique_references_no_links": true,
+    "all_block_and_index_page_sizes_extents_hashes": true,
+    "authenticated_reads_unchanged": true,
+    "endpoint_equality_claim": "Endpoint preservation only; no claim of literal continuous filesystem immutability.",
+    "preserved_full_data_source_or_spool_read_in_this_task": false,
+    "short_fixture_source_and_spool_corruption_tests": "PASS"
+  },
+  "fixture_verification": {
+    "focused_command": ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_r4_qualification_proof.py",
+    "focused_result": "8 passed in 1.04 seconds",
+    "regression_command": ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_r4_qualification_proof.py tests/test_market_data_capture.py tests/test_quant_causal_bridge.py tests/test_quant_distributions.py tests/test_option_quote_cleaning.py tests/test_execution_economics.py tests/test_hedge_baseline.py",
+    "regression_result": "139 passed in 91.70 seconds",
+    "coverage": {
+      "zero_emissions": "PASS",
+      "multiple_emissions_from_one_raw_step": "PASS",
+      "lifecycle_and_gap_records": "PASS",
+      "unicode_and_escaped_json": "PASS",
+      "old_view_advance_and_bounded_access": "PASS",
+      "slicing_reverse_negative_and_out_of_range": "PASS",
+      "empty_extent": "PASS",
+      "cross_issuer_rejection_both_directions": "PASS",
+      "metadata_tampering": "PASS",
+      "transcript_content_and_order_tampering": "PASS",
+      "short_fixture_enumeration_equivalence": "PASS",
+      "source_corruption": "PASS",
+      "spool_corruption_and_stability": "PASS",
+      "EOF_timeout_cancellation_incomplete_witness": "PASS",
+      "diagnostics_once_on_a_and_zero_on_b": "PASS",
+      "diagnostic_authority_and_order_leakage": "PASS"
+    },
+    "preserved_data_r4b2_run": "NOT RUN"
+  },
+  "verification": {
+    "ruff_check": {
+      "command": ".venv\\Scripts\\ruff.exe check tools/market_data/qualify_r4_replay.py tests/test_r4_qualification_proof.py",
+      "result": "PASS"
+    },
+    "ruff_format": {
+      "command": ".venv\\Scripts\\ruff.exe format --check tools/market_data/qualify_r4_replay.py tests/test_r4_qualification_proof.py",
+      "result": "PASS"
+    },
+    "strict_mypy": {
+      "command": "$env:MYPYPATH='src'; .venv\\Scripts\\mypy.exe --strict --explicit-package-bases tools/market_data/qualify_r4_replay.py tests/test_r4_qualification_proof.py",
+      "result": "PASS; no issues in 2 files"
+    },
+    "python_compile": {
+      "command": ".venv\\Scripts\\python.exe -m py_compile tools/market_data/qualify_r4_replay.py tests/test_r4_qualification_proof.py",
+      "result": "PASS"
+    },
+    "data_contracts": {
+      "command": ".venv\\Scripts\\python.exe tools/market_data/validate_data_contracts.py",
+      "result": "PASS; 5 Draft 2020-12 schemas and 14 YAML files loaded twice; preserved-session record validation not run."
+    },
+    "repository_preflight": {
+      "command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      "result": "PASS"
+    },
+    "integrity_manifest": {
+      "generate_result": "PASS; 543 entries",
+      "verify_result": "PASS; no missing, unexpected, mismatched, missing, or untracked files"
+    },
+    "git_diff_check": "PASS"
+  },
+  "historical_evidence_preservation": {
+    "r4_receipt_sha256": "1751677ef50cb42d34878c1e5d1ee71f59733d00fd69ee1d59929569c5b85209",
+    "r4a_receipt_sha256": "745e0f672dc5153001e72df2216c6ad481da9ade55f4913282460e34cca726fb",
+    "old_receipts_changed": false,
+    "production_source_files_changed": false,
+    "raw_capture_data_or_spool_committed": false
+  },
+  "performance_and_readiness": {
+    "redundant_full_view_identity_and_old_view_content_visits_removed": 7589760,
+    "diagnostic_measurement_seconds": 42.353,
+    "diagnostic_normalized_records": 10463,
+    "diagnostic_linear_sensitivity_seconds_over_frozen_extents": 7680,
+    "linear_sensitivity_is_benchmark_or_conservative_bound": false,
+    "reduced_replay_proof_subtotal_seconds": [1024, 1134],
+    "excluded_from_subtotal": [
+      "source and spool hashing",
+      "bounded probes",
+      "Q/P*/000F diagnostics",
+      "reporting",
+      "contingency"
+    ],
+    "complete_budget_under_1800_supported": false,
+    "R4B2_READY": false,
+    "next_task": "OV1-001-R4B1A_DOWNSTREAM_DIAGNOSTIC_ACCESS_BUDGET_AND_BATCHING"
+  },
+  "safety": {
+    "network_or_capture": false,
+    "preserved_full_data_qualification": false,
+    "credentials_private_or_account_api": false,
+    "orders_transfers_paper_shadow_live": false,
+    "risk_or_strategy_promotion": false,
+    "FOUR_HOUR_RERUN_READY": false,
+    "OWNER_CAPTURE_AUTHORIZATION_PRESENT": false,
+    "LAUNCH_PERMITTED": false,
+    "R4B2_READY": false,
+    "SOL_6_1_CHECKPOINT_RECOMMENDED": false,
+    "OV1_000A_THROUGH_OV1_000G_REOPENED": false
+  },
+  "git_at_receipt_authoring": {
+    "head": "b3d8008cdfe17a1bded603654acc19e6df103105",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "upstream_relation": "0 remote-only / 3 local-only",
+    "pushed": false,
+    "worktree_after_implementation_commit": "clean before this evidence receipt was added"
+  },
+  "next_critical_path_task": "OV1-001-R4B1A_DOWNSTREAM_DIAGNOSTIC_ACCESS_BUDGET_AND_BATCHING",
+  "final_verdict": "PASS_WITH_BLOCKERS"
+}

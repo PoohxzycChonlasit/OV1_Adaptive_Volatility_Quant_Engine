@@ -1,0 +1,199 @@
+{
+  "task_id": "OV1-001-R4B1C2_OVERNIGHT_AUTONOMOUS_RESOURCE_CLOSURE",
+  "verdict": "FAIL",
+  "commands": [
+    ".venv/Scripts/python.exe -m pytest tests/test_r4b1c2_resource.py -ra: 21 passed in 6.05 seconds after final delivery",
+    "Production run_r4b1c2_resource.ps1 -PrelaunchOnly with Package 004, exact delivery HEAD, and exact package SHA-256: PRELAUNCH_VALIDATION=PASS; CHILD_STARTED=NO",
+    "python tools/ai_harness/manifest.py verify: PASS",
+    "git diff --check: PASS",
+    "PowerShell typed-string null probe: null binds as empty string; IsNull=False; IsEmpty=True"
+  ],
+  "artifacts": [
+    "evidence/OV1-001/R4B1C2_PACKAGE_004_ATTEMPT/OV1-001_R4B1C2_PACKAGE_004_ATTEMPT_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/owner-run-package.json",
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/OV1-001_R4B1C2_PACKAGE_004_PREP_EVIDENCE_RECEIPT.json",
+    "F:/quant/OV1_local_evidence/OV1-001/R4B1C2-PACKAGE-004-8c6ad910/production-prelaunch.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/full-cutoff-resource-measurement.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/owner-resource-terminal-receipt.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/process-tree-resource-samples.jsonl",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/full-cutoff-progress.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/full-cutoff-progress.jsonl",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/owner-wrapper-heartbeat.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/measurement.stdout.log",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/measurement.stderr.log",
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "The one-use child completed the full Traversal-A cutoff, but the owner wrapper terminal contract returned INCOMPLETE.",
+      "evidence": "The child report records MEASUREMENT_COMPLETE, raw 671670, normalized 751085, EOF true, source pre/post hashes equal, and the pinned spool identity. These are bound by measurement/full-cutoff-resource-measurement.json and owner-resource-terminal-receipt.json hashes in artifact_sha256; exactly one of thirteen wrapper success checks is false."
+    },
+    {
+      "claim": "The terminal false negative is caused by PowerShell null conversion in the wrapper exception parameter, not a thrown wrapper exception.",
+      "evidence": "The wrapper normal path passes $null to [AllowNull()][string]$WrapperException, the receipt stores an empty string, and the predicate $null -eq $WrapperException is false. A local PowerShell probe reproduced the null-to-empty conversion."
+    },
+    {
+      "claim": "No retry, network activity, trading, or R4B2 launch occurred; R4B2 remains unready.",
+      "evidence": "The one-use authorization count is one and consumed; the receipt safety flags are false for network, account/order activity, trading, second attempt, and R4B2. Stage B was not run, future B/comparison resource envelopes remain unresolved, and T_limit is null."
+    }
+  ],
+  "status": "OV1-001_R4B1C2_PACKAGE_004_MEASUREMENT_TERMINAL_INCOMPLETE_NO_RETRY",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "task_start_head": "54445aab487bae857bfad750423d24077922739a",
+    "code_repair_commit": "dd3bfba70fe6b0fdedec8eb739b2dfda5b3fc1db",
+    "measurement_delivery_head": "8c6ad91007dddf8a6022e8aab6510e5df79fb158",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "upstream_relation_before_closure_commit": {
+      "upstream_only": 0,
+      "local_only": 18
+    },
+    "network_fetch_or_push": false
+  },
+  "prelaunch": {
+    "package_id": "OV1-001-R4B1C2-FULL-CUTOFF-RESOURCE-004",
+    "package_path": "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/owner-run-package.json",
+    "package_sha256": "712e3107bc0968bec0fbf30e7f2a5653d74387232d9ab714935add4bf9c2bd34",
+    "production_prelaunch_validation": "PASS",
+    "child_started_during_prelaunch": false,
+    "prelaunch_receipt_path": "F:/quant/OV1_local_evidence/OV1-001/R4B1C2-PACKAGE-004-8c6ad910/production-prelaunch.json",
+    "prelaunch_receipt_sha256": "9aedb5eb4d3bb350b12937da86af9315a4a5c51566d18ea2dfc79369ecf3f69a",
+    "prelaunch_report_limitation": "The emitted spool_manifest_sha256 field was null because the report read a nonexistent field; the validator separately checked the actual spool manifest file hash against the pinned package hash.",
+    "power_sleep_handling": "High performance plan; AC and DC sleep timeouts were already Never. No keep-awake process or power-plan mutation was needed."
+  },
+  "authorization": {
+    "owner_resource_measurement_authorization_present": true,
+    "scope": "One local, public-data-free, preserved-source R4B1C2 full-cutoff resource measurement only.",
+    "attempts_started": 1,
+    "authorization_consumed": true,
+    "automatic_retry": false,
+    "automatic_r4b2": false
+  },
+  "measurement": {
+    "output_directory": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004",
+    "wrapper_pid": 50248,
+    "child_pid": 51040,
+    "child_executable": "C:/Users/POOHXYZ/AppData/Local/Programs/Python/Python312/python.exe",
+    "started_at_utc": "2026-10-02T00:56:06.3875564Z",
+    "wrapper_elapsed_seconds": 959.7900306,
+    "child_elapsed_seconds": 957.7191332000075,
+    "child_exit_code": 0,
+    "child_result": "MEASUREMENT_COMPLETE",
+    "terminal_result": "INCOMPLETE",
+    "terminal_reason": "SUCCESS_CONTRACT_UNMET",
+    "raw_cutoff": 671670,
+    "normalized_extent": 751085,
+    "eof_observed": true,
+    "observer_pstar_records": 14172,
+    "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "source_pre_post_hashes_match": true,
+    "source_hashed_files_each_endpoint": 51,
+    "source_bytes_hashed_each_endpoint": 2489906215,
+    "spool_manifest_sha256_before_and_after": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "spool_files_verified_each_endpoint": 646,
+    "spool_bytes_verified_each_endpoint": 2544727389,
+    "spool_rebuilt": false,
+    "traversal_b_performed": false
+  },
+  "terminal_contract": {
+    "checks": {
+      "child_exit_zero": true,
+      "child_measurement_complete": true,
+      "child_process_identity": true,
+      "exact_cutoff_and_eof": true,
+      "source_identity_and_pre_post_hashes": true,
+      "spool_identity": true,
+      "child_repository_identity": true,
+      "package_identity": true,
+      "child_receipt_hashable": true,
+      "sample_closed_readable_and_hashable": true,
+      "child_logs_hashable": true,
+      "resource_guards_passed": true,
+      "wrapper_exception_absent": false
+    },
+    "wrapper_exception_recorded": "",
+    "root_cause": "Write-TerminalReceipt declares [AllowNull()][string]$WrapperException and receives $null on the normal path. PowerShell converts the typed string parameter to an empty string, for which ($null -eq $WrapperException) is false. This makes the sole wrapper_exception_absent check fail and changes a valid child PASS to INCOMPLETE/SUCCESS_CONTRACT_UNMET.",
+    "local_reproduction": "PowerShell probe confirmed null and empty-string arguments both arrive as IsNull=False, IsEmpty=True; the serialized value is an empty string.",
+    "wrapper_threw_exception": false,
+    "wrapper_source_mutated_after_run": false
+  },
+  "measured_resources": {
+    "rss_cap_bytes": 603979776,
+    "sampled_peak_process_tree_rss_bytes": 431235072,
+    "sampled_rss_headroom_bytes": 172744704,
+    "sampled_rss_headroom_percent": 28.6011,
+    "worst_sampled_rss_phase": "TRAVERSAL_1_CANONICAL_DIGEST",
+    "sample_count": 1702,
+    "configured_sample_interval_milliseconds": 250,
+    "minimum_available_ram_bytes": 15377739776,
+    "minimum_free_disk_bytes": 319596990464,
+    "authenticated_logical_io_cap_bytes": 68719476736,
+    "authenticated_logical_io_bytes": 20149040931,
+    "logical_io_headroom_bytes": 48570435805,
+    "logical_io_headroom_percent": 70.6793,
+    "io_by_operation_bytes": {
+      "semantic_source_verification_and_normalization": 3626223724,
+      "source_pre_hash": 2489906215,
+      "spool_pre_verification": 2544727389,
+      "traversal_a_observer_digest_probe_diagnostics": 6453549999,
+      "source_post_hash": 2489906215,
+      "spool_post_verification": 2544727389
+    },
+    "resource_guard_breaches": false,
+    "qualification_note": "These are measured maxima and counters from this Traversal-A run. Sampled RSS peak is not a certified upper envelope; no Traversal-B, comparison, or complete future R4B2 I/O envelope was measured."
+  },
+  "measured_timing_seconds": {
+    "source_pre_hash_wall": 8.0736154000042,
+    "source_admission_including_spool_pre_verification_wall": 436.3054789000307,
+    "traversal_a_including_diagnostics_wall": 497.84185319999233,
+    "source_post_hash_wall": 7.368891399994027,
+    "spool_post_verification_wall": 7.9584767000051215,
+    "total_child_wall": 957.7191332000075,
+    "total_child_cpu": 926.4375,
+    "traversal_a_raw_records_per_second": 1349.163385285282,
+    "future_r4b2_t_limit_seconds": null
+  },
+  "stage_b": {
+    "performed": false,
+    "reason": "The owner terminal receipt is INCOMPLETE under the locked success contract. This task followed the required failure branch and stopped after forensics.",
+    "r4b2_complete_io_envelope": "UNRESOLVED",
+    "r4b2_timing_upper_bound": "UNRESOLVED",
+    "r4b2_t_limit_seconds": null,
+    "resource_plan_v1_modified": false,
+    "resource_plan_v2_issued": false,
+    "r4b2_ready": false
+  },
+  "artifact_sha256": {
+    "full-cutoff-resource-measurement.json": "80651acab4b687f0a2b6dcf763f48af80e4a45edc6bca49b6a7a3318311873ca",
+    "owner-resource-terminal-receipt.json": "8c55480ea3ed39586819e8992702b3d903afd4dfee8e9ca1b9e11bd923d2bd97",
+    "process-tree-resource-samples.jsonl": "540e086a45bb6c906581d0190edf0a92269832bd3febd56cd9a60e8be635a3cd",
+    "full-cutoff-progress.json": "44b4157c56f5d818627e222aa4fb19262135f65db1790508bb772fc861d3c23e",
+    "full-cutoff-progress.jsonl": "d781490656c3a85ca5891f8be93fef6d720a0e50f1cf3ff2454c2b7c5c819d45",
+    "owner-wrapper-heartbeat.json": "e0e159138b173e3307df813a1a71512821a5273f66b99f4ec9d6f40e04a94bcd",
+    "measurement.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "measurement.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verification": {
+    "focused_resource_suite_after_final_delivery": "21 passed in 6.05 seconds",
+    "prelaunch_dry_run": "PASS; PRELAUNCH_VALIDATION=PASS; CHILD_STARTED=NO",
+    "package_hash_and_source_spool_identity_validation": "PASS",
+    "ruff_format_mypy_compile_powershell_plan_preflight_manifest": "PASS before launch; details remain in Package 004 preparation receipt",
+    "source_and_spool_mutated": false,
+    "run_output_mutated_after_terminal_receipt": false
+  },
+  "safety": {
+    "network_activity": false,
+    "deribit_activity": false,
+    "private_or_account_activity": false,
+    "orders_or_transfers": false,
+    "paper_or_shadow_trading": false,
+    "live_trading_or_promotion": false,
+    "capture": false,
+    "second_measurement_attempt": false,
+    "r4b2_launched": false
+  },
+  "next_task": "OV1-001-R4B1C2-TERMINAL-NULLABILITY-REPAIR-AND-EXISTING-EVIDENCE-ADJUDICATION"
+}

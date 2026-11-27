@@ -1,0 +1,529 @@
+{
+  "task_id": "OV1-001-R4B1A_DOWNSTREAM_DIAGNOSTIC_ACCESS_BUDGET_AND_BATCHING",
+  "result": "PASS_WITH_BLOCKERS",
+  "exact_project_status": "OV1-001_R4B1A_DIAGNOSTIC_ACCESS_IMPROVED_R4B2_NOT_READY",
+  "final_verdict": "PASS_WITH_BLOCKERS",
+  "repository": {
+    "root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "035d91a7769a1b928417f20d598b2ac64904b961",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "starting_worktree_clean": true,
+    "starting_upstream_relation": {
+      "local_ahead": 4,
+      "remote_only": 0
+    },
+    "main_changed": false,
+    "push_performed": false
+  },
+  "preflight": {
+    "repository_identity_and_starting_git_state": "PASS",
+    "active_capture_or_competing_heavy_job": "none observed",
+    "available_ram_bytes": 13066256384,
+    "free_disk_bytes": 320032497664,
+    "resource_concurrency_limit": 1
+  },
+  "regression_baseline": {
+    "R4B1_final_comparator_change": "test/comparator-only; no production or qualification behavior changed",
+    "139_test_suite_timing": "preceded the final comparator-only adjustment; not represented as post-adjustment",
+    "post_repair_broader_suite": "PASS; 140 passed in 60.95 seconds",
+    "focused_proof_suite": "PASS; 9 passed in 1.46 seconds"
+  },
+  "source_and_spool": {
+    "source_path": "evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7",
+    "source_identity_sha256": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "source_file_count": 51,
+    "source_bytes": 2489906215,
+    "source_hashes_before_equal_after": true,
+    "spool_path": "evidence/OV1-001/public_four_hour_rerun/.ov1-replay-spools/spool-b4fe5c1135284d7d94a708c587c1a044",
+    "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "spool_files": 646,
+    "spool_bytes": 2544727389,
+    "spool_rebuilt": false,
+    "spool_pre_and_post_verification": "PASS",
+    "raw_source_or_spool_committed": false
+  },
+  "access_profile": {
+    "raw_cutoffs": [
+      10000,
+      25000,
+      50000,
+      100000
+    ],
+    "normalized_extents": [
+      10463,
+      26115,
+      53739,
+      112893
+    ],
+    "same_authoritative_replay_and_view_objects_reused_before_after": true,
+    "current_full_passes_at_100k": {
+      "common": 1,
+      "Q": 6,
+      "P_star": 2,
+      "execution_000F": 3,
+      "total": 12
+    },
+    "post_repair_source_backed_passes": 1,
+    "current_at_100k": {
+      "wall_seconds": 520.7263961,
+      "cpu_seconds": 500.5625,
+      "record_visits": 1354716,
+      "logical_bytes_read": 4734168972,
+      "index_lookups": 4064159,
+      "authenticated_blocks": 552,
+      "authenticated_pages": 636,
+      "peak_rss_bytes": 133869568,
+      "consumer_wall_seconds": {
+        "Q": 267.9987285,
+        "P_star": 87.2924315,
+        "execution_000F": 124.6979427
+      },
+      "unwrapped_orchestration_residual_seconds": 40.7372935,
+      "replay_cache_io": {
+        "block_requests": 2709443,
+        "block_hits": 2708891,
+        "block_misses": 552,
+        "page_requests": 4064159,
+        "page_hits": 4063523,
+        "page_misses": 636,
+        "authenticated_file_read_bytes": 4734201360,
+        "authenticated_file_read_calls": 1204
+      }
+    },
+    "batched_at_100k": {
+      "wall_seconds": 51.4947567,
+      "cpu_seconds": 49.40625,
+      "record_visits": 112893,
+      "logical_bytes_read": 403064942,
+      "index_lookups": 338691,
+      "authenticated_blocks": 47,
+      "authenticated_pages": 54,
+      "peak_rss_bytes": 150548480,
+      "consumer_wall_seconds": {
+        "Q": 0.0091655,
+        "P_star": 2.6563531,
+        "execution_000F": 0.5628908
+      },
+      "shared_scan_and_coordinator_residual_seconds_approx": 48.2663473,
+      "replay_cache_io": {
+        "block_requests": 225798,
+        "block_hits": 225751,
+        "block_misses": 47,
+        "page_requests": 338691,
+        "page_hits": 338637,
+        "page_misses": 54,
+        "authenticated_file_read_bytes": 403097330,
+        "authenticated_file_read_calls": 117
+      }
+    },
+    "ladder": [
+      {
+        "raw": 10000,
+        "normalized": 10463,
+        "current_wall": 67.2457612,
+        "batched_wall": 5.5290701,
+        "current_cpu": 62.890625,
+        "batched_cpu": 5.3125,
+        "current_visits": 125556,
+        "batched_visits": 10463,
+        "current_bytes": 615695220,
+        "batched_bytes": 59859198,
+        "current_lookups": 376679,
+        "batched_lookups": 31401,
+        "current_blocks_pages": [
+          72,
+          72
+        ],
+        "batched_blocks_pages": [
+          7,
+          7
+        ],
+        "current_rss": 134078464,
+        "batched_rss": 131244032,
+        "speedup": 12.16
+      },
+      {
+        "raw": 25000,
+        "normalized": 26115,
+        "current_wall": 138.7289447,
+        "batched_wall": 17.8020801,
+        "current_cpu": 133.125,
+        "batched_cpu": 15.65625,
+        "current_visits": 313380,
+        "batched_visits": 26115,
+        "current_bytes": 1235347788,
+        "batched_bytes": 111497976,
+        "current_lookups": 940151,
+        "batched_lookups": 78357,
+        "current_blocks_pages": [
+          144,
+          168
+        ],
+        "batched_blocks_pages": [
+          13,
+          15
+        ],
+        "current_rss": 134303744,
+        "batched_rss": 136323072,
+        "speedup": 7.79
+      },
+      {
+        "raw": 50000,
+        "normalized": 53739,
+        "current_wall": 239.5142477,
+        "batched_wall": 26.0036929,
+        "current_cpu": 234.3125,
+        "batched_cpu": 24.234375,
+        "current_visits": 644868,
+        "batched_visits": 53739,
+        "current_bytes": 2368079460,
+        "batched_bytes": 205891619,
+        "current_lookups": 1934615,
+        "batched_lookups": 161229,
+        "current_blocks_pages": [
+          276,
+          324
+        ],
+        "batched_blocks_pages": [
+          24,
+          28
+        ],
+        "current_rss": 133079040,
+        "batched_rss": 142630912,
+        "speedup": 9.21
+      },
+      {
+        "raw": 100000,
+        "normalized": 112893,
+        "current_wall": 520.7263961,
+        "batched_wall": 51.4947567,
+        "current_cpu": 500.5625,
+        "batched_cpu": 49.40625,
+        "current_visits": 1354716,
+        "batched_visits": 112893,
+        "current_bytes": 4734168972,
+        "batched_bytes": 403064942,
+        "current_lookups": 4064159,
+        "batched_lookups": 338691,
+        "current_blocks_pages": [
+          552,
+          636
+        ],
+        "batched_blocks_pages": [
+          47,
+          54
+        ],
+        "current_rss": 133869568,
+        "batched_rss": 150548480,
+        "speedup": 10.11
+      }
+    ],
+    "ladder_totals": {
+      "current_wall_seconds": 966.21535,
+      "batched_wall_seconds": 100.8295999,
+      "seconds_saved": 865.38575,
+      "wall_time_saved_percent": 89.56,
+      "speedup": 9.58,
+      "current_record_visits": 2438520,
+      "batched_record_visits": 203210,
+      "current_logical_bytes": 8953291440,
+      "batched_logical_bytes": 780313735,
+      "current_index_lookups": 7315604,
+      "batched_index_lookups": 609678
+    },
+    "record_visit_semantics": "record_visits count source-backed iterator visits; typed projection loop visits are separately profiled in consumer timing and do not increment source-backed visits"
+  },
+  "access_pass_matrix": [
+    {
+      "consumer": "Q",
+      "current_full_passes": 6,
+      "operations": "expiry forward/discount state, surface quote/ticker resolution, and clean quote scan",
+      "records": "option metadata, option books/tickers, selected latest index evidence",
+      "state": "causal sequence/cutoff, exact source IDs, freshness, expiry grouping",
+      "shareable": "yes; latest metadata/ticker/index projection",
+      "after_source_backed_full_passes": 0,
+      "consumer_projection": "existing loops over compact projection; issuer/view revalidated per consumer call"
+    },
+    {
+      "consumer": "P_star",
+      "current_full_passes": 2,
+      "operations": "one-hour aligned return estimation and GAP_UNKNOWN rejection",
+      "records": "ordered BTC index-price history and GAP_UNKNOWN lifecycle events",
+      "state": "raw sequence/item order, availability time, continuity/connection IDs, exact record IDs",
+      "shareable": "yes for construction; full causal history retained because estimator requires it",
+      "after_source_backed_full_passes": 0,
+      "consumer_projection": "ordered purpose-limited history; estimator tolerance/selection unchanged"
+    },
+    {
+      "consumer": "execution_000F",
+      "current_full_passes": 3,
+      "operations": "batched option quote resolution, hedge instrument map, hedge market state selection",
+      "records": "instrument metadata, option books/tickers, BTC index evidence, futures/perpetual states",
+      "state": "sequence/item tie-breaking, instrument/minimum size, quote provenance, hedge identity",
+      "shareable": "yes; latest exact per-instrument/tie observations",
+      "after_source_backed_full_passes": 0,
+      "consumer_projection": "existing resolver methods; displayed-book simulation, fees and missingness unchanged"
+    }
+  ],
+  "repair": {
+    "changed_files": [
+      "tools/market_data/qualify_r4_replay.py",
+      "tests/test_r4_qualification_proof.py",
+      "tools/market_data/profile_r4b1a_access.py",
+      "evidence/OV1-001/R4B1A_DOWNSTREAM_DIAGNOSTIC_ACCESS/identity-preflight-progress.jsonl",
+      "evidence/OV1-001/R4B1A_DOWNSTREAM_DIAGNOSTIC_ACCESS/access-profile-progress.jsonl",
+      "evidence/OV1-001/R4B1A_DOWNSTREAM_DIAGNOSTIC_ACCESS/timing-and-output-equivalence.json",
+      "evidence/OV1-001/R4B1A_DOWNSTREAM_DIAGNOSTIC_ACCESS/OV1-001_R4B1A_EVIDENCE_RECEIPT.json",
+      "PROJECT_STATUS.md",
+      "HANDOFF.md",
+      "MANIFEST_SHA256.json"
+    ],
+    "bounded_state": "latest instrument/tie metadata, latest option quote per instrument, latest ticker/index/future state, ordered BTC index history, and GAP_UNKNOWN events only; no generic all-record list",
+    "issuer_validation": "original causal-view validator is called at scan setup and each consumer access; exact replay, view, and validated object identities are checked",
+    "methodology_changed": false,
+    "production_replay_authority_changed": false,
+    "canonical_digest_or_source_identity_changed": false
+  },
+  "outputs": {
+    "same_view_equivalence": [
+      {
+        "raw_cutoff": 10000,
+        "exact_equal": true,
+        "sha256": "a27383fe11c2266b793b5ae6b849e85402cc8d12ad14e2ee908ad6c8f0023c05"
+      },
+      {
+        "raw_cutoff": 25000,
+        "exact_equal": true,
+        "sha256": "5432b5d2424f7fa5a0e73775a1b7bb912601c4909f8bb26cd6465fde54e99575"
+      },
+      {
+        "raw_cutoff": 50000,
+        "exact_equal": true,
+        "sha256": "d57989b1a659742532806ce57cfe5b19bf737a785ee5a20ff36816e480c1f845"
+      },
+      {
+        "raw_cutoff": 100000,
+        "exact_equal": true,
+        "sha256": "1968cf5149e1164b7c519ba36b07917c632404a8c0c35eb58a3832aa9227876f"
+      }
+    ],
+    "result_summary": {
+      "Q": "Two expiries; three paired strikes each. One VALID with STATIC_ARBITRAGE_PASS; one INVALID with SURFACE_ARBITRAGE_VIOLATION. No upper support invented; no Q distribution projected.",
+      "P_star": "INSUFFICIENT; zero aligned pairs; NO_HORIZON_ALIGNED_RETURNS and INSUFFICIENT_P_HISTORY.",
+      "execution_000F": "12 option rows; perpetual AVAILABLE_TOP_ONLY; public standard fee scenario only; owner tier unknown; orders_sent=false."
+    },
+    "per_consumer_hashes": "All Q/P*/000F subhashes match before/after at each cutoff; full hashes are in timing-and-output-equivalence.json."
+  },
+  "scaling": {
+    "combined": "fixed-plus-O(N) over four points; frozen extent projections are model estimates, not conservative upper bounds",
+    "Q_after": "approximately fixed for this preserved expiry/instrument set; wrapper 0.006-0.009 seconds across ladder, excluding common scan",
+    "P_star_after": "approximately O(N), due to required ordered BTC index/gap history; wrapper 2.656 seconds at 100k",
+    "000F_after": "approximately fixed for this preserved instrument set; wrapper 0.563-0.863 seconds across ladder, excluding common scan",
+    "current_primary_consumer": "Q at 267.999 seconds and six repeated scans at 100k",
+    "after_primary_component": "shared source-backed scan/coordinator at about 48.266 seconds at 100k"
+  },
+  "R4B2_budget": {
+    "watchdog_seconds": 1800,
+    "frozen_normalized_extents": [
+      191944,
+      385159,
+      569252,
+      751085
+    ],
+    "diagnostic_model": {
+      "method": "fixed-plus-linear least-squares fit across all four post-batching timing points",
+      "projected_seconds_by_extent": [
+        85.619,
+        168.319,
+        247.114,
+        324.943
+      ],
+      "joint_diagnostic_seconds": 825.995,
+      "projected_logical_io_bytes": 6774481532,
+      "projected_logical_io_gib": 6.31,
+      "classification": "EVIDENCE-BASED EXTRAPOLATED",
+      "upper_bound": false
+    },
+    "phase_budget_18": [
+      {
+        "phase": 1,
+        "name": "source artifact pre-hashing",
+        "seconds": 7.985,
+        "basis": "MEASURED"
+      },
+      {
+        "phase": 2,
+        "name": "complete spool pre-verification",
+        "seconds": 7.638,
+        "basis": "MEASURED"
+      },
+      {
+        "phase": 3,
+        "name": "semantic source verification and normalization",
+        "seconds": 439.493,
+        "basis": "MEASURED"
+      },
+      {
+        "phase": 4,
+        "name": "traversal A",
+        "seconds": null,
+        "basis": "part of prior aggregate proof estimate; not separately measured"
+      },
+      {
+        "phase": 5,
+        "name": "four A canonical digest scans",
+        "seconds": null,
+        "basis": "part of prior aggregate proof estimate; not separately measured"
+      },
+      {
+        "phase": 6,
+        "name": "bounded retained-view A probes",
+        "seconds": null,
+        "basis": "excluded and unallocated in prior aggregate proof estimate"
+      },
+      {
+        "phase": 7,
+        "name": "traversal B",
+        "seconds": null,
+        "basis": "part of prior aggregate proof estimate; not separately measured"
+      },
+      {
+        "phase": 8,
+        "name": "four B canonical digest scans",
+        "seconds": null,
+        "basis": "part of prior aggregate proof estimate; not separately measured"
+      },
+      {
+        "phase": 9,
+        "name": "bounded B probes",
+        "seconds": null,
+        "basis": "excluded and unallocated in prior aggregate proof estimate"
+      },
+      {
+        "phase": 10,
+        "name": "A/B comparisons",
+        "seconds": null,
+        "basis": "part of prior aggregate proof estimate; not separately measured"
+      },
+      {
+        "phase": 11,
+        "name": "cross-issuer rejection",
+        "seconds": null,
+        "basis": "part of prior aggregate proof estimate; not separately measured"
+      },
+      {
+        "phase": 12,
+        "name": "Q diagnostics and common scan",
+        "seconds": null,
+        "basis": "phases 12-14 jointly projected; no defensible attribution split"
+      },
+      {
+        "phase": 13,
+        "name": "P* diagnostics",
+        "seconds": null,
+        "basis": "phases 12-14 jointly projected; no defensible attribution split"
+      },
+      {
+        "phase": 14,
+        "name": "000F diagnostics",
+        "seconds": null,
+        "basis": "phases 12-14 jointly projected; no defensible attribution split"
+      },
+      {
+        "phase": 15,
+        "name": "source artifact post-hashing",
+        "seconds": 8.171,
+        "basis": "MEASURED"
+      },
+      {
+        "phase": 16,
+        "name": "spool post-verification",
+        "seconds": 15.301,
+        "basis": "MEASURED"
+      },
+      {
+        "phase": 17,
+        "name": "receipt/report generation",
+        "seconds": null,
+        "basis": "unmeasured and unallocated"
+      },
+      {
+        "phase": 18,
+        "name": "contingency",
+        "seconds": null,
+        "basis": "20 percent planning allowance applied to known subtotal; not a measured phase"
+      }
+    ],
+    "phase_4_to_11_prior_proof_subtotal_seconds_range": [
+      1024,
+      1134
+    ],
+    "phase_12_to_14_joint_projection_seconds": 825.995,
+    "phase_12_to_14_measured_consumer_wrappers_at_100k_seconds": {
+      "Q": 0.009,
+      "P_star": 2.656,
+      "000F": 0.563
+    },
+    "measured_source_hash_spool_subtotal_seconds": 478.588,
+    "known_subtotal_before_contingency_seconds_range": [
+      2328.583,
+      2438.583
+    ],
+    "known_work_with_20_percent_contingency_seconds_range": [
+      2794.3,
+      2926.3
+    ],
+    "margin_to_1800_seconds_after_contingency_seconds_range": [
+      -994.3,
+      -1126.3
+    ],
+    "bounded_probes_and_reporting_unallocated": true,
+    "conservative_known_estimate": "At least 2926.300 seconds plus unallocated bounded probes and reporting; exceeds the watchdog before those items and is not a certified upper bound.",
+    "R4B2_READY": false
+  },
+  "resource_decisions": {
+    "cumulative_logical_io_64_gib": "NO/UNPROVEN; diagnostic projection is 6.31 GiB but full traversal, source/spool verification, probes and remaining I/O are not completely accounted",
+    "rss_cap_bytes": 603979776,
+    "maximum_measured_batched_rss_bytes": 150548480,
+    "high_cutoff_rss": "UNPROVEN; bounded 100k profile does not establish high-cutoff peak",
+    "resource_cap_or_watchdog_changed": false
+  },
+  "verification": {
+    "focused_tests": {
+      "command": ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_r4_qualification_proof.py",
+      "result": "PASS; 9 passed in 1.46 seconds"
+    },
+    "broader_tests": {
+      "command": ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_r4_qualification_proof.py tests/test_market_data_capture.py tests/test_quant_causal_bridge.py tests/test_quant_distributions.py tests/test_option_quote_cleaning.py tests/test_execution_economics.py tests/test_hedge_baseline.py",
+      "result": "PASS; 140 passed in 60.95 seconds"
+    },
+    "ruff_check": "PASS; 3 changed Python files",
+    "ruff_format": "PASS; 3 changed Python files",
+    "strict_mypy": "PASS; no issues in 3 source files",
+    "python_compile": "PASS; all 3 changed Python files",
+    "data_contracts": "PASS; 5 schemas and 14 YAML files validated twice; no preserved raw/normalized validation",
+    "repository_preflight": "PASS; final repository preflight after documentation and evidence updates",
+    "manifest": "PASS; generated and verified 547 entries; no missing, unexpected, mismatched, missing-worktree, or untracked files",
+    "git_diff_check": "PASS; staged and unstaged checks",
+    "manifest_sha256": "776B8BEAC26BBFC516BF2CB46CFE1E0FA310B76D601970DA1428EFD5F89B2685"
+  },
+  "safety": {
+    "network_or_capture": false,
+    "owner_authorization_used": false,
+    "private_or_authenticated_api": false,
+    "credentials_or_account_access": false,
+    "orders_transfers_paper_shadow_live": false,
+    "promotion": false,
+    "OV1_000A_through_OV1_000G_reopened": false
+  },
+  "next_critical_path_task": "OV1-001-R4B1B_INCREMENTAL_NESTED_PREFIX_OBSERVATION_REUSE",
+  "sol_6_1_checkpoint_recommended": false,
+  "sol_6_1_reason": "One bounded local authority-preserving implementation path remains; architecture/method change is not yet justified.",
+  "final_repository_note": "Exact final HEAD, post-commit upstream relation, clean worktree, commit IDs and manifest digest are recorded in final Git verification and the final handoff.",
+  "evidence_artifact_sha256": {
+    "identity_preflight_progress": "D915512A38B8D48EE9805346DA2F16D7652CDA1DD4AC0370DD37EDB433003519",
+    "access_profile_progress": "FAD511074C34E3B8B26B89DE37ABCCD4281F392BA0968898D1ECF3B6699AD0F6",
+    "timing_and_output_equivalence": "E64D17171EE9556C9B6371E5E28B447F4AE5784B83A1B4BFB4F394D912479577"
+  }
+}

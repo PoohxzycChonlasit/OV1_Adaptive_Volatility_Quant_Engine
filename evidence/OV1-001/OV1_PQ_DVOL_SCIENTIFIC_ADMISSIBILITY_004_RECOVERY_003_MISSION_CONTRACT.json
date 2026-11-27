@@ -1,0 +1,258 @@
+{
+  "deliverables": [
+    "Fresh Recovery003 contract, preflight, final verification, cleanup, commit evidence, and generated checkpoint receipt.",
+    "Current project status and handoff update reflecting PATH_BLOCKED_PRIMARY_EVIDENCE and source NOT_ADMITTED.",
+    "One atomic local commit only if scoped verification and manifest pass."
+  ],
+  "mission": {
+    "acceptance_predicates": [
+      "p_preflight",
+      "p_verify",
+      "p_cleanup",
+      "p_commit",
+      "p_cleanup_complete"
+    ],
+    "authorization": {
+      "approval_id": "OV1_OVERNIGHT_AUTONOMOUS_EVIDENCE_CAMPAIGN_20261010_001",
+      "approved_at_utc": "2026-10-10T15:40:15.153Z",
+      "approved_by": "owner",
+      "approved_operations": [
+        "repository_verification",
+        "retained_evidence_review",
+        "source_authority_assessment",
+        "evidence_write",
+        "status_update",
+        "manifest_generation",
+        "manifest_verification",
+        "git_commit"
+      ],
+      "provenance_path": "evidence/OV1-001/OV1_OVERNIGHT_AUTONOMOUS_EVIDENCE_CAMPAIGN_20261010_001_OWNER_AUTHORIZATION.txt",
+      "provenance_reference": "Owner-submitted campaign authorization attachment; SHA-256 8e6beda30599b7b99b6ee7295e07edfd4db08e8b9a94bb3468a45b961c12dc51.",
+      "provenance_sha256": "8e6beda30599b7b99b6ee7295e07edfd4db08e8b9a94bb3468a45b961c12dc51",
+      "status": "AUTHORIZED"
+    },
+    "authorized_operations": [
+      "repository_verification",
+      "retained_evidence_review",
+      "source_authority_assessment",
+      "evidence_write",
+      "status_update",
+      "manifest_generation",
+      "manifest_verification",
+      "git_commit"
+    ],
+    "baseline": {
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "76854ecec34900f5163d0eecd674f447ff5bb468",
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "worktree_sha256": "70f946c6bf75f1c9e058b503ff16888de2911722af9be9a03616358035bab8a8"
+    },
+    "budgets": {
+      "max_cancellation_cleanup_attempts": 1,
+      "max_heavy_concurrency": 1,
+      "max_internal_steps": 4,
+      "max_repair_attempts": 0,
+      "max_wall_clock_seconds": 2700
+    },
+    "cancel_cleanup_step_id": "CLEANUP",
+    "cancellation_cleanup_operations": [
+      "evidence_write"
+    ],
+    "checkpoint_artifact": ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_003_EVIDENCE_RECEIPT.json",
+    "forbidden_actions": [
+      "web_or_network_request",
+      "market_data_api",
+      "http_request",
+      "websocket",
+      "support_contact",
+      "market_data_capture",
+      "new_source_data",
+      "source_admission",
+      "realized_return_calculation",
+      "realized_variance_calculation",
+      "forecast_scoring",
+      "correlation_or_statistical_evaluation",
+      "formal_trial_registration",
+      "strategy_trial",
+      "backtest",
+      "locked_oos_access",
+      "s2_reopening",
+      "source_migration",
+      "research_gate_promotion",
+      "paper_gate_promotion",
+      "live_gate_promotion",
+      "trading",
+      "order_placement",
+      "new_dependency",
+      "destructive_git",
+      "push",
+      "merge",
+      "rebase",
+      "reset",
+      "git_clean"
+    ],
+    "mission_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_003",
+    "objective": "Close the already adjudicated offline source-admissibility assessment in a fresh mission after preserving Recovery002 FINAL_VERIFY reporting failure. Verify immutable evidence and timestamp/hash provenance, update current status and handoff without gate promotion, and commit the scoped evidence package only if manifest and repository checks pass.",
+    "predicates": [
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_preflight",
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_verify",
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "kind": "CLEANUP_COMPLETE",
+        "predicate_id": "p_cleanup",
+        "step_id": "CLEANUP"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_commit",
+        "step_id": "COMMIT_EVIDENCE"
+      },
+      {
+        "kind": "CLEANUP_COMPLETE",
+        "predicate_id": "p_cleanup_complete",
+        "step_id": "CLEANUP"
+      }
+    ],
+    "resume_preconditions": [
+      "SAME_REPOSITORY",
+      "SAME_BRANCH",
+      "SAME_HEAD",
+      "WORKTREE_FINGERPRINT_MATCHES",
+      "MISSION_CONTRACT_HASH_MATCHES",
+      "APPROVAL_PROVENANCE_HASH_MATCHES",
+      "EVIDENCE_HASHES_MATCH",
+      "CUMULATIVE_BUDGETS_REMAIN",
+      "SINGLE_WRITER_CONFIRMED"
+    ],
+    "single_writer_id": "primary-luna",
+    "steps": [
+      {
+        "depends_on": [],
+        "exit_predicates": [
+          "p_preflight"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_003_MISSION_CONTRACT.json",
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_003_PREFLIGHT.json"
+        ],
+        "operations": [
+          "repository_verification",
+          "retained_evidence_review",
+          "evidence_write"
+        ],
+        "order": 1,
+        "owner_approval_required": false,
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "depends_on": [
+          "PREFLIGHT"
+        ],
+        "exit_predicates": [
+          "p_verify"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_003_FINAL_VERIFICATION.json"
+        ],
+        "operations": [
+          "repository_verification",
+          "retained_evidence_review",
+          "evidence_write"
+        ],
+        "order": 2,
+        "owner_approval_required": false,
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "depends_on": [
+          "FINAL_VERIFY"
+        ],
+        "exit_predicates": [
+          "p_cleanup",
+          "p_cleanup_complete"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_003_CLEANUP.json"
+        ],
+        "kind": "CLEANUP",
+        "operations": [
+          "evidence_write"
+        ],
+        "order": 3,
+        "owner_approval_required": false,
+        "step_id": "CLEANUP"
+      },
+      {
+        "depends_on": [
+          "CLEANUP"
+        ],
+        "exit_predicates": [
+          "p_commit"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_003_COMMIT.json"
+        ],
+        "operations": [
+          "status_update",
+          "manifest_generation",
+          "manifest_verification",
+          "git_commit",
+          "repository_verification",
+          "evidence_write"
+        ],
+        "order": 4,
+        "owner_approval_required": false,
+        "step_id": "COMMIT_EVIDENCE"
+      }
+    ],
+    "stop_conditions": [
+      "Any ancestor hash, repository identity, approval provenance, or source response hash mismatch; stop without modifying affected evidence.",
+      "Any unavailable authority means UNKNOWN or PATH_BLOCKED_PRIMARY_EVIDENCE; do not seek it externally under this campaign.",
+      "Any independent review unavailability or unresolved material challenge prevents COMPLETED; preserve exact checkpoint state.",
+      "Any safety, budget, writer, or repository-integrity invariant fails; do not bypass or replay a consumed reservation."
+    ]
+  },
+  "objective": "Close the already adjudicated offline source-admissibility assessment in a fresh mission after preserving Recovery002 FINAL_VERIFY reporting failure. Verify immutable evidence and timestamp/hash provenance, update current status and handoff without gate promotion, and commit the scoped evidence package only if manifest and repository checks pass.",
+  "out_of_scope": [
+    "Network, public/private API, WebSocket, market capture, or Support/provider contact.",
+    "New source evidence, realized variance, forecast scoring, statistical testing, strategy trials, backtests, or OOS access.",
+    "Source admission, S2 reopening, source migration, research/paper/live gate promotion, trading, or orders.",
+    "Changes to source contracts or code; broad refactoring; dependency installation.",
+    "Push, merge, rebase, reset, clean, deletion, or modification of prior failed evidence."
+  ],
+  "risks": [
+    "Confusing a previously failed reporting attempt with a scientific failure or successful verification.",
+    "Treating missing capture availability fields as source availability evidence without matching checkpoint provenance.",
+    "Changing status or handoff in a way that overstates source admission or research readiness.",
+    "Staging unrelated or pre-existing user files."
+  ],
+  "scope": [
+    "Preserve the Recovery002 final-verification reporting failure and all earlier terminal failures.",
+    "Revalidate Recovery002 decision/review artifacts, source capture hashes and schema shapes using retained local bytes only.",
+    "Cross-reference null capture availability placeholders to the matching source checkpoint availability records and distinguish dispatch start markers from capture request starts.",
+    "Update PROJECT_STATUS.md and HANDOFF.md to record the current blocked source-admission result without changing any research or live gate.",
+    "Stage only this scientific-admissibility evidence chain and required status/manifest files, then make one atomic local commit if all checks pass."
+  ],
+  "success_criteria": [
+    "Recovery002 remains preserved as terminal FAILED due only to the reporter field-name error; no reservation is replayed.",
+    "Scientific disposition remains PATH_BLOCKED_PRIMARY_EVIDENCE and both sources remain NOT_ADMITTED.",
+    "Capture hashes, source response hashes, and Recovery003 provenance cross-references validate.",
+    "No prohibited network, source, statistical, strategy, OOS, trading, or gate action occurs.",
+    "Scoped status/evidence/manifest commit passes and final worktree is clean, or the exact blocker is preserved without a false completion claim."
+  ],
+  "task_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_003",
+  "verification": [
+    "Validate this contract and evidence receipt against repository schemas.",
+    "Recompute hashes for all retained raw captures and compare to capture and prior mission records.",
+    "Verify all prior failure checkpoints remain terminal FAILED with exact recorded attempts.",
+    "Run repository preflight and git diff checks; verify manifest after exact task-scoped staging.",
+    "Inspect exact staged path list, local commit, HEAD, and final worktree."
+  ]
+}

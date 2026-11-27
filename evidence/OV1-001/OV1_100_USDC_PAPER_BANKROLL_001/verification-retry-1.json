@@ -1,0 +1,196 @@
+{
+  "accounting": {
+    "cash_balance": "100.80",
+    "completed_round_trips": "1",
+    "currency": "USDC",
+    "decision_count": 3,
+    "fill_event_count": 2,
+    "initial_cash": "100.00",
+    "journal_event_types": [
+      "SESSION_OPENED",
+      "PAPER_BUY_OPEN",
+      "PAPER_SELL_CLOSE"
+    ],
+    "journal_files_after": {
+      "paper.sqlite3": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad"
+    },
+    "journal_files_before": {
+      "paper.sqlite3": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad"
+    },
+    "journal_sha256": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+    "journal_status": "AVAILABLE",
+    "ledger_reconciliation": "100.00 + 0.80 = 100.80",
+    "open_position_quantity": "0",
+    "position_quantity_api": "0",
+    "read_only_get_journal_files_unchanged": true,
+    "realized_fixture_pnl": "0.80",
+    "synthetic_fees": "0.20"
+  },
+  "authorization": {
+    "contract_sha256": "0c34ae78c4532d7f7771b68df36863b1bd23d38b40b03d11edb73f16d1a08252",
+    "expires_at_utc": "2026-10-24T00:00:00Z",
+    "observed_before_expiry": true,
+    "owner_provenance_sha256": "dcc1a67f663c4d2446c92d00afeefcc63b6ce31a609df3dca08cb4ee3417dd63"
+  },
+  "browser_blocker": "Local browser use is disabled in Work settings. No permission was bypassed. Static HTML GET and API/UI mapping tests were used instead.",
+  "browser_visual_status": "NOT_VERIFIED",
+  "cleanup": {
+    "durable_journal_copy_sha256": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+    "foreign_key_violations": 0,
+    "hashes_match": true,
+    "journal_sha256_after_shutdown": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+    "listening_sockets_on_port_52969_after_shutdown": 0,
+    "paper_journal_integrity_check": "ok",
+    "paper_journal_preserved": true,
+    "processes_matching_test_data_root_after_shutdown": 0,
+    "shutdown": "Ctrl+C handled by offline application shutdown path"
+  },
+  "decision_trace": [
+    {
+      "action": "BUY",
+      "occurred_at_utc": "2026-10-22T05:42:04.634Z",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "quote_id": "entry",
+      "quote_time_utc": "2030-01-01T09:00:00.000Z",
+      "reason_code": "ENTRY_ASK_WITHIN_FIXTURE_LIMIT"
+    },
+    {
+      "action": "HOLD",
+      "occurred_at_utc": "2026-10-22T05:42:04.698Z",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "quote_id": "hold",
+      "quote_time_utc": "2030-01-01T09:05:00.000Z",
+      "reason_code": "BID_WITHIN_FIXTURE_EXIT_BANDS"
+    },
+    {
+      "action": "CLOSE",
+      "occurred_at_utc": "2026-10-22T05:42:04.779Z",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "quote_id": "target",
+      "quote_time_utc": "2030-01-01T09:10:00.000Z",
+      "reason_code": "EXIT_BID_AT_FIXTURE_TARGET"
+    }
+  ],
+  "durable_evidence": {
+    "cleanup_report": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/cleanup-verification.json",
+    "package_report": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/package-build-install.json",
+    "paper_journal": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/paper-journal.sqlite3",
+    "paper_journal_sha256": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+    "post_shutdown_report": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/post-shutdown-check.json",
+    "wheel": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+    "wheel_sha256": "027fbecb8303bdd2fb4dff5227bcaaa7dda587f7bad8e2044ebd3626dba0baa2"
+  },
+  "focused_tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_offline_paper_app.py tests/test_paper_journal_api.py tests/test_control_room_adapter.py tests/test_paper_round_trip.py tests/test_paper_decision_loop.py",
+    "exit_code": 0,
+    "failed": 0,
+    "first_attempt_preserved": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification.json.test-output.log",
+    "output": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification-retry-1.focused-tests.log",
+    "passed": 56,
+    "repair_targeted_test_passed": 1
+  },
+  "http": {
+    "api_control_room_get": 200,
+    "api_paper_get": 200,
+    "api_status_get": 200,
+    "control_room_html_get": 200,
+    "exchange_orders": 0,
+    "external_requests": 0,
+    "http_page_content_type": "text/html; charset=utf-8",
+    "local_start_post": 200
+  },
+  "launch": {
+    "data_directory": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001_RUN",
+    "entrypoint": "python -m ov1.cli paper-app",
+    "exact_cli_arguments": [
+      "paper-app",
+      "--scenario",
+      "favorable",
+      "--data-dir",
+      "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001_RUN",
+      "--port",
+      "0",
+      "--pace-seconds",
+      "0.05",
+      "--initial-cash-usdc",
+      "100.00",
+      "--evidence-root",
+      "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001"
+    ],
+    "host": "127.0.0.1",
+    "initial_cash_usdc": "100.00",
+    "port": 52969,
+    "run_id": "508165c58fea45fd8163bf7f13eb4820",
+    "scenario": "favorable",
+    "session_id": "offline-favorable-508165c58fea45fd8163bf7f13eb4820",
+    "url": "http://127.0.0.1:52969/control-room"
+  },
+  "mission_id": "OV1_100_USDC_PAPER_BANKROLL_001",
+  "observed_at_utc": "2026-10-22T05:46:16.565070Z",
+  "package": {
+    "install_mode": "pip --no-deps --no-index --target",
+    "module_paths": {
+      "offline_paper_app": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001\\installed\\ov1\\runtime\\offline_paper_app.py",
+      "ov1": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001\\installed\\ov1\\__init__.py"
+    },
+    "source_tree_imported": false,
+    "wheel_name": "ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+    "wheel_sha256": "027fbecb8303bdd2fb4dff5227bcaaa7dda587f7bad8e2044ebd3626dba0baa2",
+    "working_directory": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_100_USDC_PAPER_BANKROLL_001"
+  },
+  "policy": {
+    "authority": "NO_TRADE",
+    "capital_tier": "UNKNOWN",
+    "credentials_used": false,
+    "live_trading_enabled": false,
+    "owner_live_authorized": false,
+    "reason": "Canonical tiers are USD-denominated; no USDC/USD conversion is configured. No risk budget is inferred.",
+    "risk_budget_inferred": false,
+    "source": "SYNTHETIC_FIXTURE"
+  },
+  "pytest_full_focused_suite": "56 passed on verification retry; see verification-retry-1.focused-tests.log. Verification attempt 1 had one test assertion mismatch; corrected test now validates the API reason field and its dynamic UI rendering binding.",
+  "replay": {
+    "active": false,
+    "complete": true,
+    "last_action": "CLOSE",
+    "last_reason_code": "EXIT_BID_AT_FIXTURE_TARGET",
+    "processed_quotes": 3,
+    "provenance": "SYNTHETIC_FIXTURE",
+    "status": "REPLAY_COMPLETED",
+    "total_quotes": 3
+  },
+  "repository_preservation": {
+    "all_new_paths_are_mission_evidence": true,
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "current_status_entries": 729,
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "new_paths_since_preflight": [
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/cleanup-verification.json",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/implementation.json",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/package-build-install.json",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/package-temp-path.txt",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/paper-journal.sqlite3",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/post-shutdown-check.json",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/preflight.json",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/repair-test-output.log",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/repair.json",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/run-data-path.txt",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification-retry-1.focused-tests.log",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification-retry-1.json",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification.json",
+      "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification.json.test-output.log"
+    ],
+    "preflight_paths_missing": [],
+    "preflight_status_entries": 714,
+    "preflight_status_modes_changed": [],
+    "staged_paths": 0
+  },
+  "status": "PASS_WITH_BROWSER_VISUAL_NOT_VERIFIED",
+  "test_harness_adjustments": [
+    "An initial data directory nested under the isolated installation root was rejected by the existing safety guard before directory creation; successful retry used a sibling temp directory.",
+    "The read-only probe initially compared all runtime files and mistook heartbeat-store activity for paper-journal mutation; it was narrowed to the actual paper journal database and related WAL/SHM files, which remained unchanged across GET requests.",
+    "PaperJournal snapshot reports status AVAILABLE for an initialized journal; the harness was corrected to use the actual status vocabulary."
+  ],
+  "verification_attempt": 2
+}

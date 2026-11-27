@@ -1,0 +1,44 @@
+{
+  "attempt": 2,
+  "captured_at_utc": "2026-11-03T13:57:21.940002Z",
+  "commands": [
+    {
+      "command": "PYTHONPATH=src python -m pytest -q tests/test_paper_live_spot.py",
+      "exit_code": 0,
+      "tests_failed": 0,
+      "tests_passed": 15
+    },
+    {
+      "command": "PYTHONPATH=src python -m py_compile src/ov1/market/binance_spot_public.py src/ov1/execution/spot_paper.py src/ov1/accounting/spot_paper_journal.py src/ov1/strategies/ethusdt_spot_ema_baseline.py src/ov1/runtime/paper_live_spot.py tests/test_paper_live_spot.py",
+      "exit_code": 0
+    }
+  ],
+  "fixture_results": {
+    "accounting": "PASS; cash, ETH, cost basis, fees, realized P&L, equity and net P&L reconcile",
+    "emergency_stop": "PASS; marker prevents public requests and paper fills",
+    "entry": "PASS; bounded buy fill, all-in loss <= 5 USDT",
+    "exchange_orders_and_private_apis": "PASS; 0 attempts in reports; fixture transport asserts GET only to public host",
+    "exit": "PASS; stop-triggered visible-bid sell and full position closure",
+    "incomplete_and_gapped_candles": "PASS; insufficient complete bars and candle gaps reject",
+    "no_signal": "PASS; no entry crossover remains NO_TRADE",
+    "restart_and_duplicate": "PASS; journal replay recovers strategy position and duplicate same-candle intent causes no extra fill",
+    "risk_rejection": "PASS; minimum eligible exchange order cost > 5 USDT is rejected with zero fill",
+    "stale_market": "PASS; stale trade causes fail-closed data error"
+  },
+  "limitations": [
+    "REST depth has no venue event timestamp or verified sequence continuity.",
+    "Fee tier and actual slippage are not account-verified."
+  ],
+  "mission_id": "OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002",
+  "public_api_calls": 0,
+  "runtime_smoke": "Fixture-backed run_paper_session executed one paper cycle with PAPER_LIVE_ENABLED=false; public REST behavior exercised only through HTTPX MockTransport.",
+  "status": "VERIFIED",
+  "step_id": "VERIFY",
+  "strategy_contract_sha256": "cc5f3b6f6c6baf04dfd08ff2e3b91762435c3aeb77febac8cc013122e4026242",
+  "unavailable_checks": {
+    "basedpyright": "NOT_INSTALLED",
+    "mypy": "NOT_INSTALLED",
+    "pyright": "NOT_INSTALLED",
+    "ruff": "NOT_INSTALLED"
+  }
+}

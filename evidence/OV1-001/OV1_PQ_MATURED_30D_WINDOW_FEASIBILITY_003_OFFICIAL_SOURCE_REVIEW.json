@@ -1,0 +1,58 @@
+{
+  "mode": "bounded official-documentation check; discovery-002 records reused for previously established values",
+  "prior_discovery_002_reused": {
+    "dvol_raw_sha256": "ce65e4c4f9018e4b811351744c4dd3f0519c2a0cdc8d6b0432f51b57eacfedc9",
+    "index_1m_raw_sha256": "bd249fb57fa6740a4fa070e867794d7d8d14a53506b5c0d170dff12ddf5b48a4",
+    "mission_disposition": "QUALIFIED_FOR_OWNER_REVIEW; discovery only, no research admission",
+    "no_repeated_research_or_source_audit": true,
+    "prior_1m_extent": "2026-09-09T15:00:00Z through 2026-10-10T14:00:00Z; descriptive only",
+    "prior_cutoff_anomaly": "One index timestamp was 19m40s beyond HTTP Date; cause and finalization semantics unknown."
+  },
+  "request_semantics": {
+    "dvol_end_ms": 1786147200000,
+    "dvol_end_utc": "2026-08-08T00:00:00Z",
+    "dvol_query": "currency=BTC&start_timestamp=1785542400000&end_timestamp=1786147200000&resolution=1D",
+    "dvol_start_ms": 1785542400000,
+    "dvol_start_utc": "2026-08-01T00:00:00Z",
+    "index_query": "index_name=btc_usdc&range=1y",
+    "range_duration_or_cadence": "UNKNOWN until actual response is observed",
+    "range_enum_verified": true
+  },
+  "reviewed_at_utc": "2026-10-10T14:36:54.770Z",
+  "sources": [
+    {
+      "authority": "official API method documentation",
+      "current_observations": [
+        "Method is listed as public GET. Query Parameters table requires index_name and range.",
+        "btc_usdc is listed as an index_name option.",
+        "The range enum explicitly lists 1h, 1d, 2d, 1m, 1y, and all; therefore 1y is a currently documented literal.",
+        "The page describes range only as \u201cRange of the data to return\u201d; it does not define the exact returned extent, sampling cadence, aggregation, or finalization semantics.",
+        "Response values are documented as [timestamp_ms, average_index_price] in chronological order; the timestamp is described as when price was recorded, with no publication/vintage guarantee.",
+        "Examples show GET bodies, while this mission uses the owner-authorized query-parameter form shown in the parameter table; discovery-002 previously returned HTTP 200 for btc_usdc/range=1m using query parameters."
+      ],
+      "title": "Deribit public/get_index_chart_data",
+      "url": "https://docs.deribit.com/api-reference/market-data/public-get_index_chart_data"
+    },
+    {
+      "authority": "official API method documentation; previous discovery-002 review reused",
+      "observations_reused": [
+        "The method query table and examples use currency, start_timestamp, end_timestamp, and resolution; BTC and 1D are documented.",
+        "The response contains daily candle rows [timestamp_ms, open, high, low, close] and continuation.",
+        "A prose sentence instead says vix_resolution; this inconsistency remains preserved."
+      ],
+      "title": "Deribit public/get_volatility_index_data",
+      "url": "https://docs.deribit.com/api-reference/market-data/public-get_volatility_index_data"
+    },
+    {
+      "authority": "official Deribit Insights publication; previous discovery-002 review reused",
+      "observations_reused": [
+        "Describes DVOL as an approximately 30-day forward-looking BTC options volatility index.",
+        "Methodology parameters are descriptive/default and may change; no historical method version or candle availability timestamp was identified."
+      ],
+      "title": "Deribit DVOL methodology overview",
+      "url": "https://insights.deribit.com/exchange-updates/dvol-deribit-implied-volatility-index/"
+    }
+  ],
+  "task_id": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003",
+  "transport_decision": "Continue only with the exact owner-authorized production HTTPS GET requests using query parameters, zero bodies, standard certificate/hostname verification, bounded streaming, and no retries/redirects."
+}

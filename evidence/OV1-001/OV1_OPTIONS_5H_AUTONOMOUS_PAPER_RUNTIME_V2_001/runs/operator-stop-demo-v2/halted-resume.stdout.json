@@ -1,0 +1,37 @@
+{
+  "active_position": null,
+  "approved_entries": 0,
+  "current_nav": "100.0000",
+  "cycles": [],
+  "decisions": [
+    {
+      "available_at_utc": "2026-10-28T00:00:00+00:00",
+      "cycle_id": null,
+      "event_id": "no-op-0",
+      "event_time_utc": "2026-10-28T00:00:00+00:00",
+      "outcome": "NO_TRADE",
+      "reason": "NO_OPPORTUNITY",
+      "risk_decision_id": null,
+      "risk_decision_status": null
+    }
+  ],
+  "duplicate_events_ignored": 0,
+  "ending_cash": "100.0000",
+  "events_processed_this_process": 0,
+  "external_data_accessed": false,
+  "fees_paid": "0",
+  "fixture_id": "80h-multicycle-v1",
+  "initial_cash": "100.0000",
+  "network_attempts": 0,
+  "no_trade_decisions": 1,
+  "order_attempts": 0,
+  "payoff_v2_sha256": "60e3fa1e9cad8bb242c505bd2399ed34dc6dc601ddd306bad44eb10037f37d4b",
+  "risk_fraction": "0.05",
+  "risk_rejections": 0,
+  "run_id": "OV1-USDT-OFFLINE-6d0b4fb175cd099a",
+  "runtime_event_log_sha256": "05a319f61f4b9fde1b4402f56b13aa0ddff732e65f964ecde2fec6e3154b9467",
+  "schema_version": "ov1.options.paper.runtime.v1",
+  "settlements": 0,
+  "simulated_hours": "0.0",
+  "status": "HALTED"
+}

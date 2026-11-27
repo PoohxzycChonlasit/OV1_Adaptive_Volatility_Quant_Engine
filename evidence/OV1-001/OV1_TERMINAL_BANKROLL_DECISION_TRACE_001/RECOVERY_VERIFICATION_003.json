@@ -1,0 +1,40 @@
+{
+  "acceptance": {
+    "concurrent_append_single_projection": "PASS; each terminal journal-derived record names sequence 1 and the captured event hash while a separate thread appends sequence 2 after snapshot acquisition.",
+    "cross_process_and_idempotency_regressions": "PASS within affected test modules.",
+    "decimal_serialization": "PASS; exact Decimal numeric comparison used for fixed-point equity.",
+    "decision_and_risk_records_share_projection": "PASS; including pending decision action/reason and NON_ACTIONABLE status.",
+    "favorable_adverse_no_opportunity": "PASS; existing terminal fixture outcomes remained valid.",
+    "journal_observation_mutation": "NONE; tests assert journal fingerprint stability for observer reads.",
+    "quantitative_safety": "PASS; USDC Decimal cash remains journal-authoritative; UNKNOWN, incomplete risk NO_TRADE, pending non-actionability, fixture/non-authorization separation and risk-reducing close gate preserved."
+  },
+  "authorization_expires_at_utc": "2026-10-27T12:00:00Z",
+  "captured_at_utc": "2026-10-23T15:49:38Z",
+  "command": "$env:PYTHONPATH='src'; python -m pytest -q tests/test_offline_paper_app.py tests/test_paper_bankroll_projection.py",
+  "exit_code": 0,
+  "post_run_source_sha256": {
+    "src/ov1/accounting/paper_ledger.py": "c3350308cd62d85a38d520b68d7ebc33c65ef7295dd452bedf65ad3d3fcf156f",
+    "src/ov1/cli.py": "990bbc369e302598eae1a3d1bbb45f97bf407ef88f1e96ae53562f06a9b9e600",
+    "src/ov1/runtime/offline_paper_app.py": "c4c6439a7f00e5dfef82cb7d0a27194a297ceef068d2feeaa7bb4c60e67821fa",
+    "tests/test_offline_paper_app.py": "d4e5240f09f0e9a6bf1c71cf84f3f84aac75af330cb8f114aaaea7b31b3804c2",
+    "tests/test_paper_bankroll_projection.py": "1f5952d77400eacc1d313f474902eddd9edaf47bf8627edd2ca44c04f009fbcd"
+  },
+  "repository_identity": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "worktree_sha256": "d6490b141ede536404ef56c53548045f6b58f01420e10d419c17d47a681d778c"
+  },
+  "staged_count": 0,
+  "status": "VERIFIED",
+  "summary": "42 tests collected; 42 passed; process exit code 0.",
+  "task_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001_RECOVERY_001_VERIFY_003",
+  "tests_collected": 42,
+  "tests_failed": 0,
+  "tests_passed": 42,
+  "verification_attempt": {
+    "attempt": 2,
+    "status": "VERIFIED",
+    "step_id": "VERIFY"
+  }
+}

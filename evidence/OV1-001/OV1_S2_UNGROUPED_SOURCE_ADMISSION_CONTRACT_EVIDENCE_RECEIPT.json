@@ -1,0 +1,156 @@
+{
+  "task_id": "OV1_S2_UNGROUPED_SOURCE_ADMISSION_CONTRACT_001",
+  "reviewed_at_utc": "2026-10-10T10:21:06Z",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "baseline": {
+    "repository_root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "8035f9a53b98632bda0a9a1b078605b36e8c5be5",
+    "starting_worktree": "CLEAN",
+    "starting_upstream_relation": "104 ahead; 0 behind"
+  },
+  "scope": {
+    "source_basis": "Published official documentation claims preserved in repository evidence and current local contracts/code only; no new network access.",
+    "support_contact": false,
+    "api_or_websocket_calls": 0,
+    "market_capture_launches": 0,
+    "production_source_switches": 0,
+    "backtests_or_strategy_trials": 0,
+    "locked_oos_accesses": 0,
+    "trading_or_orders": 0,
+    "heavy_concurrency": 1
+  },
+  "source_admission": {
+    "complete_s2": "BLOCKED",
+    "btc_linear_usdc_options": {
+      "amount_unit": "VERIFIED as underlying BTC in retained official options/product guidance",
+      "ungrouped_snapshot_delta_applicability": "INFERENCE from generic ungrouped channel guidance combined with official option-book guidance",
+      "offline_reducer_scope": "Supported as synthetic fixture-only engineering; not live source admission",
+      "source_page_body_limitation": "The prior rendered source review retained null body hashes for the ungrouped channel, options guidance, notifications, and linear-futures reviews."
+    },
+    "matched_btc_usdc_expiry_future": {
+      "required_by_complete_s2": "VERIFIED in current profile and research contract",
+      "consumer": "Two-sided midpoint selects ATM-forward strike; displayed future amount is not used by option book-walk or stress economics",
+      "ungrouped_amount_unit": "CONTRADICTED between generic ungrouped USD wording and linear-futures/grouped-book underlying-coin wording; exact instrument/channel scope UNKNOWN",
+      "current_code_compatibility": "Not established; current profile validation and normalization label/require future amounts as BTC",
+      "conversion": "None performed or authorized"
+    },
+    "continuity": {
+      "initial_snapshot_and_later_action_deltas": "VERIFIED as documented in retained source review; applicability to BTC linear USDC option channel is INFERENCE",
+      "predecessor_check": "Exact prev_change_id == preceding accepted change_id is the documented continuity rule; do not infer numeric +1",
+      "recovery": "A later snapshot is a new epoch and cannot recover missing history"
+    },
+    "finite_cutoff_completeness": "UNKNOWN; no retained terminal watermark or heartbeat guarantee proves no final delta remains undelivered",
+    "full_depth_resource_feasibility": "UNKNOWN; no maximum depth or worst-case payload guarantee; local caps are not workload measurements",
+    "rest_point_snapshot_alternative": "Not admitted as equivalent; retained evidence establishes a point-read use, not historical full-depth S2 capture or stress stream",
+    "delivery_outcome": {
+      "single_response": "Conditionally supported only when records_total <= 1000 and exact total/cardinality/raw-hash/integrity checks pass",
+      "multi_page_atomicity": "UNKNOWN and BLOCKED; no snapshot token, stable ordering, revision semantics, or cross-request atomicity is retained",
+      "historical_total": "1672 observed in prior evidence; not queried again in this task"
+    }
+  },
+  "reducer_verification": {
+    "rebuild_or_tests_rerun": false,
+    "source_sha256": "eb44505c4405fea4347746e15e4e00240eb440b428f66d1a67b5ae1c85bc7530",
+    "test_sha256": "873a4ebebfdeddf49d8f9b2d79a9567e24efd4c33bfbc652726faa6363312e5f",
+    "evidence_receipt": "evidence/OV1-001/OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_EVIDENCE_RECEIPT.json",
+    "status": "Existing receipt records 24 focused and 238 combined tests; source and test hashes matched without rebuilding."
+  },
+  "blockers": {
+    "source_cutoff_terminal_completeness": "External source guarantee or separately owner-approved interpretation required; no local waiting rule promoted",
+    "full_depth_resource_feasibility": "Requires bounded prospective evidence under separately authorized gates",
+    "future_amount_unit": "Official evidence or explicit owner approval of an opaque price-only consumer; no conversion",
+    "ungrouped_s2_integration": "Deterministic engineering remains; it cannot establish missing source guarantees",
+    "delivery_pageset_atomicity": "Separate external authority/source dependency, independently blocks outcome and P* admission",
+    "remaining_readiness": "D-04 remains separate; D-05/D-07/D-09-D-12 and F-01-F-09 remain blocked"
+  },
+  "owner_decision": {
+    "recommended": "Keep complete S2 source admission and first formal backtest BLOCKED",
+    "future_amount_policy_choices": [
+      "Approve in principle a future midpoint-only projection with raw amount tokens opaque; a separate task is still required and this does not authorize source admission or capture.",
+      "Defer or reject the representation and retain the future-unit conflict as an additional blocker."
+    ],
+    "implementation_now": "None is admissible for source admission; no implementation-only work can establish terminal source completeness or outcome multi-page atomicity."
+  },
+  "verification": {
+    "repository_preflight": "PASS",
+    "research_ledger": "PASS_EMPTY; no events, datasets, hypotheses, plans, trials, OOS accesses, or OOS locks",
+    "manifest": "PASS after current documentation was staged; details and manifest hash recorded below",
+    "receipt_schema": "PASS after final receipt update",
+    "git_diff_check": "PASS",
+    "reducer_tests": "Not rerun by this source-admission audit"
+  },
+  "readiness": {
+    "grouped_d04": "BLOCKED; unchanged and not passed by this audit",
+    "capture_gates": "D-05/D-07/D-09-D-12 remain BLOCKED",
+    "formal_research_gates": "F-01-F-09 remain BLOCKED; DATA_ACCRUAL=NOT STARTED",
+    "trial_ledger": "PASS_EMPTY",
+    "locked_oos": "UNTOUCHED",
+    "launch_and_live": "BLOCKED; unchanged"
+  },
+  "artifacts": [
+    "docs/research/OV1_S2_UNGROUPED_SOURCE_ADMISSION_DECISION_001.md",
+    "docs/research/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_001.md",
+    "docs/research/OV1_S2_UNGROUPED_BOOK_SOURCE_ADOPTION_FEASIBILITY.md",
+    "docs/research/OV1_S2_PRE_CAPTURE_READINESS_MATRIX.md",
+    "docs/research/OV1_S2_NARROW_DEVELOPMENT_CAPTURE_PROFILE.md",
+    "docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md",
+    "evidence/OV1-001/OV1_S2_UNGROUPED_BOOK_SOURCE_FEASIBILITY_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/OV1-001_DELIVERY_PAGESET_ATOMICITY_AUTHORITY_EVIDENCE_RECEIPT.json",
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "commands": [
+    "git status --short --branch; git rev-parse HEAD; git branch --show-current",
+    "Get-Content HANDOFF.md -TotalCount 100; Get-Content PROJECT_STATUS.md -TotalCount 100; Get-Content -Raw AI_HARNESS.md; rg --files docs/research evidence/OV1-001 | rg 'UNGROUPED|SOURCE_ADMISSION|DELIVERY_PAGESET|OPTIONS_OFFLINE|NARROW_DEVELOPMENT|EXECUTION_COST|PRE_CAPTURE_READINESS|HARD_CAP'",
+    "rg -n \"full snapshot|prev_change_id|100ms|USD|underlying|future|records_total|1000|OUTCOME_PAGESET|matched|midpoint|amount_unit|amount|page_body_sha256|page_body\" docs/research/OV1_S2_UNGROUPED_BOOK_SOURCE_ADOPTION_FEASIBILITY.md docs/research/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_001.md docs/research/OV1_S2_NARROW_DEVELOPMENT_CAPTURE_PROFILE.md docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md docs/research/OV1_S2_PRE_CAPTURE_READINESS_MATRIX.md docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md evidence/OV1-001/OV1_S2_UNGROUPED_BOOK_SOURCE_FEASIBILITY_EVIDENCE_RECEIPT.json evidence/OV1-001/OV1-001_DELIVERY_PAGESET_ATOMICITY_AUTHORITY_EVIDENCE_RECEIPT.json src/ov1/execution/s2_capture_profile.py src/ov1/execution/s2_cost_evaluator.py src/ov1/market/data.py src/ov1/market/normalize.py",
+    "Get-FileHash src/ov1/market/ungrouped_options_book.py -Algorithm SHA256; Get-FileHash tests/test_ungrouped_options_book.py -Algorithm SHA256",
+    ".venv\\Scripts\\python.exe -m ov1 research verify-ledger",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    "git add -- HANDOFF.md PROJECT_STATUS.md docs/research/OV1_S2_UNGROUPED_SOURCE_ADMISSION_DECISION_001.md evidence/OV1-001/OV1_S2_UNGROUPED_SOURCE_ADMISSION_CONTRACT_EVIDENCE_RECEIPT.json",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    "git add -- MANIFEST_SHA256.json",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify | ConvertFrom-Json | Select-Object result,manifest_entry_count,missing_entries,unexpected_entries,missing_files,hash_mismatches,untracked_files | ConvertTo-Json -Compress",
+    ".venv\\Scripts\\python.exe -c \"import json, jsonschema; from pathlib import Path; receipt=json.loads(Path('evidence/OV1-001/OV1_S2_UNGROUPED_SOURCE_ADMISSION_CONTRACT_EVIDENCE_RECEIPT.json').read_text(encoding='utf-8')); schema=json.loads(Path('.ai/harness/evidence_receipt.schema.json').read_text(encoding='utf-8')); jsonschema.validate(receipt, schema); print('RECEIPT_SCHEMA_PASS')\"",
+    "git diff --check",
+    "git diff --cached --check"
+  ],
+  "manifest_verification": {
+    "result": "PASS",
+    "entry_count": 2674,
+    "missing_entries": 0,
+    "unexpected_entries": 0,
+    "missing_files": 0,
+    "hash_mismatches": 0,
+    "untracked_files": 0,
+    "manifest_sha256": "48fc27f94439ec2508c8c9eb11f27f495397a1c3775a76a2322751f58523794e"
+  },
+  "claims": [
+    {
+      "claim": "No retained source evidence establishes finite-cutoff completeness or full-depth resource feasibility for the ungrouped full-depth S2 source.",
+      "evidence": "docs/research/OV1_S2_UNGROUPED_SOURCE_ADMISSION_DECISION_001.md; source feasibility receipt; reducer receipt keeps terminal completeness UNKNOWN and eligibility false."
+    },
+    {
+      "claim": "The exact metadata-matched BTC_USDC expiry future remains required by complete S2; the present consumer uses its midpoint for strike selection and does not use future size in option economics.",
+      "evidence": "docs/research/OV1_S2_NARROW_DEVELOPMENT_CAPTURE_PROFILE.md; docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md; src/ov1/execution/s2_capture_profile.py; src/ov1/execution/s2_cost_evaluator.py; current consumer audit."
+    },
+    {
+      "claim": "Future amount-unit evidence conflicts and no speculative conversion or current-code compatibility is established.",
+      "evidence": "Source feasibility receipt; ungrouped owner decision package; src/ov1/market/data.py and src/ov1/market/normalize.py label normalized future amount BTC."
+    },
+    {
+      "claim": "The delivery-price multi-page atomicity blocker is independent of order-book handling and blocks outcome/return-pair/P* admission for the 1,672-row historical series.",
+      "evidence": "evidence/OV1-001/OV1-001_DELIVERY_PAGESET_ATOMICITY_AUTHORITY_EVIDENCE_RECEIPT.json; docs/research/OV1_S2_PRE_CAPTURE_READINESS_MATRIX.md F-08."
+    },
+    {
+      "claim": "The existing options reducer completion was checked by matching source/test hashes to its receipt without rebuilding or rerunning tests.",
+      "evidence": "evidence/OV1-001/OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_EVIDENCE_RECEIPT.json; matching SHA-256 values recorded in the source-admission decision."
+    },
+    {
+      "claim": "No admissible source-admission implementation path exists now; complete S2 admission and formal backtest remain blocked, with all gates unchanged.",
+      "evidence": "Source-admission decision matrix; PROJECT_STATUS.md current task; unchanged readiness matrix and empty research ledger."
+    }
+  ]
+}

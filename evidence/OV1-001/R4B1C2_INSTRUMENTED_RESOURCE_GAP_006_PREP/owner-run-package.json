@@ -1,0 +1,380 @@
+{
+  "account_access_enabled": false,
+  "allowed_delivery_paths": [
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREPARATION_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREP/owner-run-package.json"
+  ],
+  "artifact_paths": {
+    "cancel_marker": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\owner-cancel.requested",
+    "child_io_ledger": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-io-ledger.json",
+    "child_report": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-measurement-report.json",
+    "complete_io_ledger": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-wrapper-io-ledger.json",
+    "fresh_spool_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\.ov1-replay-spools",
+    "heartbeat": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\owner-wrapper-heartbeat.json",
+    "heartbeat_history": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\owner-wrapper-heartbeat-history.jsonl",
+    "one_use_marker": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\one-use-consumption.json",
+    "os_peak_memory": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-os-peak-process-tree.json",
+    "output_manifest": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-output-manifest.json",
+    "phase_timing": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-phase-timing.json",
+    "progress": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-progress.json",
+    "resource_samples": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\process-tree-resource-samples.jsonl",
+    "stderr": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\measurement.stderr.log",
+    "stdout": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\measurement.stdout.log",
+    "terminal_receipt": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\owner-resource-terminal-receipt.json",
+    "wrapper_failure": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-wrapper-failure.json",
+    "wrapper_phase_timing": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006\\resource-gap-wrapper-phase-timing.json"
+  },
+  "authenticated_io_cap_bytes": 68719476736,
+  "automatic_r4b2_launch": false,
+  "automatic_restart": false,
+  "automatic_retry": false,
+  "automatic_second_attempt": false,
+  "branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "cancel_command": "In the same PowerShell console running the qualified wrapper, press Ctrl+C once; the wrapper cancels the child process tree and records an incomplete terminal state. Do not launch or rerun Package 006.",
+  "capture_receipt_sha256": "300ff9568b760bd905e3e5c406f225aeb27786c7256d63874d2b00132153370e",
+  "code_commit": "2ae43d199847ee8b7e3c05268d1207a1a5e3f5a2",
+  "code_sha256": {
+    "configs/market_truth/deribit_btc_usdc.yaml": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+    "src/ov1/market/data.py": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+    "src/ov1/market/normalize.py": "1f93bfea163feec723827d5e34b737956c305c5a654df11e64a8aa159a4b475a",
+    "src/ov1/market/replay_spool.py": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+    "tests/fixtures/r4b1c2_delayed_progress_child.py": "414b50babab35a64c5700534b1ad7df8e67347659f894e0102182822eb6b2a34",
+    "tests/test_r4b1c2_resource.py": "042d630fd136eb7165502a356fd3f72be4cb3bae65688b80a7923b2c3590f325",
+    "tests/test_r4b1c2_resource_gap.py": "8c4fb3dd3d726ad7dfbbae83d7fd9dd3f85835217487e07c9fac6ab74401d6bf",
+    "tests/test_r4b1c2_resource_gap_helpers.ps1": "bae98327303e5e9928bb51bd3215654b62127dff4e711c77dfc3a8f8f709544b",
+    "tests/test_r4b1c2_resource_gap_native.ps1": "dfa89762efa2a9005c3ae0ec6abb1e68c6f8b37ab053eab6ef112f2dd3001a15",
+    "tests/test_r4b1c2_resource_gap_startup.ps1": "29c1206a7e5f12f32af412a6c8c761696870bdc2fa898f6bd7684f139af73fc3",
+    "tools/market_data/prepare_r4b1c2_package006.py": "6e4c83a3fcc072aafbed12950ac22909e021b60965dfdaa4a80e780121b2c017",
+    "tools/market_data/profile_r4a_throughput.py": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+    "tools/market_data/profile_r4b1b_incremental.py": "3e6d2ab46b81cea6d7636a3d0c5edd3044ae0ce8c0c1ef41282b71a1dbb1ba9f",
+    "tools/market_data/profile_r4b1c2_resource.py": "af269f36cf779142dbd27cfd2b3ef3e0971fec97d7318025435d879b1f25cc10",
+    "tools/market_data/profile_r4b1c2_resource_gap.py": "b88fe5326b6f3c3bbff666b945ca388cdce2f44d0fe840f05757c85bef94c96a",
+    "tools/market_data/qualify_r4_replay.py": "91ea1e1b3254cce50edcf3e1f06e03fb26c9131946b18cbf6c8b03fb18950e53",
+    "tools/market_data/r4_process_tree.ps1": "35edbc0b80175187b2aa8b659ac55715d00decddbb3365d23b17058edc0e01b2",
+    "tools/market_data/r4_resource_plan.py": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+    "tools/market_data/r4a_progress.py": "b0c12c2a44c4f450e88cde947e0643bfc12d19b54f531000fcf79772e9fcac5f",
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1": "f7cc2c9f9f06748a5b378960843ff72346d6d0e54f625815be8dda35ef1a8ca4",
+    "tools/market_data/r4b1c2_resource_gap_native.cs": "0a637d4edde0e69deb76bcfd8ec504b57cb6851150b68ff3ccc060d5386e02be",
+    "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1": "75a0b800a8efe7edabc284e63e3bc97b76f6a73d10729b281e163454b644d4e8",
+    "tools/market_data/run_r4b1c2_resource.ps1": "fd558bbf0b65e51f7302763e0ec10a664d64323d18b6bfe8c6e2ea3e2d204b87",
+    "tools/market_data/run_r4b1c2_resource_gap.ps1": "57f12f269b497d479c400b5584beec719d9c49f2f35f5a2b646aed49664e1f9c"
+  },
+  "command_delivery": "The final owner handoff supplies literal final delivery HEAD and package SHA-256. The external final prelaunch record binds both identities; no dynamic identity calculation or self-referential package field is used.",
+  "credentials_enabled": false,
+  "cumulative_logical_read_io_cap_bytes": 68719476736,
+  "disk_reservation_derivation": "Plan v1 startup free-disk reserve plus the exact pinned fresh-spool output byte size; no convenience uplift.",
+  "existing_spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+  "existing_spool_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\public_four_hour_rerun\\.ov1-replay-spools\\spool-b4fe5c1135284d7d94a708c587c1a044",
+  "expected_code_head": "2ae43d199847ee8b7e3c05268d1207a1a5e3f5a2",
+  "expected_head_binding": {
+    "code_commit_head": "2ae43d199847ee8b7e3c05268d1207a1a5e3f5a2",
+    "delivery_commit_parent": "2ae43d199847ee8b7e3c05268d1207a1a5e3f5a2",
+    "delivery_commit_paths": [
+      "HANDOFF.md",
+      "MANIFEST_SHA256.json",
+      "PROJECT_STATUS.md",
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREPARATION_EVIDENCE_RECEIPT.json",
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREP/owner-run-package.json"
+    ],
+    "owner_command_expected_head": "The final handoff and external prelaunch receipt bind the exact literal final delivery HEAD together with this package SHA. The wrapper requires this code commit as direct parent, exact allowlisted delivery paths, a clean tree, and the expected branch/main."
+  },
+  "expected_main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+  "expected_normalized_extent": 751085,
+  "expected_package_parent": "2ae43d199847ee8b7e3c05268d1207a1a5e3f5a2",
+  "external_final_delivery_identity_binding": "The immutable package cannot contain its own SHA-256 or the final commit SHA that includes its bytes. The actual final HEAD and exact package byte hash are therefore jointly attested by the external production prelaunch receipt and the final handoff; the wrapper verifies the literal supplied HEAD, package digest, direct code parent, allowlisted delivery tree, code pins, and clean tree.",
+  "external_sample_interval_milliseconds": 250,
+  "failure_condition": [
+    "Any failed preflight identity/resource/concurrency/power/output/one-use gate prevents child start.",
+    "Any missing process lifetime peak, PID creation mismatch, abnormal or unavailable exit, nonzero exit, missing EOF/cutoff, incomplete phase or I/O class, cap breach, source/spool mismatch, wrapper/finalization exception, or missing terminal evidence is INCOMPLETE/FAIL with evidence preserved.",
+    "Any failed or incomplete attempt consumes this one-use package. No automatic restart, second measurement, Package 005 retry, or R4B2 launch."
+  ],
+  "fresh_spool_bytes": 2544727389,
+  "fresh_spool_bytes_expected": 2544727389,
+  "fresh_spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+  "fresh_spool_policy": "Build one fresh deterministic authenticated spool beneath this attempt output at .ov1-replay-spools; verify its exact identity and byte size before A and after B; leave the pinned existing spool untouched.",
+  "heartbeat_interval_seconds": 5,
+  "io_instrumentation": {
+    "accounting": "Per-path, per-class logical payload read/write bytes and read/write operation counts; explicit zero-byte operations where inventory or metadata access occurs.",
+    "classification": [
+      "SOURCE",
+      "SPOOL_BUILD_INPUT",
+      "SPOOL_BUILD_OUTPUT",
+      "SPOOL_VERIFY",
+      "TRAVERSAL_A",
+      "A_DIGESTS",
+      "A_PROBES",
+      "A_DIAGNOSTICS",
+      "TRAVERSAL_B",
+      "B_DIGESTS",
+      "B_PROBES",
+      "COMPARISON",
+      "PROGRESS",
+      "HEARTBEAT",
+      "RESOURCE_SAMPLES",
+      "STDOUT",
+      "STDERR",
+      "REPORT",
+      "TERMINAL_RECEIPT",
+      "TEMP_FILES",
+      "MANIFEST_INVENTORY",
+      "OTHER"
+    ],
+    "double_count_policy": "Authenticated bytes are a subset of the same tracked payload read. Atomic temp rename is one TEMP_FILES operation with zero additive payload bytes when the payload is already counted at its canonical target. Complete-attempt ledger includes child, wrapper, terminal predicted bytes and its fixed-point self-write.",
+    "failure_policy": "Any unclassified material operation is placed in OTHER; required classes are present even at zero; missing classification, cap breach, or inconsistent totals fail closed.",
+    "physical_interpretation": "Logical instrumented file API payload bytes are not physical device I/O. Windows process Read/Write/OtherTransfer counters are kept as a separate diagnostic and are never added to logical bytes."
+  },
+  "logical_io_cap_semantics": "The unchanged Plan v1 64-GiB cap applies to cumulative measured logical reads including source hashes, semantic verification/normalization, spool construction reads, A/B replay and diagnostics, source post-hash, spool verification, and wrapper reads. Authenticated replay bytes are a non-additive subset. All writes are separately measured in the complete-attempt ledger and are not silently added to the logical-read cap.",
+  "max_heavy_concurrency": 1,
+  "measurement_administrative_stop_binding": "Independent monotonic watchdog at exactly 3459 seconds; not derived from, and not, R4B2 T_limit.",
+  "measurement_administrative_stop_seconds": 3459,
+  "measurement_mode": "FULL_CUTOFF_TRAVERSAL_A_PLUS_B_WITH_DIAGNOSTICS_AND_DETERMINISTIC_COMPARISON",
+  "minimum_free_disk_before_start_bytes": 8450307421,
+  "minimum_free_disk_during_run_bytes": 5905580032,
+  "minimum_free_ram_bytes": 1140850688,
+  "network_enabled": false,
+  "normalized_artifact_hard_limit_bytes": 1610612736,
+  "one_use_rule": "One fresh explicit owner authorization for this immutable package permits exactly one attempt. The wrapper writes a CreateNew persistent marker keyed by lowercase package SHA before child creation and also writes the attempt marker under the unique output folder. Either marker or output collision permanently blocks reuse; failure is preserved without automatic retry.",
+  "orders_enabled": false,
+  "output_directory": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-006",
+  "owner_authorization_receipt_path_rule": "LOCALAPPDATA\\OV1\\R4B1C2-Package006-authorization.json",
+  "owner_command_exact": "See the final handoff for the exact command with literal ExpectedHead and PackageSha256 values, plus the Package006 authorization receipt path.",
+  "owner_resource_gap_measurement_authorization_present": false,
+  "package_005_launched": true,
+  "package_005_preservation": {
+    "artifacts": [
+      {
+        "bytes": 23908,
+        "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/owner-run-package.json",
+        "sha256": "7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3"
+      },
+      {
+        "bytes": 24029,
+        "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREPARATION_EVIDENCE_RECEIPT.json",
+        "sha256": "c0b1c483d465607d2ecc663d14fccaf32eab4fe0b2ae14e5f9d273696f978e37"
+      },
+      {
+        "bytes": 0,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/measurement.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 0,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/measurement.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 857,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/one-use-consumption.json",
+        "sha256": "b945c4759218eaa6432974cff43e90280a82308e4a60fc8358d32c8f0ef3f8ce"
+      },
+      {
+        "bytes": 6948,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/owner-resource-terminal-receipt.json",
+        "sha256": "107e44ed0c4ff5965240856b01c10d88c0bbc50c56d24a77a890c9af79798660"
+      },
+      {
+        "bytes": 2557,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/process-tree-resource-samples.jsonl",
+        "sha256": "2b2f89aeb82491b1279697dd408e835844c0cdffdfd97485293db8d027710f8e"
+      },
+      {
+        "bytes": 3123,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-os-peak-process-tree.json",
+        "sha256": "4f9ece3f780c95d946445ee67c296a0f4fc57fa8a1924f3fecde37ade057d4d1"
+      },
+      {
+        "bytes": 1924,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-output-manifest.json",
+        "sha256": "8765b4484b65a33093e48a9025044d5349bdb173eee467b0fab78dd90ed1cf1f"
+      },
+      {
+        "bytes": 45277,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-wrapper-io-ledger.json",
+        "sha256": "e7943a8ba78492a09894011805cd19aec2649fdf1f968f150d10ebdea1048fa3"
+      },
+      {
+        "bytes": 1069,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-wrapper-phase-timing.json",
+        "sha256": "da0b0ca819fb316cf1204f6f88d7033f03c90158cdf0b7059f8a886e8d4c4b89"
+      },
+      {
+        "bytes": 1038,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-authorization.json",
+        "sha256": "56c9e18f75d54f02414505f655c57ba70b87b70a157e4b876981770741362ef1"
+      },
+      {
+        "bytes": 758,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3.consumed.json",
+        "sha256": "24741803e03e1921d05c416b62ed65d53897aa97514bc6082c9f0697b4c6486d"
+      },
+      {
+        "bytes": 2093,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-PRELAUNCH-7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3.json",
+        "sha256": "4dcede72f8842065518bb45c4d01cf5943e41593dfcfe7232f9f7884c30d176e"
+      },
+      {
+        "bytes": 870,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-PRELAUNCH-FAIL-b16bd0f99436f4624999dd71ebaf6b878e044958310f4fa45365258358458a94.json",
+        "sha256": "97d00c9d2cca9f939738f843dbf81c2565d48f4a37538792f1e637048c38aade"
+      }
+    ],
+    "disposition": "CONSUMED_INCOMPLETE_NONREUSABLE; immutable and not retried"
+  },
+  "package_006_launched": false,
+  "package_content_hash_definition": "SHA-256 over the exact UTF-8 bytes of this file; the companion preparation receipt and owner command compute it from the finalized bytes.",
+  "package_format": "OV1_OWNER_RESOURCE_PACKAGE_V1",
+  "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-006",
+  "package_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREP\\owner-run-package.json",
+  "paper_shadow_live_enabled": false,
+  "persistent_one_use_marker_path_rule": "LOCALAPPDATA\\OV1\\R4B1C2-Package006-{sha256}.consumed.json",
+  "phase_timing": {
+    "additional": "Fresh spool build, comparison, report serialization, terminal receipt hashing/writing, and wrapper finalization are separately reported without summing nested components twice.",
+    "clock": "time.monotonic_ns; process CPU from time.process_time_ns; Windows wrapper stopwatch ticks are recorded separately with their monotonic origin qualification.",
+    "ledger": "All 16 Plan v1 phase IDs, exact start/end monotonic nanoseconds, wall seconds, process CPU seconds, segments, and inclusion/subtraction relationships.",
+    "phase_04S": "Fresh spool builder active-method subphase inside phase 04; phase 04 exclusive wall/CPU subtracts active builder totals.",
+    "phase_13C": "Foreign-view rejection and A/B comparison is emitted as a separately measured non-additive component of phase 13."
+  },
+  "plan_executable": false,
+  "plan_file_sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+  "plan_path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+  "plan_sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+  "plan_t_limit_seconds": null,
+  "prelaunch_only_child_started": false,
+  "prelaunch_only_command": "The final production prelaunch command used literal final delivery HEAD and literal Package006 SHA-256; its external receipt records both values.",
+  "prelaunch_only_marker_created": false,
+  "prior_evidence": [
+    {
+      "disposition": "immutable; no reuse",
+      "path": "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/owner-run-package.json",
+      "sha256": "712e3107bc0968bec0fbf30e7f2a5653d74387232d9ab714935add4bf9c2bd34"
+    },
+    {
+      "disposition": "historical prep receipt",
+      "path": "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/OV1-001_R4B1C2_PACKAGE_004_PREP_EVIDENCE_RECEIPT.json",
+      "sha256": "481e35519279cd31d69a2abd87c00b1a2796468db2d99a5d36234abd65bdd1bb"
+    },
+    {
+      "disposition": "INCOMPLETE / SUCCESS_CONTRACT_UNMET; admissible for Stage B analysis",
+      "path": "evidence/OV1-001/R4B1C2_PACKAGE_004_ATTEMPT/OV1-001_R4B1C2_PACKAGE_004_ATTEMPT_EVIDENCE_RECEIPT.json",
+      "sha256": "11ce8c5abcaa5f4aa889e9241a5744712417d16d87a725dd62cc119f168746dc"
+    },
+    {
+      "disposition": "immutable adjudication; Package 004 evidence admissible for Stage B",
+      "path": "evidence/OV1-001/R4B1C2_TERMINAL_NULLABILITY_ADJUDICATION_V1/OV1-001_R4B1C2_TERMINAL_NULLABILITY_ADJUDICATION_V1_EVIDENCE_RECEIPT.json",
+      "sha256": "03d04d441e2db5090547cce5d9606cd73fecb183339f792b616b7e89447e400a"
+    },
+    {
+      "disposition": "PASS_WITH_BLOCKERS; three coupled empirical bounds remain open",
+      "path": "evidence/OV1-001/R4B1C2_RESOURCE_PLAN_V2_GAP_CLOSURE_REVIEW/OV1-001_R4B1C2_RESOURCE_PLAN_V2_GAP_CLOSURE_REVIEW_EVIDENCE_RECEIPT.json",
+      "sha256": "4f2241324779fae670880791b00c75b9588fcfb355c26d6a7a0027590b69e413"
+    }
+  ],
+  "private_api_enabled": false,
+  "progress_and_heartbeat": "Durable bounded progress includes phase, raw/normalized cursor, traversal, cumulative logical I/O, sampled current/peak RSS, OS lifetime peak observed, elapsed monotonic time, and RAM/disk guard state.",
+  "progress_heartbeat_seconds": 5,
+  "progress_runtime_stale_timeout_seconds": 15,
+  "progress_startup_timeout_seconds": 10,
+  "promotion_enabled": false,
+  "purpose": "One-use local preserved-data full-cutoff A+B instrumented resource-gap measurement. This is not R4B2, a capture, or a trading action.",
+  "r2_receipt_sha256": "4ca4a977959d8f90127d5c0df9dbedfaebbd9a01b20b11f2407bac0aa0204500",
+  "r4_receipt_sha256": "1751677ef50cb42d34878c1e5d1ee71f59733d00fd69ee1d59929569c5b85209",
+  "r4b2_launched": false,
+  "raw_artifact_hard_limit_bytes": 2684354560,
+  "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "required_io_classes": [
+    "SOURCE",
+    "SPOOL_BUILD_INPUT",
+    "SPOOL_BUILD_OUTPUT",
+    "SPOOL_VERIFY",
+    "TRAVERSAL_A",
+    "A_DIGESTS",
+    "A_PROBES",
+    "A_DIAGNOSTICS",
+    "TRAVERSAL_B",
+    "B_DIGESTS",
+    "B_PROBES",
+    "COMPARISON",
+    "PROGRESS",
+    "HEARTBEAT",
+    "RESOURCE_SAMPLES",
+    "STDOUT",
+    "STDERR",
+    "REPORT",
+    "TERMINAL_RECEIPT",
+    "TEMP_FILES",
+    "MANIFEST_INVENTORY",
+    "OTHER"
+  ],
+  "rss_cap_bytes": 603979776,
+  "rss_instrumentation": {
+    "aggregate_semantics": "OS_LIFETIME_PEAK_PROCESS_TREE_RSS is the conservative sum of each participating process lifetime PeakWorkingSetSize plus the owner wrapper lifetime peak. It is not represented as a simultaneous aggregate. Sampled peak is reported separately and cannot replace lifetime peaks.",
+    "identity": "PID plus GetProcessTimes creation FILETIME. Retained handles preserve exit code, start/end FILETIME, current working set, and OS lifetime peak after process exit; PID reuse mismatch is rejected.",
+    "mechanism": "Windows PSAPI GetProcessMemoryInfo PeakWorkingSetSize for retained process handles; owner wrapper sampled separately; measurement child and all Job Object descendants tracked by Windows Job Object and process-tree enumeration.",
+    "missing_process_policy": "Fail closed if Job Object accounting and tracked process identities disagree, if any required process metrics are incomplete, or if a material descendant is missing before an authoritative retained-handle peak is recorded."
+  },
+  "source_bytes": 2489906215,
+  "source_capture_manifest_file_sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+  "source_capture_manifest_sha256": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+  "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+  "source_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\public_four_hour_rerun\\20260930T120436Z-adc7adb1b7",
+  "source_session_id": "20260930T120436Z-adc7adb1b7",
+  "source_session_manifest_file_sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+  "source_session_manifest_sha256": "811287dab8089d8938759c2e0c0ba72bc0679ca958598df96fc5e5dd52c1c435",
+  "startup_qualification": {
+    "fresh_production_spool": false,
+    "network_activity": false,
+    "package_006_launched": false,
+    "preserved_source_traversal": false,
+    "receipt_path": "evidence/OV1-001/R4B1C2_PACKAGE006_STARTUP_QUALIFICATION/OV1-001_R4B1C2_PACKAGE006_STARTUP_QUALIFICATION_RECEIPT.json",
+    "receipt_sha256": "6254447244f0213db7c4b3b55097c7c9f4967281dccc642af489f83fc005910c",
+    "result": "PASS",
+    "scenarios": [
+      "delayed-progress",
+      "exit-zero-before-progress",
+      "exit-nonzero-before-progress",
+      "cancel-starting",
+      "watchdog-starting",
+      "wrapper-exception"
+    ]
+  },
+  "success_condition": [
+    "Final delivery HEAD is clean, on the pinned branch, directly parented by code_commit, and contains exactly allowed_delivery_paths; cached upstream is not behind.",
+    "Fresh owner authorization binds this exact package SHA, final delivery HEAD, one local preserved-data A+B attempt, and all prohibited network/private/account/trading/promotion/automatic-retry scopes as false.",
+    "Package/source/plan/receipt/code pins match; fresh output path and package-SHA-derived persistent one-use marker are absent; RAM, disk, power, and heavy-concurrency gates pass.",
+    "Wrapper captures owner and complete Job Object process-tree identities/exit codes and OS lifetime peaks; all required process metrics are complete and both sampled and OS lifetime RSS envelopes remain below the unchanged cap.",
+    "Child exits 0 with MEASUREMENT_COMPLETE; both independent traversals reach exact raw/normalized extents and EOF; all digests/probes/diagnostics/comparison and source/spool before/after identities pass.",
+    "Child and complete-attempt per-path I/O ledgers classify all required classes, preserve authenticated reads as a non-additive subset, include report/finalization writes, and remain within the unchanged logical-read cap.",
+    "The 16-phase timing ledger and separately identified spool/comparison/report/finalization phases are complete; micro-sample counts match; no single-run dispersion or unsupported finite T_limit is claimed.",
+    "Terminal receipt is durable and complete; no network, private API, credentials, account, order, transfer, trading, promotion, automatic retry, or R4B2 activity occurred."
+  ],
+  "superseded_prelaunch_attempt": {
+    "cause": "PowerShell scalarized one-line git output before [0].Trim(), yielding System.Char with no Trim method.",
+    "child_started": false,
+    "delivery_head": "078bc932cbd1c0ddc0a378a91f0e6f97538638d1",
+    "external_evidence_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-PRELAUNCH-FAIL-b16bd0f99436f4624999dd71ebaf6b878e044958310f4fa45365258358458a94.json",
+    "external_evidence_sha256": "97d00c9d2cca9f939738f843dbf81c2565d48f4a37538792f1e637048c38aade",
+    "measurement_output_directory_created": false,
+    "persistent_one_use_marker_created": false,
+    "repair_code_commit": "d818ccb77fa209b02b9dfbb2e32eb0e5f0bb76a7",
+    "result": "PRELAUNCH_VALIDATION_FAIL",
+    "superseded_package_sha256": "b16bd0f99436f4624999dd71ebaf6b878e044958310f4fa45365258358458a94",
+    "superseded_without_run": true
+  },
+  "target_raw_cutoff": 671670,
+  "task_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-PACKAGE-006-PREPARATION",
+  "transfers_enabled": false,
+  "traversal_b_enabled": true,
+  "uncertainty_micro_measurements": {
+    "bounded_probe_samples": "Five repeats of each of the eight probes for each traversal (80 bounded probe calls total); no replay traversal repeated.",
+    "comparison_samples": "Five in-memory A/B comparison repeats on already-produced state.",
+    "fixed_repeats": 5,
+    "report_samples": "Five report serialization and payload-hash samples.",
+    "spool_inventory_samples": "Five bounded inventories of the fresh spool directory.",
+    "terminal_samples": "Five temporary receipt-shaped write/fsync/hash samples; temporary files removed after each sample.",
+    "upper_bound_policy": "One full A+B run does not establish dispersion. Repeats can support only the named bounded micro-operations; full-phase uncertainty remains null unless accepted comparable evidence establishes a defensible upper. Never fabricate a finite T_limit."
+  },
+  "upstream_ref": "origin/task/ov1-001-historical-live-readonly-feasibility"
+}

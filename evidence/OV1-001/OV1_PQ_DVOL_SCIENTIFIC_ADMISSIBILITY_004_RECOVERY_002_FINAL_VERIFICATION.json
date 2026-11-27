@@ -1,0 +1,26 @@
+{
+  "attempt": 1,
+  "error_message": "'final_disposition'",
+  "error_type": "KeyError",
+  "failure_classification": "REPORTING_SCRIPT_FIELD_NAME_ERROR",
+  "final_verification_performed": false,
+  "mission_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002",
+  "preserved_evidence": {
+    "correct_field": "scientific_disposition",
+    "decision_path": "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_SCIENTIFIC_DECISION.json",
+    "decision_verdict": "PATH_BLOCKED_PRIMARY_EVIDENCE",
+    "source_admission": "NOT_ADMITTED"
+  },
+  "reservation_replayed": false,
+  "root_cause": "The verification report builder referenced a nonexistent key. The decision artifact names this field scientific_disposition. The failure occurred while building the verification result; no final verification artifact was produced by that attempt, no source/research operation occurred, and no existing scientific evidence was modified.",
+  "safety": {
+    "locked_oos_access": false,
+    "network_or_capture": false,
+    "statistics_or_strategy_test": false,
+    "support_contact": false,
+    "trading_or_gate_promotion": false
+  },
+  "status": "FAILED",
+  "step_id": "FINAL_VERIFY",
+  "timestamp_utc": "2026-10-10T15:55:00.598699Z"
+}

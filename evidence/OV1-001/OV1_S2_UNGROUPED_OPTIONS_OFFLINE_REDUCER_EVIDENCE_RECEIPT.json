@@ -1,0 +1,180 @@
+{
+  "task_id": "OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_001",
+  "reviewed_at_utc": "2026-10-10T09:56:42Z",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "commands": [
+    ".venv\\Scripts\\python.exe -m pytest tests\\test_ungrouped_options_book.py -q",
+    ".venv\\Scripts\\python.exe -m pytest tests\\test_ungrouped_options_book.py tests\\test_market_data_capture.py tests\\test_s2_prearm.py tests\\test_s2_capture_profile.py -q",
+    ".venv\\Scripts\\python.exe -m pytest --collect-only -q -o addopts= tests\\test_ungrouped_options_book.py tests\\test_market_data_capture.py tests\\test_s2_prearm.py tests\\test_s2_capture_profile.py",
+    ".venv\\Scripts\\ruff.exe format src/ov1/market/ungrouped_options_book.py tests/test_ungrouped_options_book.py",
+    ".venv\\Scripts\\ruff.exe check src/ov1/market/ungrouped_options_book.py tests/test_ungrouped_options_book.py",
+    ".venv\\Scripts\\mypy.exe --strict src/ov1/market/ungrouped_options_book.py tests/test_ungrouped_options_book.py",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe -m ov1 research verify-ledger",
+    "git diff --check",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify | ConvertFrom-Json | Select-Object result,expected_count,missing_entries,unexpected_entries,missing_files,hash_mismatches,untracked_files | ConvertTo-Json -Compress",
+    ".venv\\Scripts\\python.exe -c \"import json, jsonschema; from pathlib import Path; receipt=json.loads(Path('evidence/OV1-001/OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_EVIDENCE_RECEIPT.json').read_text(encoding='utf-8')); schema=json.loads(Path('.ai/harness/evidence_receipt.schema.json').read_text(encoding='utf-8')); jsonschema.validate(receipt, schema); print('RECEIPT_SCHEMA_PASS')\""
+  ],
+  "authorization": {
+    "owner_choice": "APPROVE_OFFLINE_ONLY_OPTIONS_PROTOTYPE",
+    "authorized_scope": "Synthetic-fixture BTC linear USDC options ungrouped snapshot/delta reducer only.",
+    "not_authorized": [
+      "market-data capture",
+      "formal research admission",
+      "paper trading",
+      "strategy trials or backtests",
+      "locked-OOS access",
+      "production source switch",
+      "live trading"
+    ]
+  },
+  "baseline": {
+    "repository_root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "c3ebe5a2dd017fe5f4726d01372b61d858a880e2",
+    "starting_worktree": "CLEAN",
+    "upstream_relation_at_start": {
+      "ahead": 103,
+      "behind": 0
+    }
+  },
+  "source_authority": {
+    "btc_linear_usdc_options": {
+      "verdict": "DOCUMENTED_FOR_OFFLINE_REDUCER_DESIGN; LIVE_DELIVERY_AND_CUTOFF_COMPLETENESS_UNPROVEN",
+      "scope": "The prior owner decision package and its feasibility receipt support applying documented full-snapshot/action-delta/predecessor mechanics and underlying-coin option amounts to this options-only offline prototype.",
+      "source_evidence": "docs/research/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_001.md; evidence/OV1-001/OV1_S2_UNGROUPED_BOOK_SOURCE_FEASIBILITY_EVIDENCE_RECEIPT.json",
+      "limits": [
+        "Prior source pages were reviewed on 2026-10-08; their page response bytes were not retained.",
+        "No finite-cutoff delivery watermark, full-depth maximum, or full-depth resource feasibility is established.",
+        "The reducer requires a source timestamp for local eligibility although the official field is optional; this is a local fail-closed policy, not a venue guarantee."
+      ]
+    },
+    "matched_btc_usdc_expiry_future": {
+      "verdict": "REQUIRED_BY_COMPLETE_S2_PROFILE; UNGROUPED_AMOUNT_UNIT_UNRESOLVED",
+      "contradiction": "The generic ungrouped channel wording says futures sizes are USD, while Linear Futures terms and grouped-book documentation describe underlying-coin amounts for linear futures.",
+      "prototype_treatment": "Excluded. No future payload, unit assumption, or conversion is implemented.",
+      "complete_s2_limit": "Excluding futures has not been established as compatible with the complete S2 research contract because the matched expiry future cutoff midpoint is used for ATM-forward strike selection."
+    }
+  },
+  "implementation": {
+    "profile": "src/ov1/market/ungrouped_options_book.py:OfflineOptionsProfile",
+    "reducer": "src/ov1/market/ungrouped_options_book.py:UngroupedOptionsBookReducer",
+    "tests": "tests/test_ungrouped_options_book.py",
+    "profile_boundary": {
+      "one_option_instrument_per_epoch": true,
+      "fixture_only": true,
+      "network_enabled": false,
+      "capture_enabled": false,
+      "production_allowlist_enabled": false,
+      "includes_future": false,
+      "complete_s2_profile": false
+    },
+    "default_local_caps": {
+      "message_bytes": 4194304,
+      "retained_raw_bytes": 67108864,
+      "replay_messages": 10000,
+      "epochs": 128,
+      "actions_per_message": 10000,
+      "levels_per_side": 4096,
+      "aggregate_live_levels": 8192,
+      "staged_levels": 16384,
+      "numeric_token_characters": 128,
+      "numeric_digits": 64,
+      "absolute_decimal_exponent": 100
+    },
+    "cap_interpretation": "The 4 MiB frame, 512 MiB session, and 50,000 record existing ceilings were not increased. Smaller reducer caps are engineering limits only, not venue-depth claims, measured resource requirements, or benchmark results. Over-cap inputs fail closed without truncation; inputs that cannot be retained within the local raw-byte cap retain rejection metadata only."
+  },
+  "verification": {
+    "commands": [
+      ".venv\\Scripts\\python.exe -m pytest tests\\test_ungrouped_options_book.py -q",
+      ".venv\\Scripts\\python.exe -m pytest tests\\test_ungrouped_options_book.py tests\\test_market_data_capture.py tests\\test_s2_prearm.py tests\\test_s2_capture_profile.py -q",
+      ".venv\\Scripts\\python.exe -m pytest --collect-only -q -o addopts= tests\\test_ungrouped_options_book.py tests\\test_market_data_capture.py tests\\test_s2_prearm.py tests\\test_s2_capture_profile.py",
+      ".venv\\Scripts\\ruff.exe format src/ov1/market/ungrouped_options_book.py tests/test_ungrouped_options_book.py",
+      ".venv\\Scripts\\ruff.exe check src/ov1/market/ungrouped_options_book.py tests/test_ungrouped_options_book.py",
+      ".venv\\Scripts\\mypy.exe --strict src/ov1/market/ungrouped_options_book.py tests/test_ungrouped_options_book.py",
+      ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+      ".venv\\Scripts\\python.exe -m ov1 research verify-ledger",
+      "git diff --check",
+      ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+      ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+      ".venv\\Scripts\\python.exe -c \"import json, jsonschema; from pathlib import Path; receipt=json.loads(Path('evidence/OV1-001/OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_EVIDENCE_RECEIPT.json').read_text(encoding='utf-8')); schema=json.loads(Path('.ai/harness/evidence_receipt.schema.json').read_text(encoding='utf-8')); jsonschema.validate(receipt, schema); print('RECEIPT_SCHEMA_PASS')\""
+    ],
+    "results": {
+      "focused_reducer_tests": "PASS; 24 tests",
+      "combined_focused_and_regression_tests": "PASS; 238 collected and passed across the reducer, market-data capture, S2 pre-arm, and S2 capture-profile suites",
+      "ruff": "PASS",
+      "strict_mypy": "PASS; 2 files",
+      "repository_preflight": "PASS",
+      "research_ledger": "PASS_EMPTY; event_count=0; trial counts=0; oos_access_count=0; oos_lock_count=0",
+      "manifest": "PASS; entry_count=2673; no missing entries, unexpected entries, missing files, hash mismatches, or untracked files",
+      "receipt_schema_initial_attempt": "FAIL because the first draft lacked the required root-level commands array; corrected before commit.",
+      "receipt_schema": "PASS after correction; evidence receipt schema validated.",
+      "diff_check": "PASS; line-ending conversion warnings only for existing CRLF documentation files"
+    }
+  },
+  "gate_disposition": {
+    "grouped_d04": "BLOCKED; unchanged and not passed by this prototype.",
+    "ungrouped_source_admission": "NOT ADOPTED.",
+    "capture_gates": "D-05/D-07/D-09-D-12 remain blocked; no capture authorized.",
+    "formal_research_gates": "F-01-F-09 remain blocked; DATA_ACCRUAL=NOT STARTED.",
+    "trial_ledger": "PASS_EMPTY; no events, plans, trials, or OOS accesses.",
+    "locked_oos": "UNTOUCHED.",
+    "launch_and_live": "BLOCKED; unchanged."
+  },
+  "operational_boundaries": {
+    "deribit_support_contacted": false,
+    "api_connections": 0,
+    "websocket_connections": 0,
+    "capture_launches": 0,
+    "source_switches": 0,
+    "strategy_trials_or_backtests": 0,
+    "locked_oos_accesses": 0,
+    "orders_or_trading": 0,
+    "heavy_concurrency": 1
+  },
+  "artifact_sha256": {
+    "MANIFEST_SHA256.json": "69c3d77d16fcc75e930bf96ef9d630362960faa59bec085a7412c94d558c3c19",
+    "src/ov1/market/ungrouped_options_book.py": "eb44505c4405fea4347746e15e4e00240eb440b428f66d1a67b5ae1c85bc7530",
+    "tests/test_ungrouped_options_book.py": "873a4ebebfdeddf49d8f9b2d79a9567e24efd4c33bfbc652726faa6363312e5f",
+    "PROJECT_STATUS.md": "82505674423c533f8362aab69c2e9cdf96e7cd08c60b1f0a0076832aebedecd3",
+    "HANDOFF.md": "50f072e842ee6e04142c9d263a43e141a06f22db256ca8fd2585f37a6f02d518",
+    "docs/research/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_001.md": "de6ccfa738a9da213d7a1c4f720cb4b6a7c1b9dc50cb1769ef10d17478a4bea6"
+  },
+  "artifacts": [
+    "MANIFEST_SHA256.json",
+    "src/ov1/market/ungrouped_options_book.py",
+    "tests/test_ungrouped_options_book.py",
+    "docs/research/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_001.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-001/OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_EVIDENCE_RECEIPT.json"
+  ],
+  "claims": [
+    {
+      "claim": "A synthetic full snapshot and exact-predecessor delta chain reconstructs a deterministic BTC linear USDC option book without depth-10 truncation, within explicit local caps.",
+      "evidence": "src/ov1/market/ungrouped_options_book.py; tests/test_ungrouped_options_book.py; 238-test focused/regression run."
+    },
+    {
+      "claim": "Malformed snapshots/actions, continuity failures, local duplicate/regressed IDs, invalid timestamps, freshness/cutoff errors, and cap breaches fail closed; recovery requires a distinct epoch.",
+      "evidence": "tests/test_ungrouped_options_book.py; reducer epoch transcripts and failure codes."
+    },
+    {
+      "claim": "A locally valid cutoff remains strategy-ineligible because terminal delivery completeness is UNKNOWN.",
+      "evidence": "CutoffAssessment in src/ov1/market/ungrouped_options_book.py; cutoff/freshness tests; owner decision package."
+    },
+    {
+      "claim": "Replay identity explicitly binds the channel, numeric cap configuration, epoch, every change/predecessor ID, message type, raw hash, causal timestamp set, final state hash, and reducer/cap versions.",
+      "evidence": "ReplayIdentity and replay_identity() in src/ov1/market/ungrouped_options_book.py; deterministic replay tests."
+    },
+    {
+      "claim": "The options-only prototype does not complete S2; matched BTC_USDC expiry futures remain required by the complete S2 research contract and future amount units remain unresolved.",
+      "evidence": "docs/research/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_001.md; previous feasibility receipt; unchanged PROJECT_STATUS.md gates."
+    },
+    {
+      "claim": "No source switch, capture, network access, Support contact, strategy trial, locked-OOS access, order, trading, or gate promotion occurred.",
+      "evidence": "Current task operational boundary; PASS_EMPTY research ledger; profile assertions and unchanged PROJECT_STATUS.md."
+    }
+  ],
+  "exact_next_task": "OV1_S2_UNGROUPED_SOURCE_ADMISSION_CONTRACT_001: prepare an offline-only source-admission/cutoff/resource review for separate options and matched-future scopes; identify primary evidence required before any separately authorized capture; do not contact Support, connect, capture, switch source, access locked OOS, or run strategy trials."
+}

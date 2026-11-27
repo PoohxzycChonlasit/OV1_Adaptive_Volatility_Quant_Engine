@@ -1,0 +1,46 @@
+{
+  "acceptance": "Requires unique exact six-channel acknowledgment, both initial Call/Put snapshots, and at least one accepted sequence-contiguous book increment on each leg. Stops at that source-validation gate or the 600 second cap.",
+  "bounds": {
+    "archive_bytes_max": 33554432,
+    "channels_exact": 6,
+    "duration_seconds_max": 600,
+    "process_rss_bytes_max": 536870912,
+    "reconnect_attempts_max": 0,
+    "rest_attempts_max": 8,
+    "websocket_connections_max": 1,
+    "writer_bytes_limit": 32505856
+  },
+  "changed_paths": [
+    "src/ov1/market/deribit/public_capture.py",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+  ],
+  "default_behavior_unchanged": true,
+  "implemented_at_utc": "2026-11-11T18:00:26Z",
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001",
+  "mode": "Explicit source_validation_only opt-in; legacy/default recorder behavior remains on the existing path.",
+  "network_activity_during_implementation": {
+    "http_requests": 0,
+    "websocket_sessions": 0
+  },
+  "not_claimed": [
+    "61-minute pre-roll complete",
+    "T0 reached",
+    "T0+60 outcome complete",
+    "S1 admission",
+    "Alpha",
+    "trading readiness"
+  ],
+  "safety": {
+    "absolute_clock_confidence": "UNKNOWN",
+    "actionability": "PARKED",
+    "classification": "REAL_PUBLIC_MARKET_OBSERVATION for the production transport",
+    "decision_quantity": "ZERO",
+    "fills": 0,
+    "orders": 0,
+    "purpose": "ENGINEERING_RUNTIME_ONLY",
+    "research_admission": false,
+    "strategy_evaluations": 0
+  },
+  "schema": "ov1.precommit_public_source_validation_implementation.v1",
+  "source_contract": "Uses the existing exact matching-expiry public/ticker BBO, Decimal midpoint and hashed response receipt, then freezes the existing precommit pair at the unchanged T_SELECT."
+}

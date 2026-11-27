@@ -1,0 +1,41 @@
+{
+  "change": "Added an explicit production mission-to-frozen-T0 mapping for Validation 001 and 002 and replaced the inline single-mission condition with a focused validator. Existing default recorder path, source-quality handling, T_SELECT cutoff, request/channel/resource limits, and trading guards are unchanged.",
+  "changed_paths": [
+    "src/ov1/market/deribit/public_capture.py",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+  ],
+  "file_hashes": {
+    "src/ov1/market/deribit/public_capture.py": "2d34a529231cfe66fedd745dc96b0a581eebea4f8e1ef3b279f49330ffe97129",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py": "38f19b1b8516332572e322912a4180ccdd4e311dc2ad5b1516d0dca11dce710c"
+  },
+  "frozen_schedule": {
+    "capture_start_utc": "2026-11-12T06:40:00Z",
+    "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002",
+    "snapshot_deadline_utc": "2026-11-12T06:59:00Z",
+    "t0_utc": "2026-11-12T08:00:00Z",
+    "t_select_utc": "2026-11-12T06:45:00Z"
+  },
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002",
+  "network_before_implementation_record": {
+    "http_requests": 0,
+    "websocket_sessions": 0
+  },
+  "recorded_at_utc": "2026-11-12T06:15:47.497068Z",
+  "regression_coverage_added": [
+    "Validation 001 exact mission/T0 remains accepted",
+    "Validation 002 exact mission/T0 accepted",
+    "Validation 002 with 001 T0 rejected",
+    "unapproved Validation 003 mission rejected"
+  ],
+  "root_cause": "The opt-in production source-validation gate admitted only Validation 001 and its fixed 2026-11-11T20:00:00Z T0; Validation 002 would be rejected before network setup despite its approved mission grant.",
+  "safety": {
+    "actionability": "PARKED",
+    "decision_quantity": "ZERO",
+    "fills": 0,
+    "orders": 0,
+    "portfolio_changes": 0,
+    "strategy_evaluations": 0
+  },
+  "schema": "ov1.precommit_public_source_validation_implementation.v1",
+  "verification_status": "FOCUSED_TESTS_PENDING"
+}

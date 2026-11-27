@@ -1,0 +1,1208 @@
+{
+  "all_accounting_hash_and_sqlite_checks_passed": true,
+  "cycle_count": 199,
+  "journals": [
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\44fa28d71c5b4a949dff9f894d30b961\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-44fa28d71c5b4a949dff9f894d30b961",
+      "sha256": "ba9bf6e57bb14e3b76d0414df09b7d048a27b9a1917fb9ac694c61e4bf2b6e68"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\ffe26c0b6e0c47ed87e33cf411697b76\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-ffe26c0b6e0c47ed87e33cf411697b76",
+      "sha256": "8c59669bf4627aec8382e819d088e3fec80aa87df2419d23008811e1a5acb2f0"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\ef9fac9df4774d13a205a42be6d36622\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-ef9fac9df4774d13a205a42be6d36622",
+      "sha256": "b1b139517cc1abc34eb0aa51cbc181111263db2758da4772affee54eadcfcb24"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\7df52c0727d145148d70d8867c190ad5\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-7df52c0727d145148d70d8867c190ad5",
+      "sha256": "17bbba64aed451a0d86cbc9d76818492bf244a221f0dd48f358392b2d826943c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\07d1459184ab4d96a4fb4691f9446efe\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-07d1459184ab4d96a4fb4691f9446efe",
+      "sha256": "1c2b32c573dde63780f66e5421db3cdd15b27f8e092d155e11e192ceaa699830"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\ac9260af562440bd92037bce57ebce9b\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-ac9260af562440bd92037bce57ebce9b",
+      "sha256": "97a8c7beec50ede4fdcd806b12783dc42cb803a7fde567422ac440a6cf7348b6"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\806dc6d2ca284752b81c4fe16ae739fc\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-806dc6d2ca284752b81c4fe16ae739fc",
+      "sha256": "86617505aea42ea002702a05c5ada2edde5756626784631d6468960978a2a507"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\f94da686e3d147e3aaa99c5919885b9a\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-f94da686e3d147e3aaa99c5919885b9a",
+      "sha256": "9193d95583a0493fa482758ea691abdb07970069240db71d4f4240bdcb6f8a73"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\b1dfddd4d34a4ee79714acc6273dfc72\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-b1dfddd4d34a4ee79714acc6273dfc72",
+      "sha256": "6391c12a5b3913a3fd499d999d3617e1d0ae2efbcae9ffdf9b407fd704b9c4fa"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\13914769c5a84e248c19dec6fbbe1731\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-13914769c5a84e248c19dec6fbbe1731",
+      "sha256": "263672cbb9edc715de3447ef79146475af31bcf038ff75630e34c38b166f7904"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\848ad20053444875a56d3f9f870fe982\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-848ad20053444875a56d3f9f870fe982",
+      "sha256": "3a34957d6b33c46ac9d08dbef66350678e4096b123ed63e9d205b9655ff177d6"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\1ee36cd1da74401b8c96f5be48952a2f\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-1ee36cd1da74401b8c96f5be48952a2f",
+      "sha256": "2e08a49b9467724b439ff6ff06c9832d0d1c88c3d911268586d6e250cdf51af4"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\c194b44ed1444433b81303d24bbf4dc9\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-c194b44ed1444433b81303d24bbf4dc9",
+      "sha256": "dc83b22bb76c70228d746eff6f13517ea71f5f621310ed3277d9a8366ad4c891"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\f854721de9944c7b988d5e4e4755d9ba\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-f854721de9944c7b988d5e4e4755d9ba",
+      "sha256": "66a092520b87f9b60346c38051757397179c8850bc3bf5dbb97401d52c9aab6c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\c985aaf54cfc4c9a9337e9c3e41dab45\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-c985aaf54cfc4c9a9337e9c3e41dab45",
+      "sha256": "aaf7b8e53ad74209fba640e79631ecb1ce07af6214cb5b28519a0d83d4cc0f21"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\0bb0e24b7a9743e094adbdb12dc042a8\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-0bb0e24b7a9743e094adbdb12dc042a8",
+      "sha256": "2c78333b80261362bf5a61c11ec87e5808c0557d8e9836b9c86fac5e46a511b8"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\9473f4a94958420bab99124be88f76a4\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-9473f4a94958420bab99124be88f76a4",
+      "sha256": "19a005adb9fc5d0f781eaf6b95204cbbbc42110f815c22af0afe7fe275824c13"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\e3cabe696949447aa81997a3405f0b57\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-e3cabe696949447aa81997a3405f0b57",
+      "sha256": "956c6104fd4fb453811add0bc0535d15e964fb6555cf5d926a18966e1a160d0c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\84258d26149f465aab9ddaa0574d71bf\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-84258d26149f465aab9ddaa0574d71bf",
+      "sha256": "74325a56c6568ee7a6feb5f203566d1ddc6bf125bc486453f38b8a009e8f46f4"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\0c9e908f26294786b907b6404f8b6ccf\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-0c9e908f26294786b907b6404f8b6ccf",
+      "sha256": "ffea86009c71367102f079e7f522818247ba0c62902006268b2afd68d3aea35a"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\bb623d4f99b1408795821027343ead1d\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-bb623d4f99b1408795821027343ead1d",
+      "sha256": "3d50daae6ca59a57faac669ed07b81a3d457e1e7fb23b423b4d955883a8e99bb"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\e7fd08dfde294db482f8fb1bb99ff004\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-e7fd08dfde294db482f8fb1bb99ff004",
+      "sha256": "11030e2d759a52fe817a022512926e3d4ed301889639bd4e2f8418b4f89594b7"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\faa2f239d1314550a93331323e5e4376\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-faa2f239d1314550a93331323e5e4376",
+      "sha256": "38cf50daf6b80dafb2e91c655f4cbb904cdfa0767e7101d15e177a002aa10f72"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\9485764e05bc46348b674d4b0956ec29\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-9485764e05bc46348b674d4b0956ec29",
+      "sha256": "00541c4f01f112929dd12ff4f5c05ef6165f77eeb99921f7e53bf0e1cce1b676"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\9450c6759186445e8823069ba2a4caf6\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-9450c6759186445e8823069ba2a4caf6",
+      "sha256": "e7eb9f8362c7962970b8bb6e0dc310f7981918618c08c92f9d7746acdb9ae2d3"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\a1bc2f146d854dc38e54def4f6a5545e\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-a1bc2f146d854dc38e54def4f6a5545e",
+      "sha256": "df9e24b83024402333e3a1444d68568f0a2061b0f1b9f9748b9e2b3e0bb5f42f"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\cb9bed40084c47de8a8f7568e403a48a\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-cb9bed40084c47de8a8f7568e403a48a",
+      "sha256": "618fe1b9c510a7462ec153fc5e847678f0e4609a8e95040bffa0b2eba7e5e1a4"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\fc0e9146e4a044fbadd2379a9ddf058a\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-fc0e9146e4a044fbadd2379a9ddf058a",
+      "sha256": "2c3f130abb754d3a17261c66415836d0e2d1e44a5452f999c20403aeacd0ce43"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\6d768294ea2d4723a7f32aba29490e3b\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-6d768294ea2d4723a7f32aba29490e3b",
+      "sha256": "35a18d3490eaa3a8d6a8cfd8a0f0fc3658447de73717a51981423b222b6100cb"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\a44b0943930d4088966085d195b86b95\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-a44b0943930d4088966085d195b86b95",
+      "sha256": "0c60e80bc0bc87e55e6a70b75fffc892dad523f006fc790dbdf4013197f87270"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\fd5f6eb0bfaf47678656104aa1ffe5e0\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-fd5f6eb0bfaf47678656104aa1ffe5e0",
+      "sha256": "796f3fb1db3d6d5961960f060b67df68433a3e750edb81ddebe566548547dad2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\8ad893af280d4216b920497eead3ecbb\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-8ad893af280d4216b920497eead3ecbb",
+      "sha256": "77d1e2b9c4f55a4bbfde2414eb20163dde0b07243fa5095530721df39540a3fa"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\8436131b9af044a5902e942557843e28\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-8436131b9af044a5902e942557843e28",
+      "sha256": "529a72ee2acd2cf941c114d8b685c36533512d56c39b444e12a69adfa5f29992"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\52229cf925f84f62954638d819f1e456\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-52229cf925f84f62954638d819f1e456",
+      "sha256": "c2711d0f52daf51bc9addf067731611600da68c8cd27c2af9e5dfd47e7b02767"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\923a28a785a34f618a42549ac7dd28f1\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-923a28a785a34f618a42549ac7dd28f1",
+      "sha256": "8c522bb321b12c5147aa636d529614f13f5921b5b68cab612234f2051b14fec6"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\f14b1ef878e84944820475af883a003e\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-f14b1ef878e84944820475af883a003e",
+      "sha256": "018ea4ce791f19a8d5e33b784cc1da6d5b8890a366e319fe6d0c98e99a9a4d5e"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\69e46aa17bda49f68892d7b0a89cacee\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-69e46aa17bda49f68892d7b0a89cacee",
+      "sha256": "c487d4f3ab4c95040ef6f5991371a2a2985350efff1cb1cec08874247b997df3"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\1243b71b2bab477ab4bb1dd32df5fde8\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-1243b71b2bab477ab4bb1dd32df5fde8",
+      "sha256": "0dd8e88fcafa935bbc9943ecd86b66549219039830d2297155c368da5df89337"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\dee237b9625c4e44bd3226ea66ccaa1c\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-dee237b9625c4e44bd3226ea66ccaa1c",
+      "sha256": "82feb5375cf65dd44b62c9cb35ed998a78a161c3cdf9e8f9efa1c2af76468eea"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\4ddfa3839009460397e01ea423f867e9\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-4ddfa3839009460397e01ea423f867e9",
+      "sha256": "b92019ee659083e6d988c86222a36b3d6152ec9158abcaa3549698f8f52463e6"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\0c3c39a646f047b4925a4f9f789dff9f\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-0c3c39a646f047b4925a4f9f789dff9f",
+      "sha256": "a9817f035fae012a4dddd361c6c4ab258f83f5755ba6f43c5ab868e43605e0e2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\9e54e81481734afd8aebdfb2d9e08d72\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-9e54e81481734afd8aebdfb2d9e08d72",
+      "sha256": "ed9a370a011e2a0c9da8629b646bd2f95cd653880d0dd6c37f6d6d43d2fc52e7"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\0fb6506ae9a040ab9ff1869a7a2bc9d1\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-0fb6506ae9a040ab9ff1869a7a2bc9d1",
+      "sha256": "7e40a963e6e7eb1aa811e51747cd5c52ef86f72ef0b36825056cce9e91fb2654"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\7293951747e84c94b5129bbb2e8e2ab6\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-7293951747e84c94b5129bbb2e8e2ab6",
+      "sha256": "5755a8567bf50347bb63528263bae1cb7e45d58404a0da55e8b61fc4ad62c85c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\289d40811b8d4dfa8d029c92a97aaa7c\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-289d40811b8d4dfa8d029c92a97aaa7c",
+      "sha256": "0d38a3220b2db68814455143de21b3ef89ece17ddcf13ff113c3219bb6466c01"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\cfe044a721f0451a90360330ad3f17ed\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-cfe044a721f0451a90360330ad3f17ed",
+      "sha256": "512eac9646479e555e3c6f510011a71a0fd6671d78e25bd937b32be1e2238cb0"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\9b3b6636075a4125b4519130fb9145d1\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-9b3b6636075a4125b4519130fb9145d1",
+      "sha256": "10fc1d212d9085e434d12eebaf4a9804caf934932b3fedc33a725c268db7cbc4"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\ad76955165bd48e4a5219952b61d7c14\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-ad76955165bd48e4a5219952b61d7c14",
+      "sha256": "aabf9b2d53805d5d913f566bce6556117a91e05186223e1cae19b0d7f97f478c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\26883e08ae8c49c99841a07b9683df61\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-26883e08ae8c49c99841a07b9683df61",
+      "sha256": "d77b8ac9e161b8216d140dcdab9c924c3747e1f3a728c34a1770c77d136fb47f"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\870eab408f244c46aa1ad1b2acfb4cfd\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-870eab408f244c46aa1ad1b2acfb4cfd",
+      "sha256": "11c0c3eb7fa0a039849c43076c3f7fd7c6f2d575f2911030279d400087fc622b"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\3a4d092afa734b2993c8a697883a189b\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-3a4d092afa734b2993c8a697883a189b",
+      "sha256": "6f108b655a7ca53d2adbd102e79e4c49ac9fa447c3d36646fd604f47e6b91321"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\152bb62da6b64547913eaee08d7515a4\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-152bb62da6b64547913eaee08d7515a4",
+      "sha256": "c2e3dcc6d939d1ab8c5bcc3f7cb47ad2226c801c82062c68a8aef96e34fdf11f"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\d97b566d67e14acc9f50dee91117b876\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-d97b566d67e14acc9f50dee91117b876",
+      "sha256": "4ef2490c1c325dedc838afbff3e1363f45c3652d2436d8bde642e087fff5b67f"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\5c0fe3209eff4e23ab70d89f144aa9bd\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-5c0fe3209eff4e23ab70d89f144aa9bd",
+      "sha256": "a5363d563df3b11a3ceb3160d958b46fbae9e1c3e881f221aaf7b6fedc6755a7"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\e313767c85034400bc95b3233156f0df\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-e313767c85034400bc95b3233156f0df",
+      "sha256": "121d74052f02652fcd176a04b87817ee5fedb31de996cc454227b530eb6d290d"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\f3417bc8231b4eeaafb0f544f642f003\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-f3417bc8231b4eeaafb0f544f642f003",
+      "sha256": "32a682f0633c95cebcc6d758c5318080a774dfff073bd7c3bbcf8112e5d8b213"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\bde4944cc0b44f26964e235eff0f9c43\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-bde4944cc0b44f26964e235eff0f9c43",
+      "sha256": "bdc67b4219fbe0ef2fd8733f529e2d03742c03204838eacdfa28a710334f8553"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\a12a9e3b1b4748fe8ab974cb6d613373\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-a12a9e3b1b4748fe8ab974cb6d613373",
+      "sha256": "a0d05b739caf9a5f518044ff4ba154437576b4f42599c257e49b7ddcbc094f47"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\90b8bb031363473ba06844130c50b872\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-90b8bb031363473ba06844130c50b872",
+      "sha256": "3291b878ce651639ae0cdb8b621172e81cf0cb2f3a9588de2f622c8efb32cc27"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\82ad4ddb0f394d2e94deac35462238ff\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-82ad4ddb0f394d2e94deac35462238ff",
+      "sha256": "c5e5b90c4f57b44d74cd79a2640489d512d136d33f8428110a01357baef11786"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\e842e8a6db8f4ceaabf056d61310e035\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-e842e8a6db8f4ceaabf056d61310e035",
+      "sha256": "daa3d38813f43aa21fa873b95421a4db8c02f0f51b16abeab7d283ad8184ef4e"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\97aa13a9f62b40a2a8af23d2479b85d6\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-97aa13a9f62b40a2a8af23d2479b85d6",
+      "sha256": "efa0ea2c127ec23e641a5398331ec9f886afd29efd1d2518367de38f6e4d7bf9"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\951aea30cacd42658d7f3f74681eb7e2\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-951aea30cacd42658d7f3f74681eb7e2",
+      "sha256": "69c7fefc381f906d3c3a8258aaf87cebfcffa8e23bf8be64e8129ee1c8b872f4"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\6d2285e8d3f74466b283df35c0c0b650\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-6d2285e8d3f74466b283df35c0c0b650",
+      "sha256": "e505486ec21915447e0e37f8979021854768926538d252605cfe124c091e54a2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\6bc8fb0bd0074e0480dcacf83824831b\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-6bc8fb0bd0074e0480dcacf83824831b",
+      "sha256": "7763754f778eab9d12c02744e6837e0d82df3c41a22e31c9a7f6ffeaa7315edc"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\9b01ae2a973b4224a3856669ef811c6f\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-9b01ae2a973b4224a3856669ef811c6f",
+      "sha256": "db45f0110f83846d404d863905ed8cec8c706db0eceb3f71bdd713e7d235b790"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\1405302b1f2c49028a5e123738463445\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-1405302b1f2c49028a5e123738463445",
+      "sha256": "8610a677b737258c1a9ccb732540394ea47eb1855ecf5e6ecbbd38592b9a83e8"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\840a95a09bda4eb9a060460c5f7f51f6\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-840a95a09bda4eb9a060460c5f7f51f6",
+      "sha256": "e2c617fbe8adb2faf86837d7544d37590a7f8f93e3f661d46c6adb0f513c9ddc"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\36ba15596b764e809e904d8bbffa8be0\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-36ba15596b764e809e904d8bbffa8be0",
+      "sha256": "19e08a763928466ad91c71c4e9cd984b4002ebb0f4fcc454232076eb5d3f76d9"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\ca6b3e9e297d4b2a9b8d08b3f533c3c9\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-ca6b3e9e297d4b2a9b8d08b3f533c3c9",
+      "sha256": "13be9a79bafe8f46a78ce74a528bc5e2f8baca32800c96993099270f4cea3dfc"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\305b5cbffb224be3852c0abbb999839d\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-305b5cbffb224be3852c0abbb999839d",
+      "sha256": "118a0bc589b424b43fc4ef2de184ef49e3d2a6e92375517dd32211d022688737"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\c621d15013d04f35892e1d31525f30b6\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-c621d15013d04f35892e1d31525f30b6",
+      "sha256": "0ea7f6a9d9c367ed320aa631f2d089470ec322a7dc2f490180dedc5c0738a8ea"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\525d2ab8589f442397bc015bcf535b81\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-525d2ab8589f442397bc015bcf535b81",
+      "sha256": "3947486a9b7274560a1acdba638f86ddb9da14b04f042abff391ee2b01c69334"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\72a42004c68048b9a6bc86f521d34bb5\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-72a42004c68048b9a6bc86f521d34bb5",
+      "sha256": "596d95ec216444c68607153454caa03dacb3fc5c1c1a63e057521b29f505a217"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\1224e0de9b10464496bd786192133eba\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-1224e0de9b10464496bd786192133eba",
+      "sha256": "55737818d9ce7de8ae6cce2ff2edb52c992ce6769fd1d908f3816055372c7709"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\0cce110f664d4833a421dbcf8c05129f\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-0cce110f664d4833a421dbcf8c05129f",
+      "sha256": "1a540338162ff47a0080fdaf1510eb722fab6f4b37e5a6f0c33a9191838b61b8"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\827adca5f3d84edb9ccb6650bf4b0795\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-827adca5f3d84edb9ccb6650bf4b0795",
+      "sha256": "0b85fb63d5edf827699b107e627746ee79b507557f2116d36b045e6c397b84d6"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\76a4c0738fdf4834a88078927c6449af\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-76a4c0738fdf4834a88078927c6449af",
+      "sha256": "d6b46de3dbfdf059833db272558e8a8c49469e780a4a627881b69088ec54bd73"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\2fcbcecb35d04a5784d76ebe5f53e77d\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-2fcbcecb35d04a5784d76ebe5f53e77d",
+      "sha256": "a86976336f5ceb922b0df2ec566a1fea893f3c99fb8d6708f759847b20ac1a23"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\4afedb46ee214543a533bec2e00bcd30\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-4afedb46ee214543a533bec2e00bcd30",
+      "sha256": "cac1b0bc0dbceecab510f167d51f24b3f6df4a96bbbbde4f3e107b61d3643f36"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\d62cc6342a7a4497ba5125d9ef9eb3b8\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-d62cc6342a7a4497ba5125d9ef9eb3b8",
+      "sha256": "e3720bd13cc6179069a19470c8d235d3c0924f4803667cb935b0004e27bc5dcd"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\bd48e351020b404d8e90fe98e73af408\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-bd48e351020b404d8e90fe98e73af408",
+      "sha256": "21464e34fa4794e1c01187c569814efe4a48524bcdd00f7eb52080e1bd858b95"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\fb593a06cfde401fb5a87f76350a9e33\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-fb593a06cfde401fb5a87f76350a9e33",
+      "sha256": "8f7b1aace4b2e6d11000d92b1c11fefc31b34037c1bdcc180254a27762682e89"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\b6b3007c1855409691d739d13dc9278b\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-b6b3007c1855409691d739d13dc9278b",
+      "sha256": "152fa16f44bb28d8e1a5993098c37137d5b69bf385123ebece277d3cc638ac36"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\48b8a5d8c7474597a563047e40639cb9\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-48b8a5d8c7474597a563047e40639cb9",
+      "sha256": "10f277741b516e875414912813c361cac48fbdc749133a19f2cb9595ca96b4d9"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\cd06025689c34e108e8ab53eae031ba2\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-cd06025689c34e108e8ab53eae031ba2",
+      "sha256": "3a87b3b054ee5362939fb3b2354f99697851625f46c9f7ce9ea62d84be26d22e"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\0e851778950c442baa3faad90ac0da82\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-0e851778950c442baa3faad90ac0da82",
+      "sha256": "6602ffbb36d18af5b13781de37a1c37f45b0568b5f48de401831bd098aa24011"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\192be2c1a3864d0b8f76fda46e4b0418\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-192be2c1a3864d0b8f76fda46e4b0418",
+      "sha256": "e50294c99ccb5250e1eb39bb73f14ec085697b0c3fb5479fedc26a4632845934"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\0d0f4bc0977d4b8fa906f2d0007ed145\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-0d0f4bc0977d4b8fa906f2d0007ed145",
+      "sha256": "5cef271a5acfcc33854f53adf47f08fe8ba7af852ec6daabfc17fdfae31a3e58"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\ed3829224f2a45718dc8059a46e7098f\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-ed3829224f2a45718dc8059a46e7098f",
+      "sha256": "efe9d8f069635359e30de174ff548c2b46bd68b899839fa80acc5ebd6d165ef2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\1c68e35f13fd44af876c6511cf1246a4\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-1c68e35f13fd44af876c6511cf1246a4",
+      "sha256": "4690d172efa1fc3468be2e20f0a1e256a90a4e6b56c85cb971d0468c206d1480"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\e7ff5354e602466ca501b0bd47ca7fde\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-e7ff5354e602466ca501b0bd47ca7fde",
+      "sha256": "4a1964366069c60f6d91171716cfb8f52e873d2aa85d59d14b0e510b1a628856"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\a4d269ca0e214a519d071b630da0b4ff\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-a4d269ca0e214a519d071b630da0b4ff",
+      "sha256": "7763f461f521edde5a944bff742230346ba59da27ebab69cf813690e61c51c51"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\e3287926a1ed421a91f4cf2755370888\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-e3287926a1ed421a91f4cf2755370888",
+      "sha256": "996fc778f936116486f7e2108c098adbb85645ea59df4d7f7f67d0972f6d6f31"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\671ea0c3d9874b5dbef2587f5f1f87d9\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-671ea0c3d9874b5dbef2587f5f1f87d9",
+      "sha256": "5ec0e6cd3fdad1c9fe27614e7d6f6e143f7d6c56abacdc46bd00c7a1c342d385"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\b7e36e8283194e8b9b448088dd35b664\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-b7e36e8283194e8b9b448088dd35b664",
+      "sha256": "73dae6a5f3cd35d21a14f489acaf699af1cfeaf3954f6e6eac7d8561c104acff"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\53baee5018204e4a9eb0b517c7d25a19\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-53baee5018204e4a9eb0b517c7d25a19",
+      "sha256": "af8ca64ebee4afe85da63df0f919ac721f43a9656c35b151a414686f8b7ea965"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\f9883f045bbb4634b629af569f896275\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-f9883f045bbb4634b629af569f896275",
+      "sha256": "c12d74abf8663dbc976f53357ac48114441a7be77f29894dbb79ff74c4b54999"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\6eb5db78ede94d9587df41534f472caa\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-6eb5db78ede94d9587df41534f472caa",
+      "sha256": "3e6ff35d305968cec3477538c93ac69183087452740de98c67732b51bc6bb1a2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02\\data\\favorable\\sessions\\d50303af0a334e6096e1426bd5abf291\\paper.sqlite3",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-d50303af0a334e6096e1426bd5abf291",
+      "sha256": "d5d216f9e0ae6547d1b112b888636dfc363819d52d200930943aacd4ca50767a"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\5e2d49fad64541bc806f1ad918aae7f3\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-5e2d49fad64541bc806f1ad918aae7f3",
+      "sha256": "2f3add78a825738debe6253082ae1b5e2efc6d394043e0f161e7bb36c488ee6c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\6170f366fb524a0e9234ed71231cd999\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-6170f366fb524a0e9234ed71231cd999",
+      "sha256": "b6e18ac42805b378ba9cce96730440923217264bb1549a82519d6e0707441094"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\a2b2e32481704beaae5c50d18c5d67fb\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-a2b2e32481704beaae5c50d18c5d67fb",
+      "sha256": "8bc783eeee7d36aa78d3c98cb56e9efb8e1cd6edb5c48cdbee1b8351d6f6970f"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\36eac24348d847b28cd27c74dcd99b0e\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-36eac24348d847b28cd27c74dcd99b0e",
+      "sha256": "dcf06c0612a71c155852bb48ebed7dbc021f505bd8188ebb6919508587a0ad5c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\465b96d2e8a3486fade5d240c7dda8d3\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-465b96d2e8a3486fade5d240c7dda8d3",
+      "sha256": "04ab5c65afa36b9bbc0f573bca5c32b4513e5783a6e85769073da85082967a28"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\4a253365722c4c378dae70d715c9bf52\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-4a253365722c4c378dae70d715c9bf52",
+      "sha256": "d944e2e04697579b00a02477d75a254e081eeb352fb5bd8f9d2bbe03b9b0e304"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\3d20254a99a9492196c434b43e9f5071\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-3d20254a99a9492196c434b43e9f5071",
+      "sha256": "6b97d0e243599829cc9203d530ec4a57d2410d90c95dd7ef2f436bdd11335590"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\1e9eba3e825044a89bae7b86399942cb\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-1e9eba3e825044a89bae7b86399942cb",
+      "sha256": "3d99abddda7c930ba6668e2840cc09dc3a217286b5612282144417c167db700c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\24c849aab9054aaa933500cbc9fce169\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-24c849aab9054aaa933500cbc9fce169",
+      "sha256": "1e48db033310456b3ce9f16d68ba56af952f6152aee1b01065503b85f2676aef"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\24e09d788a8d4f93b21f46a6f42f4258\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-24e09d788a8d4f93b21f46a6f42f4258",
+      "sha256": "b203476f99a297b268af67174a2ceacc037b4cd63921393625a1fb9af041c879"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\e1534ab41aeb4cb1b845ceac952e38c4\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-e1534ab41aeb4cb1b845ceac952e38c4",
+      "sha256": "1cede9737d6b60ecd9955f76ef3015a2da345d0ffc974d86753cd5a99211cbd2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\40718e0219f749d5aa0bf72be6d52221\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-40718e0219f749d5aa0bf72be6d52221",
+      "sha256": "908321e0a4e094e2311cbaa596dabb91cbb93b9211ff46a9ba2bd633d61f04de"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\c0bc42d5379e4cce8409449abdf70315\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-c0bc42d5379e4cce8409449abdf70315",
+      "sha256": "b81d463b75dced9c494b97529beff9d8bc2401b4c7cf92886906ba551af287d9"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\752b0eea788a44118188303841627b07\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-752b0eea788a44118188303841627b07",
+      "sha256": "25de96c0c4da909f1f8e463b8fe44f6f3627816e07439c42180019cc200fac55"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\13480cba2e0e4295b6719b5c6f42ae58\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-13480cba2e0e4295b6719b5c6f42ae58",
+      "sha256": "4a206e0cb1ad281add0826dd28948260afd42ac5308c67ec3ce13d6c55a50f7a"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\c73e08d21f6b4db6813aa42988dfd013\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-c73e08d21f6b4db6813aa42988dfd013",
+      "sha256": "dffb3823d14596036ee711806d6825900e2219e755f7f2fe92b6863fbfc655e2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\81c0a8df761d4eb79d8ac3ce4f65379d\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-81c0a8df761d4eb79d8ac3ce4f65379d",
+      "sha256": "625b28ff9233e6fe3b0d241074bcc7c69bf90b2a17e72f1c1445165747aa56d3"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\6e819f1f21fd4fa79148065919745d2d\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-6e819f1f21fd4fa79148065919745d2d",
+      "sha256": "04f8d94a5494ec4ce47a9bdd725dad83a708038ae63a68e73ab2fd657168ce09"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\fa4f04a0e2d740d0aa798acecceb5443\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-fa4f04a0e2d740d0aa798acecceb5443",
+      "sha256": "d0658730f0c5bb86d5ee4d533897f02d23d5bc0c997b5d0ee107b5c9fc097836"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\69e2bf28c2bc49f0981632789af1d2c6\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-69e2bf28c2bc49f0981632789af1d2c6",
+      "sha256": "c56b66945d58dc9f35cec6b664e02c06692673c91a86097ee1d702a1d38fb3ab"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\376478fd4c424e5abe12765bfb259c1f\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-376478fd4c424e5abe12765bfb259c1f",
+      "sha256": "6b53360eb298db1b5914ac9c3ea29a9a10a5affdf023fa995478eccb6bdff9d2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\ef440374609041ae94e8ddbb38e3b997\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-ef440374609041ae94e8ddbb38e3b997",
+      "sha256": "4024a2f9aba6d08ad7ba4c6115e49215f3e97c40f551a962819dd427ad2d7353"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\8b1beb440cd949feb0b85ea154f0bd2e\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-8b1beb440cd949feb0b85ea154f0bd2e",
+      "sha256": "f7c7686fdb6151e6040128fb529dbcd10f7897edeb0ce39f308ff11ab0d10f46"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\3ab8a0339002432faecd53859bf0846b\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-3ab8a0339002432faecd53859bf0846b",
+      "sha256": "addadd537f4c95487456400bdc2274b7a70f8e8422ee8fd394c1df2e0222de25"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\a34121ced9094880b4ac32a50da07bd5\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-a34121ced9094880b4ac32a50da07bd5",
+      "sha256": "4ff978ffdbc504802d38469697a041278438ca5d68f86062f6de56fe40071fe7"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\de000dae14ed4c83adb036cdd6b58ec2\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-de000dae14ed4c83adb036cdd6b58ec2",
+      "sha256": "a58944de3216857e7625872fca404bece298a90450dcd7bb2ef78542655529c6"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\142bea5c141f4e4e986eb842ef9cec4e\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-142bea5c141f4e4e986eb842ef9cec4e",
+      "sha256": "e93f2b0a4297335e3081374f3fab7c5af78073c6f127def6a1a64bd3c041525d"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\2cb3458cc83847fa8352d7cc9776ca72\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-2cb3458cc83847fa8352d7cc9776ca72",
+      "sha256": "0545219682f25ddbd167eea017ca0766577e76526a1e0eef68d5c16c468f8d8b"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\6248eb1d448b478ea633f6e74f6bba3a\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-6248eb1d448b478ea633f6e74f6bba3a",
+      "sha256": "2311d3ced2887450a01a9b67a6e58ed7d14e8e5bbfdf2bfd924b729a3d2aff72"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\c8bb3996ba0444b4b00f833bf37468d7\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-c8bb3996ba0444b4b00f833bf37468d7",
+      "sha256": "16895f69bf16856d254a0e9da188e21d4c0017ce111fe87e1304e42ffd4f54f1"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\b3f52706213142f1b56a92948fdb9d77\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-b3f52706213142f1b56a92948fdb9d77",
+      "sha256": "a06dfbf07e8adfc6d8c7ec28ca214d5411c8d9ad75f2e3022514f35a22b1d048"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\86be070130e84679bebf0d3e9dd759e6\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-86be070130e84679bebf0d3e9dd759e6",
+      "sha256": "7d7f477a9e1b4d671284b38eee3e33bb1c2034bbd1589f0cf1bd16b235d1b9ee"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\2581052700ee47fb84c974e088905a58\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-2581052700ee47fb84c974e088905a58",
+      "sha256": "84b5ac2f1b71c803e99c893a5e7617ffcb20d41f14775050da304fa21c9161ed"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\fe7a0df9e71849288e29f2bad75ae616\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-fe7a0df9e71849288e29f2bad75ae616",
+      "sha256": "d24aefefd16af657fd215a6b2676bb7d75ffe11675a80b17094db308707d4af7"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\e0c7b2ba163648c596d74e3766219c26\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-e0c7b2ba163648c596d74e3766219c26",
+      "sha256": "b587e42b48fe2ec84fc3ea50ad3e5284625d82561a4f22fdc383cb6da3ce5629"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\cd96270879d54a69a7ed17eefca6ae98\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-cd96270879d54a69a7ed17eefca6ae98",
+      "sha256": "7a5e06abd506578110b1c3b7e7121145bc873ff2ba1f3b03fdc3bcca8ce353a7"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\37db44bc90364d29a569c88445452bc7\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-37db44bc90364d29a569c88445452bc7",
+      "sha256": "4e2ee2652a718dc5b864e911152789819041bec90113d9a5a491850665735709"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\e53b17c2b1cd4961aea23382891e071e\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-e53b17c2b1cd4961aea23382891e071e",
+      "sha256": "da6c99e62704ead37ac04536d81da5bf2b6f81fa52b021b9598898be356b5003"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\25a372d690fa42e882128cda0148623b\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-25a372d690fa42e882128cda0148623b",
+      "sha256": "a61b039b16aeed56741a499d80d00783a3d2208fcd547de368607d43f006f3d2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\e79fe29ffdf14824b1dd19eeb2120d90\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-e79fe29ffdf14824b1dd19eeb2120d90",
+      "sha256": "401a41e385b6f0d83b3f2741f68aab6fa8ec89cad04b79374f22a74efd97ec61"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\33c97c779641476082c25b081ffc2739\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-33c97c779641476082c25b081ffc2739",
+      "sha256": "44067f0d436929ef080cffb784b5da52ded7b5f9f4e8745e3c21b373e291daeb"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\560e57e6d1e94e749c042ed254676238\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-560e57e6d1e94e749c042ed254676238",
+      "sha256": "655069781e172428c609a5361f5d828acc0b0f1d5b0c9afbf6cf5b7c45e29693"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\1f2b08ee942d471b9ab5bb93dfa533cc\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-1f2b08ee942d471b9ab5bb93dfa533cc",
+      "sha256": "eaff2adeb5f48532da4e04d0b8d00f744f930fb6e50b97778780da025c1d433b"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\ba2bff3a43e24c2a87b22f5effc7bc5e\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-ba2bff3a43e24c2a87b22f5effc7bc5e",
+      "sha256": "719131e45348753e8b904d8b440795ba7e3f0dda4ada30b02d5e15bac75b6184"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\3c85e8c131b94bc4a5ce0d180c08be93\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-3c85e8c131b94bc4a5ce0d180c08be93",
+      "sha256": "daa602c1dbf96267e3a9add50f4a3758d52e48881930c747eaa25d733fb0275a"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\badb9fc16ec348c1b43b60b51db063c9\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-badb9fc16ec348c1b43b60b51db063c9",
+      "sha256": "b3d3e6b43c89dced07e0338e07d5f13bf3ddce1605ee8022e121e10f158245ad"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\fb54c34c457e4df3ae24279e90a1ffe7\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-fb54c34c457e4df3ae24279e90a1ffe7",
+      "sha256": "034b8a4bc6faf46302aff8e05fa6e4a24bd93316b11c979341b003d0b825a06b"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\fb7a82b4f0f84cc290d078d36f8a8992\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-fb7a82b4f0f84cc290d078d36f8a8992",
+      "sha256": "93e358e87959df89d306fefc88afaaf022ddd5c03a306edc0783985ec1a3fa63"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\f92c9fd9c09d441f987285fc825c40ab\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-f92c9fd9c09d441f987285fc825c40ab",
+      "sha256": "de7949e206d22288ccdf4e390f0fad77291020659b16a77f16458d55057cf682"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\1831c7e63c134b65ac399e46f6869405\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-1831c7e63c134b65ac399e46f6869405",
+      "sha256": "4a521f2c842d4cd60aa5a10aca4d1101ad13dec0f6e9effefa2e69185872e6a9"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\246779aa7a394298906e6ffaf4d05569\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-246779aa7a394298906e6ffaf4d05569",
+      "sha256": "924b1d9212942177cbf137e9f3772ccf0bf11abe9953cddfcf08225e1dcd42ca"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\147748707bab4b999922c83078ede87a\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-147748707bab4b999922c83078ede87a",
+      "sha256": "1ec7de2db082b14c1558d6b379e8d536f97429293472f8b6450c962e7b138f70"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\fa2901fabe6248a698b0987052d85608\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-fa2901fabe6248a698b0987052d85608",
+      "sha256": "edd99e9b8a0c01fbffb79215b1a667dd952fe2a9fbb93f73ac327ba2b8ed90b5"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\91d58d445cd9432cbc8eab09d40ecbcf\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-91d58d445cd9432cbc8eab09d40ecbcf",
+      "sha256": "2bf548da3dd2451cec994d5759553b2ec33948535f2b22ae5ad17b20ea8b6495"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\ea70b7234abd430fad59862c28ee0754\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-ea70b7234abd430fad59862c28ee0754",
+      "sha256": "aa7a08a91cd13fdbb5eaf856226c216cdfa2bbac7abc6ba1f6ef3a587e7e155c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\fde84bfaaeb4434b8ed3f543bb49af10\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-fde84bfaaeb4434b8ed3f543bb49af10",
+      "sha256": "e758ab69b45bce41f30ac6ba43686b06903a90172f8e6e0f4da6b52155493a28"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\f519d7ef07de4b10bd3873383ff59895\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-f519d7ef07de4b10bd3873383ff59895",
+      "sha256": "76265c436d1917590788dc51baf21395a0ecbd276f2947f8531a8230f1c18f18"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\a15e5daadd3d41a8aed8bdf8f8877684\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-a15e5daadd3d41a8aed8bdf8f8877684",
+      "sha256": "b637dec62361c376266ac8821934b65dee2db7c7eaadf732ace36963ef019a7e"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\d410d177548a4bc392da02a9a8d76588\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-d410d177548a4bc392da02a9a8d76588",
+      "sha256": "54b0b64b7b28c0e5d7f8e5e357e2c2b0780a93aeb1cf5f7d5bf964d7be0e66cd"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\9a0a8eaf622a49478852b5cad8ad34c7\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-9a0a8eaf622a49478852b5cad8ad34c7",
+      "sha256": "32f7424d861dbc1dcfc1b354d7dd8423ee775922a9498d75853d17a8d0a927dd"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\bb166e2a255b4f3aa56a992bddb619c0\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-bb166e2a255b4f3aa56a992bddb619c0",
+      "sha256": "50104ee0c3fa8eb6e0e814283bf3c0490ff9adafbd537535b76fc7b77202fec2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\95edf9e6b93a4195b44d3286c2101a40\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-95edf9e6b93a4195b44d3286c2101a40",
+      "sha256": "e7761d68b77dfacae5e7430d85338168687ad50449dae73b1cd59561a8ee2216"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\21b4bc0375dc415b83097eea525e44bf\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-21b4bc0375dc415b83097eea525e44bf",
+      "sha256": "1d1fc42402887543fac64d28683ea07c70699c8e059c5875f18483039ef6fca9"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\7cac22c3140141c6a7e52a7962b8c060\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-7cac22c3140141c6a7e52a7962b8c060",
+      "sha256": "4f9a4a286e8c540e093f2d0a18ac37a99b6bc077c2602abf1455e0a4ca9b565c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\2c584a4ee24f44949d7c306ab74fcc8a\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-2c584a4ee24f44949d7c306ab74fcc8a",
+      "sha256": "8a0bdb0b8935f9951155d989f64504ac56abab0f5341ee96439de4cec3b47779"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\cc22d27c56d8483abaad697c140b01b7\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-cc22d27c56d8483abaad697c140b01b7",
+      "sha256": "4bd7a12305606aa93c82b5973cfe2356a8cc8b3de96792372e1b3ceab39624a8"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\0fffd70364344f6da77863686522f82e\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-0fffd70364344f6da77863686522f82e",
+      "sha256": "f831941da69a402cab2207c0bbf836f13b9574e9bb0c9d2c25d5e2a6d504833b"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\7d9c5662649b4272a7ec886f43b8e4e4\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-7d9c5662649b4272a7ec886f43b8e4e4",
+      "sha256": "6ad0bd9cff1db8a3c51ffe8eeae4b90fb5e1e96b5865d76021a0825ed2af2eee"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\dcc22c2e280b4984b6be479b42dd8eaa\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-dcc22c2e280b4984b6be479b42dd8eaa",
+      "sha256": "63bdff87d816d52e954e317c5c11cf633d5cfd8e3dd9fd57d94a21c2fd4b8358"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\4ecf9f926e0847b391655e5cd91ba985\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-4ecf9f926e0847b391655e5cd91ba985",
+      "sha256": "13a1bd4b4f9f6e77783bfde2d1315daaf1d894f38a06bc86820ec0168a088ebe"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\e7dda698fcca436a96d08a46e3db6a97\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-e7dda698fcca436a96d08a46e3db6a97",
+      "sha256": "ae62ef3596061448a1f193ffe97b95aa09ed704ae985974634860893626395ba"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\4ab8ee46feea4b02b30a8b359bdc99bf\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-4ab8ee46feea4b02b30a8b359bdc99bf",
+      "sha256": "a5a14bd181a3ec1af2ca1b4f0d17e91e4245868c57cb251b8f1c6cfd1541d463"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\e4a92b86891e4a299ba6f3f1b8a47905\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-e4a92b86891e4a299ba6f3f1b8a47905",
+      "sha256": "def52ff8cf5de5d6fde4350d36d1d89ac1f5a31a982ece45e7908cb10f0b13a2"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\838add6395e44621968d9fd211ac9714\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-838add6395e44621968d9fd211ac9714",
+      "sha256": "94b5ae241e0ed0f733a9f95dcb754232264df810d3e4035bf2f4dd7b75b8cc4f"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-03\\data\\adverse\\sessions\\5b761a5b2eab4960b2ca5323f24ee90d\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-5b761a5b2eab4960b2ca5323f24ee90d",
+      "sha256": "883224f49455c44abcfb240de2cecac86fab2d697454c5d6b1c49f4d34091616"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\560d2c298db24dd8b6e2e2fda404d677\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-560d2c298db24dd8b6e2e2fda404d677",
+      "sha256": "41d4b6f389f43f5fa1a8715889952de4f3d953958aed5720d2c93122993e014d"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\7b88c3ebe3e143bf835028ceec3c09a0\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-7b88c3ebe3e143bf835028ceec3c09a0",
+      "sha256": "ac949a3cf7430381e7611402bb4566424794dda5a76cde3548761647f111402a"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\317e76b9d42645fb91a6cf54d2ce091f\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-317e76b9d42645fb91a6cf54d2ce091f",
+      "sha256": "acbe36fd38e57c77adac24afa382e219d3f33a34979be13e7e769a6d1a8c6c13"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\e429282091d3466c93506fadb868849c\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-e429282091d3466c93506fadb868849c",
+      "sha256": "07eb03405f20eb650d728089611fea89d9c9cdc5eced70301b6201fd3a53c205"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\9d1c768803d7404d97395661524c423e\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-9d1c768803d7404d97395661524c423e",
+      "sha256": "66305b26709a754051217a0d95c95bbcc84e31ea395e8cbf0bc169470834f4e1"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\86f029b3dd074db4b6f38df89744a0cd\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-86f029b3dd074db4b6f38df89744a0cd",
+      "sha256": "17323bb793ca53200d1111cf06b2b6797570e9dc41f1166a0f0a24fea4d17af1"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\86c47f3f0e5e4cfa9e2f684e94f1b2f7\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-86c47f3f0e5e4cfa9e2f684e94f1b2f7",
+      "sha256": "fb8df70214b5211162b4d6d27edae5d8f90b57553c73be5f5d007cc0393a9651"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\1fe0c1f9d3764125b612aacc049e57fe\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-1fe0c1f9d3764125b612aacc049e57fe",
+      "sha256": "5410a7660f4870256499e156b43a2d21887ab2d49efc0c458b8028f1bd1a5bbf"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\366019cb24204322808be6f7c8805c7e\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-366019cb24204322808be6f7c8805c7e",
+      "sha256": "7c62a2cd7cdac73b701e144a308b2c42466c37aa4a6318d6a873a3131aa6cacc"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\038cee5b91874aa180b16943b4a32fb7\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-038cee5b91874aa180b16943b4a32fb7",
+      "sha256": "f20ca84144cff77477e21173005e9ab86d3327a0f0d753e75793a9caa648e288"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\7945b49e8aff4ee28bdddbd7a02c9808\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-7945b49e8aff4ee28bdddbd7a02c9808",
+      "sha256": "7d51b9f1154e8829abec1986fdbdb2efb971fc5e78f3de3e63a301819a6c3a70"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\70dcdaa3b60d4b0daf1023fe4a0fd374\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-70dcdaa3b60d4b0daf1023fe4a0fd374",
+      "sha256": "7fa8b9de0d7995e1c119e3c004777d91fb2aa3eaecfa0875d64427c3f6fd89b5"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\f32e85850092408b9384381f33f50c04\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-f32e85850092408b9384381f33f50c04",
+      "sha256": "d5ae42d9579dc5321bd8aa4fa7f878319ed34cee5e4f0ac92011b71f68b1bb16"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\f7c90ee762134629bf2c82b284e8c1bb\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-f7c90ee762134629bf2c82b284e8c1bb",
+      "sha256": "4f177fbd0c52bc4c347e715922fcc9c898c4a3acc3a2370ae31f1abd6df656cb"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\29eab665059f447d9d7d0909053c1167\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-29eab665059f447d9d7d0909053c1167",
+      "sha256": "469f597a2fee2850fef1711caccfb7015a6e9796b6c700c961b35be9a24aa6cd"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\9a9bb09f926347d2842f34cdb1bb0ad0\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-9a9bb09f926347d2842f34cdb1bb0ad0",
+      "sha256": "dd19c50e6e82a5202ae8b994d3f453cb249c6c919b32843557ef8b91845749d9"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\52f0ed44cedb460fa4401349e6fdbcc5\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-52f0ed44cedb460fa4401349e6fdbcc5",
+      "sha256": "382fa68063f680f8fd0b2952cd05af19c705b98e8ac17f1602b516757ec7976c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\f171bde1b00e4a91a0ea324423cc75ca\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-f171bde1b00e4a91a0ea324423cc75ca",
+      "sha256": "78e3127dd2b8781a3e0166730147e889e44f9b70acb73e0e6da30c38891ebb0c"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\df4d78a98c7144ae960c45b81719e202\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-df4d78a98c7144ae960c45b81719e202",
+      "sha256": "ed84b8ca0a77616473831a518c6c5d235171d5f0ebfd546f201f11a8bb50dc82"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\cf8aaa875a644c1f90e221453e5e8527\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-cf8aaa875a644c1f90e221453e5e8527",
+      "sha256": "75f469ce7e9240cdf8001209dd5add870950e0877465f920afb05ac8ba39524b"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\9b58e16b5c44493eaae8cbd787773b9c\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-9b58e16b5c44493eaae8cbd787773b9c",
+      "sha256": "c9220f76724cceffc5545d9f6b9d9543d71bacbcad83e3d3fdd87bb6b6ef475d"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\dc8bec550a2e4c98b811447335d161b2\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-dc8bec550a2e4c98b811447335d161b2",
+      "sha256": "5c437e0a66ad89fca5c26005521a16dadb04bc49341d74826d740fa875267755"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\0142558400a74b11a1a5cde898488cad\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-0142558400a74b11a1a5cde898488cad",
+      "sha256": "75f510f090ab258c90b43c00b885f334d5b9e97473f1fa915b2beb9faef0a8cf"
+    },
+    {
+      "journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-04\\data\\adverse\\sessions\\045f9660519244e39a4af12f48be8f64\\paper.sqlite3",
+      "scenario": "ADVERSE",
+      "session_id": "offline-adverse-045f9660519244e39a4af12f48be8f64",
+      "sha256": "297fc33437a9eebe00d175f66e728e70eaf81f8bda6baa57136db45f711c08ef"
+    }
+  ],
+  "result": "PASS",
+  "scenario_counts": {
+    "ADVERSE": 99,
+    "FAVORABLE": 100
+  },
+  "unique_fill_command_ids": 398,
+  "unique_journals": 199,
+  "unique_sessions": 199
+}

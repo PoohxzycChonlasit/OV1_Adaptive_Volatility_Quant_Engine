@@ -1,0 +1,119 @@
+{
+  "elapsed_seconds": 350.68800000002375,
+  "failure": "ValidationError: 2 validation errors for RawCaptureRecord\nevent_time\n  Input should be a valid datetime [type=datetime_type, input_value='2026-09-30T12:04:38.784920Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/datetime_type\nnative_sequence_values\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type",
+  "instrumentation_overhead": {
+    "details": [
+      {
+        "execution_order": [
+          "plain",
+          "progress_only",
+          "profiled"
+        ],
+        "plain_logical_bytes_read": 17102921,
+        "plain_normalized_emitted": 2120,
+        "plain_seconds": 1.3957928000018,
+        "profiled_logical_bytes_read": 17102921,
+        "profiled_normalized_emitted": 2120,
+        "profiled_seconds": 1.3853873999905773,
+        "progress_only_logical_bytes_read": 17102921,
+        "progress_only_normalized_emitted": 2120,
+        "progress_only_seconds": 1.3766902000061236,
+        "repetition": 0
+      },
+      {
+        "execution_order": [
+          "progress_only",
+          "profiled",
+          "plain"
+        ],
+        "plain_logical_bytes_read": 17102921,
+        "plain_normalized_emitted": 2120,
+        "plain_seconds": 1.3387481000390835,
+        "profiled_logical_bytes_read": 17102921,
+        "profiled_normalized_emitted": 2120,
+        "profiled_seconds": 1.3911021999665536,
+        "progress_only_logical_bytes_read": 17102921,
+        "progress_only_normalized_emitted": 2120,
+        "progress_only_seconds": 1.3399182999855839,
+        "repetition": 1
+      },
+      {
+        "execution_order": [
+          "profiled",
+          "plain",
+          "progress_only"
+        ],
+        "plain_logical_bytes_read": 17102921,
+        "plain_normalized_emitted": 2120,
+        "plain_seconds": 1.343744500016328,
+        "profiled_logical_bytes_read": 17102921,
+        "profiled_normalized_emitted": 2120,
+        "profiled_seconds": 1.3867202999535948,
+        "progress_only_logical_bytes_read": 17102921,
+        "progress_only_normalized_emitted": 2120,
+        "progress_only_seconds": 1.3602642000187188,
+        "repetition": 2
+      }
+    ],
+    "fixture": "same authenticated R4 spool, 2,048-step prefix, caches cleared before each pass",
+    "overhead_limit_ratio": 0.05,
+    "passed": true,
+    "plain_median_seconds": 1.343744500016328,
+    "plain_wall_seconds": [
+      1.3957928000018,
+      1.3387481000390835,
+      1.343744500016328
+    ],
+    "profile_probe_and_progress_overhead_ratio": 0.03198212155416802,
+    "profile_probe_overhead_reported_separately": true,
+    "profiled_median_seconds": 1.3867202999535948,
+    "profiled_wall_seconds": [
+      1.3853873999905773,
+      1.3911021999665536,
+      1.3867202999535948
+    ],
+    "progress_only_median_seconds": 1.3602642000187188,
+    "progress_only_wall_seconds": [
+      1.3766902000061236,
+      1.3399182999855839,
+      1.3602642000187188
+    ],
+    "progress_overhead_ratio": 0.012293780552917744,
+    "repetitions": 3
+  },
+  "mode": "baseline",
+  "process_cpu_seconds": 335.40625,
+  "profiler": {
+    "prefixes": [
+      10000,
+      25000,
+      50000,
+      100000
+    ],
+    "profile_window_steps": 2048,
+    "progress_every_seconds": 5.0,
+    "progress_every_steps": 1024,
+    "progress_fsync_per_checkpoint": true,
+    "segment_budget_seconds": 180.0,
+    "timer": "time.process_time",
+    "tool": "cProfile",
+    "views_during_step_ladder": false,
+    "watchdog_seconds": 1500
+  },
+  "result": "FAIL",
+  "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+  "source_run_id": "20260930T120436Z-8d299d9396",
+  "source_session_id": "20260930T120436Z-adc7adb1b7",
+  "source_verification": {
+    "result": "PASS",
+    "source_stream_verify_and_deterministic_normalization_cpu_seconds": 317.140625,
+    "source_stream_verify_and_deterministic_normalization_wall_seconds": 332.35946100001456,
+    "spool_file_count": 646,
+    "spool_integrity_validation_wall_seconds": 20.50161980005214,
+    "spool_rebuilt": false,
+    "spool_total_bytes": 2544727389,
+    "verified_source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367"
+  },
+  "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+  "task_id": "OV1-001-R4A_CPU_BOUND_REPLAY_PROFILING_AND_BOUNDED_THROUGHPUT_REPAIR"
+}

@@ -1,0 +1,87 @@
+{
+  "task_id": "OV1_S2_PRE_CANDIDATE_NUISANCE_FAMILY_FREEZE",
+  "verdict": "PRE_CANDIDATE_ASSERTION_FAMILY_REQUIRES_BOTH",
+  "starting_state": {
+    "head": "04e7eff6d7f36b09f5055afe1a61f748339b21dd",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree": "CLEAN"
+  },
+  "lifecycle_inventory_entries": 51,
+  "family": {
+    "k_status": "UNRESOLVED",
+    "coverage": 0.95,
+    "promotion_alpha": 0.025,
+    "promotion_alpha_reused": false,
+    "tail_allocation": "(1-C)/(2*K*L)",
+    "numeric_l": null,
+    "numeric_tail": null
+  },
+  "candidate_lifecycle": {
+    "candidate_means_in_pre_candidate_family": false,
+    "candidate_specific_variances": "POST_CANDIDATE_FREEZE_PLANNING",
+    "candidate_rule_frozen": false,
+    "development_is_oos": false
+  },
+  "unresolved": [
+    "owner precision tolerances",
+    "owner P* quality and calibration policy",
+    "owner technical-unavailability ceiling",
+    "finite P* training-prefix-grid construction method",
+    "numeric H and look vector",
+    "stress trade-trigger window",
+    "prospective outcome ingestion"
+  ],
+  "commands": [
+    {
+      "command": ".venv/Scripts/python.exe -m pytest -v tests/test_s2_development_precision_method.py tests/test_s2_candidate_baseline_identity.py tests/test_s2_cost_evaluator.py",
+      "result": "PASS: 86 tests"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m compileall -q src/ov1/research/development_precision_contract.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/Scripts/ruff.exe check src/ov1/research/development_precision_contract.py tests/test_s2_development_precision_method.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/Scripts/ruff.exe format --check src/ov1/research/development_precision_contract.py tests/test_s2_development_precision_method.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/Scripts/mypy.exe src/ov1/research/development_precision_contract.py",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m ov1.cli research validate-config",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -m ov1.cli research verify-ledger",
+      "result": "PASS_EMPTY"
+    },
+    {
+      "command": "python tools/ai_harness/manifest.py generate",
+      "result": "GENERATED: 2659 entries"
+    },
+    {
+      "command": "python tools/ai_harness/manifest.py verify",
+      "result": "PASS: 2659 entries; no missing, unexpected, untracked, or mismatched files"
+    },
+    {
+      "command": "python tools/ai_harness/preflight.py",
+      "result": "PRE-FLIGHT PASS"
+    }
+  ],
+  "environment_note": "System Python initially lacked the repository import path. The same test batch passed through the repository .venv.",
+  "authority_boundary": {
+    "capture": "NOT RUN",
+    "replay": "NOT RUN",
+    "trial_registration": "NONE",
+    "locked_oos": "UNTOUCHED",
+    "private_or_account_access": "NOT USED",
+    "orders_or_trading": "NOT USED",
+    "live": "BLOCKED"
+  },
+  "independent_review": "No native Luna/Sol worker or critic capability was exposed; no delegated review is claimed."
+}

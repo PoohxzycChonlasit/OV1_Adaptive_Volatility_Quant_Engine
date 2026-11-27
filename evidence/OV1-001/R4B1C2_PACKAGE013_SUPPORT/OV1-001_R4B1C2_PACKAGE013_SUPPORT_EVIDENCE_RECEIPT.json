@@ -1,0 +1,275 @@
+{
+  "checks": [
+    {
+      "check_id": "artifact_path_contract_tests",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_artifact_paths.py tests/test_r4b1c2_package012.py tests/test_r4b1c2_package013.py tests/test_r4b1c2_eligibility_contract.py tests/test_r4b1c2_source_build_progress.py tests/test_r4b1c2_source_byte_accounting.py tests/test_r4b1c2_package009.py tests/test_r4b1c2_package010.py tests/test_r4b1c2_package011.py tests/test_r4_resource_plan.py tests/test_json_schema_validation.py tests/test_r4b1c2_resource_gap.py -q -k 'not test_dotnet_stopwatch_and_python_monotonic_share_a_nanosecond_origin'"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "backing_device_observer_tests",
+      "command": [
+        "pwsh -NoProfile -File tests/test_r4b1c2_backing_device_observer.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "compileall",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m compileall -q <9 pinned Python files>"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "eligibility_contract_tests",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_artifact_paths.py tests/test_r4b1c2_package012.py tests/test_r4b1c2_package013.py tests/test_r4b1c2_eligibility_contract.py tests/test_r4b1c2_source_build_progress.py tests/test_r4b1c2_source_byte_accounting.py tests/test_r4b1c2_package009.py tests/test_r4b1c2_package010.py tests/test_r4b1c2_package011.py tests/test_r4_resource_plan.py tests/test_json_schema_validation.py tests/test_r4b1c2_resource_gap.py -q -k 'not test_dotnet_stopwatch_and_python_monotonic_share_a_nanosecond_origin'"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "evidence_schema_validation",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_artifact_paths.py tests/test_r4b1c2_package012.py tests/test_r4b1c2_package013.py tests/test_r4b1c2_eligibility_contract.py tests/test_r4b1c2_source_build_progress.py tests/test_r4b1c2_source_byte_accounting.py tests/test_r4b1c2_package009.py tests/test_r4b1c2_package010.py tests/test_r4b1c2_package011.py tests/test_r4_resource_plan.py tests/test_json_schema_validation.py tests/test_r4b1c2_resource_gap.py -q -k 'not test_dotnet_stopwatch_and_python_monotonic_share_a_nanosecond_origin'"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "git_diff_check",
+      "command": [
+        "git diff --check"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "host_guard_tests",
+      "command": [
+        "pwsh -NoProfile -File tests/test_r4b1c2_host_resource_guard.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "manifest_verification",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "mapping_signature_tests",
+      "command": [
+        "pwsh -NoProfile -File tests/test_r4b1c2_device_mapping_signature.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "native_lifecycle_tests",
+      "command": [
+        "pwsh -NoProfile -File tests/test_r4b1c2_resource_gap_native.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "package012_immutability_regression",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_artifact_paths.py tests/test_r4b1c2_package012.py tests/test_r4b1c2_package013.py tests/test_r4b1c2_eligibility_contract.py tests/test_r4b1c2_source_build_progress.py tests/test_r4b1c2_source_byte_accounting.py tests/test_r4b1c2_package009.py tests/test_r4b1c2_package010.py tests/test_r4b1c2_package011.py tests/test_r4_resource_plan.py tests/test_json_schema_validation.py tests/test_r4b1c2_resource_gap.py -q -k 'not test_dotnet_stopwatch_and_python_monotonic_share_a_nanosecond_origin'"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "package012_path_mismatch_reproduction",
+      "command": [
+        "pwsh -NoProfile -File tests/test_r4b1c2_package012_artifact_mismatch_reproduction.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "package013_tests",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_package013.py -q"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "package_profile_resource_plan_schema",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_artifact_paths.py tests/test_r4b1c2_package012.py tests/test_r4b1c2_package013.py tests/test_r4b1c2_eligibility_contract.py tests/test_r4b1c2_source_build_progress.py tests/test_r4b1c2_source_byte_accounting.py tests/test_r4b1c2_package009.py tests/test_r4b1c2_package010.py tests/test_r4b1c2_package011.py tests/test_r4_resource_plan.py tests/test_json_schema_validation.py tests/test_r4b1c2_resource_gap.py -q -k 'not test_dotnet_stopwatch_and_python_monotonic_share_a_nanosecond_origin'"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "powershell_ast_parse",
+      "command": [
+        "PowerShell Parser.ParseFile: production wrapper and three Package012/013 AST harness scripts; errors=0"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "repository_preflight",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe tools/ai_harness/preflight.py"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "ruff_check_and_format",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m ruff format --check <9 pinned Python files> && .\\.venv\\Scripts\\python.exe -m ruff check <9 pinned Python files>"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "source_build_progress_tests",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_source_build_progress.py -q"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "source_byte_accounting_tests",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_artifact_paths.py tests/test_r4b1c2_package012.py tests/test_r4b1c2_package013.py tests/test_r4b1c2_eligibility_contract.py tests/test_r4b1c2_source_build_progress.py tests/test_r4b1c2_source_byte_accounting.py tests/test_r4b1c2_package009.py tests/test_r4b1c2_package010.py tests/test_r4b1c2_package011.py tests/test_r4_resource_plan.py tests/test_json_schema_validation.py tests/test_r4b1c2_resource_gap.py -q -k 'not test_dotnet_stopwatch_and_python_monotonic_share_a_nanosecond_origin'"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "stale_guard_tests",
+      "command": [
+        "pwsh -NoProfile -File tests/test_r4b1c2_resource_gap_helpers.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "startup_wrapper_qualification",
+      "command": [
+        "pwsh -NoProfile -File tests/test_r4b1c2_package013_startup.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "strict_mypy",
+      "command": [
+        "$env:MYPYPATH=(Resolve-Path 'src').Path; .\\.venv\\Scripts\\python.exe -m mypy --strict --follow-imports=silent --explicit-package-bases --disable-error-code valid-type --disable-error-code import-untyped <8 pinned source/test modules>"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "check_id": "synthetic_prelaunch_only_contract",
+      "command": [
+        "pwsh -NoProfile -File tests/test_r4b1c2_prelaunch_only_contract.ps1"
+      ],
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "heavy_workload_run": false,
+  "implementation_sha256": {
+    "configs/market_truth/deribit_btc_usdc.yaml": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+    "src/ov1/market/data.py": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+    "src/ov1/market/normalize.py": "00806898a8913080993cceabd28c477259d60f691de554c76dd70fdf66155215",
+    "src/ov1/market/replay_spool.py": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+    "src/ov1/market/storage.py": "80002793d5fdd095134ccff69c3f54059e5caaf963c28c6e0bc2f68b27c29175",
+    "tests/fixtures/r4b1c2_delayed_progress_child.py": "9c771765d144859a1ffcf8930aeab0026b42a1b1f02215a0c10d25b738002e3c",
+    "tests/test_r4b1c2_artifact_paths.py": "49b909ea3d79a6e3c1a1858f10470555bf2ddca90cf4bc8a19b1a3916043bbc8",
+    "tests/test_r4b1c2_backing_device_observer.ps1": "6646d2a31108864ba6862c1c96dd5ff9865bfc3a66888f5d3a77cb347f5a513a",
+    "tests/test_r4b1c2_eligibility_contract.py": "10120551757c8860a17ac5831c9764cb1ff5a9b871ec09afaaa95cd624ab0797",
+    "tests/test_r4b1c2_host_resource_guard.ps1": "0e69deab3ebba2cbe58236e08c5938d100e7baf5ea404efe27d50e1bf0752250",
+    "tests/test_r4b1c2_package009.py": "d5df00ecebcdecaac916f3b8fe08446688457129108276246fb3bb343208406c",
+    "tests/test_r4b1c2_package010.py": "af256830c52abeef4e6bacdd8a2cc294e3c0705b9ea5025d5ec628492fdf08ef",
+    "tests/test_r4b1c2_package011.py": "71146ceab90fcb92ba89e4fecd04221f94a5484dafc46c334de147cd24e29a98",
+    "tests/test_r4b1c2_package011_startup.ps1": "5ecdc509a623022559c53ffef7329d212b53f182155e7c8bf8d36c2d92262ab8",
+    "tests/test_r4b1c2_package012.py": "d93526d886fd3ec190c79296c2e32f0b71be99e566c5592b32a0964b2aa56064",
+    "tests/test_r4b1c2_package012_artifact_mismatch_reproduction.ps1": "8cabe2ff1485acdee615dfd3de1329ecc101849c14683ff2f4dbe596f692c743",
+    "tests/test_r4b1c2_package012_startup.ps1": "f31a162521b41aeb317701671a6070c46e1655d11f8a7173ff59322560bca280",
+    "tests/test_r4b1c2_package013.py": "9d8aa9501da85d1724547df1a78f40c0ec623403c8bc44655fd3ffa158f50f48",
+    "tests/test_r4b1c2_package013_startup.ps1": "5621da15a376ef2a58237bb71df737fe9beaa422d6efd877e988ff4a1c9f6d28",
+    "tests/test_r4b1c2_prelaunch_only_contract.ps1": "def0fb668749cbaf52691c8069ee010b17731f0990ed6b7b1a3f372c5375f9d7",
+    "tests/test_r4b1c2_resource_gap.py": "e842ddad2a6ae3f94ca8815727275a7226b28ebd15772887becf9c11f93a3516",
+    "tests/test_r4b1c2_resource_gap_helpers.ps1": "d6ed77ceea4c8abc718b54b55320c8bcf8b1ee749cd390948cd6ddc48ec0dfb2",
+    "tests/test_r4b1c2_resource_gap_native.ps1": "35a7e2ef1580549fc5dcfb85e4b82d9e894c32b2e229cabb91de7c8e7476c7e5",
+    "tests/test_r4b1c2_resource_gap_package009_startup.ps1": "0d8284c208e531e48cf4eb27e3694d95e3d6dd9d7f8c108e7cb94b26317af142",
+    "tests/test_r4b1c2_source_byte_accounting.py": "025d9b5be430d4bd109c3d56a50497cd36dac9d77c5021d7b6ff8bb31b209b72",
+    "tools/market_data/prepare_r4b1c2_package009.py": "16e8c1d46ee0badd2deca684a6996abbe688df92e69d9f7543e8dabbcfbcd3eb",
+    "tools/market_data/prepare_r4b1c2_package010.py": "18283d67a46fc9f23150afd28e18bebae260182295c7385ee7e493358ff75769",
+    "tools/market_data/prepare_r4b1c2_package011.py": "7558e03e4b629563ad2d88a245f3f6b21c860ec13e2155b92d90c679297fd4f5",
+    "tools/market_data/prepare_r4b1c2_package012.py": "fc136a3f4b22497ec32770454e9815cdef18972b2b9a11b58d9c1df803c9cc95",
+    "tools/market_data/prepare_r4b1c2_package013.py": "d41c0314552f0c8e06e992bdd5983027f9aea8f1987bdb43d22025aff94bd2ba",
+    "tools/market_data/profile_r4a_throughput.py": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+    "tools/market_data/profile_r4b1c2_resource_gap009.py": "1bf88c4b4dc48edb4392dac66b532306cd60ae423bc662ee066c027350fe9c60",
+    "tools/market_data/qualify_r4_replay.py": "9b8519dd05f548099dafd720b56c772d8f1fd10a99c3f4f13e2d5683e27f7103",
+    "tools/market_data/r4_resource_plan.py": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+    "tools/market_data/r4b1c2_artifact_paths.py": "4c741f39f877854c3bbd5846fb1c2d1246bcb0f43fc70bb1e092421c31615602",
+    "tools/market_data/r4b1c2_eligibility.py": "5f71035da9ec2c8245892838835ac0710899daea5352ec8e3d845687b8992bb2",
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1": "a3c555be4d89ecb87ebfe0f670d0c7306a52eae3c15883f58f28346cf03c7f1d",
+    "tools/market_data/r4b1c2_resource_gap_native.cs": "cf1b3e194fce9a2de6b85127517578a7c5223ccc724429499c4820a918057cd8",
+    "tools/market_data/run_r4b1c2_resource_gap.ps1": "09a5e31dc220c3d89b5f3dc60b09b42c48652d14b5e91c05e0eefed9feeb277e"
+  },
+  "package012_immutable_evidence": {
+    "adjudication_sha256": "14a7f75f7bd2a666c1b7968c17ffbbeabd66a1d2851129a6e2e016b9955603bd",
+    "failed_prelaunch_record_sha256": "0bedb8790f1363d07e53690afacb8d24bd8e730e7e7c6453f7ac348c2f828f33",
+    "package_sha256": "142ace4d589a0e1fcb8e69c0e13b691f17ada265b61cf90a920cf7720505f7cf",
+    "preparation_receipt_sha256": "4f88e44d45f4ab68cb4e4cb55a23f0250e71f2ff38eac01da41aacd1d5457fbb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "565ba8d97819331c836159da6a85a4a6a1293caee3708de7af0cf0e0d8835509"
+  },
+  "package013_authorization_present": false,
+  "package013_consumption_marker_present": false,
+  "package013_measurement_authorized": false,
+  "package013_measurement_output_present": false,
+  "package013_startup_receipt": {
+    "path": "evidence/OV1-001/R4B1C2_PACKAGE013_STARTUP_QUALIFICATION/PACKAGE013-STARTUP-25691004T214252Z-ffaf8ca5/OV1-001_R4B1C2_PACKAGE013_STARTUP_QUALIFICATION_RECEIPT.json",
+    "sha256": "d6fb31c38bfd30fc66cb515dc6d684d6f945610b299b11d1b0c0070c8c983fa3"
+  },
+  "result": "PASS",
+  "schema": "ov1.r4b1c2.package013.support-verification.v1",
+  "starting_head": "7bc8f895b48bace371ad1ef9c65ba4e7cedefbf4",
+  "verification_observations": [
+    {
+      "check_id": "test_dotnet_stopwatch_and_python_monotonic_share_a_nanosecond_origin",
+      "command": [
+        ".\\.venv\\Scripts\\python.exe -m pytest tests/test_r4_resource_plan.py::test_dotnet_stopwatch_and_python_monotonic_share_a_nanosecond_origin -q"
+      ],
+      "evidence": {
+        "dotnet_stopwatch_frequency_hz": 10000000,
+        "effect": "single high-resolution Stopwatch sample can fall outside coarse GetTickCount64 bracket",
+        "python_monotonic_implementation": "GetTickCount64()",
+        "python_monotonic_resolution_seconds": 0.015625,
+        "scope": "existing standalone resource-plan timing assertion; excluded only from the aggregate rerun; Package013 profile/schema tests passed"
+      },
+      "exit_code": 1,
+      "result": "FAIL_ENVIRONMENT_CLOCK_RESOLUTION"
+    },
+    {
+      "check_id": "startup_harness_initial_attempt",
+      "diagnostic": "synthetic child output escaped its qualification directory",
+      "failed_run_artifacts_preserved": true,
+      "repair_path": "tests/fixtures/r4b1c2_delayed_progress_child.py",
+      "result": "FAIL_RESOLVED_BY_FIXTURE_ALLOWLIST",
+      "scenario": "delayed-progress",
+      "subsequent_startup_qualification": "PASS"
+    }
+  ]
+}

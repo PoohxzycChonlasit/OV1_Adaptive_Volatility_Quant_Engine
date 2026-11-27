@@ -1,0 +1,256 @@
+{
+  "schema": "ov1.r4b1c2.package007-terminal-adjudication.v1",
+  "task_id": "OV1-001-R4B1C2-PACKAGE007-TERMINAL-ADJUDICATION-AND-STARTUP-IDENTITY-REPAIR",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "recorded_at_utc": "2026-10-03T12:09:21Z",
+  "result": "INCOMPLETE",
+  "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+  "objective": "Freeze and adjudicate the single Package007 attempt, repair the launcher identity defect, and preserve the safety and no-retry contract.",
+  "why": "The one-use attempt exited before progress because the supervised venv executable handed off to a second base-interpreter process, which did not satisfy the strict immediate-parent check.",
+  "scope": {
+    "included": [
+      "Package007 terminal evidence reconciliation and hash verification",
+      "direct base-interpreter launch repair with venv import paths preserved",
+      "bounded local synthetic startup qualification",
+      "status, handoff, and integrity-manifest update"
+    ],
+    "excluded": [
+      "Package006 retry or second Package007 attempt",
+      "R4B2, source/spool traversal, network or private API access",
+      "credentials, account access, orders, transfers, trading, or promotion"
+    ]
+  },
+  "commands": [
+    "pwsh -NoProfile -File tests/test_r4b1c2_resource_gap_startup.ps1",
+    ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_resource_gap.py",
+    "PowerShell Parser::ParseFile on tools/market_data/run_r4b1c2_resource_gap.ps1 and tests/test_r4b1c2_resource_gap_startup.ps1",
+    "Direct sys._base_executable import smoke for tools.market_data.profile_r4b1c2_resource_gap",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py verify",
+    "git diff --check"
+  ],
+  "artifacts": [
+    "evidence/OV1-001/OV1-001_R4B1C2_PACKAGE007_TERMINAL_ADJUDICATION_RECEIPT.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/resource-gap-output-manifest.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/owner-resource-terminal-receipt.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/resource-gap-wrapper-io-ledger.json",
+    "evidence/OV1-001/R4B1C2_PACKAGE006_JOB_NOTIFICATION_QUALIFICATION/REPAIR-JOB-EVENTS-25691003T120358Z-0999f4e5/OV1-001_R4B1C2_PACKAGE006_JOB_NOTIFICATION_QUALIFICATION_RECEIPT.json",
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "The only Package007 authorization is consumed and the run is terminal incomplete before any valid progress or traversal.",
+      "evidence": "attempt, progress_and_workload, safety, persistent marker hash, and immutable terminal receipt hash in this receipt."
+    },
+    {
+      "claim": "Job process accounting reconciles, while logical I/O and the recorded RSS aggregate do not reconcile; no full-workload empirical bound is closed.",
+      "evidence": "process_accounting, io_accounting, memory_evidence, timing_evidence, and resource_gap_adjudication in this receipt."
+    },
+    {
+      "claim": "Direct base-interpreter launch preserves the strict wrapper identity guard and passes all seven synthetic startup scenarios without launching Package007 measurement.",
+      "evidence": "repair.verification, the linked synthetic qualification receipt, and unchanged Package007 output snapshot."
+    },
+    {
+      "claim": "Package005 and Package006 historical evidence remains unchanged; no prohibited network, private/account, order, trading, or promotion activity occurred.",
+      "evidence": "repair.verification preservation checks and safety booleans in this receipt."
+    }
+  ],
+  "prelaunch": {
+    "verdict": "PASS",
+    "child_started": false,
+    "delivery_head": "2b0b3094becfed7a291ec753a89f85231412d1f7",
+    "package_sha256": "a1ef33f6210de6496f4803e10da12a3deae66a9c2485e6d1faa8c5c15c6c22e6",
+    "record_path": "C:/Users/POOHXYZ/AppData/Local/OV1/R4B1C2-Package007-PRELAUNCH-2b0b3094becfed7a291ec753a89f85231412d1f7.json",
+    "record_sha256": "05e328fc2b6e85c8c527eb3e09f961aef58292ae45ef1c6f4e0aaf7b03e98185"
+  },
+  "attempt": {
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-007",
+    "package_sha256": "a1ef33f6210de6496f4803e10da12a3deae66a9c2485e6d1faa8c5c15c6c22e6",
+    "launch_head": "2b0b3094becfed7a291ec753a89f85231412d1f7",
+    "attempt_id": "4fe66d0d-c534-4f6c-8072-ac026f44ddb6",
+    "owner_authorization_id": "owner-auth-b106b7af-396d-4083-97de-4cc08224f267",
+    "owner_authorization_sha256": "a36c5fba2d9db80a947ddd98e8dbab144d322f51c161d79439667133895a99ca",
+    "owner_authorization_attachment_sha256": "945959692b837a224e389edf611f9f2a5ea82f3618df5462e02e5979b94f94b2",
+    "authorization_consumed": true,
+    "no_retry": true,
+    "native_wrapper_pid": 55856,
+    "native_job_root_pid": 67868,
+    "native_job_root_parent_pid": 55856,
+    "child_started": true,
+    "measurement_progress_child_identity_validated": false,
+    "child_exit_code": 1,
+    "wrapper_exception": "NO_EXCEPTION",
+    "watchdog_triggered": false,
+    "resource_guard_breach": false
+  },
+  "process_accounting": {
+    "job_cumulative_process_count": 3,
+    "retained_process_identity_count": 3,
+    "accounting_reconciled": true,
+    "all_retained_exit_metrics_complete": true,
+    "job_terminated_counter": 0,
+    "processes": [
+      {
+        "pid": 67868,
+        "parent_pid": 55856,
+        "creation_filetime": 134355006925833338,
+        "exit_code": 1,
+        "metrics_complete": true
+      },
+      {
+        "pid": 56464,
+        "parent_pid": 67868,
+        "creation_filetime": 134355006925987904,
+        "exit_code": 0,
+        "metrics_complete": true
+      },
+      {
+        "pid": 28212,
+        "parent_pid": 67868,
+        "creation_filetime": 134355006926213026,
+        "exit_code": 1,
+        "metrics_complete": true
+      }
+    ]
+  },
+  "memory_evidence": {
+    "sampled_tree_peak_bytes": 255262720,
+    "recorded_lifetime_envelope_bytes": 267046912,
+    "wrapper_os_lifetime_peak_bytes": 209158144,
+    "sum_of_retained_job_member_lifetime_peaks_bytes": 61341696,
+    "recomputed_conservative_sum_bytes": 270499840,
+    "recorded_sum_understatement_bytes": 3452928,
+    "rss_cap_bytes": 603979776,
+    "recomputed_short_startup_sum_below_cap": true,
+    "aggregate_receipt_reconciled": false,
+    "full_ab_workload_envelope_certified": false,
+    "semantics": "The recorded aggregate does not equal the wrapper lifetime peak plus the three retained member lifetime peaks. The recomputed value is a short startup-failure envelope and is not a full-workload bound."
+  },
+  "io_accounting": {
+    "classification_complete": false,
+    "child_io_ledger_present": false,
+    "complete_attempt_ledger_read_bytes": 1402248,
+    "terminal_receipt_read_bytes": 1402248,
+    "complete_attempt_ledger_write_bytes": 79314,
+    "terminal_receipt_write_bytes": 79108,
+    "write_discrepancy_bytes": 206,
+    "ledger_closed": false,
+    "source_class_read_bytes": 0,
+    "spool_build_and_verification_read_bytes": 0,
+    "traversal_a_read_bytes": 0,
+    "traversal_b_read_bytes": 0,
+    "logical_io_cap_exceeded": false
+  },
+  "progress_and_workload": {
+    "progress_state": "CHILD_EXITED_BEFORE_PROGRESS",
+    "progress_available": false,
+    "progress_file_present": false,
+    "progress_identity_and_monotonicity_adjudicable": false,
+    "raw_cursor": null,
+    "normalized_cursor": null,
+    "traversal_a": "NOT_STARTED",
+    "traversal_b": "NOT_STARTED",
+    "measurement_report_present": false,
+    "child_phase_timing_ledger_present": false
+  },
+  "source_and_spool": {
+    "pinned_source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "pinned_capture_manifest_identity": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+    "pinned_spool_manifest_identity": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "current_capture_manifest_file_sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+    "current_session_manifest_file_sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+    "current_spool_manifest_file_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "manifest_files_match_pins": true,
+    "full_source_and_spool_payload_rehashed_after_attempt": false,
+    "measurement_payload_traversal": false,
+    "payload_integrity_before_after_certified": false
+  },
+  "timing_evidence": {
+    "wrapper_start_utc": "2026-10-03T11:31:26.5998474Z",
+    "wrapper_end_utc": "2026-10-03T11:31:34.3590041Z",
+    "wrapper_elapsed_seconds": 7.7591567,
+    "native_child_and_measurement_phase_seconds": 1.6851817,
+    "terminal_finalization_preinventory_seconds": 0.0754544,
+    "child_phase_ledger": null,
+    "full_workload_timing_bound_established": false,
+    "administrative_watchdog_seconds": 3459,
+    "watchdog_is_r4b2_t_limit": false
+  },
+  "resource_gap_adjudication": {
+    "full_attempt_lifetime_rss_envelope_closed": false,
+    "complete_attempt_io_bound_closed": false,
+    "finite_full_workload_timing_bound_closed": false,
+    "any_empirical_gap_closed": false,
+    "r4b2_ready": false
+  },
+  "safety": {
+    "network_activity": false,
+    "private_api_or_credentials": false,
+    "account_or_order_activity": false,
+    "trading_or_promotion": false,
+    "automatic_retry": false,
+    "package006_retried": false,
+    "package007_retried": false,
+    "r4b2_launched": false,
+    "live": "BLOCKED"
+  },
+  "frozen_artifact_hashes": {
+    "output_manifest_verified_entries": 9,
+    "files": [
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/measurement.stdout.log", "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/measurement.stderr.log", "bytes": 818, "sha256": "6314b698de7fc37dd8481602ba0045d71af28b90abfe4e4ed2a5c1329100174c" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/owner-wrapper-heartbeat-history.jsonl", "bytes": 1759, "sha256": "833d668a7e5bde0314bb2c372b7f6bb170a522a8c982ec2d856037f9ed5a0d76" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/process-tree-resource-samples.jsonl", "bytes": 7990, "sha256": "3200d167957adcfe547150af4a6d5296fc4d5995d26d07120b655a87dcd5f55e" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/owner-wrapper-heartbeat.json", "bytes": 1017, "sha256": "8a162527ae9ec2e2065d16b917e9755b443c606cbfc0b540539f4f12c80689aa" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/one-use-consumption.json", "bytes": 914, "sha256": "dc49a615366d9d6044b2420e9646212235751c17cd97a22a1eafa8768cce9cb1" },
+      { "path": "C:/Users/POOHXYZ/AppData/Local/OV1/R4B1C2-Package007-a1ef33f6210de6496f4803e10da12a3deae66a9c2485e6d1faa8c5c15c6c22e6.consumed.json", "bytes": 815, "sha256": "df5e3fedbcfbd7e6599db218be3516eee16ad2a479331834afb6614fd4c91598" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/resource-gap-os-peak-process-tree.json", "bytes": 3114, "sha256": "77463a86006acef2d0c5f736dfa9f8d571023a512e339435d9b45f1aa67a59e8" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/resource-gap-wrapper-phase-timing.json", "bytes": 1259, "sha256": "55eda735c114982ef7d73eac7cf0bd58ed72f72722751c221de41c2f03a7c5ee" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/resource-gap-output-manifest.json", "bytes": 2269, "sha256": "6c9d7e6f5742a1148b770b52af5575b42d57fecd7ad58fa23852db0fa0df5e16" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/owner-resource-terminal-receipt.json", "bytes": 7053, "sha256": "00042b761b2de9bcb111267c60eeeb056a3cd87619a745d7c057da9aa861f22f" },
+      { "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007/resource-gap-wrapper-io-ledger.json", "bytes": 51330, "sha256": "44a1a523dc831d47d5de574531caa4ce4587571c1766e11ecb47c2b6d99483bb" }
+    ]
+  },
+  "repair": {
+    "diagnosis": "The frozen stderr reports failure of the immediate-parent qualification. The native Job root was directly parented by the wrapper, and this repository previously proved that .venv/Scripts/python.exe launches a second base-interpreter process. Attribution of this specific stderr to a particular retained PID is not recorded, so that linkage is an evidence-supported inference.",
+    "change": "The Package007 wrapper now resolves sys._base_executable from the venv, launches it directly, and preserves repository paths, active site-packages and inherited PYTHONPATH. The production child's strict wrapper PID and creation-FILETIME check is unchanged. Synthetic qualification now requires the Python process PID/creation time/executable and direct wrapper parent to equal the native Job root identity.",
+    "modified_files": [
+      { "path": "tools/market_data/run_r4b1c2_resource_gap.ps1", "bytes": 84565, "sha256": "cb11e861a29d62f94af80a406fec134557f277db1a68cb351516773488126e11" },
+      { "path": "tests/fixtures/r4b1c2_delayed_progress_child.py", "bytes": 5174, "sha256": "d1c699afffb51ad944be8e1539d7e44d58e44a3168212547f2817ca415814f20" },
+      { "path": "tests/test_r4b1c2_resource_gap_startup.ps1", "bytes": 22922, "sha256": "0f25c92a14cdc4430785ce682b04bb247aa1915c9b003a2d1376e1eaf86cc9f6" }
+    ],
+    "verification": {
+      "powershell_parse": "PASS",
+      "focused_python_tests": { "command": ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_resource_gap.py", "result": "PASS", "passed": 6 },
+      "production_wrapper_synthetic_startup": {
+        "command": "pwsh -NoProfile -File tests/test_r4b1c2_resource_gap_startup.ps1",
+        "result": "PASS",
+        "scenarios": 7,
+        "base_interpreter_identity_verified": true,
+        "package005_preservation_verified": true,
+        "package006_output_unchanged": true,
+        "package007_output_unchanged": true,
+        "source_traversal": false,
+        "network_activity": false,
+        "package007_measurement_launched": false,
+        "r4b2_launched": false,
+        "evidence_receipt_path": "evidence/OV1-001/R4B1C2_PACKAGE006_JOB_NOTIFICATION_QUALIFICATION/REPAIR-JOB-EVENTS-25691003T120358Z-0999f4e5/OV1-001_R4B1C2_PACKAGE006_JOB_NOTIFICATION_QUALIFICATION_RECEIPT.json",
+        "evidence_receipt_sha256": "d7bc2015e0093a0ab5c6982b07b849d5963ac816f424e64e10bc8561052444d2"
+      },
+      "base_interpreter_profile_import_smoke": "PASS"
+    },
+    "historical_package007_remains_consumed_and_nonreusable": true,
+    "fresh_owner_authorization_required_for_any_successor_measurement": true
+  },
+  "repository_manifest_verification": {
+    "result": "PASS",
+    "entry_count": 1214,
+    "hash_mismatches": 0,
+    "missing_entries": 0,
+    "missing_files": 0,
+    "unexpected_entries": 0,
+    "untracked_files": 0
+  },
+  "next_action": "Prepare a separately pinned successor owner-run package from the repaired launcher and complete its nonlaunch preflight. Any measurement remains blocked until fresh explicit owner authorization for exactly one attempt."
+}

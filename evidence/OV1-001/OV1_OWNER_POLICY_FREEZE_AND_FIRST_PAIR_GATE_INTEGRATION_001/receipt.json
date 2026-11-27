@@ -1,0 +1,212 @@
+{
+  "task_id": "OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001",
+  "classification": "OWNER_POLICY_INTEGRATION_VERIFIED",
+  "generated_at_utc": "2026-10-15T17:44:23Z",
+  "owner_instruction": {
+    "attachment_path": "C:/Users/POOHXYZ/.codex/attachments/e735b85c-dcab-439c-b80e-6ea49cf39293/Pasted text.txt",
+    "attachment_sha256": "6701d7ff7b4dfaa02c5a62b7039eacbda5d2a09afae17b052df6ed0adfb7dcc2",
+    "approval_provenance": "Explicit current owner instruction; approval time is not asserted and no cryptographic identity claim is made."
+  },
+  "repository": {
+    "path": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "initial_head": "86ae922263128123c6e65ff83b6e44625d9c7e81",
+    "final_head": "The single scoped atomic commit containing this receipt; exact commit ID is reported in the completion message.",
+    "source_provenance": "The current mission explicitly names the owner-selected repository and directs use of its existing workflow. The checked-out HEAD and branch matched the reported baseline. Inherited unrelated modified and untracked paths were preserved and excluded from the mission commit.",
+    "working_tree_isolation": "No OS-level isolation is claimed. The current mission authorized this owner-selected repository path; review remained within the mission scope."
+  },
+  "security_preflight": {
+    "verdict": "PASS_FOR_EXPLICIT_OWNER_SELECTED_REPOSITORY_SCOPE",
+    "reviewed_scope": "Task-relevant prospective-pair source/tests, current status/handoff, mission policy/evidence, and the immediately preceding first-pair receipt.",
+    "prohibited_paths": "No locked-OOS content, backup content, unrelated dataset contents, credentials, private exchange API, market API, or support contact was accessed or used.",
+    "secret_handling": "AI harness preflight passed; no secret value was printed or used."
+  },
+  "owner_policies": {
+    "D2": "APPROVED to continue bounded scientific work toward independent UTC and causal-cutoff evidence; D2 remains DEFER and standards are not relaxed.",
+    "D3": {
+      "parameter": "Delta_phys_seconds",
+      "value": "5.0",
+      "unit": "seconds",
+      "scope": "PHYSICAL_S0_ONLY",
+      "effective_boundary": "PROSPECTIVE_ONLY_NO_RETROACTIVE_RECLASSIFICATION",
+      "policy_version": "ov1.prospective.physical_s0_freshness_policy.v1",
+      "policy_sha256": "2f3326d9694f7e5f7ef0c710da8fce8060670ac3fafb62e5c8352134f8ec2b2d",
+      "qualification_evidence_present": false,
+      "approval_time_utc": null,
+      "cryptographic_owner_identity_claim": false,
+      "record": "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/physical_s0_freshness_policy.json"
+    },
+    "D5": "APPROVED for versioned diagnostic outcome handling; finality, retention, revision guarantees, and TWAP equivalence are not inferred.",
+    "capture": "Offline implementation and readiness verification only; no actual capture, venue request, schedule, or trading authorization."
+  },
+  "implementation": {
+    "reused_path": "Existing prospective first-pair profile, candidate validation, replay/durability lineage, official delivery-price reader, and readiness model.",
+    "changes": [
+      "Froze and hash-bound the 5.0-second physical-only policy with explicit current-owner provenance, prospective-only boundary, and qualification-evidence=false.",
+      "Added causal UTC interval arithmetic that keeps E, R, A, D, C and the A/D cutoff inequalities separate from provenance qualification.",
+      "Connected D3 interval arithmetic to pair readiness only after selected S0 record ID, raw-record hash, session-manifest hash, and profile cutoff consistency checks.",
+      "Kept D3 arithmetic result separate from scientific freshness qualification; missing source-time interval remains blocking.",
+      "Preserved versioned outcome identities and available response, receipt, product, index, expiry, value, timing, and durability metadata; revision/finality remain unknown and no admission path was introduced.",
+      "Added pair-level younger, exact-five-second, stale, binding, cutoff-mismatch, and pre-freeze historical-S0 negative cases; tests preserve no source/pair/capture readiness promotion."
+    ],
+    "s2": "Unchanged; the 100 ms S2 freshness rule remains frozen."
+  },
+  "readiness": {
+    "offline_implementation": "OFFLINE_IMPLEMENTATION_READY",
+    "diagnostic_capture": "NOT_READY: exact instruments unverified and no separate capture authorization.",
+    "scientific_capture": "NOT_READY: D2 UTC provenance, D3 source uncertainty, D5 finality/authority, source admission, and P*/Q evidence remain unresolved.",
+    "pair": "Synthetic structure only; causality UNKNOWN_UNVERIFIED_PROVENANCE; freshness BLOCKED_SOURCE_EVENT_INTERVAL_UNAVAILABLE; outcome diagnostic/finality-unknown; source admission NOT_ADMITTED; pair NOT_QUALIFIED; Q/P* NOT_ASSESSED; EV not validated."
+  },
+  "verification": [
+    {
+      "command": "$env:PYTHONPATH='src'; .\\.venv\\Scripts\\python.exe -m pytest tests/test_prospective_pair_profile.py tests/test_market_data_capture.py tests/test_s2_capture_profile.py tests/test_prospective_delivery_prices.py tests/test_official_delivery_price_physical.py tests/test_ov1_001_pilot.py -q -o addopts= --tb=short",
+      "exit_code": 0,
+      "result": "337 passed in 87.08s; no failures or skips reported."
+    },
+    {
+      "command": "$env:PYTHONPATH='src'; .\\.venv\\Scripts\\python.exe -m pytest tests/test_prospective_pair_profile.py::test_pre_freeze_historical_s0_is_not_retroactively_qualified tests/test_prospective_pair_profile.py::test_offline_replay_integrates_synthetic_pair_without_scientific_admission -q -o addopts= --tb=short",
+      "exit_code": 0,
+      "result": "2 passed in 1.89s after the final Ruff correction."
+    },
+    {
+      "command": ".\\.venv\\Scripts\\ruff.exe check --no-cache src/ov1/execution/prospective_pair_profile.py tests/test_prospective_pair_profile.py",
+      "exit_code": 0,
+      "result": "All checks passed."
+    },
+    {
+      "command": ".\\.venv\\Scripts\\ruff.exe format --check src/ov1/execution/prospective_pair_profile.py tests/test_prospective_pair_profile.py",
+      "exit_code": 0,
+      "result": "2 files already formatted."
+    },
+    {
+      "command": "$env:MYPYPATH='src'; .\\.venv\\Scripts\\mypy.exe --strict src/ov1/execution/prospective_pair_profile.py",
+      "exit_code": 0,
+      "result": "Success: no issues found in 1 source file."
+    },
+    {
+      "command": "$env:PYTHONPATH='src'; .\\.venv\\Scripts\\python.exe -m compileall -q src/ov1/execution/prospective_pair_profile.py tests/test_prospective_pair_profile.py",
+      "exit_code": 0,
+      "result": "Compilation succeeded."
+    },
+    {
+      "command": ".\\.venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      "exit_code": 0,
+      "result": "PRE-FLIGHT PASS; live trading remains blocked; canonical context present; starter secrets blank."
+    },
+    {
+      "command": "$env:PYTHONPATH='src'; .\\.venv\\Scripts\\python.exe tools/market_data/validate_data_contracts.py",
+      "exit_code": 0,
+      "result": "PASS; five draft-2020-12 schemas validated, 14 YAML files loaded twice deterministically, and no normalized/raw records scanned."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "No whitespace errors. Git emitted a CRLF-to-LF normalization warning for PROJECT_STATUS.md."
+    }
+  ],
+  "verification_history": [
+    "An initial pytest collection attempt omitted PYTHONPATH=src and failed to import ov1; the corrected bounded command above passed. The exact initial shell invocation was not retained in the mission notes.",
+    "The first Ruff check after adding the historical S0 assertion flagged SIM300 on a date comparison; the comparison was rewritten in non-Yoda form, the final Ruff check passed, and the two affected tests passed afterward.",
+    "The first read-only Sol review found a gap between D3 freshness interval arithmetic and pair integration. The gap was fixed; follow-up read-only review found no blocking issue. The reviewer did not run tests."
+  ],
+  "verification_not_run": [
+    {
+      "check": "Mission workflow checkpoint",
+      "reason": "Its source fingerprint would read/hash unrelated inherited modified and untracked paths."
+    },
+    {
+      "check": "Full MANIFEST_SHA256.json verification",
+      "reason": "Full verification traverses files outside this mission scope; only selected entries are refreshed. Full-manifest status remains UNVERIFIED."
+    }
+  ],
+  "negative_evidence": {
+    "market_api": "NOT ACCESSED",
+    "websocket_capture": "NOT STARTED",
+    "support": "NOT CONTACTED",
+    "private_api": "NOT ACCESSED",
+    "orders_or_trading": "NONE",
+    "model_or_s2_changes": "NONE",
+    "locked_oos": "NOT ACCESSED",
+    "scientific_gate_promotion": "NONE"
+  },
+  "scientific_state": {
+    "D1": "APPROVE_LIMITED_SCOPE",
+    "D2": "DEFER",
+    "D3_owner_policy": "FROZEN at 5.0 seconds for prospective physical S0 only",
+    "D3_scientific_data_qualified": "NOT ESTABLISHED",
+    "D4": "APPROVE_LIMITED_SCOPE",
+    "D5": "APPROVE_LIMITED_SCOPE; finality unknown",
+    "S2": "FROZEN",
+    "SOURCE_ADMISSION": "NOT_ADMITTED",
+    "PSTAR_ADEQUACY": "NOT_ASSESSED",
+    "VALIDATED_ALPHA": "NO",
+    "VALIDATED_EXECUTABLE_EV": "NO",
+    "LOCKED_OOS": "PROTECTED",
+    "LIVE": "BLOCKED",
+    "M041": "UNKNOWN"
+  },
+  "modified_files": [
+    {
+      "path": "src/ov1/execution/prospective_pair_profile.py",
+      "bytes": 78413,
+      "sha256": "9f0d683bd13b1946011a76f14223ae2bc33ecba3be27735ec345f28fead0aa8f"
+    },
+    {
+      "path": "tests/test_prospective_pair_profile.py",
+      "bytes": 50710,
+      "sha256": "22d8b39a2bb25fb13cb9cccfed849a352c7137da31d0d3231c28393e9989de8e"
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "bytes": 126034,
+      "sha256": "80e8b718355de88cc7961b8425f50e5085736dc7f17acf5232c33391afe46d9d"
+    },
+    {
+      "path": "HANDOFF.md",
+      "bytes": 285896,
+      "sha256": "e36475c1b3b44c6dc1967980d29bd5f1cf9959d76fb28c05c7570faffababd66"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/physical_s0_freshness_policy.json",
+      "bytes": 805,
+      "sha256": "9556108e9c4f3af95029d98fa8bce47bda4c7c5225993a23316561300103a533"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/capture_readiness_assessment.json",
+      "bytes": 15312,
+      "sha256": "52c451975ec40d0db40d0b4aee1ac712858aca4d66adb4a96fa3c5de9b8a71c1"
+    },
+    {
+      "path": "MANIFEST_SHA256.json",
+      "bytes": null,
+      "sha256": null,
+      "note": "Targeted entries are updated after the receipt sidecar is computed; the manifest does not self-hash."
+    },
+    {
+      "path": "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/receipt.json",
+      "bytes": null,
+      "sha256": null,
+      "note": "Receipt integrity is verified by receipt.sha256; self-hash omitted."
+    },
+    {
+      "path": "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/receipt.sha256",
+      "bytes": null,
+      "sha256": null,
+      "note": "Sidecar content hashes receipt.json; the sidecar file hash is recorded in MANIFEST_SHA256.json."
+    }
+  ],
+  "artifacts": [
+    "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/physical_s0_freshness_policy.json",
+    "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/capture_readiness_assessment.json",
+    "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/receipt.json",
+    "evidence/OV1-001/OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001/receipt.sha256",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "next_mainline_mission": {
+    "mission_id": "OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001",
+    "objective": "Close the bounded D2/D3/D5 evidence gaps and advance toward one prospective diagnostic observation. Verify exact instruments and collect only when a separate explicit capture authorization is present.",
+    "authorization_note": "No market request or capture authority is granted by this mission."
+  }
+}

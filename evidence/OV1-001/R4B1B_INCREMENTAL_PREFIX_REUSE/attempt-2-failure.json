@@ -1,0 +1,25 @@
+{
+  "task_id": "OV1-001-R4B1B_INCREMENTAL_NESTED_PREFIX_OBSERVATION_REUSE",
+  "attempt": 2,
+  "result": "FAIL_DURING_PROFILE_INSTRUMENTATION",
+  "repository_head": "95571060c83b763759ddc9ce5e3d8373c3b217a6",
+  "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+  "spool_manifest_sha256": "3a9a6aee9c3b82966d4d42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+  "failure_stage": "OBSERVER_TRAVERSAL_FIRST_AUTHORITATIVE_VIEW_PROBE",
+  "exception": "KeyError: 'COMMON'",
+  "profile_ladder_started": false,
+  "source_verification_completed": true,
+  "baseline_traversal": {
+    "raw_steps": 100000,
+    "normalized_emissions": 112893,
+    "wall_seconds": 115.67403080000076,
+    "process_cpu_seconds": 100.609375,
+    "peak_rss_bytes": 118231040,
+    "logical_read_bytes": 1138790929,
+    "authenticated_file_read_calls": 325,
+    "index_lookup_calls": 945371
+  },
+  "diagnosis": "The profiling wrapper installed counters for the authoritative sequence but did not initialize their COMMON phase before _traverse performed its first bounded view probe.",
+  "repair_scope": "Initialize diagnostic instrumentation counters before the observer traversal. No replay, observer, consumer, or source semantics change.",
+  "journal": "incremental-profile-attempt-2-progress.jsonl"
+}

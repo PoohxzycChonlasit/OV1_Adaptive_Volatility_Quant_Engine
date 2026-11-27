@@ -1,0 +1,373 @@
+{
+  "task_id": "OV1-001-R4B1C2-RESOURCE-PLAN-V2-GAP-CLOSURE-REVIEW",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "status_id": "OV1-001_R4B1C2_RESOURCE_PLAN_V2_EMPIRICAL_GAP_CONFIRMED",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "93ba670e726477ed95bccc658adc07ee37145b71",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "cached_upstream": "origin/task/ov1-001-historical-live-readonly-feasibility",
+    "starting_relation_upstream_only_local_only": [0, 23],
+    "starting_worktree": "clean",
+    "preflight_match": true
+  },
+  "locked_evidence": {
+    "package_004_adjudication": "PACKAGE_004_MEASUREMENT_EVIDENCE_ADMISSIBLE_FOR_R4B1C2_STAGE_B",
+    "package_004_historical_status": "INCOMPLETE / SUCCESS_CONTRACT_UNMET",
+    "package_004_authority": "resource analysis only; no terminal-status promotion",
+    "package_004_package_sha256": "712e3107bc0968bec0fbf30e7f2a5653d74387232d9ab714935add4bf9c2bd34",
+    "resource_plan_v1_id": "OV1-001-R4B1C-R4B2-RESOURCE-PLAN-V1",
+    "resource_plan_v1_canonical_sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+    "resource_plan_v1_file_sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+    "resource_plan_v1_executable": false,
+    "resource_plan_v1_t_limit_seconds": null,
+    "resource_plan_v1_modified": false
+  },
+  "rss": {
+    "measured_peak_rss_bytes": 431235072,
+    "sampled_peak_phase": "TRAVERSAL_1_CANONICAL_DIGEST",
+    "rss_cap_bytes": 603979776,
+    "sampled_headroom_bytes": 172744704,
+    "sampled_headroom_percent": 28.60107421875,
+    "sample_count": 1702,
+    "nominal_sample_interval_ms": 250,
+    "observed_sample_gap_seconds": [0.50945, 0.7789591],
+    "static_or_os_peak_bound_bytes": null,
+    "final_rss_envelope_bytes": null,
+    "certified_headroom_bytes": null,
+    "bound_method": "sampled instantaneous process-tree WorkingSet64 maximum; unsampled peak and joint live-allocation envelope are not bounded",
+    "os_peak_evidence_found": false,
+    "os_peak_evidence_detail": "Package 004 stores current WorkingSet64 samples only. Its terminal/report/sample files contain no PeakWorkingSet64, PeakWorkingSetSize, Job Object high-water, or equivalent lifetime peak. Other code defines Windows PeakWorkingSetSize fields but reads/persists WorkingSetSize; PeakPagefileUsage is not RSS. Package 004 cannot be reconstructed as an unsampled OS peak.",
+    "spool_manifest_read_only_observation": {
+      "path": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine/evidence/OV1-001/public_four_hour_rerun/.ov1-replay-spools/spool-b4fe5c1135284d7d94a708c587c1a044/spool-manifest.json",
+      "bytes": 89453,
+      "sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+      "manifest_identity_matches_package": true,
+      "source_or_spool_mutated": false
+    },
+    "memory_components": [
+      {
+        "component": "Python child plus qualified PowerShell wrapper baseline",
+        "live_phases": "all",
+        "classification": "MEASURED_RETAINED",
+        "numeric_evidence": "431235072-byte sampled process-tree maximum includes wrapper and child; older 100k child-only baselines were 116994048 and 118837248 bytes",
+        "limit": "a point/sample maximum, not a baseline upper bound"
+      },
+      {
+        "component": "Verified source descriptors and replay metadata",
+        "live_phases": "source build through reporting",
+        "classification": "CARDINALITY_BOUND",
+        "numeric_evidence": "fixed source identity; 51 source artifacts; spool has 646 files, 136 raw blocks, 161 normalized blocks, 164 raw index pages, and 184 normalized index pages",
+        "limit": "container/object byte sizes and allocator overhead were not measured"
+      },
+      {
+        "component": "Authenticated block cache",
+        "live_phases": "A, diagnostics, B, probes",
+        "classification": "FIXED_BOUND",
+        "numeric_evidence": "shared source cache capacity 4; verified pinned manifest maximum block 8388598 bytes; retained payload <=33554392 bytes; insertion-before-eviction transient payload <=41942990 bytes",
+        "limit": "bound covers payload only; Python bytes/dict/key overhead is additional and finite but not measured"
+      },
+      {
+        "component": "Authenticated index-page cache",
+        "live_phases": "A, diagnostics, B, probes",
+        "classification": "FIXED_BOUND",
+        "numeric_evidence": "capacity 4; 4096 entries/page; 40-byte rows; maximum page 163840 bytes; retained payload <=655360 bytes; insertion-before-eviction transient payload <=819200 bytes",
+        "limit": "Python container/object overhead is additional and not measured"
+      },
+      {
+        "component": "Decode, current raw/normalized record, and canonicalization temporaries",
+        "live_phases": "source build and each replay step",
+        "classification": "TRANSIENT_BOUNDED",
+        "numeric_evidence": "one raw step and its finite normalized emissions at a time; pinned spool maximum block/frame extent is <=8388598 bytes",
+        "limit": "Python/Pydantic object-graph expansion and simultaneous copies are not bounded in bytes by code or preserved evidence"
+      },
+      {
+        "component": "Transcript hashes, checkpoints, and canonical digest state",
+        "live_phases": "A and B",
+        "classification": "FIXED_BOUND",
+        "numeric_evidence": "streaming SHA-256; four cutoff checkpoints plus EOF per traversal; four digests per traversal; no full-prefix hash materialization in the path",
+        "limit": "fixed object overhead is not measured; hash payload itself is constant-size"
+      },
+      {
+        "component": "Incremental observer and P* retained history",
+        "live_phases": "A through B and final report",
+        "classification": "MEASURED_RETAINED",
+        "numeric_evidence": "full-cutoff history cardinality 14172; measured observer shallow container 142551 bytes",
+        "limit": "deep RawCaptureRecord/NormalizedMarketRecord graph bytes and Python allocator retention are not bounded"
+      },
+      {
+        "component": "Four immutable diagnostic snapshots and selected projections",
+        "live_phases": "A diagnostics through B/reporting",
+        "classification": "MEASURED_RETAINED",
+        "numeric_evidence": "four snapshot containers measured 2352 shallow bytes each (9408 aggregate), excluding shared P* history/models; Q projection count 25 and 000F projection count 30 per cutoff",
+        "limit": "shallow measurement does not bound referenced object graphs"
+      },
+      {
+        "component": "Diagnostic outputs and P* evaluation temporaries",
+        "live_phases": "A diagnostics; outputs retained into B/reporting",
+        "classification": "CARDINALITY_BOUND",
+        "numeric_evidence": "four evaluations; per cutoff two Q slices, twelve option rows, and observed P* pair counts 1, 2, 2, 3; estimator input history is at most 14172 records",
+        "limit": "temporary arrays and object sizes have no deep byte/high-water bound"
+      },
+      {
+        "component": "Python allocator retained arenas",
+        "live_phases": "all after temporary allocations",
+        "classification": "UNKNOWN",
+        "numeric_evidence": null,
+        "limit": "no allocator high-water/accounting evidence; freed temporary objects may leave arenas resident"
+      },
+      {
+        "component": "Progress, report, JSON serialization and terminal buffers",
+        "live_phases": "all progress phases and finalization",
+        "classification": "CARDINALITY_BOUND",
+        "numeric_evidence": "fixed checkpoint/cutoff/source/spool structures; Package 004 single-A report was 98461 bytes",
+        "limit": "R4B2 success/failure maximum output sizes are not schema-capped; report dict, JSON text, encoded bytes, and retained proofs can overlap"
+      },
+      {
+        "component": "PowerShell wrapper, sampler and transient Git helpers",
+        "live_phases": "all, with child Git helpers during identity checks",
+        "classification": "UNKNOWN",
+        "numeric_evidence": "Package 004 sampled wrapper plus child; R4B2 wrapper source roots its sampled ID set at Python child and omits its own PowerShell PID",
+        "limit": "no lifetime process peak; short-lived descendants may fall between samples; current R4B2 sampler omits wrapper RSS"
+      }
+    ],
+    "phase_concurrency_matrix": [
+      {
+        "phase": "source prehash, semantic verification, deterministic normalization, spool build and preverification",
+        "coexisting": "Python/wrapper baseline; 1-MiB hash chunks; one current decoded record; builder block/index buffers; bounded metadata lists; derived spool output",
+        "not_yet_live": "observer/P* histories, snapshots, A/B proofs, diagnostics",
+        "envelope": "cache payload and cardinalities bounded; decoded-object peak and wrapper-inclusive lifetime peak unknown"
+      },
+      {
+        "phase": "Traversal A and cutoff diagnostics",
+        "coexisting": "baseline; shared four-block/four-page caches; current decoded record; transcript; growing observer/P* history; four views/snapshots; diagnostic temporaries/results; wrapper/sampler",
+        "not_yet_live": "Traversal B proof/current record",
+        "envelope": "history cardinality and shallow containers measured; object graphs, allocator and unsampled concurrent peak unknown"
+      },
+      {
+        "phase": "Traversal B and A/B comparison",
+        "coexisting": "A proof/diagnostic outputs and observer; B replay/cursor/transcript/proof; shared source/cache; four B views; bounded witnesses; wrapper/sampler",
+        "not_concurrent": "A observer updates and A diagnostics are no longer executing",
+        "envelope": "A-retained plus B-current/result and tree peak never measured together at full cutoff"
+      },
+      {
+        "phase": "postverification and final reporting",
+        "coexisting": "A/B proofs and diagnostics; source/spool hash buffers; complete report object; JSON text and encoded payload; child receipt/stdout; wrapper terminal receipt and sampling state",
+        "not_concurrent": "replay-step loops",
+        "envelope": "serialization/finalization overlap and wrapper-inclusive OS peak unknown"
+      }
+    ]
+  },
+  "io": {
+    "authenticated_io_bound_bytes": 26602590930,
+    "authenticated_io_condition": "preserve accepted Stage B conclusion that Traversal B authenticated reads are <= A; do not reopen; package 004 A measured 20149040931 bytes inclusive of source/spool reads and A authenticated reads",
+    "authenticated_io_cap_bytes": 68719476736,
+    "authenticated_only_headroom_bytes": 42116885806,
+    "authenticated_only_headroom_percent": 61.28813519317191,
+    "known_r4b2_derived_spool_write_bytes": 2544727389,
+    "known_authenticated_plus_spool_write_bytes": 29147318319,
+    "remaining_cap_after_known_components_bytes": 39572158417,
+    "remaining_cap_after_known_components_percent": 57.58506946876878,
+    "sidecar_io_bound_bytes": null,
+    "other_io_bound_bytes": null,
+    "total_complete_io_bound_bytes": null,
+    "complete_io_headroom_bytes": null,
+    "observed_package_004_sidecar_bytes": {
+      "progress_json": 1182,
+      "progress_jsonl": 33411,
+      "wrapper_heartbeat": 311,
+      "process_tree_samples": 553813,
+      "child_measurement_report": 98461,
+      "wrapper_terminal_receipt": 5618,
+      "stdout_stderr_total": 0,
+      "observed_total_bytes": 692796,
+      "classification": "one Stage-A observation only; not an R4B2 maximum"
+    },
+    "unclosed_operations": [
+      "R4B2 wrapper reads r4b2-progress.json and writes r4b2-resource-samples.jsonl each monitoring iteration; the iteration count depends on the R4B2 deadline. Plan v1 has T_limit=null and run_r4_qualification.ps1 has no separate administrative watchdog.",
+      "R4B2 child's progress writes are throttled to 5 seconds or forced at phase/checkpoint transitions; event cardinalities are finite, but maximum output file bytes and total requested write/read bytes are not persisted or enforced.",
+      "The R4B2 child builds and writes a fresh verified spool using ReplaySpoolBuilder. Stage-A Package 004 substituted an existing-spool builder and did not measure this write. Exact pinned output size is 2544727389 bytes, but it is excluded from the logical-read guard.",
+      "Plan/config/source receipt/Git-helper reads, final report write/hash, terminal receipt, redirected stdout/stderr, atomic temporary-file writes and wrapper finalization are outside CumulativeIOGuard; success/failure output byte limits are not declared."
+    ],
+    "fixed_point_note": "The 250-ms sampler and 5-s progress cadence make sidecar counts depend on T_limit; no numeric fixed point can be solved without a finite independent run bound and measured per-iteration cost. The 3459-second guard belongs to the Stage-A Package 004 wrapper and is not enforced by the R4B2 runner."
+  },
+  "timing": {
+    "plan_formula": "ceil(sum(T_work_i + U_i) for phases 01..16 + T_probes + T_reporting)",
+    "t_limit_seconds": null,
+    "historical_v1_subtotal_seconds": [1619.4, 1729.4],
+    "historical_subtotal_classification": "estimate/subtotal only; not a phase-specific upper and not T_limit",
+    "package_004_child_seconds": 957.7191332,
+    "package_004_wrapper_seconds": 959.7900306,
+    "package_004_watchdog_seconds": 3459,
+    "watchdog_classification": "administrative stop for Stage-A Package 004, not an R4B2 T_limit",
+    "phase_ledger": [
+      {"phase_id":"01","classification":"UNRESOLVED","t_work_seconds":null,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"R4B2 preflight and package validation have no comparable timed run; child timing excludes wrapper preflight."},
+      {"phase_id":"02","classification":"MEASURED_CURRENT_PATH","t_work_seconds":8.0736154,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"one Package 004 source prehash of 2489906215 bytes; no current-path repeat dispersion."},
+      {"phase_id":"03","classification":"MEASURED_CURRENT_PATH","t_work_seconds":16.1462799,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"one Package 004 spool preverification; no repeat upper; future standard R4B2 also writes a new spool."},
+      {"phase_id":"04","classification":"MEASURED_COMPARABLE_PATH","t_work_seconds":420.159199,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"Package 004 source-admission residual after its 16.1462799-s existing-spool validation; its builder was substituted to reuse the spool, so standard R4B2 spool-write cost is absent."},
+      {"phase_id":"05","classification":"CODE_BOUND","t_work_seconds":null,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"Traversal-A observer/replay setup has fixed object/cardinality structure but no separately timed value."},
+      {"phase_id":"06","classification":"MEASURED_CURRENT_PATH","t_work_seconds":440.6551995,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"derived disjoint residual: 497.8418532-s A total minus 42.6716279-s digests, 0.9788905-s probes and 13.5361353-s diagnostics; includes observer, snapshots, traversal/transcript and progress. One run only."},
+      {"phase_id":"07","classification":"MEASURED_CURRENT_PATH","t_work_seconds":42.6716279,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"sum of four Package 004 A digest timings 4.3829308, 8.3568876, 12.9451646 and 16.9866449 seconds."},
+      {"phase_id":"08","classification":"MEASURED_CURRENT_PATH","t_work_seconds":0.9788905,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"eight Package 004 A probes; maximum individual observed time 0.1395832 s; one traversal, not a hard upper."},
+      {"phase_id":"09","classification":"MEASURED_CURRENT_PATH","t_work_seconds":13.5361353,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"sum of four Package 004 diagnostic evaluations 0.8142229, 0.7253923, 5.3810330 and 6.6154871 seconds; no dispersion upper."},
+      {"phase_id":"10","classification":"CODE_BOUND","t_work_seconds":null,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"Traversal-B setup creates a distinct replay issuer over the already verified shared source; no timed observation."},
+      {"phase_id":"11","classification":"PROJECTED_FROM_FULL_CUTOFF","t_work_seconds":440.6551995,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"A phase-06 elapsed is a work reference: B repeats the same 671670-step transcript path, omits observer/diagnostics, and adds fixed issuer checks; wall-time upper is not established."},
+      {"phase_id":"12","classification":"PROJECTED_FROM_FULL_CUTOFF","t_work_seconds":42.6716279,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"B performs the same four canonical digest operations/cutoffs as A; no B run, cache and timing upper not measured."},
+      {"phase_id":"13","classification":"UNRESOLVED","t_work_seconds":null,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"B eight bounded witnesses are projected from A; four cross-issuer checks and A/B object comparison have fixed cardinalities but no timing observation or accepted upper."},
+      {"phase_id":"14","classification":"MEASURED_CURRENT_PATH","t_work_seconds":7.3688914,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"one Package 004 source posthash of the pinned 2489906215-byte tree."},
+      {"phase_id":"15","classification":"MEASURED_CURRENT_PATH","t_work_seconds":7.9584767,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"one Package 004 post-spool verification of 2544727389 bytes."},
+      {"phase_id":"16","classification":"UNRESOLVED","t_work_seconds":null,"u_i_seconds":null,"planning_upper_seconds":null,"basis":"0.0008912-s measurement is child report serialization only; Package 004 report was single-A (98461 bytes), with no full R4B2 report/terminal/write/hash upper."}
+    ],
+    "global_probe_seconds": 0.9788905,
+    "global_probe_uncertainty_seconds": null,
+    "reporting_seconds": null,
+    "reporting_uncertainty_seconds": null,
+    "exact_t_limit_reason": "multiple phases have no finite planning upper or U_i; B/comparison and R4B2 spool build/reporting are not observed; one-off Package 004 timings cannot be promoted to hard uppers",
+    "prior_comparable_timing_evidence": [
+      "R4A source verify/normalization wall times across five 2.49-GB profile runs: 320.6409222-332.3594610 s; related older path, not used as a current upper because Package 004 includes changed source/spool builder semantics and its own point was 420.159199 s residual.",
+      "R4A spool integrity validation across comparable profile runs: 6.2809321-20.5016198 s; filesystem cache variance is visible, but no accepted upper for the current full attempt.",
+      "R4B1B attempts 3-5 baseline traversal at 100000 raw / 112893 normalized: 74.0187018, 84.4213921, 78.4572333 s. Incremental-observer one-evaluation path: 95.5344239 s (attempt 4) and 79.6408798 s (attempt 5); bounded extent and differing profile variants, not full-cutoff hard uppers.",
+      "R4B1A shared-scan equivalence path was about 207.6596-226.9689 s at the 100k scale and is superseded by traversal-fed incremental observation; excluded from current phase uppers.",
+      "R4 stopped at 1800.33 s before the first cutoff under an older traversal; not comparable to the optimized full-cutoff A/B path.",
+      "R4B1C 1619.4-1729.4 s is a reconciled planned subtotal, not measured R4B2 and not an upper."
+    ]
+  },
+  "unresolved_bounds": [
+    {
+      "bound": "certified full-cutoff process-tree RSS envelope",
+      "missing_quantity": "lifetime high-water or equivalent complete process-tree RSS bound through actual spool build, A diagnostics, retained A proof plus B, and terminal/report serialization",
+      "why_static_evidence_fails": "sample gaps up to 0.7789591 s; no persisted OS high-water; P* and decoded deep object graphs/allocator retention/serialization overlap have no byte bound; current R4B2 sampler excludes its PowerShell wrapper",
+      "minimum_workload": "one instrumented full pinned source verification plus actual deterministic spool build, Traversal A with diagnostics, Traversal B and comparison, and final report/terminal finalization"
+    },
+    {
+      "bound": "complete future R4B2 read/write I/O envelope",
+      "missing_quantity": "R4B2 sidecar iteration/write/read totals and output bytes, including the R4B2 progress file, resource sample file, full report, terminal receipt, stdout/stderr, helper reads and actual new spool writes",
+      "why_static_evidence_fails": "authenticated reads project to 26602590930 bytes under accepted B<=A, but that guard excludes new spool writes and sidecars; monitoring count is deadline-dependent, v1 T_limit is null, and R4B2 wrapper has no separate independent watchdog",
+      "minimum_workload": "same single complete local full-cutoff A+B measurement with per-path byte accounting and an independently enforced 3459-s administrative stop"
+    },
+    {
+      "bound": "16-phase planning uppers and exact finite T_limit",
+      "missing_quantity": "current full-path phase timings/uncertainty for standard spool construction, B, cross-issuer/comparison, full report, and wrapper finalization",
+      "why_static_evidence_fails": "current full-cutoff evidence is one A-only run using a spool-reuse builder; several phases are absent or one-point only, and 3459 s is a Stage-A administrative watchdog rather than T_limit",
+      "minimum_workload": "the same one full local A+B run with monotonic wall/CPU/bytes timing for each disjoint phase, all eight probes per traversal, finalization, and retained proof overlap"
+    }
+  ],
+  "minimum_next_run": {
+    "task_type": "one owner-authorized local preserved-data resource-gap measurement; not a Deribit capture and not a standard R4B2 launch",
+    "estimated_duration_seconds": [1619.4, 1729.4],
+    "estimated_duration_basis": "historical v1 subtotal only; planning estimate, not guaranteed duration",
+    "independent_administrative_stop_seconds": 3459,
+    "stop_basis": "reuse only as a separate fail-closed administrative cap from the Package 004 measurement contract; new package must explicitly enforce it; it must not be called T_limit",
+    "required_workload": "full current VerifiedReplaySession.from_directory path including deterministic fresh spool build/write; full Traversal A, diagnostics and snapshots; distinct-issuer Traversal B, four B digests, bounded probes, cross-issuer rejection, comparison; pre/post source and spool verification; report/terminal finalization",
+    "required_instrumentation": [
+      "complete per-phase monotonic wall and process-CPU timings with inclusion relationships",
+      "OS per-process lifetime PeakWorkingSetSize accounting for wrapper, child and every transient descendant; aggregate a conservative process-tree bound and fail closed if a process lifetime is missed",
+      "per-path byte/count ledger for source and spool reads/writes, progress reads/writes, sampler lines, report/receipt files, temporary files, and stdout/stderr",
+      "resource sample maximum line bytes, sample count, maximum gap, phase, process identities, and terminal state"
+    ],
+    "inputs": {
+      "source_session_id": "20260930T120436Z-adc7adb1b7",
+      "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+      "source_bytes": 2489906215,
+      "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+      "existing_spool_bytes": 2544727389,
+      "preserved_inputs_sufficient": true,
+      "network_required": false,
+      "source_or_existing_spool_mutation_allowed": false,
+      "derived_spool_output_expected": "one fresh deterministic local spool, 2544727389 bytes, in the runner's separate spool output area"
+    },
+    "owner_authorization_scope": "Exactly one local, unauthenticated, preserved-data resource-gap measurement using the exact pinned source/spool identities, with one 3459-second administrative stop. No network or public capture; no private API, credentials, account access, orders, transfers, paper/shadow/live trading, promotion, automatic restart, or second attempt. Preserve all artifacts and stop on any gate failure.",
+    "required_before_authorization": "prepare and review a one-use instrumented measurement package; stock run_r4_qualification.ps1 rejects plan v1 because it is non-executable and has no T_limit",
+    "no_run_in_this_task": true
+  },
+  "mypy": {
+    "classification": "B_ENVIRONMENT_OR_INVOCATION_SCOPE",
+    "failing_command": ".venv\\Scripts\\python.exe -m mypy --strict tests/test_r4b1c2_resource.py",
+    "failing_result": "34 errors in five imported resource/profile modules; mypy resolved ov1 to the installed untyped package because MYPYPATH was empty",
+    "scoped_command": "$env:MYPYPATH='src'; .venv\\Scripts\\python.exe -m mypy --strict --follow-imports=silent tests/test_r4b1c2_resource.py",
+    "scoped_result": "PASS; Success: no issues found in 1 source file",
+    "resource_branch_regression": false,
+    "blocking": false
+  },
+  "plan_and_readiness": {
+    "resource_plan_v2_issued": false,
+    "r4b2_owner_package_issued": false,
+    "r4b2_ready": false,
+    "four_hour_rerun_ready": false,
+    "owner_authorization_for_gap_run_present": false,
+    "launch_permitted": false,
+    "sol_6_1_checkpoint_recommended": false,
+    "reason_no_sol": "No locked proof, authority, or safety contract needs to change; the remaining need is empirical resource evidence plus a task-local measurement package."
+  },
+  "safety": {
+    "measurement_or_capture_run_this_task": false,
+    "traversal_b_run_this_task": false,
+    "r4b2_run_this_task": false,
+    "network_access": false,
+    "private_api_or_credentials": false,
+    "account_or_order_activity": false,
+    "trading_or_promotion": false,
+    "source_or_spool_mutated": false,
+    "package_004_historical_status_changed": false,
+    "ov1_000a_through_ov1_000g_reopened": false
+  },
+  "verification": {
+    "focused_tests": "not run; no bound/accounting code changed",
+    "mypy_default": "34 invocation-scope errors reproduced",
+    "mypy_scoped": "PASS",
+    "other_checks": "PASS: Draft 2020-12 schema validation; pinned resource-plan validation reports executable=false and T_limit=null; Ruff check and format on three relevant Python files; targeted strict mypy with imports silenced; Python compileall on three relevant modules; PowerShell parsing of run_r4_qualification.ps1, run_r4b1c2_resource.ps1, and r4b1c2_resource_wrapper_helpers.ps1; repository preflight; 16-phase/resource arithmetic assertions; 570-entry integrity manifest generate/verify with no mismatches, missing, unexpected, or untracked files; staged git diff --check. Focused tests not run because no accounting code changed."
+  },
+  "artifacts": [
+    "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+    "evidence/OV1-001/R4B1C2_PACKAGE_004_ATTEMPT/OV1-001_R4B1C2_PACKAGE_004_ATTEMPT_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/full-cutoff-resource-measurement.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/owner-resource-terminal-receipt.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/process-tree-resource-samples.jsonl",
+    "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/incremental-profile-attempt-5.json",
+    "evidence/OV1-001/R4B1C1_FULL_CUTOFF_RESOURCE_ENVELOPE/OV1-001_R4B1C1_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/R4B1C2_TERMINAL_NULLABILITY_ADJUDICATION_V1/OV1-001_R4B1C2_TERMINAL_NULLABILITY_ADJUDICATION_V1_EVIDENCE_RECEIPT.json"
+  ],
+  "commands": [
+    "git branch --show-current; git rev-parse HEAD; git rev-parse main; git status --short; git rev-list --left-right --count origin/task/ov1-001-historical-live-readonly-feasibility...HEAD",
+    "Read-only source inspection: tools/market_data/run_r4_qualification.ps1, tools/market_data/qualify_r4_replay.py, tools/market_data/r4_resource_plan.py, src/ov1/market/normalize.py, src/ov1/market/replay_spool.py, and R4B1C2 wrapper/profile code",
+    "Read-only evidence inspection: plan v1, Package 004 report/terminal/samples/adjudication, R4A profiles, R4B1A timing report, R4B1B attempts 3-5, and R4B1C/R4B1C1 receipts",
+    "Read-only spool-manifest inspection: verified 89453-byte manifest SHA-256 and exact block/page extents; source data and spool blocks were not read or changed",
+    ".venv\\Scripts\\python.exe -m mypy --strict tests/test_r4b1c2_resource.py: reproduced 34 errors in five imported modules",
+    "$env:MYPYPATH='src'; .venv\\Scripts\\python.exe -m mypy --strict --follow-imports=silent tests/test_r4b1c2_resource.py: PASS",
+    ".venv\\Scripts\\python.exe -m mypy --strict --follow-imports=silent tests\\test_r4b1c2_resource.py: PASS",
+    ".venv\\Scripts\\ruff.exe check and format --check on r4_resource_plan.py, qualify_r4_replay.py, and profile_r4b1c2_resource.py: PASS",
+    ".venv\\Scripts\\python.exe -m compileall -q on r4_resource_plan.py, qualify_r4_replay.py, and profile_r4b1c2_resource.py: PASS",
+    "System.Management.Automation.Language.Parser parsed run_r4_qualification.ps1, run_r4b1c2_resource.ps1, and r4b1c2_resource_wrapper_helpers.ps1: PASS",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py: PASS",
+    "Draft202012Validator checked .ai/harness/evidence_receipt.schema.json and validated this receipt: PASS",
+    "Pinned r4_resource_plan.py --validate command: PASS; plan remains executable=false with t_limit_seconds=null",
+    "Receipt assertions: 16 phases; three unresolved bounds; authenticated/spool arithmetic; null RSS envelope, total I/O bound, and T_limit: PASS",
+    "git diff --cached --check: PASS",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate and verify: PASS, 570 entries, no mismatches/missing/unexpected/untracked files"
+  ],
+  "claims": [
+    {
+      "claim": "Package 004 remains historically incomplete but admissible for Stage B resource analysis only; no source run artifact or plan v1 was changed.",
+      "evidence": "Package 004 attempt receipt SHA-256 11ce8c5abcaa5f4aa889e9241a5744712417d16d87a725dd62cc119f168746dc; terminal receipt SHA-256 8c55480ea3ed39586819e8992702b3d903afd4dfee8e9ca1b9e11bd923d2bd97; adjudication receipt SHA-256 03d04d441e2db5090547cce5d9606cd73fecb183339f792b616b7e89447e400a."
+    },
+    {
+      "claim": "Package 004 RSS is a sampled maximum, not a certified envelope; no persisted OS high-water can reconstruct the unsampled peak.",
+      "evidence": "Package 004 process-tree sample hash 540e086a45bb6c906581d0190edf0a92269832bd3febd56cd9a60e8be635a3cd; full-cutoff report SHA-256 80651acab4b687f0a2b6dcf763f48af80e4a45edc6bca49b6a7a3318311873ca; tools/market_data/run_r4b1c2_resource.ps1 samples Get-Process.WorkingSet64."
+    },
+    {
+      "claim": "Authenticated I/O projection is 26602590930 bytes under the accepted B<=A condition, but complete I/O remains unbounded; actual R4B2 writes a fresh spool outside the logical-read guard.",
+      "evidence": "Package 004 report authenticated_io.io_ledger and tools/market_data/qualify_r4_replay.py count_authenticated_read, ReplaySpoolBuilder.publish path, _atomic_json, and tools/market_data/run_r4_qualification.ps1 sampling loop."
+    },
+    {
+      "claim": "No exact finite T_limit can be computed from current evidence; current 16-phase entries include one-point measurements and unresolved B/reporting/setup uncertainty.",
+      "evidence": "Plan v1 file SHA-256 f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e; Package 004 timing object; prior R4A/R4B1A/R4B1B reports enumerated in this receipt."
+    },
+    {
+      "claim": "R4B2 remains not ready; one full local A+B resource-gap measurement over preserved inputs is the smallest single workload that covers the coupled remaining RSS, I/O, and timing gaps.",
+      "evidence": "Current runner requires executable plan/t_limit; A-only Package 004 did not execute B and substituted an existing-spool builder. See tools/market_data/qualify_r4_replay.py and tools/market_data/run_r4_qualification.ps1."
+    }
+  ],
+  "exactly_one_next_action": "OWNER AUTHORIZATION FOR ONE PREPARED INSTRUMENTED LOCAL RESOURCE-GAP MEASUREMENT PACKAGE",
+  "final_verdict": "PASS_WITH_BLOCKERS"
+}

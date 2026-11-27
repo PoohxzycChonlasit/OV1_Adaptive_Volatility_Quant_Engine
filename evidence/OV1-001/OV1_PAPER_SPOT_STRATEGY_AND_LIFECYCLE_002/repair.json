@@ -1,0 +1,32 @@
+{
+  "attempt": 1,
+  "captured_at_utc": "2026-11-03T13:56:06.714183Z",
+  "issues_resolved": [
+    "Matched serialized OrderSide lower-case value in the fixture assertion.",
+    "Modeled an actually incomplete candle by removing one completed row.",
+    "Modeled a gap while retaining 100 completed rows so continuity validation is reached.",
+    "Compared Decimal zero numerically instead of requiring a particular exponent string representation."
+  ],
+  "live_order_or_private_api_calls": 0,
+  "mission_id": "OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002",
+  "public_api_calls": 0,
+  "scope": "Fixture assertion corrections only; strategy rules and risk limits unchanged.",
+  "status": "VERIFIED",
+  "step_id": "REPAIR",
+  "strategy_contract_sha256": "cc5f3b6f6c6baf04dfd08ff2e3b91762435c3aeb77febac8cc013122e4026242",
+  "verification_runs": [
+    {
+      "command": "PYTHONPATH=src python -m pytest -q tests/test_paper_live_spot.py",
+      "exit_code": 1,
+      "failure": "Decimal zero was serialized as 0.0000 rather than 0; representation is scale-preserving and numerically equal.",
+      "tests_failed": 1,
+      "tests_passed": 14
+    },
+    {
+      "command": "PYTHONPATH=src python -m pytest -q tests/test_paper_live_spot.py",
+      "exit_code": 0,
+      "tests_failed": 0,
+      "tests_passed": 15
+    }
+  ]
+}

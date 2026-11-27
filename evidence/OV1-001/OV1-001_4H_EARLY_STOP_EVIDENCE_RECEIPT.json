@@ -1,0 +1,108 @@
+{
+  "task_id": "OV1-001-4H-EARLY-STOP-FORENSIC-AND-BOUNDED-REPAIR",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "project_status": "OV1-001_4H_EARLY_STOP_ROOT_CAUSE_UNKNOWN_BLOCKED",
+  "starting_head": "8401109edf7d992cd3d26ca3e189d5301a6c8ae0",
+  "branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "main_head": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+  "initial_worktree": "Only the authorized capture directory was untracked; no tracked changes",
+  "session_id": "20260930T004217Z-56cd5b165e",
+  "target_duration_seconds": 14400,
+  "raw_observed_span_seconds": 11814.517119,
+  "process_exit_time": "UNKNOWN; last raw availability is not an exit timestamp",
+  "primary_cause": "UNKNOWN",
+  "exit_code": "UNKNOWN",
+  "exception": "UNKNOWN",
+  "proven": [
+    "No matching Python collector remained at diagnosis",
+    "348500 complete canonical domain-valid raw records; contiguous arrival sequences 1..348500",
+    "Prefix lifecycle acceptance passed; this is not sealed-session verification",
+    "23 closed chunks and one partial chunk; final partial ends on a complete JSON line",
+    "One disconnect recovered into a fresh connection/continuity; subsequent data continued",
+    "All sampled resource values remained within configured guards",
+    "No CAPTURE_STOPPED or SESSION_SEAL_REQUESTED record, finalization report, manifest, normalization or wrapper exit receipt",
+    "stdout final line is truncated; stderr is empty",
+    "Existing validator rejects the partial artifact"
+  ],
+  "inferred": [
+    "Abrupt process/launcher interruption is consistent with missing cleanup and incomplete stdout; its initiating mechanism is not established"
+  ],
+  "unknown": [
+    "OS/native termination versus external kill/cancel versus launcher lifetime failure",
+    "First terminal failure time",
+    "Owner stop/cancel",
+    "Escaped exception",
+    "Exact exit status",
+    "Whether finalization executed without any durable output"
+  ],
+  "external_diagnostics": {
+    "tool_session_62665": "Unknown process id on attempted retrieval",
+    "windows_system_application_window_0355_0405_utc": "No matching events returned; not proof that termination did not occur",
+    "security_4689_window_0359_0400_utc": "No process-exit record recovered",
+    "desktop_logs": "Targeted termination/PID/time search found no attributable exit record",
+    "launch_history": "Capture ran inside a tool-managed PowerShell wrapper with stdout/stderr redirection; no independently durable supervisor was recorded"
+  },
+  "raw_prefix_disposition": "STRUCTURALLY_VALID_UNSEALED_FORENSIC_PREFIX",
+  "eligible_for_trusted_interrupted_seal_now": false,
+  "normalization_replay_allowed": false,
+  "repair": "No demonstrated bounded code defect; no collector/finalizer/config/test source changed",
+  "details_artifact": "evidence/OV1-001/OV1-001_4H_EARLY_STOP_FORENSIC_DETAILS.json",
+  "raw_retention": "Original 581999556 raw bytes retained locally at original paths, excluded from Git by a narrow chunk rule; committed receipt stores every SHA-256. No remote raw backup is claimed.",
+  "verification": [
+    {
+      "command": ".venv\\Scripts\\python.exe evidence/OV1-001/OV1-001_4H_EARLY_STOP_FORENSIC_COMMAND.txt",
+      "result": "348500 records checked; zero raw structural/sequence/lifecycle errors; expected sealed-validator rejection"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_ov1_001_pilot.py tests/test_market_data_capture.py",
+      "result": "PASS",
+      "tests": 82
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pytest --collect-only -q tests/test_ov1_001_pilot.py tests/test_market_data_capture.py",
+      "result": "22 pilot + 60 capture tests"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m ov1 data pilot-validate --full evidence/OV1-001/public_four_hour_rerun/20260930T004217Z-56cd5b165e",
+      "result": "Expected FAIL",
+      "exit_code": 1,
+      "reason": "chunk-00024.jsonl.partial"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS before documentation edits; final check recorded in final handoff"
+    }
+  ],
+  "static_checks": "Ruff/mypy not applicable: no tracked Python source/config/test implementation changed; forensic command is preserved as a text reproduction artifact",
+  "safety": {
+    "new_network_capture": false,
+    "private_api": false,
+    "credentials": false,
+    "orders": false,
+    "paper_shadow_live": false,
+    "automatic_second_run": false
+  },
+  "four_hour_rerun_ready": false,
+  "owner_authorization_present": false,
+  "launch_permitted": false,
+  "next_task": "OV1-001-OWNER-PROCESS-LIFETIME-AND-EXIT-OBSERVABILITY-QUALIFICATION",
+  "next_task_boundary": "Qualify existing pilot under an owner-controlled process lifetime independent of chat/tool teardown, with durable terminal exit evidence. Use bounded local synthetic tests for normal exit, launcher disappearance, forced child termination and failed receipt writes; do not launch public long capture. Preserve the collector and guards unless a defect is demonstrated. No Repair #4 to unknown collector internals.",
+  "preservation_recheck": {
+    "result": "PASS",
+    "raw_files": 24,
+    "sidecars": 4
+  },
+  "manifest_verification": {
+    "result": "PASS",
+    "entries": 372,
+    "hash_mismatches": [],
+    "missing_entries": [],
+    "unexpected_entries": [],
+    "untracked_files": []
+  },
+  "final_diff_check": "PASS"
+}

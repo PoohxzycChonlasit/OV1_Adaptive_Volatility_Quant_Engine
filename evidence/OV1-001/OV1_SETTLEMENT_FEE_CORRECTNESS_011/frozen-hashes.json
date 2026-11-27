@@ -1,0 +1,107 @@
+{
+  "algorithm": "SHA-256",
+  "m007_and_source_receipt_unchanged": true,
+  "mission_id": "OV1_SETTLEMENT_FEE_CORRECTNESS_011",
+  "protected_prior_files": [
+    {
+      "bytes": 14874,
+      "matches_pre_edit_sha256": true,
+      "path": "evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/economic-snapshot.json",
+      "sha256": "1974b80772ce980da5f99e82aa01f143bd2f1299d5bc0264bd20557dc57cbd36"
+    },
+    {
+      "bytes": 22162,
+      "matches_pre_edit_sha256": true,
+      "path": "evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/final-report.json",
+      "sha256": "50925f656eed4961162a116a3c7ca83f61691c277c9e3b192b3a19de515dfbda"
+    },
+    {
+      "bytes": 2544,
+      "matches_pre_edit_sha256": true,
+      "path": "evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/implementation.json",
+      "sha256": "2a02b7fb15517c3937f56cdd6f0a73ae4a870c42a91abf56b53cf7fba38a5fb6"
+    },
+    {
+      "bytes": 43502,
+      "matches_pre_edit_sha256": true,
+      "path": "evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/scoped-manifest.json",
+      "sha256": "4264d2df80dfc8924b58a1c5843d6b1a24537660a406fbfb85c17affa945ff4e"
+    },
+    {
+      "bytes": 4988,
+      "matches_pre_edit_sha256": true,
+      "path": "evidence/OV1-000B/fee_applicability_review/20261007T031243Z/official_source_review.json",
+      "sha256": "d5e70411088f5123cdc62f6c82c04a6a4ce895a3305bb83f96b71dffdaa92b8c"
+    }
+  ],
+  "recorded_date": "2026-10-12",
+  "repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "3afe4bc6bbcf227800cb0a6db17d496ec7eb8552"
+  },
+  "self_hash_note": "This manifest does not hash itself; all listed files were read after final implementation verification.",
+  "status": "PASS",
+  "task_and_reference_files": [
+    {
+      "bytes": 111517,
+      "path": "src/ov1/execution/s2_cost_evaluator.py",
+      "sha256": "2fc0b4b118b01a2c7a68ada39d87f00f76319e60a1cfd585b207b811429bae8c"
+    },
+    {
+      "bytes": 48975,
+      "path": "tests/test_s2_cost_evaluator.py",
+      "sha256": "0f0863c33893722950342d2609ae82ff2a69c76d73b4348ab6646c2227c24ab4"
+    },
+    {
+      "bytes": 3065,
+      "path": "evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/mission-preflight.json",
+      "sha256": "1b1bbb9a15180ea325d74dbffb8e3aaae5f6184ad2120cc8d40426d1e876cad6"
+    },
+    {
+      "bytes": 7993,
+      "path": "evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/fee-reconciliation.md",
+      "sha256": "9a086986329e8b5a721a206eb4b9794102fc6e091e9e0cf0fdf10de42c891851"
+    },
+    {
+      "bytes": 2085,
+      "path": "evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/independent-review.json",
+      "sha256": "15dd7640d77324c8ba9213494d93977c9676bafefb615ace459fbdbf2013a7ef"
+    },
+    {
+      "bytes": 4214,
+      "path": "evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/verification.json",
+      "sha256": "668b41c884023632db44bf06e2757700dc27e334dd651f79fa8555fd9a7d1b9e"
+    },
+    {
+      "bytes": 7393,
+      "path": "evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/final-report.md",
+      "sha256": "8290ba898ca1996e2a7f54a28425a74cedbbbf6700e9d25ed4e126eb55cd9d8d"
+    },
+    {
+      "bytes": 14874,
+      "path": "evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/economic-snapshot.json",
+      "sha256": "1974b80772ce980da5f99e82aa01f143bd2f1299d5bc0264bd20557dc57cbd36"
+    },
+    {
+      "bytes": 22162,
+      "path": "evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/final-report.json",
+      "sha256": "50925f656eed4961162a116a3c7ca83f61691c277c9e3b192b3a19de515dfbda"
+    },
+    {
+      "bytes": 2544,
+      "path": "evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/implementation.json",
+      "sha256": "2a02b7fb15517c3937f56cdd6f0a73ae4a870c42a91abf56b53cf7fba38a5fb6"
+    },
+    {
+      "bytes": 43502,
+      "path": "evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/scoped-manifest.json",
+      "sha256": "4264d2df80dfc8924b58a1c5843d6b1a24537660a406fbfb85c17affa945ff4e"
+    },
+    {
+      "bytes": 4988,
+      "path": "evidence/OV1-000B/fee_applicability_review/20261007T031243Z/official_source_review.json",
+      "sha256": "d5e70411088f5123cdc62f6c82c04a6a4ce895a3305bb83f96b71dffdaa92b8c"
+    }
+  ],
+  "test_file_baseline_sha256": "8542ed46baec135486147ea55ee6be1979592af53f1a967ebe3679c2b4faa224"
+}

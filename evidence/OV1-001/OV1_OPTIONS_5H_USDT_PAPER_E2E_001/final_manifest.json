@@ -1,0 +1,397 @@
+{
+  "mission": "OV1_OPTIONS_5H_USDT_PAPER_E2E_001",
+  "captured_at_utc": "2026-10-28T14:32:39.3469723Z",
+  "verdict": "CORE_E2E_PAPER_MECHANICS_PASS_CONTROLLED_FIXTURES_ONLY",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+  "git_operations": "NONE",
+  "baseline": {
+    "status_path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/baseline_git_status.txt",
+    "status_sha256": "8aa2778cff63b3b6ebe70dedb852f309f16e03f0ff57bbdd761916ef941149b8",
+    "porcelain_entries": 800,
+    "missing_or_changed_entries": 0,
+    "preflight_relevant_hashes_all_match": true,
+    "relevant_hash_checks": [
+      {
+        "path": "src/ov1/risk/bankroll.py",
+        "expected_sha256": "bfa1e2cebfbd5db7eeb419b02254632980c515580b4e292ed4de04fcf089945f",
+        "actual_sha256": "bfa1e2cebfbd5db7eeb419b02254632980c515580b4e292ed4de04fcf089945f",
+        "match": true
+      },
+      {
+        "path": "tests/test_paper_round_trip.py",
+        "expected_sha256": "6c2633e946335e32f2900324e024f67b0ac4b1fddc3ff64055e78e8cbacf48b1",
+        "actual_sha256": "6c2633e946335e32f2900324e024f67b0ac4b1fddc3ff64055e78e8cbacf48b1",
+        "match": true
+      },
+      {
+        "path": "tests/test_paper_bankroll_projection.py",
+        "expected_sha256": "1f5952d77400eacc1d313f474902eddd9edaf47bf8627edd2ca44c04f009fbcd",
+        "actual_sha256": "1f5952d77400eacc1d313f474902eddd9edaf47bf8627edd2ca44c04f009fbcd",
+        "match": true
+      },
+      {
+        "path": "tests/test_bankroll_risk.py",
+        "expected_sha256": "0e3685231ec851d473afb146415a80b5925398e257ab07f3de0045448e5aa39a",
+        "actual_sha256": "0e3685231ec851d473afb146415a80b5925398e257ab07f3de0045448e5aa39a",
+        "match": true
+      },
+      {
+        "path": "src/ov1/risk/paper_entry_gate.py",
+        "expected_sha256": "cd6827c453b9b3c6207263df895ef0df6fd7831141f10eaa4e2bf01f570de6a7",
+        "actual_sha256": "cd6827c453b9b3c6207263df895ef0df6fd7831141f10eaa4e2bf01f570de6a7",
+        "match": true
+      },
+      {
+        "path": "src/ov1/accounting/paper_ledger.py",
+        "expected_sha256": "c3350308cd62d85a38d520b68d7ebc33c65ef7295dd452bedf65ad3d3fcf156f",
+        "actual_sha256": "c3350308cd62d85a38d520b68d7ebc33c65ef7295dd452bedf65ad3d3fcf156f",
+        "match": true
+      },
+      {
+        "path": "tests/test_options_paper_adapter.py",
+        "expected_sha256": "cc3c00e2f65d42984297c8d599f9ebd2beb8c7cb4760cb76037d86659f074e2f",
+        "actual_sha256": "cc3c00e2f65d42984297c8d599f9ebd2beb8c7cb4760cb76037d86659f074e2f",
+        "match": true
+      },
+      {
+        "path": "src/ov1/execution/paper.py",
+        "expected_sha256": "6a487a9b370972f50afba98ce5b2f4286f26ce9439cf0822ae52cb917e2990f4",
+        "actual_sha256": "6a487a9b370972f50afba98ce5b2f4286f26ce9439cf0822ae52cb917e2990f4",
+        "match": true
+      },
+      {
+        "path": "src/ov1/execution/options_paper_adapter.py",
+        "expected_sha256": "78b549f3b0da0fc43eaec7344ec88ae185daa2512748a9a84e1d0a0b6a42c1f6",
+        "actual_sha256": "78b549f3b0da0fc43eaec7344ec88ae185daa2512748a9a84e1d0a0b6a42c1f6",
+        "match": true
+      },
+      {
+        "path": "src/ov1/settlement/linear_usdc.py",
+        "expected_sha256": "445a55d10f21ca77e237b47401d3f7572a0e5ee034aaa143d174e35c3af03c1a",
+        "actual_sha256": "445a55d10f21ca77e237b47401d3f7572a0e5ee034aaa143d174e35c3af03c1a",
+        "match": true
+      }
+    ]
+  },
+  "status_delta_at_capture": {
+    "current_porcelain_entries": 848,
+    "additional_entries_since_baseline": 48,
+    "out_of_scope_additions": 0,
+    "additional_entries": [
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/baseline_git_status.txt",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/checkpoint_preflight.json",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/final_manifest.json",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/final_manifest.json.sha256",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/final_report.md",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-80000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-82500.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-82751_45.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-83000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-84000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-80000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-82500.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-82751_45.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-83000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-84000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/receipt.json",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-80000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-82500.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-82751_45.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-83000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-84000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-80000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-82500.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-82751_45.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-83000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-84000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/receipt.json",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-80000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-82500.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-82751_45.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-83000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-84000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-80000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-82500.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-82751_45.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-83000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-84000.jsonl",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/receipt.json",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/run_fixture_receipts.py",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/test_plan.md",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142500Z/existing-usdc-regressions.log",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142500Z/usdt-focused-tests.log",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142800Z/existing-usdc-regressions.log",
+      "?? evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142800Z/usdt-focused-tests.log",
+      "?? src/ov1/accounting/usdt_paper_journal.py",
+      "?? src/ov1/execution/usdt_options_paper_adapter.py",
+      "?? src/ov1/risk/usdt_paper_authority.py",
+      "?? tests/test_usdt_paper_lifecycle.py"
+    ]
+  },
+  "implementation": {
+    "files": [
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/baseline_git_status.txt",
+        "bytes": 87331,
+        "sha256": "8aa2778cff63b3b6ebe70dedb852f309f16e03f0ff57bbdd761916ef941149b8"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/checkpoint_preflight.json",
+        "bytes": 1674,
+        "sha256": "662768172e17698e7a73b1b049ae5c8a938bfdc380fdabcea210cb1a51685211"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/final_report.md",
+        "bytes": 9868,
+        "sha256": "cfb1403e47722d5c21e906a64a7714f474cfe7eddc3b2263e75d1912c5b11028"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/run_fixture_receipts.py",
+        "bytes": 8674,
+        "sha256": "05e57daeb7aa8a478b4ec9feb0d638d02e3d0c08d38a319f69724545c3d18182"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/test_plan.md",
+        "bytes": 3002,
+        "sha256": "fde3518df7e2d3f308cfb29f713844b4018ed80b27f6b244c2cccc15cf57caa8"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-80000.jsonl",
+        "bytes": 6266,
+        "sha256": "16710aaed2de2fab42b64c54643d64519c8ca622324edd421a70dfa4edcfe9a7"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-82500.jsonl",
+        "bytes": 6266,
+        "sha256": "cfbcef9b2818fea0e4f7425d3a2329841721fdf5076be56b113eadb44ff0694b"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-82751_45.jsonl",
+        "bytes": 6323,
+        "sha256": "7ce89e09c4a982ab21820a7602a9b016585bfc7ca68e18812e7c5cf41df9049b"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-83000.jsonl",
+        "bytes": 6268,
+        "sha256": "6676d9b2a7545a2c36b99082e0e27e8edf2b2b7796f97ca908a50ffad18381f1"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/daily-84000.jsonl",
+        "bytes": 6272,
+        "sha256": "48d4b5d904c6cf32bcb21569acc15fe99fc578c31ed5f3ddb4022db38e4eb367"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-80000.jsonl",
+        "bytes": 6346,
+        "sha256": "f5ba2188daf15af68f45d34692c5d0c18219b466324d54dd9356d179655d6399"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-82500.jsonl",
+        "bytes": 6346,
+        "sha256": "d05d95e712ddf6cefd10e5d112b0de30e2ac2cdfbf2c5d0a60c7611fd2aa72db"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-82751_45.jsonl",
+        "bytes": 6424,
+        "sha256": "ae02aa1d2798e070c819d7746cf4c4c00d409044e3ecef94f0d643bd0dd68e70"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-83000.jsonl",
+        "bytes": 6363,
+        "sha256": "f84542cf813d3cbed99f93aa41f094e78145ba739efee62dc03c6fd540dc8b6f"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/non_daily-84000.jsonl",
+        "bytes": 6367,
+        "sha256": "219927824b80be93b41bc4ad6dbb17743dc8b2f1d4b2b217c12458f5a91107a5"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T141526Z/receipt.json",
+        "bytes": 17972,
+        "sha256": "fea8e286c640dfc6dce542597547b4de50aec038a6b1f65fc2994a304f1247ae"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-80000.jsonl",
+        "bytes": 6541,
+        "sha256": "e9a652b54347674fc2b1117d010adf47f635a0ff173fbc415bcc1e5129fac490"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-82500.jsonl",
+        "bytes": 6541,
+        "sha256": "d960f1a47d30fdadddd3ee2b89dfe339d9dfefe6c2b8701f25821d152182c4a3"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-82751_45.jsonl",
+        "bytes": 6598,
+        "sha256": "0a83be9afe2e1cfdb13e6bfe888dd519ca98048e0f434dda3df3bbac393a4fbb"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-83000.jsonl",
+        "bytes": 6543,
+        "sha256": "5a34207b92a3e55cf1064ef611fbbb69f29eb7f463d93997e8ea9bbf4f7c115d"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/daily-84000.jsonl",
+        "bytes": 6547,
+        "sha256": "bb549835473d1337b2c80d4e3dbe51447709bb622da7285921ee01eb1c697b3e"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-80000.jsonl",
+        "bytes": 6621,
+        "sha256": "2c447aaea7b51b9b87c8675a7323d136a53e99b4dcc6372c6af9ce67330a3fba"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-82500.jsonl",
+        "bytes": 6621,
+        "sha256": "3c94d7c0984ec3d333e66289faba4ae726f281f4a5c8b9654bbeef05c816a098"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-82751_45.jsonl",
+        "bytes": 6699,
+        "sha256": "d8361889504b62d9bc85e43db3f78491090adb20ecdbd7fd3d5c17c6a9d740e7"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-83000.jsonl",
+        "bytes": 6638,
+        "sha256": "ce5bbd68c2469b712c61bbd1fea8938b263b9cec785d1317f53282b3b644378b"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/non_daily-84000.jsonl",
+        "bytes": 6642,
+        "sha256": "8e12285dbc458ca6adc667ae62d7539c0426c1363c660e4a87ae5227e2d99f9b"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142317Z/receipt.json",
+        "bytes": 17972,
+        "sha256": "59c04db4384d42f8825961b696a4c1d80cca83ec38eb8b21f12486a38b620ac0"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-80000.jsonl",
+        "bytes": 6541,
+        "sha256": "e9a652b54347674fc2b1117d010adf47f635a0ff173fbc415bcc1e5129fac490"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-82500.jsonl",
+        "bytes": 6541,
+        "sha256": "d960f1a47d30fdadddd3ee2b89dfe339d9dfefe6c2b8701f25821d152182c4a3"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-82751_45.jsonl",
+        "bytes": 6598,
+        "sha256": "0a83be9afe2e1cfdb13e6bfe888dd519ca98048e0f434dda3df3bbac393a4fbb"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-83000.jsonl",
+        "bytes": 6543,
+        "sha256": "5a34207b92a3e55cf1064ef611fbbb69f29eb7f463d93997e8ea9bbf4f7c115d"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/daily-84000.jsonl",
+        "bytes": 6547,
+        "sha256": "bb549835473d1337b2c80d4e3dbe51447709bb622da7285921ee01eb1c697b3e"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-80000.jsonl",
+        "bytes": 6621,
+        "sha256": "2c447aaea7b51b9b87c8675a7323d136a53e99b4dcc6372c6af9ce67330a3fba"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-82500.jsonl",
+        "bytes": 6621,
+        "sha256": "3c94d7c0984ec3d333e66289faba4ae726f281f4a5c8b9654bbeef05c816a098"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-82751_45.jsonl",
+        "bytes": 6699,
+        "sha256": "d8361889504b62d9bc85e43db3f78491090adb20ecdbd7fd3d5c17c6a9d740e7"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-83000.jsonl",
+        "bytes": 6638,
+        "sha256": "ce5bbd68c2469b712c61bbd1fea8938b263b9cec785d1317f53282b3b644378b"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/non_daily-84000.jsonl",
+        "bytes": 6642,
+        "sha256": "8e12285dbc458ca6adc667ae62d7539c0426c1363c660e4a87ae5227e2d99f9b"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/receipt.json",
+        "bytes": 17972,
+        "sha256": "1ea498ec3d6041be7f35e614d517066a81e17a742929335754b8da376184bf1a"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142500Z/existing-usdc-regressions.log",
+        "bytes": 184,
+        "sha256": "e5699c472ec0847d69b27fb921b3bc0168d9ce4e63b100875751e8f4b155fbd3"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142500Z/usdt-focused-tests.log",
+        "bytes": 101,
+        "sha256": "45e7989f96b557159a7021eb89e6a80571ae5bafcc1faac22bb3722a9307c4f4"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142800Z/existing-usdc-regressions.log",
+        "bytes": 184,
+        "sha256": "19c0dc393f34e51db1fc7042c3bdca094ff9e2cbcf606c89db1afd0a6f89d119"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142800Z/usdt-focused-tests.log",
+        "bytes": 101,
+        "sha256": "7661f4ca92514e5200d6f242920e032e4296bd237cb406aba4fbd5913b900642"
+      }
+    ],
+    "payoff_v2_path": "F:/quant/research/ov1_bybit_1d_call_causal_pq_001/payoff_repair_v2/payoff_accounting_v2.py",
+    "payoff_v2_sha256": "60e3fa1e9cad8bb242c505bd2399ed34dc6dc601ddd306bad44eb10037f37d4b"
+  },
+  "verification": {
+    "usdt_command": "PowerShell: $env:PYTHONPATH='src'; py -3.12 -m pytest -q -o addopts= tests/test_usdt_paper_lifecycle.py",
+    "usdt_tests_passed": 51,
+    "usdt_log": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142800Z/usdt-focused-tests.log",
+    "usdc_regression_command": "PowerShell: $env:PYTHONPATH='src'; py -3.12 -m pytest -q -o addopts= tests/test_bankroll_risk.py tests/test_paper_round_trip.py tests/test_options_paper_adapter.py tests/test_paper_bankroll_projection.py tests/test_linear_usdc_settlement_ledger.py",
+    "usdc_regression_tests_passed": 128,
+    "usdc_log": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/verification-20261028T142800Z/existing-usdc-regressions.log",
+    "compileall_exit_code": 0,
+    "static_tools": {
+      "ruff": "not available; not installed",
+      "mypy": "not available; not installed"
+    }
+  },
+  "final_fixture_receipt": {
+    "path": "evidence/OV1-001/OV1_OPTIONS_5H_USDT_PAPER_E2E_001/receipts/fixture-run-20261028T142907Z/receipt.json",
+    "sha256": "1ea498ec3d6041be7f35e614d517066a81e17a742929335754b8da376184bf1a",
+    "run_id": "fixture-run-20261028T142907Z",
+    "case_count": 10,
+    "exchange_orders_or_api_attempts": 0,
+    "source_market_data_accessed": false,
+    "protected_oos_or_m033_accessed": false
+  },
+  "independent_reviews": {
+    "safety": "final bounded re-review: no finding",
+    "ledger": "final bounded re-review: no finding; malformed available-cash ordering closed",
+    "risk": "initial concrete findings fixed and covered by regression tests; final specialist re-review unavailable due model capacity"
+  },
+  "safety": {
+    "market_data_requests": 0,
+    "exchange_orders": 0,
+    "account_or_wallet_access": 0,
+    "protected_oos_or_m033_access": 0,
+    "live_or_demo_interaction": 0
+  },
+  "product_gates": {
+    "offline_usdt_paper_mechanics": "PASS_CONTROLLED_FIXTURES",
+    "bybit_rights": "DATA_BLOCKED_UNCHANGED",
+    "empirical_pq": "NOT_ESTABLISHED",
+    "trading_alpha": "NOT_ESTABLISHED",
+    "real_market_paper_acceptance": "NOT_ACCEPTED",
+    "live_trading": "NOT_AUTHORIZED"
+  },
+  "notes": [
+    "New paths are additive under src/ov1 and tests.",
+    "All baseline porcelain entries remain present; the ten preflight-relevant existing source/test hashes still match.",
+    "Receipt inputs are controlled fixture assumptions, not observed quotes, fills, listings, or settlement prices.",
+    "Manifest excludes itself and its .sha256 companion from its scoped_files list by construction."
+  ]
+}

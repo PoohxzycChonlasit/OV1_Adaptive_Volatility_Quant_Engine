@@ -1,0 +1,666 @@
+{
+  "schema": "ov1.r4b1c2.package006-lifecycle-forensic-repair.v1",
+  "task_id": "OV1-001-R4B1C2-PACKAGE006-FORENSICS-LIFECYCLE-REPAIR-AND-PACKAGE007-PREPARATION",
+  "result": "PACKAGE006_INCOMPLETE_LIFECYCLE_REPAIR_QUALIFIED",
+  "generated_at_utc": "2026-10-03T07:03:16.530627+00:00",
+  "objective": "Adjudicate the consumed Package006 attempt, repair fail-closed Windows process lifetime tracking, qualify the repair with synthetic production-wrapper cases, and prepare a distinct Package007 for later owner authorization.",
+  "why": "Package006 terminated before publishing child progress because Windows Job Object cumulative process accounting did not match the wrapper’s retained process identities. Its one-use authorization is consumed and cannot be retried.",
+  "scope": {
+    "in_scope": [
+      "Package006 forensic reconciliation",
+      "Job Object descendant lifetime tracking repair",
+      "deterministic and production-wrapper synthetic qualification",
+      "immutable Package007 preparation"
+    ],
+    "out_of_scope": [
+      "Package006 retry",
+      "Package007 measurement launch",
+      "network or private API",
+      "credentials or account access",
+      "orders, transfers, trading, promotion",
+      "R4B2 launch",
+      "source-data tuning or OOS access"
+    ]
+  },
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "pre_repair_head": "4c11ec8e07c2abf3e1b3b56756842195e395706a",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "pre_repair_worktree_was_clean": true,
+    "package006_code_commit": "2ae43d199847ee8b7e3c05268d1207a1a5e3f5a2",
+    "package006_code_pins": {
+      "count": 24,
+      "all_match_pre_repair_delivery_head": true,
+      "checks": [
+        {
+          "path": "configs/market_truth/deribit_btc_usdc.yaml",
+          "expected_sha256": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+          "git_head_sha256": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+          "matched": true
+        },
+        {
+          "path": "src/ov1/market/data.py",
+          "expected_sha256": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+          "git_head_sha256": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+          "matched": true
+        },
+        {
+          "path": "src/ov1/market/normalize.py",
+          "expected_sha256": "1f93bfea163feec723827d5e34b737956c305c5a654df11e64a8aa159a4b475a",
+          "git_head_sha256": "1f93bfea163feec723827d5e34b737956c305c5a654df11e64a8aa159a4b475a",
+          "matched": true
+        },
+        {
+          "path": "src/ov1/market/replay_spool.py",
+          "expected_sha256": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+          "git_head_sha256": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+          "matched": true
+        },
+        {
+          "path": "tests/fixtures/r4b1c2_delayed_progress_child.py",
+          "expected_sha256": "414b50babab35a64c5700534b1ad7df8e67347659f894e0102182822eb6b2a34",
+          "git_head_sha256": "414b50babab35a64c5700534b1ad7df8e67347659f894e0102182822eb6b2a34",
+          "matched": true
+        },
+        {
+          "path": "tests/test_r4b1c2_resource.py",
+          "expected_sha256": "042d630fd136eb7165502a356fd3f72be4cb3bae65688b80a7923b2c3590f325",
+          "git_head_sha256": "042d630fd136eb7165502a356fd3f72be4cb3bae65688b80a7923b2c3590f325",
+          "matched": true
+        },
+        {
+          "path": "tests/test_r4b1c2_resource_gap.py",
+          "expected_sha256": "8c4fb3dd3d726ad7dfbbae83d7fd9dd3f85835217487e07c9fac6ab74401d6bf",
+          "git_head_sha256": "8c4fb3dd3d726ad7dfbbae83d7fd9dd3f85835217487e07c9fac6ab74401d6bf",
+          "matched": true
+        },
+        {
+          "path": "tests/test_r4b1c2_resource_gap_helpers.ps1",
+          "expected_sha256": "bae98327303e5e9928bb51bd3215654b62127dff4e711c77dfc3a8f8f709544b",
+          "git_head_sha256": "bae98327303e5e9928bb51bd3215654b62127dff4e711c77dfc3a8f8f709544b",
+          "matched": true
+        },
+        {
+          "path": "tests/test_r4b1c2_resource_gap_native.ps1",
+          "expected_sha256": "dfa89762efa2a9005c3ae0ec6abb1e68c6f8b37ab053eab6ef112f2dd3001a15",
+          "git_head_sha256": "dfa89762efa2a9005c3ae0ec6abb1e68c6f8b37ab053eab6ef112f2dd3001a15",
+          "matched": true
+        },
+        {
+          "path": "tests/test_r4b1c2_resource_gap_startup.ps1",
+          "expected_sha256": "29c1206a7e5f12f32af412a6c8c761696870bdc2fa898f6bd7684f139af73fc3",
+          "git_head_sha256": "29c1206a7e5f12f32af412a6c8c761696870bdc2fa898f6bd7684f139af73fc3",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/prepare_r4b1c2_package006.py",
+          "expected_sha256": "6e4c83a3fcc072aafbed12950ac22909e021b60965dfdaa4a80e780121b2c017",
+          "git_head_sha256": "6e4c83a3fcc072aafbed12950ac22909e021b60965dfdaa4a80e780121b2c017",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/profile_r4a_throughput.py",
+          "expected_sha256": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+          "git_head_sha256": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/profile_r4b1b_incremental.py",
+          "expected_sha256": "3e6d2ab46b81cea6d7636a3d0c5edd3044ae0ce8c0c1ef41282b71a1dbb1ba9f",
+          "git_head_sha256": "3e6d2ab46b81cea6d7636a3d0c5edd3044ae0ce8c0c1ef41282b71a1dbb1ba9f",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/profile_r4b1c2_resource.py",
+          "expected_sha256": "af269f36cf779142dbd27cfd2b3ef3e0971fec97d7318025435d879b1f25cc10",
+          "git_head_sha256": "af269f36cf779142dbd27cfd2b3ef3e0971fec97d7318025435d879b1f25cc10",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/profile_r4b1c2_resource_gap.py",
+          "expected_sha256": "b88fe5326b6f3c3bbff666b945ca388cdce2f44d0fe840f05757c85bef94c96a",
+          "git_head_sha256": "b88fe5326b6f3c3bbff666b945ca388cdce2f44d0fe840f05757c85bef94c96a",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/qualify_r4_replay.py",
+          "expected_sha256": "91ea1e1b3254cce50edcf3e1f06e03fb26c9131946b18cbf6c8b03fb18950e53",
+          "git_head_sha256": "91ea1e1b3254cce50edcf3e1f06e03fb26c9131946b18cbf6c8b03fb18950e53",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/r4_process_tree.ps1",
+          "expected_sha256": "35edbc0b80175187b2aa8b659ac55715d00decddbb3365d23b17058edc0e01b2",
+          "git_head_sha256": "35edbc0b80175187b2aa8b659ac55715d00decddbb3365d23b17058edc0e01b2",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/r4_resource_plan.py",
+          "expected_sha256": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+          "git_head_sha256": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/r4a_progress.py",
+          "expected_sha256": "b0c12c2a44c4f450e88cde947e0643bfc12d19b54f531000fcf79772e9fcac5f",
+          "git_head_sha256": "b0c12c2a44c4f450e88cde947e0643bfc12d19b54f531000fcf79772e9fcac5f",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/r4b1c2_resource_gap_helpers.ps1",
+          "expected_sha256": "f7cc2c9f9f06748a5b378960843ff72346d6d0e54f625815be8dda35ef1a8ca4",
+          "git_head_sha256": "f7cc2c9f9f06748a5b378960843ff72346d6d0e54f625815be8dda35ef1a8ca4",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/r4b1c2_resource_gap_native.cs",
+          "expected_sha256": "0a637d4edde0e69deb76bcfd8ec504b57cb6851150b68ff3ccc060d5386e02be",
+          "git_head_sha256": "0a637d4edde0e69deb76bcfd8ec504b57cb6851150b68ff3ccc060d5386e02be",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1",
+          "expected_sha256": "75a0b800a8efe7edabc284e63e3bc97b76f6a73d10729b281e163454b644d4e8",
+          "git_head_sha256": "75a0b800a8efe7edabc284e63e3bc97b76f6a73d10729b281e163454b644d4e8",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/run_r4b1c2_resource.ps1",
+          "expected_sha256": "fd558bbf0b65e51f7302763e0ec10a664d64323d18b6bfe8c6e2ea3e2d204b87",
+          "git_head_sha256": "fd558bbf0b65e51f7302763e0ec10a664d64323d18b6bfe8c6e2ea3e2d204b87",
+          "matched": true
+        },
+        {
+          "path": "tools/market_data/run_r4b1c2_resource_gap.ps1",
+          "expected_sha256": "57f12f269b497d479c400b5584beec719d9c49f2f35f5a2b646aed49664e1f9c",
+          "git_head_sha256": "57f12f269b497d479c400b5584beec719d9c49f2f35f5a2b646aed49664e1f9c",
+          "matched": true
+        }
+      ]
+    },
+    "repair_commit_binding": "This forensic receipt is included in the clean lifecycle-repair code commit; the successor package pins that commit as its direct parent."
+  },
+  "package006": {
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-006",
+    "package_sha256": "6b934dad3850aa19eabdcc44286963148308a4045ace8f7a60095f2849d162b1",
+    "package_bytes": 28763,
+    "preparation_receipt": {
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREPARATION_EVIDENCE_RECEIPT.json",
+      "sha256": "ddb3a5c99dfd4603e110baad721ec747dd5ebe2500c20ad5115cea9a77f53b65"
+    },
+    "preparation_startup_receipt": {
+      "path": "evidence/OV1-001/R4B1C2_PACKAGE006_STARTUP_QUALIFICATION/OV1-001_R4B1C2_PACKAGE006_STARTUP_QUALIFICATION_RECEIPT.json",
+      "sha256": "6254447244f0213db7c4b3b55097c7c9f4967281dccc642af489f83fc005910c"
+    },
+    "owner_authorization": {
+      "receipt_id": "owner-auth-a931f7d1-555a-490e-b1db-2bb2d059008f",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package006-authorization.json",
+      "sha256": "45975f178e6589ec43e0009a2b4e5ca2327567cef14c3c37bec3e9bc0063b13b",
+      "owner_authorized": true,
+      "attempt_count": 1,
+      "scope": "LOCAL_PRESERVED_DATA_RESOURCE_GAP_A_PLUS_B",
+      "network_enabled": false,
+      "private_api_enabled": false,
+      "credentials_enabled": false,
+      "account_access_enabled": false,
+      "orders_enabled": false,
+      "transfers_enabled": false,
+      "trading_enabled": false,
+      "promotion_enabled": false,
+      "automatic_retry": false
+    },
+    "terminal": {
+      "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-006/owner-resource-terminal-receipt.json",
+      "sha256": "e38e83284ddaf3e0bf7e9c181d173bfeba4251a8d538eb4c67fb7904d5c0a833",
+      "result": "INCOMPLETE",
+      "terminal_reason": "FINAL_PROCESS_ACCOUNTING_FAILURE",
+      "wrapper_native_child_start_recorded": true,
+      "native_job_root_pid": 65224,
+      "measurement_child_pid": null,
+      "measurement_child_creation_filetime": null,
+      "child_exit_code": null,
+      "progress_state": "CHILD_STARTING_NO_PROGRESS_YET",
+      "progress_available": false,
+      "A_or_B_traversal_proven": false,
+      "report_present": false,
+      "network_or_private_activity": false,
+      "account_order_trading_promotion_activity": false
+    },
+    "one_use": {
+      "external_marker_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package006-6b934dad3850aa19eabdcc44286963148308a4045ace8f7a60095f2849d162b1.consumed.json",
+      "marker_sha256": "5eec7e49563f5909cdcba87eaad8acd61dde3148715ee60536d75b83221d2949",
+      "attempt_consumed": true,
+      "no_retry": true,
+      "measurement_child_started_marker": false,
+      "consumed_at_utc": "2026-10-03T05:16:07.9812495Z",
+      "wrapper_child_start_vs_marker": "Wrapper recorded native child start; outer consumption marker records measurement_child_started=false. Neither artifact contains a valid measurement child identity or progress."
+    },
+    "prelaunch_records": [
+      {
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package006-PRELAUNCH-6b934dad3850aa19eabdcc44286963148308a4045ace8f7a60095f2849d162b1-4c11ec8e07c2abf3e1b3b56756842195e395706a.json",
+        "bytes": 2092,
+        "sha256": "c160b269b6233fa34429ec7ff65b7c2f5c1a13a26791d1165759b8b1dc40da76",
+        "prelaunch_validation": "PASS",
+        "child_started": "NO",
+        "head": "4c11ec8e07c2abf3e1b3b56756842195e395706a",
+        "expected_head_argument": null,
+        "measurement_authorization_present": "NO",
+        "production_output_created": null
+      },
+      {
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package006-PRELAUNCH-FAIL-EXPECTED-4c11ec8f-6b934dad3850aa19.json",
+        "bytes": 677,
+        "sha256": "68ef02770d41489de8f85796fff9b4d670cf4f41e0092468de8c7e4c4fbf7a12",
+        "prelaunch_validation": "FAIL",
+        "child_started": "NO",
+        "head": "4c11ec8e07c2abf3e1b3b56756842195e395706a",
+        "expected_head_argument": "4c11ec8f389d1aa52befb0be4006c76f38c6a7e0",
+        "measurement_authorization_present": null,
+        "production_output_created": false
+      },
+      {
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package006-PRELAUNCH-FINAL-PROJECT-SCOPED-20261003T0513Z.txt",
+        "bytes": 2093,
+        "sha256": "4f80096c9efc6d0c22c056e70a8939d9341fb2e434e31f6b1abb2048c3a627a8",
+        "prelaunch_validation": "PASS",
+        "child_started": "NO",
+        "head": "4c11ec8e07c2abf3e1b3b56756842195e395706a",
+        "expected_head_argument": null,
+        "measurement_authorization_present": "NO",
+        "production_output_created": null
+      },
+      {
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package006-PRELAUNCH-FINAL-PROJECT-SCOPED-20261003T0515Z.txt",
+        "bytes": 2093,
+        "sha256": "c3eab98cfe72574c90f48803bf9832181675ddf8bae74dd70a6a853007ba2cdc",
+        "prelaunch_validation": "PASS",
+        "child_started": "NO",
+        "head": "4c11ec8e07c2abf3e1b3b56756842195e395706a",
+        "expected_head_argument": null,
+        "measurement_authorization_present": "NO",
+        "production_output_created": null
+      }
+    ],
+    "output_files": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "39b11e3c6280103ba788c7c77cc15793019c5ca68c8152df546d5f090d1c5032"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 6792,
+        "sha256": "e38e83284ddaf3e0bf7e9c181d173bfeba4251a8d538eb4c67fb7904d5c0a833"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 859,
+        "sha256": "ef7ec370e7c41b18ed6dece1443da4e3e8dd404d6bdc66e19cfb048bd3c2f02d"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 976,
+        "sha256": "d4f88f57f4914766d36d4baf3b2fde05d48d5014fc544f11ee7070192c52674a"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 2052,
+        "sha256": "c21504ba1ecef03373c17356f0951b82c3d1dbb1f2732afacbb8f823fddf7b20"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 927,
+        "sha256": "86d11d831f6a5697f4032d55f0b3e86830e9794c8b45801d06766bb5cfc086af"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2267,
+        "sha256": "b1f800e7c6688024c32144f7db55eaad52124a15653cd2d109a858db632c31c3"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 50537,
+        "sha256": "937a22e7f84ee82d62bb6fc450101c0518fb2399e49e95556f2da31fa69df4f9"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1069,
+        "sha256": "cde47e927dcc5372f99e2b04824b29866dd8d50d18aca7de2c0fbf7bb48e6a92"
+      }
+    ],
+    "resource_observation": {
+      "samples": 1,
+      "sample_phase": "NATIVE_CHILD_START",
+      "job_total_processes_at_sample": 2,
+      "job_active_processes_at_sample": 2,
+      "tracked_processes_at_sample": 2,
+      "sampled_process_tree_working_set_bytes": 207060992,
+      "reported_lifetime_peak_sum_bytes": 207855616,
+      "lifetime_peak_certified": false,
+      "rss_limit_bytes": 603979776,
+      "available_ram_floor_bytes": 16066379776,
+      "free_disk_floor_bytes": 555153268736,
+      "terminal_late_accounting_exception": "total=3 tracked=2 active=0 retained-active=0 listed=; no terminal PID identity or exit metrics for the unmatched lifetime member."
+    },
+    "io_observation": {
+      "classification_complete": false,
+      "ledger_sha256": "937a22e7f84ee82d62bb6fc450101c0518fb2399e49e95556f2da31fa69df4f9",
+      "ledger_read_bytes": 1355098,
+      "ledger_write_bytes": 67208,
+      "terminal_reported_read_bytes": 1355098,
+      "terminal_reported_write_bytes": 67002,
+      "source_payload_class_read_bytes": 0,
+      "traversal_a_read_bytes": 0,
+      "traversal_b_read_bytes": 0,
+      "session_manifest_metadata_bytes": 28772,
+      "interpretation": "The ledger is incomplete and its terminal/write totals differ; it cannot close the I/O evidence gate. The recorded classes show no source payload or A/B traversal bytes. Session-manifest metadata and code/package inventory reads did occur."
+    },
+    "timing": {
+      "wrapper_phase_timing_path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-006/resource-gap-wrapper-phase-timing.json",
+      "wrapper_phase_timing_sha256": "cde47e927dcc5372f99e2b04824b29866dd8d50d18aca7de2c0fbf7bb48e6a92",
+      "recorded_events": [
+        "TERMINAL_RECEIPT_FINALIZATION_PREINVENTORY"
+      ],
+      "child_phase_ledger_present": false,
+      "T_limit_seconds": null,
+      "administrative_watchdog_seconds": 3459
+    },
+    "adjudication": {
+      "classification": "LIFECYCLE_ACCOUNTING_FAILURE_BEFORE_MEASUREMENT_PROGRESS",
+      "root_cause": "The pre-repair supervisor sampled the Job Object active PID list and retained handles for observed members. Windows cumulative TotalProcesses included a process that had already exited and disappeared from that active list before the next snapshot. At failure, cumulative total was 3, retained identities 2, active count 0, and the active PID list was empty. A process identity and lifetime peak could not be authenticated, so the strict accounting check failed closed.",
+      "unrecoverable_fact": "The terminal artifacts do not identify the unmatched third PID or its lifetime metrics. No PID or exit status is inferred.",
+      "resource_gate": "Not closed: the reported lifetime RSS envelope is incomplete, I/O classification is incomplete, no A/B timing or T_limit exists.",
+      "attempt_disposition": "CONSUMED_INCOMPLETE_NONREUSABLE; immutable and not retried"
+    },
+    "safety_reconciliation": {
+      "network_activity": false,
+      "private_api_or_credentials": false,
+      "account_or_order_activity": false,
+      "trading_or_promotion": false,
+      "automatic_retry": false,
+      "automatic_r4b2_launch": false,
+      "new_risk_authority": false
+    }
+  },
+  "lifecycle_repair": {
+    "files": {
+      "tools/market_data/r4b1c2_resource_gap_native.cs": {
+        "sha256": "cf1b3e194fce9a2de6b85127517578a7c5223ccc724429499c4820a918057cd8",
+        "bytes": 37754
+      },
+      "tests/test_r4b1c2_resource_gap_native.ps1": {
+        "sha256": "35a7e2ef1580549fc5dcfb85e4b82d9e894c32b2e229cabb91de7c8e7476c7e5",
+        "bytes": 12209
+      },
+      "tools/market_data/run_r4b1c2_resource_gap.ps1": {
+        "sha256": "f80981c4d1ce92faee53f8feb5b373bd8bb2250cbefd81ed48b508e2b1229a97",
+        "bytes": 80833
+      },
+      "tools/market_data/profile_r4b1c2_resource_gap.py": {
+        "sha256": "825e8220181d12c7be1822c2c5d29c643eabb71a2f143e1f8c8d9f260b156561",
+        "bytes": 88813
+      },
+      "tools/market_data/prepare_r4b1c2_package007.py": {
+        "sha256": "15e95ef3cfaa43036be6ec2a39651b65a96bc35deab0b12b4b4c247c99948ad2",
+        "bytes": 30322
+      },
+      "tests/test_r4b1c2_resource_gap_startup.ps1": {
+        "sha256": "51948d6e56805974414a357b0c50a6ad415e4fda553f4de7a0cf5b6c1c8e439a",
+        "bytes": 20168
+      },
+      "tests/test_r4b1c2_resource_gap.py": {
+        "sha256": "7b41447276638ea3fb383ad0d7740e9c2f03890f0c1120831e75271e94e7de2c",
+        "bytes": 14231
+      },
+      "tests/fixtures/r4b1c2_delayed_progress_child.py": {
+        "sha256": "3fdfe6281346e86697cffd94ff0dce637da977f41efee593cb9156c2c0983e5c",
+        "bytes": 5013
+      }
+    },
+    "mechanism": [
+      "Associate the Windows Job Object with an I/O completion port and retain handles/creation identities from process creation notifications, including short-lived descendants.",
+      "Track the suspended root process before resuming it.",
+      "Continue checking cumulative Job Object process count against all retained process identities and active handles; any missed notification, PID identity mismatch, missing metrics, or counter discrepancy remains an incomplete failure.",
+      "Retain exited process handles to read lifetime peak working set and I/O counters."
+    ],
+    "qualification_receipt": {
+      "path": "evidence/OV1-001/R4B1C2_PACKAGE006_JOB_NOTIFICATION_QUALIFICATION/REPAIR-JOB-EVENTS-25691003T065424Z-668dfc4c/OV1-001_R4B1C2_PACKAGE006_JOB_NOTIFICATION_QUALIFICATION_RECEIPT.json",
+      "sha256": "7bd522cb33f1b9c39608cbd9832f1a68cf0d2f87d83f32fade1137382f10450b",
+      "result": "PASS",
+      "scenarios": [
+        {
+          "scenario": "delayed-progress",
+          "result": "PASS",
+          "terminal_reason": "DELAYED_PROGRESS_STARTING_TO_ACTIVE_COMPLETE",
+          "expected_outcome_met": true,
+          "child_exit_code": 0,
+          "child_identity_recorded": true,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "immediate-progress",
+          "result": "PASS",
+          "terminal_reason": "DELAYED_PROGRESS_STARTING_TO_ACTIVE_COMPLETE",
+          "expected_outcome_met": true,
+          "child_exit_code": 0,
+          "child_identity_recorded": true,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "exit-zero-before-progress",
+          "result": "INCOMPLETE",
+          "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+          "expected_outcome_met": true,
+          "child_exit_code": 0,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "exit-nonzero-before-progress",
+          "result": "INCOMPLETE",
+          "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+          "expected_outcome_met": true,
+          "child_exit_code": 23,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "cancel-starting",
+          "result": "CANCELLED",
+          "terminal_reason": "SYNTHETIC_OWNER_CANCEL_WHILE_STARTING",
+          "expected_outcome_met": true,
+          "child_exit_code": 130,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "watchdog-starting",
+          "result": "WATCHDOG",
+          "terminal_reason": "SYNTHETIC_WATCHDOG_WHILE_STARTING",
+          "expected_outcome_met": true,
+          "child_exit_code": 124,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "wrapper-exception",
+          "result": "INCOMPLETE",
+          "terminal_reason": "WRAPPER_EXCEPTION",
+          "expected_outcome_met": true,
+          "child_exit_code": null,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        }
+      ],
+      "p006_output_unchanged": true,
+      "p006_output_file_count": 11
+    },
+    "native_regression": {
+      "command": "pwsh -NoProfile -File tests/test_r4b1c2_resource_gap_native.ps1",
+      "result": "PASS",
+      "cases": [
+        "normal parent/descendant",
+        "ephemeral descendant exits before first explicit census and is retained from Job notification",
+        "child nonzero exit",
+        "owner stop",
+        "direct OS process kill",
+        "kill-on-close",
+        "PID creation identity and reuse mismatch",
+        "post-exit lifetime peak",
+        "missed process remains fail-closed"
+      ]
+    },
+    "helper_regression": {
+      "command": "pwsh -NoProfile -File tests/test_r4b1c2_resource_gap_helpers.ps1",
+      "result": "PASS",
+      "measurement_child_started": false
+    },
+    "python_regression": {
+      "command": ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_resource_gap.py",
+      "result": "PASS",
+      "passed": 6
+    },
+    "startup_regression": {
+      "command": "pwsh -NoProfile -File tests/test_r4b1c2_resource_gap_startup.ps1",
+      "result": "PASS",
+      "scenarios": [
+        {
+          "scenario": "delayed-progress",
+          "result": "PASS",
+          "terminal_reason": "DELAYED_PROGRESS_STARTING_TO_ACTIVE_COMPLETE",
+          "expected_outcome_met": true,
+          "child_exit_code": 0,
+          "child_identity_recorded": true,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "immediate-progress",
+          "result": "PASS",
+          "terminal_reason": "DELAYED_PROGRESS_STARTING_TO_ACTIVE_COMPLETE",
+          "expected_outcome_met": true,
+          "child_exit_code": 0,
+          "child_identity_recorded": true,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "exit-zero-before-progress",
+          "result": "INCOMPLETE",
+          "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+          "expected_outcome_met": true,
+          "child_exit_code": 0,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "exit-nonzero-before-progress",
+          "result": "INCOMPLETE",
+          "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+          "expected_outcome_met": true,
+          "child_exit_code": 23,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "cancel-starting",
+          "result": "CANCELLED",
+          "terminal_reason": "SYNTHETIC_OWNER_CANCEL_WHILE_STARTING",
+          "expected_outcome_met": true,
+          "child_exit_code": 130,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "watchdog-starting",
+          "result": "WATCHDOG",
+          "terminal_reason": "SYNTHETIC_WATCHDOG_WHILE_STARTING",
+          "expected_outcome_met": true,
+          "child_exit_code": 124,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        },
+        {
+          "scenario": "wrapper-exception",
+          "result": "INCOMPLETE",
+          "terminal_reason": "WRAPPER_EXCEPTION",
+          "expected_outcome_met": true,
+          "child_exit_code": null,
+          "child_identity_recorded": false,
+          "measurement_child_launch_count": 1
+        }
+      ]
+    },
+    "repair_limits": [
+      "Synthetic tests do not certify Package007 measurement resource peaks or I/O classification.",
+      "Windows documentation says delivery of most Job Object completion messages is not guaranteed; cumulative accounting remains authoritative, and any untrackable exited process still blocks measurement completion."
+    ]
+  },
+  "verification": {
+    "preflight_before_change": "PASS",
+    "focused_pytest": "PASS (6 passed)",
+    "powershell_helpers": "PASS",
+    "native_job_lifecycle": "PASS (ephemeral descendant retained before first explicit census)",
+    "seven_case_wrapper_qualification": "PASS",
+    "p006_output_before_after_hash_inventory": "PASS (11 files byte/hash identical)",
+    "package006_code_pins_against_delivery_git_tree": "PASS (24 of 24)",
+    "package007_lint_mypy_pycompile": "PASS",
+    "manifest_after_repair": "PASS (1156 indexed entries; no mismatches or missing files)",
+    "preflight_after_repair": "PASS"
+  },
+  "failed_qualification_iterations": [
+    {
+      "classification": "HARNESS_INVOCATION_ERROR",
+      "cause": "Used production Package006 digest for a synthetic child pinned to a zero digest; child correctly failed progress identity. Re-run with the fixture digest passed all seven cases."
+    },
+    {
+      "classification": "HARNESS_PATH_GUARD",
+      "cause": "Initial new evidence directory was outside the wrapper’s dedicated qualification root; wrapper rejected before production output access. Qualification root was moved to the lifecycle-evidence subtree."
+    },
+    {
+      "classification": "FIXTURE_PATH_GUARD",
+      "cause": "Synthetic fixture still required the old qualification directory token after relocation; token was updated and the seven-case run passed."
+    }
+  ],
+  "successor_package": {
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-007",
+    "status": "LIFECYCLE_REPAIR_CODE_COMMITTED; PACKAGE007_GENERATION_PENDING",
+    "output_directory": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-007",
+    "owner_authorization_receipt_path_rule": "LOCALAPPDATA\\OV1\\R4B1C2-Package007-authorization.json",
+    "attempt_count": 1,
+    "same_locked_scope_and_source_as_package006": true,
+    "measurement_started": false,
+    "fresh_owner_authorization_required": true
+  },
+  "agent_routing": {
+    "native_subagent_runtime": "UNAVAILABLE_IN_THIS_TOOL_RUNTIME",
+    "sol61_low_runtime": "UNAVAILABLE_IN_THIS_TOOL_RUNTIME",
+    "native_workers_dispatched": 0
+  },
+  "primary_references": [
+    {
+      "title": "Microsoft Job Objects",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects",
+      "supports": "Job Object completion-port association and process lifecycle messages; most notifications are not guaranteed."
+    },
+    {
+      "title": "JOBOBJECT_BASIC_ACCOUNTING_INFORMATION",
+      "url": "https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-jobobject_basic_accounting_information",
+      "supports": "TotalProcesses is cumulative over the Job lifetime, including terminated processes."
+    },
+    {
+      "title": "JOBOBJECT_ASSOCIATE_COMPLETION_PORT",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_associate_completion_port",
+      "supports": "Completion-port association fields and process notification identity caveats."
+    }
+  ]
+}

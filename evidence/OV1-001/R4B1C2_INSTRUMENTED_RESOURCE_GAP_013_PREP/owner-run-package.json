@@ -1,0 +1,958 @@
+{
+  "account_access_enabled": false,
+  "allowed_delivery_paths": [
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "PROJECT_STATUS.md",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_013_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_013_PREPARATION_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_013_PREP/owner-run-package.json"
+  ],
+  "artifact_path_contract_id": "ov1.r4b1c2.owner-run-artifact-paths.v1",
+  "artifact_paths": {
+    "cancel_marker": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\owner-cancel.requested",
+    "child_io_ledger": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-io-ledger.json",
+    "child_report": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-measurement-report.json",
+    "complete_io_ledger": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-wrapper-io-ledger.json",
+    "fresh_spool_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\.ov1-replay-spools",
+    "heartbeat": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\owner-wrapper-heartbeat.json",
+    "heartbeat_history": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\owner-wrapper-heartbeat-history.jsonl",
+    "one_use_marker": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\one-use-consumption.json",
+    "os_peak_memory": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-os-peak-process-tree.json",
+    "output_manifest": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-output-manifest.json",
+    "phase_timing": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-phase-timing.json",
+    "progress": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-progress.json",
+    "resource_samples": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\process-tree-resource-samples.jsonl",
+    "stderr": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\measurement.stderr.log",
+    "stdout": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\measurement.stdout.log",
+    "terminal_receipt": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\owner-resource-terminal-receipt.json",
+    "wrapper_failure": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-wrapper-failure.json",
+    "wrapper_phase_timing": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013\\resource-gap-wrapper-phase-timing.json"
+  },
+  "authenticated_io_cap_bytes": 68719476736,
+  "automatic_r4b2_launch": false,
+  "automatic_restart": false,
+  "automatic_retry": false,
+  "automatic_second_attempt": false,
+  "backing_device_policy_id": "BACKING_DEVICE_RUNTIME_MONITORING_SUFFICIENT",
+  "backing_device_policy_version": 1,
+  "branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "cancel_command": "In the same PowerShell console running the qualified wrapper, press Ctrl+C once; the wrapper cancels the child process tree and records an incomplete terminal state. This Package013 attempt is one-use and cannot be retried.",
+  "capture_receipt_sha256": "300ff9568b760bd905e3e5c406f225aeb27786c7256d63874d2b00132153370e",
+  "code_commit": "30b9f7bfe46e63dbb383a5f9c5a8225d31618fdb",
+  "code_sha256": {
+    "configs/market_truth/deribit_btc_usdc.yaml": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+    "src/ov1/market/data.py": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+    "src/ov1/market/normalize.py": "00806898a8913080993cceabd28c477259d60f691de554c76dd70fdf66155215",
+    "src/ov1/market/replay_spool.py": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+    "src/ov1/market/storage.py": "80002793d5fdd095134ccff69c3f54059e5caaf963c28c6e0bc2f68b27c29175",
+    "tests/fixtures/r4b1c2_delayed_progress_child.py": "9c771765d144859a1ffcf8930aeab0026b42a1b1f02215a0c10d25b738002e3c",
+    "tests/test_r4b1c2_artifact_paths.py": "49b909ea3d79a6e3c1a1858f10470555bf2ddca90cf4bc8a19b1a3916043bbc8",
+    "tests/test_r4b1c2_backing_device_observer.ps1": "6646d2a31108864ba6862c1c96dd5ff9865bfc3a66888f5d3a77cb347f5a513a",
+    "tests/test_r4b1c2_eligibility_contract.py": "10120551757c8860a17ac5831c9764cb1ff5a9b871ec09afaaa95cd624ab0797",
+    "tests/test_r4b1c2_host_resource_guard.ps1": "0e69deab3ebba2cbe58236e08c5938d100e7baf5ea404efe27d50e1bf0752250",
+    "tests/test_r4b1c2_package009.py": "d5df00ecebcdecaac916f3b8fe08446688457129108276246fb3bb343208406c",
+    "tests/test_r4b1c2_package010.py": "af256830c52abeef4e6bacdd8a2cc294e3c0705b9ea5025d5ec628492fdf08ef",
+    "tests/test_r4b1c2_package011.py": "71146ceab90fcb92ba89e4fecd04221f94a5484dafc46c334de147cd24e29a98",
+    "tests/test_r4b1c2_package011_startup.ps1": "5ecdc509a623022559c53ffef7329d212b53f182155e7c8bf8d36c2d92262ab8",
+    "tests/test_r4b1c2_package012.py": "d93526d886fd3ec190c79296c2e32f0b71be99e566c5592b32a0964b2aa56064",
+    "tests/test_r4b1c2_package012_artifact_mismatch_reproduction.ps1": "8cabe2ff1485acdee615dfd3de1329ecc101849c14683ff2f4dbe596f692c743",
+    "tests/test_r4b1c2_package012_startup.ps1": "f31a162521b41aeb317701671a6070c46e1655d11f8a7173ff59322560bca280",
+    "tests/test_r4b1c2_package013.py": "9d8aa9501da85d1724547df1a78f40c0ec623403c8bc44655fd3ffa158f50f48",
+    "tests/test_r4b1c2_package013_startup.ps1": "5621da15a376ef2a58237bb71df737fe9beaa422d6efd877e988ff4a1c9f6d28",
+    "tests/test_r4b1c2_prelaunch_only_contract.ps1": "def0fb668749cbaf52691c8069ee010b17731f0990ed6b7b1a3f372c5375f9d7",
+    "tests/test_r4b1c2_resource.py": "042d630fd136eb7165502a356fd3f72be4cb3bae65688b80a7923b2c3590f325",
+    "tests/test_r4b1c2_resource_gap.py": "e842ddad2a6ae3f94ca8815727275a7226b28ebd15772887becf9c11f93a3516",
+    "tests/test_r4b1c2_resource_gap_helpers.ps1": "d6ed77ceea4c8abc718b54b55320c8bcf8b1ee749cd390948cd6ddc48ec0dfb2",
+    "tests/test_r4b1c2_resource_gap_native.ps1": "35a7e2ef1580549fc5dcfb85e4b82d9e894c32b2e229cabb91de7c8e7476c7e5",
+    "tests/test_r4b1c2_resource_gap_package009_startup.ps1": "0d8284c208e531e48cf4eb27e3694d95e3d6dd9d7f8c108e7cb94b26317af142",
+    "tests/test_r4b1c2_source_byte_accounting.py": "025d9b5be430d4bd109c3d56a50497cd36dac9d77c5021d7b6ff8bb31b209b72",
+    "tools/market_data/prepare_r4b1c2_package009.py": "16e8c1d46ee0badd2deca684a6996abbe688df92e69d9f7543e8dabbcfbcd3eb",
+    "tools/market_data/prepare_r4b1c2_package010.py": "18283d67a46fc9f23150afd28e18bebae260182295c7385ee7e493358ff75769",
+    "tools/market_data/prepare_r4b1c2_package011.py": "7558e03e4b629563ad2d88a245f3f6b21c860ec13e2155b92d90c679297fd4f5",
+    "tools/market_data/prepare_r4b1c2_package012.py": "fc136a3f4b22497ec32770454e9815cdef18972b2b9a11b58d9c1df803c9cc95",
+    "tools/market_data/prepare_r4b1c2_package013.py": "d41c0314552f0c8e06e992bdd5983027f9aea8f1987bdb43d22025aff94bd2ba",
+    "tools/market_data/profile_r4a_throughput.py": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+    "tools/market_data/profile_r4b1b_incremental.py": "3e6d2ab46b81cea6d7636a3d0c5edd3044ae0ce8c0c1ef41282b71a1dbb1ba9f",
+    "tools/market_data/profile_r4b1c2_resource.py": "af269f36cf779142dbd27cfd2b3ef3e0971fec97d7318025435d879b1f25cc10",
+    "tools/market_data/profile_r4b1c2_resource_gap.py": "dc1e268ead04dae70112c50d530207b1e55edcd7e026c1e75b5958f318e48f91",
+    "tools/market_data/profile_r4b1c2_resource_gap009.py": "1bf88c4b4dc48edb4392dac66b532306cd60ae423bc662ee066c027350fe9c60",
+    "tools/market_data/qualify_r4_replay.py": "9b8519dd05f548099dafd720b56c772d8f1fd10a99c3f4f13e2d5683e27f7103",
+    "tools/market_data/r4_process_tree.ps1": "35edbc0b80175187b2aa8b659ac55715d00decddbb3365d23b17058edc0e01b2",
+    "tools/market_data/r4_resource_plan.py": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+    "tools/market_data/r4a_progress.py": "b0c12c2a44c4f450e88cde947e0643bfc12d19b54f531000fcf79772e9fcac5f",
+    "tools/market_data/r4b1c2_artifact_paths.py": "4c741f39f877854c3bbd5846fb1c2d1246bcb0f43fc70bb1e092421c31615602",
+    "tools/market_data/r4b1c2_eligibility.py": "5f71035da9ec2c8245892838835ac0710899daea5352ec8e3d845687b8992bb2",
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1": "a3c555be4d89ecb87ebfe0f670d0c7306a52eae3c15883f58f28346cf03c7f1d",
+    "tools/market_data/r4b1c2_resource_gap_native.cs": "cf1b3e194fce9a2de6b85127517578a7c5223ccc724429499c4820a918057cd8",
+    "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1": "75a0b800a8efe7edabc284e63e3bc97b76f6a73d10729b281e163454b644d4e8",
+    "tools/market_data/run_r4b1c2_resource.ps1": "fd558bbf0b65e51f7302763e0ec10a664d64323d18b6bfe8c6e2ea3e2d204b87",
+    "tools/market_data/run_r4b1c2_resource_gap.ps1": "09a5e31dc220c3d89b5f3dc60b09b42c48652d14b5e91c05e0eefed9feeb277e"
+  },
+  "command_delivery": "Run the package-defined PrelaunchOnly command once after the immutable delivery commit; persist its external record outside Git and do not commit afterward.",
+  "credentials_enabled": false,
+  "cumulative_logical_read_io_cap_bytes": 68719476736,
+  "device_health_observation_contract": {
+    "event_log": "Windows System log; baseline oldest/latest RecordId and UTC time; poll only RecordId > advancing cursor and <= latest captured ID; query capped at 257 and accept at most 256; log rollover/gap, query saturation/error, unparseable attribution, or missing mapping yields BACKING_DEVICE_OBSERVATION_UNAVAILABLE.",
+    "old_and_unrelated": "Events at/before baseline do not trip; Disk 51/153 on other disk numbers are ignored; reset on a non-target known port is ignored; unknown or ambiguous attribution fails closed.",
+    "paths_roles": [
+      "preserved source",
+      "existing spool",
+      "attempt output/fresh spool location"
+    ],
+    "providers_and_ids": [
+      {
+        "attribution": "HarddiskN path to mapped disk number",
+        "ids": [
+          153,
+          51
+        ],
+        "provider": "Disk"
+      },
+      {
+        "attribution": "VolumeId letter + DeviceSerialNumber + mapped partition/device",
+        "ids": [
+          140
+        ],
+        "provider": "Microsoft-Windows-Ntfs"
+      },
+      {
+        "attribution": "RaidPortN mapped to Win32_DiskDrive SCSIPort topology",
+        "ids": [
+          129
+        ],
+        "provider": "UASPStor / Microsoft-Windows-UASPStor / storport / Microsoft-Windows-StorPort / stornvme / Microsoft-Windows-stornvme"
+      }
+    ],
+    "runtime_resolution": "Resolve each current local drive root through Get-Volume → Get-Partition → Get-Disk and Win32_DiskDrive; bind volume unique ID, partition disk number, disk unique ID, serial, PNP identity, bus, health/operational state, and SCSI port. No drive-letter pin is treated as physical identity.",
+    "signature": "Tracks target volumes/devices and full disk-number-to-SCSI-port map; any topology, identity, health, or availability change fails closed.",
+    "typed_states": [
+      "BACKING_DEVICE_IO_FAILURE",
+      "BACKING_DEVICE_RESET",
+      "BACKING_VOLUME_UNAVAILABLE",
+      "BACKING_DEVICE_UNAVAILABLE",
+      "BACKING_DEVICE_CHANGED",
+      "BACKING_DEVICE_OBSERVATION_UNAVAILABLE"
+    ]
+  },
+  "device_mapping_contract_id": "ov1.r4b1c2.device-mapping.v1",
+  "device_mapping_contract_version": 1,
+  "disk_reservation_derivation": "Plan v1 startup free-disk reserve plus the exact pinned fresh-spool output byte size; no convenience uplift.",
+  "event_log_cursor_semantics": "Windows System log; baseline oldest/latest RecordId and UTC time; poll only RecordId > advancing cursor and <= latest captured ID; query capped at 257 and accept at most 256; log rollover/gap, query saturation/error, unparseable attribution, or missing mapping yields BACKING_DEVICE_OBSERVATION_UNAVAILABLE.",
+  "existing_spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+  "existing_spool_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\public_four_hour_rerun\\.ov1-replay-spools\\spool-b4fe5c1135284d7d94a708c587c1a044",
+  "expected_code_head": "30b9f7bfe46e63dbb383a5f9c5a8225d31618fdb",
+  "expected_head_binding": {
+    "code_commit_head": "30b9f7bfe46e63dbb383a5f9c5a8225d31618fdb",
+    "delivery_commit_parent": "30b9f7bfe46e63dbb383a5f9c5a8225d31618fdb",
+    "delivery_commit_paths": [
+      "HANDOFF.md",
+      "MANIFEST_SHA256.json",
+      "PROJECT_STATUS.md",
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_013_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_013_PREPARATION_EVIDENCE_RECEIPT.json",
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_013_PREP/owner-run-package.json"
+    ],
+    "owner_command_expected_head": "The external production nonlaunch record binds this immutable Package013 SHA-256 and literal delivery HEAD. The wrapper requires the exact code parent, allowlisted delivery paths, and a clean worktree."
+  },
+  "expected_main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+  "expected_normalized_extent": 751085,
+  "expected_package_parent": "30b9f7bfe46e63dbb383a5f9c5a8225d31618fdb",
+  "external_final_delivery_identity_binding": "The immutable package cannot contain its own SHA-256 or the final commit SHA that includes its bytes. The actual final HEAD and exact package byte hash are therefore jointly attested by the external production prelaunch receipt and the final handoff; the wrapper verifies the literal supplied HEAD, package digest, direct code parent, allowlisted delivery tree, code pins, and clean tree.",
+  "external_sample_interval_milliseconds": 250,
+  "failure_condition": [
+    "Any failed package, source, resource, host, device, event, process, or one-use gate prevents measurement child creation.",
+    "Any missing lifecycle, I/O, source, spool, or report evidence, cap breach, mismatch, controlled termination, or uncertain terminal is incomplete and permanently consumes Package013's one-use boundary.",
+    "Package009 is consumed and nonreusable; Packages010–012 remain immutable. Package013 has no retry, automatic second attempt, or R4B2 launch."
+  ],
+  "fresh_spool_bytes": 2544727389,
+  "fresh_spool_bytes_expected": 2544727389,
+  "fresh_spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+  "fresh_spool_policy": "Build one fresh deterministic authenticated spool beneath this attempt output at .ov1-replay-spools; verify its exact identity and byte size before A and after B; leave the pinned existing spool untouched.",
+  "heartbeat_interval_seconds": 5,
+  "host_memory_observation_contract": {
+    "commit_counter_freshness": {
+      "maximum_age_seconds": 5,
+      "maximum_timestamp_skew_seconds": 1,
+      "missing_future_dated_stale_or_invalid_counters": "HOST_MEMORY_OBSERVATION_UNAVAILABLE",
+      "synthetic_classifier_tested": true
+    },
+    "metrics_distinct": "Process RSS, available physical RAM, committed system bytes, commit limit/headroom, configured pagefile sizes, and active pagefile usage are recorded separately.",
+    "pagefile_observation": "Automatic management queried from Win32_ComputerSystem; configured initial/maximum WMI MB fields and active usage are captured without pagefile changes.",
+    "physical_available_reserve_bytes": 1140850688,
+    "reserve_derivation": "Reuses the pinned plan minimum_free_ram_bytes=1140850688 as an independent commit-headroom reserve; no percentage or T_limit is inferred.",
+    "resource_plan": {
+      "logical_io_cap_bytes": 68719476736,
+      "minimum_free_disk_bytes": 5905580032,
+      "minimum_free_ram_bytes": 1140850688,
+      "path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+      "rss_cap_bytes": 603979776,
+      "sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+      "t_limit_seconds": null
+    },
+    "running_child_failure_policy": "No grace period: the wrapper observes on its existing 1-second system-check cadence, stops accepting further progress, and requests existing Job Object termination with exit 125.",
+    "source": "Win32_OperatingSystem physical totals; Get-Counter Memory\\Committed Bytes and Memory\\Commit Limit; Win32_ComputerSystem AutomaticManagedPagefile; Win32_PageFileSetting and Win32_PageFileUsage.",
+    "system_commit_headroom_reserve_bytes": 1140850688,
+    "typed_states": [
+      "HOST_MEMORY_OK",
+      "HOST_MEMORY_INSUFFICIENT_HEADROOM",
+      "HOST_COMMIT_INSUFFICIENT_HEADROOM",
+      "HOST_MEMORY_OBSERVATION_UNAVAILABLE"
+    ],
+    "units": {
+      "counter_sample_age": "seconds",
+      "pagefile_initial_maximum_allocated_current_peak": "Win32 WMI MB fields",
+      "physical_total_available_committed_limit_headroom": "bytes"
+    }
+  },
+  "io_instrumentation": {
+    "accounting": "Per-path, per-class logical payload read/write bytes and read/write operation counts; explicit zero-byte operations where inventory or metadata access occurs.",
+    "classification": [
+      "SOURCE",
+      "SPOOL_BUILD_INPUT",
+      "SPOOL_BUILD_OUTPUT",
+      "SPOOL_VERIFY",
+      "TRAVERSAL_A",
+      "A_DIGESTS",
+      "A_PROBES",
+      "A_DIAGNOSTICS",
+      "TRAVERSAL_B",
+      "B_DIGESTS",
+      "B_PROBES",
+      "COMPARISON",
+      "PROGRESS",
+      "HEARTBEAT",
+      "RESOURCE_SAMPLES",
+      "STDOUT",
+      "STDERR",
+      "REPORT",
+      "TERMINAL_RECEIPT",
+      "TEMP_FILES",
+      "MANIFEST_INVENTORY",
+      "OTHER"
+    ],
+    "double_count_policy": "Authenticated bytes are a subset of the same tracked payload read. Atomic temp rename is one TEMP_FILES operation with zero additive payload bytes when the payload is already counted at its canonical target. Complete-attempt ledger includes child, wrapper, terminal predicted bytes and its fixed-point self-write.",
+    "failure_policy": "Any unclassified material operation is placed in OTHER; required classes are present even at zero; missing classification, cap breach, or inconsistent totals fail closed.",
+    "physical_interpretation": "Logical instrumented file API payload bytes are not physical device I/O. Windows process Read/Write/OtherTransfer counters are kept as a separate diagnostic and are never added to logical bytes."
+  },
+  "job_object_termination_contract": {
+    "authorization_consumed_after_runtime_trip": true,
+    "existing_job_object_path_reused": true,
+    "preconsumption_failure_blocks_marker": true,
+    "resource_guard_action": "Supervisor.Terminate(125)",
+    "retry_added": false
+  },
+  "logical_io_cap_semantics": "The unchanged Plan v1 64-GiB cap applies to cumulative measured logical reads including source hashes, semantic verification/normalization, spool construction reads, A/B replay and diagnostics, source post-hash, spool verification, and wrapper reads. Authenticated replay bytes are a non-additive subset. All writes are separately measured in the complete-attempt ledger and are not silently added to the logical-read cap.",
+  "max_heavy_concurrency": 1,
+  "measurement_administrative_stop_binding": "Independent monotonic watchdog at exactly 3459 seconds; not derived from, and not, R4B2 T_limit.",
+  "measurement_administrative_stop_seconds": 3459,
+  "measurement_mode": "FULL_CUTOFF_TRAVERSAL_A_PLUS_B_WITH_DIAGNOSTICS_AND_DETERMINISTIC_COMPARISON",
+  "minimum_commit_headroom_bytes": 1140850688,
+  "minimum_free_disk_before_start_bytes": 8450307421,
+  "minimum_free_disk_during_run_bytes": 5905580032,
+  "minimum_free_ram_bytes": 1140850688,
+  "network_enabled": false,
+  "normalized_artifact_hard_limit_bytes": 1610612736,
+  "one_use_rule": "A fresh explicit owner authorization for this exact Package013 and delivery HEAD can permit one attempt only. Consumption marker creation, output collision, failure, cancellation, watchdog/resource guard, or uncertain terminal permanently consumes the one-use boundary; no retry or automatic second attempt is permitted.",
+  "orders_enabled": false,
+  "output_directory": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-013",
+  "owner_authorization_receipt_path_rule": "LOCALAPPDATA\\OV1\\R4B1C2-Package013-authorization.json",
+  "owner_command_exact": "This preparation grants no authorization. A fresh explicit owner authorization must bind this exact immutable Package013 SHA and delivery HEAD before one measurement attempt; eligibility evidence alone is not authorization.",
+  "owner_resource_gap_measurement_authorization_present": false,
+  "package_005_launched": true,
+  "package_005_preservation": {
+    "artifacts": [
+      {
+        "bytes": 23908,
+        "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/owner-run-package.json",
+        "sha256": "7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3"
+      },
+      {
+        "bytes": 24029,
+        "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREPARATION_EVIDENCE_RECEIPT.json",
+        "sha256": "c0b1c483d465607d2ecc663d14fccaf32eab4fe0b2ae14e5f9d273696f978e37"
+      },
+      {
+        "bytes": 0,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/measurement.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 0,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/measurement.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 857,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/one-use-consumption.json",
+        "sha256": "b945c4759218eaa6432974cff43e90280a82308e4a60fc8358d32c8f0ef3f8ce"
+      },
+      {
+        "bytes": 6948,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/owner-resource-terminal-receipt.json",
+        "sha256": "107e44ed0c4ff5965240856b01c10d88c0bbc50c56d24a77a890c9af79798660"
+      },
+      {
+        "bytes": 2557,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/process-tree-resource-samples.jsonl",
+        "sha256": "2b2f89aeb82491b1279697dd408e835844c0cdffdfd97485293db8d027710f8e"
+      },
+      {
+        "bytes": 3123,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-os-peak-process-tree.json",
+        "sha256": "4f9ece3f780c95d946445ee67c296a0f4fc57fa8a1924f3fecde37ade057d4d1"
+      },
+      {
+        "bytes": 1924,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-output-manifest.json",
+        "sha256": "8765b4484b65a33093e48a9025044d5349bdb173eee467b0fab78dd90ed1cf1f"
+      },
+      {
+        "bytes": 45277,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-wrapper-io-ledger.json",
+        "sha256": "e7943a8ba78492a09894011805cd19aec2649fdf1f968f150d10ebdea1048fa3"
+      },
+      {
+        "bytes": 1069,
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-wrapper-phase-timing.json",
+        "sha256": "da0b0ca819fb316cf1204f6f88d7033f03c90158cdf0b7059f8a886e8d4c4b89"
+      },
+      {
+        "bytes": 1038,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-authorization.json",
+        "sha256": "56c9e18f75d54f02414505f655c57ba70b87b70a157e4b876981770741362ef1"
+      },
+      {
+        "bytes": 758,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3.consumed.json",
+        "sha256": "24741803e03e1921d05c416b62ed65d53897aa97514bc6082c9f0697b4c6486d"
+      },
+      {
+        "bytes": 2093,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-PRELAUNCH-7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3.json",
+        "sha256": "4dcede72f8842065518bb45c4d01cf5943e41593dfcfe7232f9f7884c30d176e"
+      },
+      {
+        "bytes": 870,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-PRELAUNCH-FAIL-b16bd0f99436f4624999dd71ebaf6b878e044958310f4fa45365258358458a94.json",
+        "sha256": "97d00c9d2cca9f939738f843dbf81c2565d48f4a37538792f1e637048c38aade"
+      }
+    ],
+    "disposition": "CONSUMED_INCOMPLETE_NONREUSABLE; immutable and not retried"
+  },
+  "package_006_disposition": {
+    "attempt_consumed": true,
+    "authorization_receipt_sha256": "45975f178e6589ec43e0009a2b4e5ca2327567cef14c3c37bec3e9bc0063b13b",
+    "consumption_marker_sha256": "5eec7e49563f5909cdcba87eaad8acd61dde3148715ee60536d75b83221d2949",
+    "delivery_head": "4c11ec8e07c2abf3e1b3b56756842195e395706a",
+    "disposition": "CONSUMED_INCOMPLETE_NONREUSABLE; immutable and not retried",
+    "forensic_receipt_sha256": "4ef5ea27bcfdda77ecf0734116f20b8c6e787d9dc38f1513e56a94089769dd01",
+    "io_ledger_classification_complete": false,
+    "measurement_progress_available": false,
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-006",
+    "package_sha256": "6b934dad3850aa19eabdcc44286963148308a4045ace8f7a60095f2849d162b1",
+    "result": "INCOMPLETE",
+    "retry_permitted": false,
+    "terminal_output_files": [
+      {
+        "bytes": 0,
+        "path": "measurement.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 0,
+        "path": "measurement.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 914,
+        "path": "one-use-consumption.json",
+        "sha256": "39b11e3c6280103ba788c7c77cc15793019c5ca68c8152df546d5f090d1c5032"
+      },
+      {
+        "bytes": 6792,
+        "path": "owner-resource-terminal-receipt.json",
+        "sha256": "e38e83284ddaf3e0bf7e9c181d173bfeba4251a8d538eb4c67fb7904d5c0a833"
+      },
+      {
+        "bytes": 859,
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "sha256": "ef7ec370e7c41b18ed6dece1443da4e3e8dd404d6bdc66e19cfb048bd3c2f02d"
+      },
+      {
+        "bytes": 976,
+        "path": "owner-wrapper-heartbeat.json",
+        "sha256": "d4f88f57f4914766d36d4baf3b2fde05d48d5014fc544f11ee7070192c52674a"
+      },
+      {
+        "bytes": 2052,
+        "path": "process-tree-resource-samples.jsonl",
+        "sha256": "c21504ba1ecef03373c17356f0951b82c3d1dbb1f2732afacbb8f823fddf7b20"
+      },
+      {
+        "bytes": 927,
+        "path": "resource-gap-os-peak-process-tree.json",
+        "sha256": "86d11d831f6a5697f4032d55f0b3e86830e9794c8b45801d06766bb5cfc086af"
+      },
+      {
+        "bytes": 2267,
+        "path": "resource-gap-output-manifest.json",
+        "sha256": "b1f800e7c6688024c32144f7db55eaad52124a15653cd2d109a858db632c31c3"
+      },
+      {
+        "bytes": 50537,
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "sha256": "937a22e7f84ee82d62bb6fc450101c0518fb2399e49e95556f2da31fa69df4f9"
+      },
+      {
+        "bytes": 1069,
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "sha256": "cde47e927dcc5372f99e2b04824b29866dd8d50d18aca7de2c0fbf7bb48e6a92"
+      }
+    ],
+    "terminal_reason": "FINAL_PROCESS_ACCOUNTING_FAILURE",
+    "terminal_receipt_sha256": "e38e83284ddaf3e0bf7e9c181d173bfeba4251a8d538eb4c67fb7904d5c0a833",
+    "workload_traversal_admissible": false
+  },
+  "package_006_launched": true,
+  "package_007_disposition": {
+    "adjudication_receipt_sha256": "d1749f037c9b2ad6287ac652ee8c2001ae42800c11b1de640db86a62da2aa0a8",
+    "attempt_consumed": true,
+    "attempt_id": "4fe66d0d-c534-4f6c-8072-ac026f44ddb6",
+    "authorization_receipt_sha256": "a36c5fba2d9db80a947ddd98e8dbab144d322f51c161d79439667133895a99ca",
+    "consumption_marker_sha256": "df5e3fedbcfbd7e6599db218be3516eee16ad2a479331834afb6614fd4c91598",
+    "delivery_head": "2b0b3094becfed7a291ec753a89f85231412d1f7",
+    "disposition": "CONSUMED_INCOMPLETE_NONREUSABLE; immutable and not retried",
+    "frozen_output_file_count": 12,
+    "frozen_output_files": [
+      {
+        "bytes": 818,
+        "path": "measurement.stderr.log",
+        "sha256": "6314b698de7fc37dd8481602ba0045d71af28b90abfe4e4ed2a5c1329100174c"
+      },
+      {
+        "bytes": 0,
+        "path": "measurement.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 914,
+        "path": "one-use-consumption.json",
+        "sha256": "dc49a615366d9d6044b2420e9646212235751c17cd97a22a1eafa8768cce9cb1"
+      },
+      {
+        "bytes": 7053,
+        "path": "owner-resource-terminal-receipt.json",
+        "sha256": "00042b761b2de9bcb111267c60eeeb056a3cd87619a745d7c057da9aa861f22f"
+      },
+      {
+        "bytes": 1759,
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "sha256": "833d668a7e5bde0314bb2c372b7f6bb170a522a8c982ec2d856037f9ed5a0d76"
+      },
+      {
+        "bytes": 1017,
+        "path": "owner-wrapper-heartbeat.json",
+        "sha256": "8a162527ae9ec2e2065d16b917e9755b443c606cbfc0b540539f4f12c80689aa"
+      },
+      {
+        "bytes": 7990,
+        "path": "process-tree-resource-samples.jsonl",
+        "sha256": "3200d167957adcfe547150af4a6d5296fc4d5995d26d07120b655a87dcd5f55e"
+      },
+      {
+        "bytes": 3114,
+        "path": "resource-gap-os-peak-process-tree.json",
+        "sha256": "77463a86006acef2d0c5f736dfa9f8d571023a512e339435d9b45f1aa67a59e8"
+      },
+      {
+        "bytes": 2269,
+        "path": "resource-gap-output-manifest.json",
+        "sha256": "6c9d7e6f5742a1148b770b52af5575b42d57fecd7ad58fa23852db0fa0df5e16"
+      },
+      {
+        "bytes": 51330,
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "sha256": "44a1a523dc831d47d5de574531caa4ce4587571c1766e11ecb47c2b6d99483bb"
+      },
+      {
+        "bytes": 1259,
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "sha256": "55eda735c114982ef7d73eac7cf0bd58ed72f72722751c221de41c2f03a7c5ee"
+      }
+    ],
+    "io_ledger_closed": false,
+    "measurement_progress_available": false,
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-007",
+    "package_sha256": "a1ef33f6210de6496f4803e10da12a3deae66a9c2485e6d1faa8c5c15c6c22e6",
+    "prelaunch_receipt_sha256": "05e328fc2b6e85c8c527eb3e09f961aef58292ae45ef1c6f4e0aaf7b03e98185",
+    "preparation_receipt_sha256": "270d268f410f66cbacf525f2c7efd151c743eda9c39ce77ac2d855d0fc186e0f",
+    "r4b2_ready": false,
+    "result": "INCOMPLETE",
+    "retry_permitted": false,
+    "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+    "terminal_receipt_sha256": "00042b761b2de9bcb111267c60eeeb056a3cd87619a745d7c057da9aa861f22f",
+    "workload_traversal_admissible": false
+  },
+  "package_007_launched": true,
+  "package_008_disposition": {
+    "adjudication_receipt_sha256": "89f487a19696712b529e1e6fe78163dfdcdfbf5a7f5aebc088105a9ded7ed0d3",
+    "all_frozen_artifacts_match": true,
+    "attempt_id": "d5b7fdab-0f9e-4c6e-aaf1-b0b806f17de3",
+    "authorization_consumed": true,
+    "code_commit": "88633ffee65086daa71eab1ff2310642d1d438d1",
+    "disposition": "CONSUMED_INCOMPLETE_NONREUSABLE; immutable and not retried",
+    "frozen_artifact_count": 18,
+    "historical_code_pin_count": 24,
+    "historical_code_pins_match": true,
+    "live": "BLOCKED",
+    "measurement_complete": false,
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-008",
+    "package_sha256": "3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9",
+    "preparation_receipt_sha256": "3bb256955c3f66e7339d3cefa76eb2bb8eeba1437c285eb4b8d0e20861dd8eb7",
+    "r4b2_launched": false,
+    "r4b2_ready": false,
+    "reconciliation_receipt_sha256": "05245c78dd417d29438b9c71146d0591cdc2f6e55e7de5691b72a202e5823374",
+    "repair_receipt_sha256": "65019bde50c0739c5930f3ba97f8f2c2bed44e0cbb18dd19a95b451630ab569f",
+    "retry_permitted": false,
+    "terminal_reason": "CHILD_NONZERO_EXIT",
+    "terminal_result": "INCOMPLETE",
+    "traversal_a_started": false,
+    "traversal_b_started": false
+  },
+  "package_008_launched": true,
+  "package_009_disposition": {
+    "attempt_consumed": true,
+    "attempt_id": "97e77a4e-397d-4493-b5cc-da27e14e78ee",
+    "immutable_frozen_artifact_count": 12,
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-009",
+    "package_sha256": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+    "persistent_consumption_marker_sha256": "ddf3b54da784eb17fabd42cd913b212d8eab8879ed6688fbef75dfb7ae040857",
+    "result": "INCOMPLETE",
+    "retry_permitted": false,
+    "terminal_forensic_receipt_path": "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json",
+    "terminal_forensic_receipt_sha256": "615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0",
+    "terminal_reason": "CHILD_PROGRESS_STALE",
+    "terminal_receipt_path": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine/evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/owner-resource-terminal-receipt.json",
+    "terminal_receipt_sha256": "77ec65c79797c51b04da38c10179f43d6d6363096f844924625ed40c74d2fb74"
+  },
+  "package_009_launched": true,
+  "package_010_disposition": {
+    "authorization_blocked": true,
+    "authorization_eligibility": "UNRESOLVED",
+    "authorization_present": false,
+    "child_started": "NO",
+    "consumed": false,
+    "consumption_marker_present": false,
+    "delivery_head": "c6a108b61cc7c325821dc11819855cae4e2e70a3",
+    "external_prelaunch_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package010-PRELAUNCH-c6a108b61cc7c325821dc11819855cae4e2e70a3.json",
+    "external_prelaunch_sha256": "21365317628e520e474eee0591be303f5b18d3744bac64746ad04f6a8a25f7fb",
+    "launched": false,
+    "measurement_output_present": false,
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-010",
+    "package_sha256": "0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a",
+    "prelaunch_validation": "PASS",
+    "preparation_receipt_sha256": "bfb137debc88e7689cd0f972cf933fe34977afd04ab4f9ec762950611148bb03",
+    "result": "PASS_UNCHANGED_UNLAUNCHED_UNCONSUMED_AUTHORIZATION_BLOCKED",
+    "retry_permitted": false
+  },
+  "package_010_launched": false,
+  "package_010_prepared": true,
+  "package_011_disposition": {
+    "authorization_present": false,
+    "child_started": "NO",
+    "consumed": false,
+    "consumption_marker_present": false,
+    "delivery_head": "14720d0a1d1d4e7f99af1af81b2ce03a45a54ba7",
+    "historical_prelaunch_path": "R4B1C2-Package011-PRELAUNCH-14720d0a1d1d4e7f99af1af81b2ce03a45a54ba7.json",
+    "historical_prelaunch_sha256": "0817201ceebffe684901a07ae89cecc20f96fc13c4376b1e51f957697ca668f6",
+    "launched": false,
+    "measurement_output_present": false,
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-011",
+    "package_sha256": "1de8e22019280920f3a3a520972cee76597198e2db05276e26d1053c7b5fca0b",
+    "prelaunch_validation": "PASS",
+    "preparation_receipt_sha256": "e75cbc19a776582aa91cb177039b13dbc2a7213e8af50bc07b258e9a219be453",
+    "result": "PASS_UNCHANGED_UNLAUNCHED_UNCONSUMED_SUPERSEDED_FOR_EXECUTION",
+    "runtime_eligibility": "UNRESOLVED",
+    "superseded_for_execution": true
+  },
+  "package_011_launched": false,
+  "package_011_prepared": true,
+  "package_012_disposition": {
+    "authorization_present": false,
+    "canonical_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-012\\owner-wrapper-heartbeat.json",
+    "child_started": "NO",
+    "code_parent_head": "9191e5fae03c41a310d86a943593ce4933120e59",
+    "consumed": false,
+    "consumption_marker_present": false,
+    "delivery_head": "7bc8f895b48bace371ad1ef9c65ba4e7cedefbf4",
+    "device_observation": "NOT_REACHED",
+    "event_observation": "NOT_REACHED",
+    "exact_wrapper_error": "System.Management.Automation.RuntimeException: Package 010 artifact path differs: heartbeat",
+    "external_evidence_paths": {
+      "adjudication": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package012-PRELAUNCH-7bc8f895b48bace371ad1ef9c65ba4e7cedefbf4-adjudication.json",
+      "record": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package012-PRELAUNCH-7bc8f895b48bace371ad1ef9c65ba4e7cedefbf4.json",
+      "stderr": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package012-PRELAUNCH-7bc8f895b48bace371ad1ef9c65ba4e7cedefbf4.stderr.log",
+      "stdout": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package012-PRELAUNCH-7bc8f895b48bace371ad1ef9c65ba4e7cedefbf4.stdout.log"
+    },
+    "external_evidence_sha256": {
+      "adjudication": "14a7f75f7bd2a666c1b7968c17ffbbeabd66a1d2851129a6e2e016b9955603bd",
+      "record": "0bedb8790f1363d07e53690afacb8d24bd8e730e7e7c6453f7ac348c2f828f33",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "565ba8d97819331c836159da6a85a4a6a1293caee3708de7af0cf0e0d8835509"
+    },
+    "failure_code": "PACKAGE012_PRELAUNCH_ARTIFACT_PATH_ROOT_MISMATCH",
+    "launched": false,
+    "logical_artifact_name": "heartbeat",
+    "measurement_output_present": false,
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-012",
+    "package_pinned_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-012\\owner-wrapper-heartbeat.json",
+    "package_prelaunch_validation": "FAIL_AT_ARTIFACT_PATH_BINDING; SUCCESS_FIELD_NOT_EMITTED",
+    "package_sha256": "142ace4d589a0e1fcb8e69c0e13b691f17ada265b61cf90a920cf7720505f7cf",
+    "prelaunch_validation": "FAIL",
+    "preparation_receipt_sha256": "4f88e44d45f4ab68cb4e4cb55a23f0250e71f2ff38eac01da41aacd1d5457fbb",
+    "repair_failure_code": "PACKAGE_ARTIFACT_PATH_MISMATCH",
+    "result": "PASS_UNCHANGED_FAILED_PRELAUNCH_UNLAUNCHED_UNCONSUMED_SUPERSEDED",
+    "retry_permitted": false,
+    "runtime_eligibility": "UNRESOLVED",
+    "stale_wrapper_expected_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-012\\owner-wrapper-heartbeat.json",
+    "superseded_for_execution": true
+  },
+  "package_012_launched": false,
+  "package_012_prepared": true,
+  "package_013_launched": false,
+  "package_013_prepared": true,
+  "package_content_hash_definition": "SHA-256 of exact UTF-8 JSON package bytes including the final newline; the preparation receipt and external prelaunch record bind this value because the package omits its own digest.",
+  "package_format": "OV1_OWNER_RESOURCE_PACKAGE_V1",
+  "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-013",
+  "package_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\R4B1C2_INSTRUMENTED_RESOURCE_GAP_013_PREP\\owner-run-package.json",
+  "paper_shadow_live_enabled": false,
+  "persistent_one_use_marker_path_rule": "LOCALAPPDATA\\OV1\\R4B1C2-Package013-{sha256}.consumed.json",
+  "phase_timing": {
+    "additional": "Fresh spool build, comparison, report serialization, terminal receipt hashing/writing, and wrapper finalization are separately reported without summing nested components twice.",
+    "clock": "time.monotonic_ns; process CPU from time.process_time_ns; Windows wrapper stopwatch ticks are recorded separately with their monotonic origin qualification.",
+    "ledger": "All 16 Plan v1 phase IDs, exact start/end monotonic nanoseconds, wall seconds, process CPU seconds, segments, and inclusion/subtraction relationships.",
+    "phase_04S": "Fresh spool builder active-method subphase inside phase 04; phase 04 exclusive wall/CPU subtracts active builder totals.",
+    "phase_13C": "Foreign-view rejection and A/B comparison is emitted as a separately measured non-additive component of phase 13."
+  },
+  "plan_executable": false,
+  "plan_file_sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+  "plan_path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+  "plan_sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+  "plan_t_limit_seconds": null,
+  "prelaunch_only_child_started": false,
+  "prelaunch_only_command": "pwsh -NoProfile -File tools/market_data/run_r4b1c2_resource_gap.ps1 -ExpectedHead <literal delivery HEAD> -PackageSha256 <literal Package013 SHA-256> -PrelaunchOnly",
+  "prelaunch_only_marker_created": false,
+  "prior_evidence": [
+    {
+      "disposition": "immutable; no reuse",
+      "path": "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/owner-run-package.json",
+      "sha256": "712e3107bc0968bec0fbf30e7f2a5653d74387232d9ab714935add4bf9c2bd34"
+    },
+    {
+      "disposition": "historical prep receipt",
+      "path": "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/OV1-001_R4B1C2_PACKAGE_004_PREP_EVIDENCE_RECEIPT.json",
+      "sha256": "481e35519279cd31d69a2abd87c00b1a2796468db2d99a5d36234abd65bdd1bb"
+    },
+    {
+      "disposition": "INCOMPLETE / SUCCESS_CONTRACT_UNMET; admissible for Stage B analysis",
+      "path": "evidence/OV1-001/R4B1C2_PACKAGE_004_ATTEMPT/OV1-001_R4B1C2_PACKAGE_004_ATTEMPT_EVIDENCE_RECEIPT.json",
+      "sha256": "11ce8c5abcaa5f4aa889e9241a5744712417d16d87a725dd62cc119f168746dc"
+    },
+    {
+      "disposition": "immutable adjudication; Package 004 evidence admissible for Stage B",
+      "path": "evidence/OV1-001/R4B1C2_TERMINAL_NULLABILITY_ADJUDICATION_V1/OV1-001_R4B1C2_TERMINAL_NULLABILITY_ADJUDICATION_V1_EVIDENCE_RECEIPT.json",
+      "sha256": "03d04d441e2db5090547cce5d9606cd73fecb183339f792b616b7e89447e400a"
+    },
+    {
+      "disposition": "PASS_WITH_BLOCKERS; three coupled empirical bounds remain open",
+      "path": "evidence/OV1-001/R4B1C2_RESOURCE_PLAN_V2_GAP_CLOSURE_REVIEW/OV1-001_R4B1C2_RESOURCE_PLAN_V2_GAP_CLOSURE_REVIEW_EVIDENCE_RECEIPT.json",
+      "sha256": "4f2241324779fae670880791b00c75b9588fcfb355c26d6a7a0027590b69e413"
+    }
+  ],
+  "private_api_enabled": false,
+  "process_member_limit_policy_classification": "NO_NUMERIC_LIMIT_REQUIRED_JOB_CONTAINMENT_AND_COMPLETE_ACCOUNTING_REQUIRED",
+  "process_member_limit_status": "PROCESS_MEMBER_NUMERIC_LIMIT_REQUIRED=NO",
+  "progress_and_heartbeat": "Durable bounded progress includes phase, raw/normalized cursor, traversal, cumulative logical I/O, sampled current/peak RSS, OS lifetime peak observed, elapsed monotonic time, and RAM/disk guard state.",
+  "progress_device_classification_contract": {
+    "device_failure_before_stale": "DEVICE_IO_FAILURE_BEFORE_PROGRESS_STALE",
+    "existing_progress_freshness_guard_retained": true,
+    "stale_with_device_failure": "PROGRESS_STALE_WITH_DEVICE_IO_ERROR",
+    "stale_with_unavailable_observation": "PROGRESS_STALE_DEVICE_OBSERVATION_UNAVAILABLE",
+    "stale_without_event": "PROGRESS_STALE_NO_DEVICE_ERROR"
+  },
+  "progress_heartbeat_seconds": 5,
+  "progress_runtime_stale_timeout_seconds": 15,
+  "progress_startup_timeout_seconds": 10,
+  "promotion_enabled": false,
+  "purpose": "One-use local preserved-data full-cutoff A+B instrumented resource-gap measurement. This is not R4B2, a capture, or a trading action.",
+  "qualified_host_guard": {
+    "code_sha256": {
+      "tools/market_data/r4b1c2_resource_gap_helpers.ps1": "cc57d3642f0016eb0f3787b34b1e5bdec5271413d4ee5bff3fc10e6e7db824c9",
+      "tools/market_data/r4b1c2_resource_gap_native.cs": "cf1b3e194fce9a2de6b85127517578a7c5223ccc724429499c4820a918057cd8",
+      "tools/market_data/run_r4b1c2_resource_gap.ps1": "cbc9093d18e5dd168d310bf1499069deeed0af5a7a0be6c0cba30207de43a577"
+    },
+    "contract_id": "ov1.r4b1c2.whole-host-resource-guard.v1",
+    "device_health_observation_contract": {
+      "event_log": "Windows System log; baseline oldest/latest RecordId and UTC time; poll only RecordId > advancing cursor and <= latest captured ID; query capped at 257 and accept at most 256; log rollover/gap, query saturation/error, unparseable attribution, or missing mapping yields BACKING_DEVICE_OBSERVATION_UNAVAILABLE.",
+      "old_and_unrelated": "Events at/before baseline do not trip; Disk 51/153 on other disk numbers are ignored; reset on a non-target known port is ignored; unknown or ambiguous attribution fails closed.",
+      "paths_roles": [
+        "preserved source",
+        "existing spool",
+        "attempt output/fresh spool location"
+      ],
+      "providers_and_ids": [
+        {
+          "attribution": "HarddiskN path to mapped disk number",
+          "ids": [
+            153,
+            51
+          ],
+          "provider": "Disk"
+        },
+        {
+          "attribution": "VolumeId letter + DeviceSerialNumber + mapped partition/device",
+          "ids": [
+            140
+          ],
+          "provider": "Microsoft-Windows-Ntfs"
+        },
+        {
+          "attribution": "RaidPortN mapped to Win32_DiskDrive SCSIPort topology",
+          "ids": [
+            129
+          ],
+          "provider": "UASPStor / Microsoft-Windows-UASPStor / storport / Microsoft-Windows-StorPort / stornvme / Microsoft-Windows-stornvme"
+        }
+      ],
+      "runtime_resolution": "Resolve each current local drive root through Get-Volume → Get-Partition → Get-Disk and Win32_DiskDrive; bind volume unique ID, partition disk number, disk unique ID, serial, PNP identity, bus, health/operational state, and SCSI port. No drive-letter pin is treated as physical identity.",
+      "signature": "Tracks target volumes/devices and full disk-number-to-SCSI-port map; any topology, identity, health, or availability change fails closed.",
+      "typed_states": [
+        "BACKING_DEVICE_IO_FAILURE",
+        "BACKING_DEVICE_RESET",
+        "BACKING_VOLUME_UNAVAILABLE",
+        "BACKING_DEVICE_UNAVAILABLE",
+        "BACKING_DEVICE_CHANGED",
+        "BACKING_DEVICE_OBSERVATION_UNAVAILABLE"
+      ]
+    },
+    "host_memory_observation_contract": {
+      "commit_counter_freshness": {
+        "maximum_age_seconds": 5,
+        "maximum_timestamp_skew_seconds": 1,
+        "missing_future_dated_stale_or_invalid_counters": "HOST_MEMORY_OBSERVATION_UNAVAILABLE",
+        "synthetic_classifier_tested": true
+      },
+      "metrics_distinct": "Process RSS, available physical RAM, committed system bytes, commit limit/headroom, configured pagefile sizes, and active pagefile usage are recorded separately.",
+      "pagefile_observation": "Automatic management queried from Win32_ComputerSystem; configured initial/maximum WMI MB fields and active usage are captured without pagefile changes.",
+      "physical_available_reserve_bytes": 1140850688,
+      "reserve_derivation": "Reuses the pinned plan minimum_free_ram_bytes=1140850688 as an independent commit-headroom reserve; no percentage or T_limit is inferred.",
+      "resource_plan": {
+        "logical_io_cap_bytes": 68719476736,
+        "minimum_free_disk_bytes": 5905580032,
+        "minimum_free_ram_bytes": 1140850688,
+        "path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+        "rss_cap_bytes": 603979776,
+        "sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+        "t_limit_seconds": null
+      },
+      "running_child_failure_policy": "No grace period: the wrapper observes on its existing 1-second system-check cadence, stops accepting further progress, and requests existing Job Object termination with exit 125.",
+      "source": "Win32_OperatingSystem physical totals; Get-Counter Memory\\Committed Bytes and Memory\\Commit Limit; Win32_ComputerSystem AutomaticManagedPagefile; Win32_PageFileSetting and Win32_PageFileUsage.",
+      "system_commit_headroom_reserve_bytes": 1140850688,
+      "typed_states": [
+        "HOST_MEMORY_OK",
+        "HOST_MEMORY_INSUFFICIENT_HEADROOM",
+        "HOST_COMMIT_INSUFFICIENT_HEADROOM",
+        "HOST_MEMORY_OBSERVATION_UNAVAILABLE"
+      ],
+      "units": {
+        "counter_sample_age": "seconds",
+        "pagefile_initial_maximum_allocated_current_peak": "Win32 WMI MB fields",
+        "physical_total_available_committed_limit_headroom": "bytes"
+      }
+    },
+    "implementation_commit": "5154eaf32c5a9ee1e1ca3ccdb09f5d794428aef9",
+    "job_object_termination_contract": {
+      "authorization_consumed_after_runtime_trip": true,
+      "existing_job_object_path_reused": true,
+      "preconsumption_failure_blocks_marker": true,
+      "resource_guard_action": "Supervisor.Terminate(125)",
+      "retry_added": false
+    },
+    "process_member_limit_status": "UNRESOLVED",
+    "production_wrapper_qualification": {
+      "receipt_path": "evidence/OV1-001/R4B1C2_PACKAGE013_STARTUP_QUALIFICATION/PACKAGE013-STARTUP-25691004T214252Z-ffaf8ca5/OV1-001_R4B1C2_PACKAGE013_STARTUP_QUALIFICATION_RECEIPT.json",
+      "receipt_sha256": "d6fb31c38bfd30fc66cb515dc6d684d6f945610b299b11d1b0c0070c8c983fa3",
+      "wrapper_sha256": "09a5e31dc220c3d89b5f3dc60b09b42c48652d14b5e91c05e0eefed9feeb277e"
+    },
+    "production_wrapper_startup_qualification_sha256": "cbc9093d18e5dd168d310bf1499069deeed0af5a7a0be6c0cba30207de43a577",
+    "progress_device_classification_contract": {
+      "device_failure_before_stale": "DEVICE_IO_FAILURE_BEFORE_PROGRESS_STALE",
+      "existing_progress_freshness_guard_retained": true,
+      "stale_with_device_failure": "PROGRESS_STALE_WITH_DEVICE_IO_ERROR",
+      "stale_with_unavailable_observation": "PROGRESS_STALE_DEVICE_OBSERVATION_UNAVAILABLE",
+      "stale_without_event": "PROGRESS_STALE_NO_DEVICE_ERROR"
+    },
+    "receipt_artifact_code_sha256": {
+      "tools/market_data/r4b1c2_resource_gap_helpers.ps1": "cc57d3642f0016eb0f3787b34b1e5bdec5271413d4ee5bff3fc10e6e7db824c9",
+      "tools/market_data/run_r4b1c2_resource_gap.ps1": "e16e2f00d5cb6cd0a0420955d2501a4521d836cdceeafe68021a5c6ced16e53f"
+    },
+    "receipt_path": "evidence/OV1-001/R4B1C2_WHOLE_HOST_RESOURCE_GUARD_REPAIR/OV1-001_R4B1C2_WHOLE_HOST_RESOURCE_GUARD_REPAIR_EVIDENCE_RECEIPT.json",
+    "receipt_sha256": "8663dde7c011497797805bab3450ac65f38008915e6b8eea199905c29675fc13",
+    "verdict": "PASS_WITH_BLOCKERS"
+  },
+  "r2_receipt_sha256": "4ca4a977959d8f90127d5c0df9dbedfaebbd9a01b20b11f2407bac0aa0204500",
+  "r4_receipt_sha256": "1751677ef50cb42d34878c1e5d1ee71f59733d00fd69ee1d59929569c5b85209",
+  "r4b2_launched": false,
+  "raw_artifact_hard_limit_bytes": 2684354560,
+  "repaired_launcher_base_commit": "ce5e36d44bb269e805d850c248354aab0b07b687",
+  "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "required_io_classes": [
+    "SOURCE",
+    "SPOOL_BUILD_INPUT",
+    "SPOOL_BUILD_OUTPUT",
+    "SPOOL_VERIFY",
+    "TRAVERSAL_A",
+    "A_DIGESTS",
+    "A_PROBES",
+    "A_DIAGNOSTICS",
+    "TRAVERSAL_B",
+    "B_DIGESTS",
+    "B_PROBES",
+    "COMPARISON",
+    "PROGRESS",
+    "HEARTBEAT",
+    "RESOURCE_SAMPLES",
+    "STDOUT",
+    "STDERR",
+    "REPORT",
+    "TERMINAL_RECEIPT",
+    "TEMP_FILES",
+    "MANIFEST_INVENTORY",
+    "OTHER"
+  ],
+  "rss_cap_bytes": 603979776,
+  "rss_instrumentation": {
+    "aggregate_semantics": "OS_LIFETIME_PEAK_PROCESS_TREE_RSS is the conservative sum of each participating process lifetime PeakWorkingSetSize plus the owner wrapper lifetime peak. It is not represented as a simultaneous aggregate. Sampled peak is reported separately and cannot replace lifetime peaks.",
+    "identity": "PID plus GetProcessTimes creation FILETIME. Retained handles preserve exit code, start/end FILETIME, current working set, and OS lifetime peak after process exit; PID reuse mismatch is rejected.",
+    "mechanism": "Windows PSAPI GetProcessMemoryInfo PeakWorkingSetSize for retained process handles; owner wrapper sampled separately; measurement child and all Job Object descendants tracked by Windows Job Object and process-tree enumeration.",
+    "missing_process_policy": "Fail closed if Job Object accounting and tracked process identities disagree, if any required process metrics are incomplete, or if a material descendant is missing before an authoritative retained-handle peak is recorded."
+  },
+  "source_bytes": 2489906215,
+  "source_capture_manifest_file_sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+  "source_capture_manifest_occurrences": 1,
+  "source_capture_manifest_sha256": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+  "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+  "source_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\public_four_hour_rerun\\20260930T120436Z-adc7adb1b7",
+  "source_selected_duplicate_path_count": 0,
+  "source_selected_file_contract": "capture-manifest.json raw_artifacts plus the five fixed source artifacts; each selected basename exactly once",
+  "source_selected_file_count": 51,
+  "source_selected_file_names_sha256": "b772728a4514005cf03bc6b5ba6e685c51e5d24faaa680027c6d920d00cdce78",
+  "source_session_id": "20260930T120436Z-adc7adb1b7",
+  "source_session_manifest_file_sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+  "source_session_manifest_sha256": "811287dab8089d8938759c2e0c0ba72bc0679ca958598df96fc5e5dd52c1c435",
+  "startup_qualification": {
+    "fresh_production_spool": false,
+    "network_activity": false,
+    "package_009_measurement_launched": false,
+    "package_010_measurement_launched": false,
+    "package_011_measurement_launched": false,
+    "package_012_measurement_launched": false,
+    "package_013_measurement_launched": false,
+    "preserved_source_traversal": false,
+    "r4b2_launched": false,
+    "r4b2_ready": false,
+    "receipt_path": "evidence/OV1-001/R4B1C2_PACKAGE013_STARTUP_QUALIFICATION/PACKAGE013-STARTUP-25691004T214252Z-ffaf8ca5/OV1-001_R4B1C2_PACKAGE013_STARTUP_QUALIFICATION_RECEIPT.json",
+    "receipt_sha256": "d6fb31c38bfd30fc66cb515dc6d684d6f945610b299b11d1b0c0070c8c983fa3",
+    "result": "PASS",
+    "scenarios": [
+      "delayed-progress",
+      "immediate-progress",
+      "exit-zero-before-progress",
+      "exit-nonzero-before-progress",
+      "cancel-starting",
+      "watchdog-starting",
+      "wrapper-exception"
+    ]
+  },
+  "startup_qualification_receipt_sha256": "d6fb31c38bfd30fc66cb515dc6d684d6f945610b299b11d1b0c0070c8c983fa3",
+  "success_condition": [
+    "Final delivery HEAD is clean, on the pinned branch, directly parented by code_commit, and contains exactly allowed_delivery_paths; cached upstream is not behind.",
+    "Fresh owner authorization binds this exact package SHA, final delivery HEAD, one local preserved-data A+B attempt, and all prohibited network/private/account/trading/promotion/automatic-retry scopes as false.",
+    "Package/source/plan/receipt/code pins match; fresh output path and package-SHA-derived persistent one-use marker are absent; RAM, disk, power, and heavy-concurrency gates pass.",
+    "Wrapper captures owner and complete Job Object process-tree identities/exit codes and OS lifetime peaks; all required process metrics are complete and both sampled and OS lifetime RSS envelopes remain below the unchanged cap.",
+    "Child exits 0 with MEASUREMENT_COMPLETE; both independent traversals reach exact raw/normalized extents and EOF; all digests/probes/diagnostics/comparison and source/spool before/after identities pass.",
+    "Child and complete-attempt per-path I/O ledgers classify all required classes, preserve authenticated reads as a non-additive subset, include report/finalization writes, and remain within the unchanged logical-read cap.",
+    "The 16-phase timing ledger and separately identified spool/comparison/report/finalization phases are complete; micro-sample counts match; no single-run dispersion or unsupported finite T_limit is claimed.",
+    "Terminal receipt is durable and complete; no network, private API, credentials, account, order, transfer, trading, promotion, automatic retry, or R4B2 activity occurred."
+  ],
+  "successor_eligibility_contract": {
+    "backing_device_policy": {
+      "historical_event_rule": "IGNORE_RECORD_IDS_AT_OR_BEFORE_SUCCESSFULLY_ESTABLISHED_RUN_BASELINE",
+      "policy_id": "BACKING_DEVICE_RUNTIME_MONITORING_SUFFICIENT",
+      "stability_window_seconds": 0,
+      "time_wait_required": false,
+      "version": 1
+    },
+    "policy_id": "SUCCESSOR_MEASUREMENT_ELIGIBILITY",
+    "policy_version": 1,
+    "process_accounting_policy": {
+      "numeric_member_limit_required": false,
+      "policy_id": "PROCESS_CONTAINMENT_AND_COMPLETE_ACCOUNTING",
+      "required_invariants": [
+        "job_containment",
+        "retained_process_identities_and_exit_metrics",
+        "cumulative_job_accounting_reconciles",
+        "zero_active_members_at_finalization",
+        "process_tree_rss_enforced",
+        "controlled_job_termination"
+      ]
+    },
+    "qualified_control_evidence": {
+      "backing_device_observer": {
+        "path": "evidence/OV1-001/R4B1C2_SUCCESSOR_ELIGIBILITY_SOURCE_BUILD_CLOSURE/OV1-001_SUCCESSOR_MEASUREMENT_ELIGIBILITY_CONTRACT_REPAIR_EVIDENCE_RECEIPT.json",
+        "sha256": "b9e6d70371f3f60363024f147770d2ea1f74cc86ce9557a03ef927220d7bde4e"
+      },
+      "host_resource_guard": {
+        "path": "evidence/OV1-001/R4B1C2_WHOLE_HOST_RESOURCE_GUARD_REPAIR/OV1-001_R4B1C2_WHOLE_HOST_RESOURCE_GUARD_REPAIR_EVIDENCE_RECEIPT.json",
+        "sha256": "8663dde7c011497797805bab3450ac65f38008915e6b8eea199905c29675fc13"
+      },
+      "process_lifecycle": {
+        "path": "evidence/OV1-001/R4B1C2_PACKAGE006_LIFECYCLE_FORENSIC_REPAIR/OV1-001_R4B1C2_PACKAGE006_LIFECYCLE_FORENSIC_REPAIR_RECEIPT.json",
+        "sha256": "4ef5ea27bcfdda77ecf0734116f20b8c6e787d9dc38f1513e56a94089769dd01"
+      },
+      "source_build_progress": {
+        "path": "evidence/OV1-001/R4B1C2_SUCCESSOR_ELIGIBILITY_SOURCE_BUILD_CLOSURE/OV1-001_SUCCESSOR_MEASUREMENT_ELIGIBILITY_CONTRACT_REPAIR_EVIDENCE_RECEIPT.json",
+        "sha256": "b9e6d70371f3f60363024f147770d2ea1f74cc86ce9557a03ef927220d7bde4e"
+      }
+    },
+    "schema": "ov1.r4b1c2.successor-measurement-eligibility.v1"
+  },
+  "successor_eligibility_policy_id": "SUCCESSOR_MEASUREMENT_ELIGIBILITY",
+  "successor_eligibility_policy_version": 1,
+  "superseded_prelaunch_attempt": {
+    "cause": "PowerShell scalarized one-line git output before [0].Trim(), yielding System.Char with no Trim method.",
+    "child_started": false,
+    "delivery_head": "078bc932cbd1c0ddc0a378a91f0e6f97538638d1",
+    "external_evidence_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-PRELAUNCH-FAIL-b16bd0f99436f4624999dd71ebaf6b878e044958310f4fa45365258358458a94.json",
+    "external_evidence_sha256": "97d00c9d2cca9f939738f843dbf81c2565d48f4a37538792f1e637048c38aade",
+    "measurement_output_directory_created": false,
+    "persistent_one_use_marker_created": false,
+    "repair_code_commit": "d818ccb77fa209b02b9dfbb2e32eb0e5f0bb76a7",
+    "result": "PRELAUNCH_VALIDATION_FAIL",
+    "superseded_package_sha256": "b16bd0f99436f4624999dd71ebaf6b878e044958310f4fa45365258358458a94",
+    "superseded_without_run": true
+  },
+  "target_raw_cutoff": 671670,
+  "task_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-PACKAGE-013-PREPARATION",
+  "transfers_enabled": false,
+  "traversal_b_enabled": true,
+  "uncertainty_micro_measurements": {
+    "bounded_probe_samples": "Five repeats of each of the eight probes for each traversal (80 bounded probe calls total); no replay traversal repeated.",
+    "comparison_samples": "Five in-memory A/B comparison repeats on already-produced state.",
+    "fixed_repeats": 5,
+    "report_samples": "Five report serialization and payload-hash samples.",
+    "spool_inventory_samples": "Five bounded inventories of the fresh spool directory.",
+    "terminal_samples": "Five temporary receipt-shaped write/fsync/hash samples; temporary files removed after each sample.",
+    "upper_bound_policy": "One full A+B run does not establish dispersion. Repeats can support only the named bounded micro-operations; full-phase uncertainty remains null unless accepted comparable evidence establishes a defensible upper. Never fabricate a finite T_limit."
+  },
+  "upstream_ref": "origin/task/ov1-001-historical-live-readonly-feasibility"
+}

@@ -1,0 +1,1081 @@
+{
+  "task_id": "OV1-001-R4B1C2-PACKAGE009-STARTUP-IDENTITY-QUALIFICATION",
+  "verdict": "PASS",
+  "commands": [
+    "pwsh -NoProfile -File tests/test_r4b1c2_resource_gap_package009_startup.ps1"
+  ],
+  "artifacts": [
+    "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/*",
+    "tests/test_r4b1c2_resource_gap_package009_startup.ps1",
+    "tests/fixtures/r4b1c2_delayed_progress_child.py"
+  ],
+  "claims": [
+    {
+      "claim": "At least one real wrapper heartbeat was durable before delayed child progress; the same run recorded STARTING then ACTIVE.",
+      "evidence": "scenario=delayed-progress in scenarios; raw heartbeat-history and child-progress hashes below."
+    },
+    {
+      "claim": "The qualified base interpreter is the native Job root and its direct parent is the owner wrapper; PID, creation FILETIME and executable path are cross-checked.",
+      "evidence": "spawned_process_identity_verified and identity fields in delayed-progress and immediate-progress scenario terminal receipts."
+    },
+    {
+      "claim": "Early zero and nonzero child exits fail closed before progress; cancellation and watchdog while STARTING terminalize without an unexplained exception.",
+      "evidence": "scenario terminal receipts and heartbeat histories in scenarios."
+    },
+    {
+      "claim": "Package 005 remains byte-identical, Package 006 through Package 009 outputs remain unchanged, and Package010 output remains absent; qualification did not traverse preserved source, create a production spool, or access the network.",
+      "evidence": "package005_preservation, package006_production_output_before_after, package007_terminal_output_before_after, package008_production_output_before_after, package009_production_output_before_after, package010_production_output_before_after, plus per-scenario terminal guards."
+    }
+  ],
+  "schema": "ov1.r4b1c2.package009.startup-and-lifecycle-qualification.v1",
+  "result": "PASS",
+  "starting_head": "175f88beb281aa9b2f3f6b761d6f4ee7fbd331bc",
+  "branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "source_revision_state": "Working tree implementation bytes captured by implementation_sha256; source changes are committed in the following code commit.",
+  "implementation_sha256": {
+    "tools/market_data/run_r4b1c2_resource_gap.ps1": "eb03370a79b857d839057d0fd0109425070ee188164d2149da4a29e98720cc80",
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1": "4383568887cd153fc903a646ab103cf4e9b7da65aa14c2bcf195e81ac87c03ee",
+    "tools/market_data/r4b1c2_resource_gap_native.cs": "cf1b3e194fce9a2de6b85127517578a7c5223ccc724429499c4820a918057cd8",
+    "tools/market_data/profile_r4b1c2_resource_gap009.py": "2a8bc2e5b595fc0b1dcfab77fca51bfa223f8d861368e1469ccaa68e1c63d79a",
+    "tests/test_r4b1c2_resource_gap_package009_startup.ps1": "0d8284c208e531e48cf4eb27e3694d95e3d6dd9d7f8c108e7cb94b26317af142",
+    "tests/test_r4b1c2_resource_gap_native.ps1": "35a7e2ef1580549fc5dcfb85e4b82d9e894c32b2e229cabb91de7c8e7476c7e5",
+    "tests/test_r4b1c2_resource_gap.py": "e842ddad2a6ae3f94ca8815727275a7226b28ebd15772887becf9c11f93a3516",
+    "tests/test_r4b1c2_package009.py": "d5df00ecebcdecaac916f3b8fe08446688457129108276246fb3bb343208406c",
+    "tests/test_r4b1c2_source_byte_accounting.py": "025d9b5be430d4bd109c3d56a50497cd36dac9d77c5021d7b6ff8bb31b209b72",
+    "tests/fixtures/r4b1c2_delayed_progress_child.py": "87aae124bb21c27d8f344b0510d07d2fc7e7062de333f3578dfc79f755813d27",
+    "tools/market_data/prepare_r4b1c2_package009.py": "16e8c1d46ee0badd2deca684a6996abbe688df92e69d9f7543e8dabbcfbcd3eb"
+  },
+  "progress_contract": [
+    "CHILD_STARTING_NO_PROGRESS_YET",
+    "CHILD_PROGRESS_AVAILABLE",
+    "CHILD_PROGRESS_MALFORMED",
+    "CHILD_PROGRESS_STALE",
+    "CHILD_EXITED_BEFORE_PROGRESS",
+    "CHILD_PROGRESS_IO_ERROR",
+    "CHILD_PROGRESS_IDENTITY_MISMATCH",
+    "CHILD_PROGRESS_REGRESSED",
+    "CHILD_STARTUP_TIMEOUT"
+  ],
+  "startup_timeout_seconds": 10,
+  "heartbeat_interval_seconds": 5,
+  "runtime_stale_timeout_seconds": 15,
+  "scenarios": [
+    {
+      "scenario": "delayed-progress",
+      "output": "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691004T071328Z-3acccc28/test-delayed-progress",
+      "result": "PASS",
+      "terminal_reason": "DELAYED_PROGRESS_STARTING_TO_ACTIVE_COMPLETE",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 2,
+      "active_heartbeat_count": 2,
+      "starting_to_active_observed": true,
+      "measurement_child_launch_count": 1,
+      "child_pid": 14088,
+      "child_creation_filetime": 134355716123075030,
+      "spawned_process_identity_verified": true,
+      "spawned_process_pid": 14088,
+      "spawned_process_parent_pid": 11828,
+      "spawned_process_executable": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "child_exit_code": 0,
+      "artifacts": {
+        "startup-qualification-terminal.json": {
+          "bytes": 4107,
+          "sha256": "12a679c04a790d0de16f853d098db6ddf60705368a5d9a0dd5d31d21ad26bd99"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 5455,
+          "sha256": "dac13d58b9feb51777f3c5c638e0cfd074623ae85acfb750e58b785f8fafd7c6"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 59458,
+          "sha256": "1d455db9929a299af02fea0a63f6d092f45f2639b82133df3f3cacfcb95c3bfd"
+        },
+        "resource-gap-progress.json": {
+          "bytes": 485,
+          "sha256": "56d3cc9821f3ca647b72dda71dd0b93d65879f1e4a69d8cad31aef98b32fc045"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 187,
+          "sha256": "3e7d50094d2e9e3eaa8c9a87281b7023dda99d6942e9461e5f9f319be3fd6111"
+        },
+        "synthetic-child-terminal.json": {
+          "bytes": 392,
+          "sha256": "1d0f2a16b33445b6e9c9f958ebe5e7c336fe44c02b8bd7a0084b08ade9a87966"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wrapper-observed-active.json": {
+          "bytes": 85,
+          "sha256": "bbed5c3e7e0980d72cb8f48d1904ecb0c2c77298d3b5dcfbc2cb4e160cf065e0"
+        }
+      }
+    },
+    {
+      "scenario": "immediate-progress",
+      "output": "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691004T071328Z-3acccc28/test-immediate-progress",
+      "result": "PASS",
+      "terminal_reason": "DELAYED_PROGRESS_STARTING_TO_ACTIVE_COMPLETE",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 0,
+      "active_heartbeat_count": 2,
+      "starting_to_active_observed": true,
+      "measurement_child_launch_count": 1,
+      "child_pid": 24660,
+      "child_creation_filetime": 134355716231002835,
+      "spawned_process_identity_verified": true,
+      "spawned_process_pid": 24660,
+      "spawned_process_parent_pid": 27452,
+      "spawned_process_executable": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "child_exit_code": 0,
+      "artifacts": {
+        "startup-qualification-terminal.json": {
+          "bytes": 4109,
+          "sha256": "bec7a72bb4fc66574038e90b4a5e2b41e18b589a073d9f33c3f06693fbfcd9bc"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 3197,
+          "sha256": "1fb0f328bb6b45afaeab95c182a751987f501d4c0ba593bec56b327a0e7dd2c6"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 4825,
+          "sha256": "dd4f11876ff073ff80aa890211527826f87e199a6704611f044d1155988256a2"
+        },
+        "resource-gap-progress.json": {
+          "bytes": 487,
+          "sha256": "4b5f375f2213ea940bc147528fe63c6e5f5ed3e99ed8778d4275a3fc0902d209"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 187,
+          "sha256": "6e6fe5843a13ddf86615dfa4a804d47ad8fff3058d4335b757c1b0dcf77b635f"
+        },
+        "synthetic-child-terminal.json": {
+          "bytes": 392,
+          "sha256": "1be62e9e4bb149e82ad8de9c394eb67756c5ef272531c901d6efff5fd776bfd4"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wrapper-observed-active.json": {
+          "bytes": 85,
+          "sha256": "51342e9b8b9c99d44a12c9f4d6d316a63b846191c0021c5ee87c9e5478f04f00"
+        }
+      }
+    },
+    {
+      "scenario": "exit-zero-before-progress",
+      "output": "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691004T071328Z-3acccc28/test-exit-zero-before-progress",
+      "result": "INCOMPLETE",
+      "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "measurement_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "spawned_process_identity_verified": true,
+      "spawned_process_pid": 16800,
+      "spawned_process_parent_pid": 6980,
+      "spawned_process_executable": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "child_exit_code": 0,
+      "artifacts": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3704,
+          "sha256": "0aa5f1d842bc50fd317510101e271e2680a7547cca4125a40d8aff53f3fc72d4"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "51434644cee85dbe718da65f25ba62a6fa71f902f0c60c921a9deb3da8cc8f23"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 7183,
+          "sha256": "02fee2bdbc8e40ee3121d353f6a0da21e223715c9724ac2eed6c348344abcc6e"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 186,
+          "sha256": "ab5589832f6272c7c44d514f93f77d3aef56a635f8d7f9050bf3abeeebcddae5"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scenario": "exit-nonzero-before-progress",
+      "output": "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691004T071328Z-3acccc28/test-exit-nonzero-before-progress",
+      "result": "INCOMPLETE",
+      "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "measurement_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "spawned_process_identity_verified": true,
+      "spawned_process_pid": 23784,
+      "spawned_process_parent_pid": 12984,
+      "spawned_process_executable": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "child_exit_code": 23,
+      "artifacts": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3713,
+          "sha256": "aca6d74c7048ad0c8b6e9c0fba8eb771ba84fb0ed1521392073cd8a41b538893"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1129,
+          "sha256": "7d83d6b1435442443dd550fd2d18bfe3da15fcfd97cd275cd4914e21b0fe6e83"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 7190,
+          "sha256": "6ea81778f15defaa0d60e1cd7b0cd1b9479f9777c420a5c320489413eb11b1b6"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 187,
+          "sha256": "a31665fb711db3005c4db93f41d4e30ded1d61e2c4591f32de01de8a6df2c851"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scenario": "cancel-starting",
+      "output": "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691004T071328Z-3acccc28/test-cancel-starting",
+      "result": "CANCELLED",
+      "terminal_reason": "SYNTHETIC_OWNER_CANCEL_WHILE_STARTING",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "measurement_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "spawned_process_identity_verified": true,
+      "spawned_process_pid": 20024,
+      "spawned_process_parent_pid": 8332,
+      "spawned_process_executable": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "child_exit_code": 130,
+      "artifacts": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3736,
+          "sha256": "463c68bb27f0b40a5032ce06b088a1718cd0d2bb775e427a413cec158b10c042"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "029665f36b054c0207d75b81209f66ddc0f1b1676c19fb07fe8acd7c9b8bf595"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 4815,
+          "sha256": "ffc73491de6a67202a15fe86f3ebababc8a542121b3ca79aa32111e7090824bb"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 186,
+          "sha256": "ea587f57b00a8bb0f2e9d07a2fd8e37d5d96b045a759dc9621315d48d24862fc"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scenario": "watchdog-starting",
+      "output": "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691004T071328Z-3acccc28/test-watchdog-starting",
+      "result": "WATCHDOG",
+      "terminal_reason": "SYNTHETIC_WATCHDOG_WHILE_STARTING",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "measurement_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "spawned_process_identity_verified": true,
+      "spawned_process_pid": 17900,
+      "spawned_process_parent_pid": 27392,
+      "spawned_process_executable": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "child_exit_code": 124,
+      "artifacts": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3737,
+          "sha256": "8733321fc96e6593b3ef75aad5cd64376c0bf8b7bff0c6b947b659448b3b2be0"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "70b8d779330df419209806bd4946b472e2851525df05c5dd62dce466ab8ddca6"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 7193,
+          "sha256": "a0789ad55504b3ddf969e83f355607b2e9056ded9c82b1054a862422390af314"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 187,
+          "sha256": "7ef5f78e902c269755f7e41abe9efccdc8a1061206d39034d174f4f7dcefc868"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scenario": "wrapper-exception",
+      "output": "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691004T071328Z-3acccc28/test-wrapper-exception",
+      "result": "INCOMPLETE",
+      "terminal_reason": "WRAPPER_EXCEPTION",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "measurement_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "spawned_process_identity_verified": null,
+      "spawned_process_pid": null,
+      "spawned_process_parent_pid": null,
+      "spawned_process_executable": null,
+      "child_exit_code": null,
+      "artifacts": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3694,
+          "sha256": "c06855067b06ec863a3f2fd07f1336bb129c216b76ed7d856c5370380a9bca6d"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "abb403847dbff99b7e147e96bca747c51cba7487e1064ea1a044f2f7b96d6bac"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 4745,
+          "sha256": "7decff3be9121b4a92051692c1ed88ee513c932fbcff8b135ffcbc0bc8bba9a9"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 187,
+          "sha256": "3ff593905147ff1356ece495b875940a9c17af68ea089fe53735b810e242b49c"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  ],
+  "regression_matrix": [
+    {
+      "case": "Live child with missing progress is STARTING",
+      "passed": true
+    },
+    {
+      "case": "Multiple startup heartbeats are valid",
+      "passed": true
+    },
+    {
+      "case": "First valid progress moves STARTING to ACTIVE",
+      "passed": true
+    },
+    {
+      "case": "Immediate progress remains valid",
+      "passed": true
+    },
+    {
+      "case": "Delayed progress uses the actual wrapper and native supervisor",
+      "passed": true
+    },
+    {
+      "case": "Nonzero exit before progress fails closed",
+      "passed": true
+    },
+    {
+      "case": "Zero exit without progress/final evidence fails closed",
+      "passed": true
+    },
+    {
+      "case": "Malformed JSON fails closed",
+      "passed": true
+    },
+    {
+      "case": "Empty and partial progress fail closed",
+      "passed": true
+    },
+    {
+      "case": "Package/attempt/PID-creation identity mismatch fails closed",
+      "passed": true
+    },
+    {
+      "case": "Sequence/cursor regression fails closed",
+      "passed": true
+    },
+    {
+      "case": "Stale progress fails closed",
+      "passed": true
+    },
+    {
+      "case": "No-progress heartbeat has explicit typed fields",
+      "passed": true
+    },
+    {
+      "case": "Wrapper exception is not represented as startup no-progress",
+      "passed": true
+    },
+    {
+      "case": "Cancellation during STARTING terminalizes safely",
+      "passed": true
+    },
+    {
+      "case": "Watchdog during STARTING terminalizes safely",
+      "passed": true
+    },
+    {
+      "case": "Resource samples are recorded during STARTING",
+      "passed": true
+    },
+    {
+      "case": "Stdout/stderr close and hashes are recorded",
+      "passed": true
+    },
+    {
+      "case": "One synthetic child is launched with no restart",
+      "passed": true
+    },
+    {
+      "case": "Base interpreter PID and direct wrapper parent match native Job root",
+      "passed": true
+    },
+    {
+      "case": "Package 008 and frozen Package 009 outputs remain unchanged; Package010 production output remains absent throughout synthetic qualification",
+      "passed": true
+    }
+  ],
+  "package005_preservation": {
+    "verified": true,
+    "artifacts": [
+      {
+        "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/owner-run-package.json",
+        "bytes": 23908,
+        "sha256": "7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3"
+      },
+      {
+        "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREPARATION_EVIDENCE_RECEIPT.json",
+        "bytes": 24029,
+        "sha256": "c0b1c483d465607d2ecc663d14fccaf32eab4fe0b2ae14e5f9d273696f978e37"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/measurement.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/one-use-consumption.json",
+        "bytes": 857,
+        "sha256": "b945c4759218eaa6432974cff43e90280a82308e4a60fc8358d32c8f0ef3f8ce"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/owner-resource-terminal-receipt.json",
+        "bytes": 6948,
+        "sha256": "107e44ed0c4ff5965240856b01c10d88c0bbc50c56d24a77a890c9af79798660"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/process-tree-resource-samples.jsonl",
+        "bytes": 2557,
+        "sha256": "2b2f89aeb82491b1279697dd408e835844c0cdffdfd97485293db8d027710f8e"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-os-peak-process-tree.json",
+        "bytes": 3123,
+        "sha256": "4f9ece3f780c95d946445ee67c296a0f4fc57fa8a1924f3fecde37ade057d4d1"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-output-manifest.json",
+        "bytes": 1924,
+        "sha256": "8765b4484b65a33093e48a9025044d5349bdb173eee467b0fab78dd90ed1cf1f"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-wrapper-io-ledger.json",
+        "bytes": 45277,
+        "sha256": "e7943a8ba78492a09894011805cd19aec2649fdf1f968f150d10ebdea1048fa3"
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-005/resource-gap-wrapper-phase-timing.json",
+        "bytes": 1069,
+        "sha256": "da0b0ca819fb316cf1204f6f88d7033f03c90158cdf0b7059f8a886e8d4c4b89"
+      },
+      {
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-authorization.json",
+        "bytes": 1038,
+        "sha256": "56c9e18f75d54f02414505f655c57ba70b87b70a157e4b876981770741362ef1"
+      },
+      {
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3.consumed.json",
+        "bytes": 758,
+        "sha256": "24741803e03e1921d05c416b62ed65d53897aa97514bc6082c9f0697b4c6486d"
+      },
+      {
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-PRELAUNCH-7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3.json",
+        "bytes": 2093,
+        "sha256": "4dcede72f8842065518bb45c4d01cf5943e41593dfcfe7232f9f7884c30d176e"
+      },
+      {
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package005-PRELAUNCH-FAIL-b16bd0f99436f4624999dd71ebaf6b878e044958310f4fa45365258358458a94.json",
+        "bytes": 870,
+        "sha256": "97d00c9d2cca9f939738f843dbf81c2565d48f4a37538792f1e637048c38aade"
+      }
+    ]
+  },
+  "package006_production_output_before_after": {
+    "unchanged": true,
+    "directory_preexisted": true,
+    "before": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "39b11e3c6280103ba788c7c77cc15793019c5ca68c8152df546d5f090d1c5032"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 6792,
+        "sha256": "e38e83284ddaf3e0bf7e9c181d173bfeba4251a8d538eb4c67fb7904d5c0a833"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 859,
+        "sha256": "ef7ec370e7c41b18ed6dece1443da4e3e8dd404d6bdc66e19cfb048bd3c2f02d"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 976,
+        "sha256": "d4f88f57f4914766d36d4baf3b2fde05d48d5014fc544f11ee7070192c52674a"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 2052,
+        "sha256": "c21504ba1ecef03373c17356f0951b82c3d1dbb1f2732afacbb8f823fddf7b20"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 927,
+        "sha256": "86d11d831f6a5697f4032d55f0b3e86830e9794c8b45801d06766bb5cfc086af"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2267,
+        "sha256": "b1f800e7c6688024c32144f7db55eaad52124a15653cd2d109a858db632c31c3"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 50537,
+        "sha256": "937a22e7f84ee82d62bb6fc450101c0518fb2399e49e95556f2da31fa69df4f9"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1069,
+        "sha256": "cde47e927dcc5372f99e2b04824b29866dd8d50d18aca7de2c0fbf7bb48e6a92"
+      }
+    ],
+    "after": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "39b11e3c6280103ba788c7c77cc15793019c5ca68c8152df546d5f090d1c5032"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 6792,
+        "sha256": "e38e83284ddaf3e0bf7e9c181d173bfeba4251a8d538eb4c67fb7904d5c0a833"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 859,
+        "sha256": "ef7ec370e7c41b18ed6dece1443da4e3e8dd404d6bdc66e19cfb048bd3c2f02d"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 976,
+        "sha256": "d4f88f57f4914766d36d4baf3b2fde05d48d5014fc544f11ee7070192c52674a"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 2052,
+        "sha256": "c21504ba1ecef03373c17356f0951b82c3d1dbb1f2732afacbb8f823fddf7b20"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 927,
+        "sha256": "86d11d831f6a5697f4032d55f0b3e86830e9794c8b45801d06766bb5cfc086af"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2267,
+        "sha256": "b1f800e7c6688024c32144f7db55eaad52124a15653cd2d109a858db632c31c3"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 50537,
+        "sha256": "937a22e7f84ee82d62bb6fc450101c0518fb2399e49e95556f2da31fa69df4f9"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1069,
+        "sha256": "cde47e927dcc5372f99e2b04824b29866dd8d50d18aca7de2c0fbf7bb48e6a92"
+      }
+    ]
+  },
+  "package007_terminal_output_before_after": {
+    "unchanged": true,
+    "directory_preexisted": true,
+    "before": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 818,
+        "sha256": "6314b698de7fc37dd8481602ba0045d71af28b90abfe4e4ed2a5c1329100174c"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "dc49a615366d9d6044b2420e9646212235751c17cd97a22a1eafa8768cce9cb1"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 7053,
+        "sha256": "00042b761b2de9bcb111267c60eeeb056a3cd87619a745d7c057da9aa861f22f"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 1759,
+        "sha256": "833d668a7e5bde0314bb2c372b7f6bb170a522a8c982ec2d856037f9ed5a0d76"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 1017,
+        "sha256": "8a162527ae9ec2e2065d16b917e9755b443c606cbfc0b540539f4f12c80689aa"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 7990,
+        "sha256": "3200d167957adcfe547150af4a6d5296fc4d5995d26d07120b655a87dcd5f55e"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 3114,
+        "sha256": "77463a86006acef2d0c5f736dfa9f8d571023a512e339435d9b45f1aa67a59e8"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2269,
+        "sha256": "6c9d7e6f5742a1148b770b52af5575b42d57fecd7ad58fa23852db0fa0df5e16"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 51330,
+        "sha256": "44a1a523dc831d47d5de574531caa4ce4587571c1766e11ecb47c2b6d99483bb"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1259,
+        "sha256": "55eda735c114982ef7d73eac7cf0bd58ed72f72722751c221de41c2f03a7c5ee"
+      }
+    ],
+    "after": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 818,
+        "sha256": "6314b698de7fc37dd8481602ba0045d71af28b90abfe4e4ed2a5c1329100174c"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "dc49a615366d9d6044b2420e9646212235751c17cd97a22a1eafa8768cce9cb1"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 7053,
+        "sha256": "00042b761b2de9bcb111267c60eeeb056a3cd87619a745d7c057da9aa861f22f"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 1759,
+        "sha256": "833d668a7e5bde0314bb2c372b7f6bb170a522a8c982ec2d856037f9ed5a0d76"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 1017,
+        "sha256": "8a162527ae9ec2e2065d16b917e9755b443c606cbfc0b540539f4f12c80689aa"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 7990,
+        "sha256": "3200d167957adcfe547150af4a6d5296fc4d5995d26d07120b655a87dcd5f55e"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 3114,
+        "sha256": "77463a86006acef2d0c5f736dfa9f8d571023a512e339435d9b45f1aa67a59e8"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2269,
+        "sha256": "6c9d7e6f5742a1148b770b52af5575b42d57fecd7ad58fa23852db0fa0df5e16"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 51330,
+        "sha256": "44a1a523dc831d47d5de574531caa4ce4587571c1766e11ecb47c2b6d99483bb"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1259,
+        "sha256": "55eda735c114982ef7d73eac7cf0bd58ed72f72722751c221de41c2f03a7c5ee"
+      }
+    ]
+  },
+  "package008_production_output_before_after": {
+    "unchanged": true,
+    "directory_preexisted": true,
+    "before": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "ebf2034f2d36c0f1b09086deee64d8e597017d4394b2ddf5b305b5161fc94c69"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 7086,
+        "sha256": "9808aac7db210acc0389d299fca0fbe6134f8998a657cda696bee99cd636d4b2"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 6787,
+        "sha256": "6417a3871fa5e7b99abfe16732673ef051239aa854bcbcc4aaa93c46af2f98b1"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 1762,
+        "sha256": "57e20427ff9e4cc56502058a642f7ba4a44197768cb84c293c1a82deb1736c3b"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 81038,
+        "sha256": "4bfbd47c6ce96329c3d2f7aea6ad3f1fedde43acc967518feda2a90708cb561a"
+      },
+      {
+        "path": "resource-gap-failure-receipt.json",
+        "bytes": 1032,
+        "sha256": "ed2cf1c67d7b5ea7f3617957a00ac63940c27ebdcc99e961cc09ea0a806aa885"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 2401,
+        "sha256": "9f9c9bd603c7a7c1d6222bf55a9380bdf5faa4d72954c2b93932b880e2262c4d"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2434,
+        "sha256": "d35e25940aa6460b378cda267ade7b2a24f3b7113223b77e1021a53bd7c7697b"
+      },
+      {
+        "path": "resource-gap-progress.json",
+        "bytes": 730,
+        "sha256": "12bee6cd40086dea482b1dda463616dbabb7adbe3f3dff7994c4b3bee37c2171"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 51953,
+        "sha256": "7f846ff26df649a77cc9d37b04b5347a9aa4f65018a0bffaad31c01dbe5c57c9"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1260,
+        "sha256": "f24bc301d91ae60dcadb084f9846ebd2a30c8d14e3ef87b98559aefa0351b494"
+      }
+    ],
+    "after": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "ebf2034f2d36c0f1b09086deee64d8e597017d4394b2ddf5b305b5161fc94c69"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 7086,
+        "sha256": "9808aac7db210acc0389d299fca0fbe6134f8998a657cda696bee99cd636d4b2"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 6787,
+        "sha256": "6417a3871fa5e7b99abfe16732673ef051239aa854bcbcc4aaa93c46af2f98b1"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 1762,
+        "sha256": "57e20427ff9e4cc56502058a642f7ba4a44197768cb84c293c1a82deb1736c3b"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 81038,
+        "sha256": "4bfbd47c6ce96329c3d2f7aea6ad3f1fedde43acc967518feda2a90708cb561a"
+      },
+      {
+        "path": "resource-gap-failure-receipt.json",
+        "bytes": 1032,
+        "sha256": "ed2cf1c67d7b5ea7f3617957a00ac63940c27ebdcc99e961cc09ea0a806aa885"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 2401,
+        "sha256": "9f9c9bd603c7a7c1d6222bf55a9380bdf5faa4d72954c2b93932b880e2262c4d"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2434,
+        "sha256": "d35e25940aa6460b378cda267ade7b2a24f3b7113223b77e1021a53bd7c7697b"
+      },
+      {
+        "path": "resource-gap-progress.json",
+        "bytes": 730,
+        "sha256": "12bee6cd40086dea482b1dda463616dbabb7adbe3f3dff7994c4b3bee37c2171"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 51953,
+        "sha256": "7f846ff26df649a77cc9d37b04b5347a9aa4f65018a0bffaad31c01dbe5c57c9"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1260,
+        "sha256": "f24bc301d91ae60dcadb084f9846ebd2a30c8d14e3ef87b98559aefa0351b494"
+      }
+    ]
+  },
+  "package009_production_output_before_after": {
+    "unchanged": true,
+    "directory_preexisted": true,
+    "before": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "9826d0071f653b962ada4f8397eb690b61eee2c721eaf5f9ab7dfb59f0b1c587"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 7245,
+        "sha256": "77ec65c79797c51b04da38c10179f43d6d6363096f844924625ed40c74d2fb74"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 10713,
+        "sha256": "e16598078bfcc8f3fe45bbdc7489a3aefee9d6a671b9e0d43c644385bb30a938"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 1035,
+        "sha256": "da0b47cedd033b8a361d09e648ad2d9077db3b2533a161132bd24ccd7eef4589"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 174650,
+        "sha256": "4f42d7da31a7340f7cfa153f59662b1d6514129caab27a38dbeddd55a8e50144"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 2406,
+        "sha256": "afdc6fc0e3d6897f65a2f7501c25e87f21f30fa271370e315128dfbb83ac8c61"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2438,
+        "sha256": "6b40e8718db3a51d4b0b44ab69864b89463eff7c4318954b6a3546ab0d0f3c12"
+      },
+      {
+        "path": "resource-gap-progress.json",
+        "bytes": 729,
+        "sha256": "f90b86ca66865289175ea4e6aac5ee120ecc60efb43dd4ce30219ff89f6b802d"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 53733,
+        "sha256": "34cca5632e82b40d8fe94aec920b25a09cc5a7c8cad57344ea2561fb72206f45"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1260,
+        "sha256": "ac1da9bd7ca03a5c143fdaa8e3ecc30405505c9fde41447c1de53d2317a00edc"
+      }
+    ],
+    "after": [
+      {
+        "path": "measurement.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "measurement.stdout.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "one-use-consumption.json",
+        "bytes": 914,
+        "sha256": "9826d0071f653b962ada4f8397eb690b61eee2c721eaf5f9ab7dfb59f0b1c587"
+      },
+      {
+        "path": "owner-resource-terminal-receipt.json",
+        "bytes": 7245,
+        "sha256": "77ec65c79797c51b04da38c10179f43d6d6363096f844924625ed40c74d2fb74"
+      },
+      {
+        "path": "owner-wrapper-heartbeat-history.jsonl",
+        "bytes": 10713,
+        "sha256": "e16598078bfcc8f3fe45bbdc7489a3aefee9d6a671b9e0d43c644385bb30a938"
+      },
+      {
+        "path": "owner-wrapper-heartbeat.json",
+        "bytes": 1035,
+        "sha256": "da0b47cedd033b8a361d09e648ad2d9077db3b2533a161132bd24ccd7eef4589"
+      },
+      {
+        "path": "process-tree-resource-samples.jsonl",
+        "bytes": 174650,
+        "sha256": "4f42d7da31a7340f7cfa153f59662b1d6514129caab27a38dbeddd55a8e50144"
+      },
+      {
+        "path": "resource-gap-os-peak-process-tree.json",
+        "bytes": 2406,
+        "sha256": "afdc6fc0e3d6897f65a2f7501c25e87f21f30fa271370e315128dfbb83ac8c61"
+      },
+      {
+        "path": "resource-gap-output-manifest.json",
+        "bytes": 2438,
+        "sha256": "6b40e8718db3a51d4b0b44ab69864b89463eff7c4318954b6a3546ab0d0f3c12"
+      },
+      {
+        "path": "resource-gap-progress.json",
+        "bytes": 729,
+        "sha256": "f90b86ca66865289175ea4e6aac5ee120ecc60efb43dd4ce30219ff89f6b802d"
+      },
+      {
+        "path": "resource-gap-wrapper-io-ledger.json",
+        "bytes": 53733,
+        "sha256": "34cca5632e82b40d8fe94aec920b25a09cc5a7c8cad57344ea2561fb72206f45"
+      },
+      {
+        "path": "resource-gap-wrapper-phase-timing.json",
+        "bytes": 1260,
+        "sha256": "ac1da9bd7ca03a5c143fdaa8e3ecc30405505c9fde41447c1de53d2317a00edc"
+      }
+    ]
+  },
+  "package010_production_output_before_after": {
+    "unchanged": true,
+    "directory_preexisted": false,
+    "before": [],
+    "after": []
+  },
+  "network_activity": false,
+  "preserved_source_traversal": false,
+  "fresh_production_spool": false,
+  "package_006_measurement_launched": false,
+  "package_007_measurement_launched": false,
+  "package_008_measurement_launched": false,
+  "package_009_measurement_launched": false,
+  "package_010_measurement_launched": false,
+  "owner_authorization_present": false,
+  "r4b2_ready": false,
+  "generated_at_utc": "2026-10-04T07:14:04.9234362Z"
+}

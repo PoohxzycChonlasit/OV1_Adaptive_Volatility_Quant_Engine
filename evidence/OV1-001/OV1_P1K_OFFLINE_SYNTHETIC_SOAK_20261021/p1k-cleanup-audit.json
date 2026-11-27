@@ -1,0 +1,31 @@
+{
+  "mission": "OV1_P1K_OFFLINE_SYNTHETIC_RELIABILITY_SOAK",
+  "verified_at_utc": "2026-10-21T22:23:58.6523604Z",
+  "test_app_processes": 11,
+  "test_ports": [
+    49443,
+    49689,
+    50670,
+    50707,
+    50715,
+    51651,
+    51820,
+    53573,
+    55860,
+    55990,
+    64489
+  ],
+  "test_port_listener_count": 0,
+  "test_pids_still_present": [],
+  "test_p1k_processes_still_present": [],
+  "owner_port_8766_listener": {
+    "port": 8766,
+    "pid": 16648,
+    "address": "127.0.0.1"
+  },
+  "owner_process_command_line": "\"C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m ov1.cli paper-app --scenario \"favorable\" --data-dir \"C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1I_OWNER_ef3b550563714017bfc1461e14152e53\\OV1\\OfflinePaperBot\" --port 8766 --pace-seconds 2",
+  "all_test_ports_released": true,
+  "all_test_processes_terminated": true,
+  "no_p1k_runner_or_monitor_processes": true,
+  "owner_service_untouched": true
+}

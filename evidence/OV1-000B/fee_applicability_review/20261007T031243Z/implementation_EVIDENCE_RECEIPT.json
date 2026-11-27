@@ -1,0 +1,51 @@
+{
+  "task_id": "OV1_RESOLVE_CURRENT_PROSPECTIVE_BTC_USDC_DAILY_DELIVERY_FEE_TRUTH",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "commands": [
+    ".venv\\Scripts\\python.exe -m pytest tests/test_deribit_truth.py tests/test_execution_economics.py tests/test_s2_cost_evaluator.py tests/test_btc_usdc_delivery_payoff.py tests/test_official_delivery_price_physical.py -o addopts= -q — exit 0; 148 passed",
+    ".venv\\Scripts\\ruff.exe check src/ov1/execution/economics.py src/ov1/execution/s2_cost_evaluator.py tests/test_deribit_truth.py tests/test_execution_economics.py tests/test_s2_cost_evaluator.py tests/test_btc_usdc_delivery_payoff.py tests/test_official_delivery_price_physical.py — exit 0",
+    ".venv\\Scripts\\ruff.exe format --check src/ov1/execution/economics.py src/ov1/execution/s2_cost_evaluator.py tests/test_deribit_truth.py tests/test_execution_economics.py tests/test_s2_cost_evaluator.py tests/test_btc_usdc_delivery_payoff.py tests/test_official_delivery_price_physical.py — exit 0",
+    ".venv\\Scripts\\python.exe -m compileall -q src/ov1/execution/economics.py src/ov1/execution/s2_cost_evaluator.py tests/test_deribit_truth.py tests/test_execution_economics.py tests/test_s2_cost_evaluator.py tests/test_btc_usdc_delivery_payoff.py tests/test_official_delivery_price_physical.py — exit 0",
+    ".venv\\Scripts\\python.exe -m mypy --explicit-package-bases --follow-imports=silent src/ov1/execution/economics.py src/ov1/execution/s2_cost_evaluator.py — exit 1; 32 findings from untyped imports and typing elsewhere in the modules; no findings in the added fee-selection/leg-derivation block",
+    ".venv\\Scripts\\python.exe tools/market_truth/deribit_truth_report.py — exit 0; PASS, 48 sources, 95 facts, 8 observations, 14 YAML files, 4 contradictions, 2 unresolved, 61 current verified facts",
+    ".venv\\Scripts\\ov1.exe research validate-config — exit 0; PASS",
+    ".venv\\Scripts\\ov1.exe research verify-ledger — exit 0; PASS_EMPTY, zero events/trials/OOS accesses",
+    ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py generate — exit 0; 2,651 entries",
+    ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify — exit 0; PASS, no omissions, mismatches, or untracked files",
+    ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py — exit 0; PRE-FLIGHT PASS",
+    "git diff --check — exit 0; only CRLF-to-LF normalization notices for HANDOFF.md and PROJECT_STATUS.md"
+  ],
+  "artifacts": [
+    "evidence/OV1-000B/fee_applicability_review/20261007T031243Z/official_source_review.json — SHA-256 D5E70411088F5123CDC62F6C82C04A6A4CE895A3305BB83F96B71DFFDAA92B8C",
+    "configs/market_truth/deribit_btc_usdc.yaml — SHA-256 6B7113F58EDC1CC186D36FBA168F3D7F464E560BAAC76493C645005184E3C2FD",
+    "src/ov1/execution/economics.py — SHA-256 DBCC72223383990CF9D6663420879B45A1A3F1B4D2B059D9160D5252479BFC6A",
+    "src/ov1/execution/s2_cost_evaluator.py — SHA-256 7EB686B1224C3814BAA5694B981E1CEDF1A1FB5F9F6B293F63AC6016B4D0C46F",
+    "docs/market_truth/deribit/FEES.md — SHA-256 2A4791868D4538D2454136B419E61031F279EA2EE3B9C193457B3369BDDB5B0A",
+    "docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md — SHA-256 26780228E1D96B3CBAE1908843BF503BF5DC5B46BD0A1B22E77C33787181D916",
+    "PROJECT_STATUS.md — SHA-256 64E863848A62AABB7BCC8159E097B37470DD09DB51A8BFB944934B06FC21BAE6",
+    "HANDOFF.md — SHA-256 BB42395E1053F5A216FC96211BD70E86C07CD0AC147B1A1BD56F75BB4786733C",
+    "MANIFEST_SHA256.json — SHA-256 DD49A60015B50E82D2AD63D460B8838108F03507C9560BDDC9FFB0A59C8F2A75"
+  ],
+  "claims": [
+    {
+      "claim": "Current prospective BTC_USDC daily option delivery-fee applicability is resolved as applying to ITM option legs after the OV1 evidence boundary; earlier historical applicability remains unknown.",
+      "evidence": "The official-source review JSON records the four reopened Deribit pages, displayed update times, source adjudication, and unknown true exchange effective-from. URLs: https://support.deribit.com/hc/en-us/articles/25944746248989-Fees ; https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options ; https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures ; https://support.deribit.com/hc/en-us/articles/25944688876957-Contract-Introduction-Policy"
+    },
+    {
+      "claim": "The public 0.015% base fee and 12.5% cap are modeled per ITM leg; use of intrinsic USDC settlement value for the cap is a labeled derivation, not a fee equation explicitly printed by Deribit.",
+      "evidence": "The current truth fact fee.daily_option_delivery_current and its notes in configs/market_truth/deribit_btc_usdc.yaml; deterministic per-leg, cap, multiplier, ATM-zero, and no-generated-future-double-fee cases in tests/test_s2_cost_evaluator.py."
+    },
+    {
+      "claim": "The evaluator keeps unsupported historical dates unresolved and exposes no capture, trial, validated executable-EV, private, or live authority.",
+      "evidence": "Date-bound branch selection and authority invariants in src/ov1/execution/s2_cost_evaluator.py and tests/test_s2_cost_evaluator.py; historical and source-time separation tests in tests/test_execution_economics.py and tests/test_deribit_truth.py."
+    },
+    {
+      "claim": "No market-data capture or heavy replay, OOS inspection, trial registration, account/private API access, order, trading, or live-authority change occurred.",
+      "evidence": "Only read-only official-page review, local deterministic tests, validation commands, and local source/documentation edits were performed; research ledger remains PASS_EMPTY."
+    },
+    {
+      "claim": "Current public development cost evidence remains incomplete, so the next action is to resolve the development precision, repeated-check schedule, and numeric hard-cap launch inputs; do not capture yet.",
+      "evidence": "Updated PROJECT_STATUS.md and HANDOFF.md; the required inputs remain nonnumeric and DATA_ACCRUAL remains NOT STARTED."
+    }
+  ]
+}

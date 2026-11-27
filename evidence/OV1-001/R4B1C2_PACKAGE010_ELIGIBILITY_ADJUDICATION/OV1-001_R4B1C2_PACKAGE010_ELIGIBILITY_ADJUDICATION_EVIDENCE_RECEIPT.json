@@ -1,0 +1,204 @@
+{
+  "task_id": "OV1-001-PACKAGE010-MEASUREMENT-AUTHORIZATION-ELIGIBILITY-ADJUDICATION",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "objective": "Perform a bounded, evidence-only adjudication of whether Package010 may advance to a future explicit owner measurement authorization.",
+  "starting_state": {
+    "head": "c6a108b61cc7c325821dc11819855cae4e2e70a3",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree_and_index_clean": true
+  },
+  "prelaunch_and_package": {
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-010",
+    "package_path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/owner-run-package.json",
+    "package_sha256": "0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a",
+    "package_hash_matches_pin": true,
+    "package_mutated": false,
+    "delivery_head": "c6a108b61cc7c325821dc11819855cae4e2e70a3",
+    "prelaunch_record_path": "C:/Users/POOHXYZ/AppData/Local/OV1/R4B1C2-Package010-PRELAUNCH-c6a108b61cc7c325821dc11819855cae4e2e70a3.json",
+    "prelaunch_record_sha256": "21365317628e520e474eee0591be303f5b18d3744bac64746ad04f6a8a25f7fb",
+    "prelaunch_validation": "PASS",
+    "child_started": "NO",
+    "owner_authorization_present": false,
+    "consumption_marker_present": false,
+    "measurement_output_present": false,
+    "r4b2_ready": "NO",
+    "live": "BLOCKED"
+  },
+  "process_member_adjudication": {
+    "numeric_active_process_maximum_required": "NO",
+    "answer_basis": [
+      "The reviewed canonical safety, resource-plan, lifecycle/accounting, and host-guard contracts do not specify a deterministic numeric Job Object active-process maximum.",
+      "The Windows Job Object API exposes JOB_OBJECT_LIMIT_ACTIVE_PROCESS as an optional limit flag; it is not required for Job membership or accounting.",
+      "The package's UNRESOLVED field is a package-state/gate value, not evidence that a numeric maximum is required by the safety contract."
+    ],
+    "topology_invariant": [
+      "Create the measurement child suspended and assign it to the Job before resuming it; the pinned launch path does not request breakaway.",
+      "Retain identities from Job notifications and reconcile them with the Job process list and Job accounting totals.",
+      "Require Job TotalProcesses to equal retained identities and ActiveProcesses to equal active retained handles.",
+      "Require complete retained process metrics and zero active Job members at finalization.",
+      "Enforce the process-tree RSS cap, existing heavy-concurrency gate, and controlled Job termination."
+    ],
+    "conclusion": "A topology and accounting invariant is sufficient for the contract-level process-count question; no arbitrary N is justified."
+  },
+  "backing_device_adjudication": {
+    "current_device_observation": {
+      "observed_at_utc": "2026-10-04T05:41:07Z",
+      "volume": "F: NTFS, Healthy, OperationalStatus OK",
+      "device": "Disk 1, WD My Passport 264F, USB, serial 24087K400149, Healthy, Online",
+      "baseline_record_id": 53945,
+      "latest_record_id": 53954,
+      "records_after_baseline": 9,
+      "matching_disk_51_153_ntfs_140_or_storage_reset_129_events": 0,
+      "mapping_matches_saved_baseline": true
+    },
+    "observer_empty_match_behavior": {
+      "production_helper_result": "BACKING_DEVICE_OBSERVATION_UNAVAILABLE",
+      "observed_reason": "Get-WinEvent -FilterXPath reports that no events match when the bounded target-event set is empty; the helper catches this as an observation error.",
+      "independent_bounded_scan": "Enumerated all nine System records after the saved cursor; all were unrelated providers/IDs and zero were target storage faults.",
+      "classifier_result_on_verified_empty_target_set": "BACKING_DEVICE_OK",
+      "safety_effect": "Fail-closed; the production wrapper would request controlled termination if it receives the observer's unavailable state.",
+      "qualification_gap": "The real production no-match path is not demonstrated by the cited synthetic qualification, and an unrelated post-baseline System event can therefore stop a one-use measurement."
+    },
+    "historical_risk": {
+      "package009_receipt_sha256": "615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0",
+      "historical_findings": "Disk 153 retries, Disk 51 paging-operation errors, UASPStor reset 129 events, and NTFS 140 transaction-log flush failures on the same F: USB device.",
+      "chronology": "Package009 terminalized 9m16.523s before the first recorded Disk 1 retry/reset; the faults occurred before the Package010 event baseline.",
+      "causality": "PLAUSIBLE_NOT_PROVEN",
+      "disposition": "Historical events remain historical and are not counted as current post-baseline faults; they are not erased or treated as proof of permanent device failure."
+    },
+    "qualified_guard_evidence": {
+      "guard_repair_receipt_sha256": "8663dde7c011497797805bab3450ac65f38008915e6b8eea199905c29675fc13",
+      "synthetic_host_device_cases": 42,
+      "capabilities": [
+        "Dynamically resolve source, spool, and output paths to volume, partition, disk, serial, bus, health, operational status, and SCSI port.",
+        "Establish a run-scoped System log baseline and inspect later Disk 51/153, NTFS 140, and storage reset 129 events with device attribution.",
+        "Fail closed on device identity change, unhealthy/unavailable mapping, event-log discontinuity, query errors, saturation, or ambiguous attribution.",
+        "Poll whole-host physical-memory and commit headroom; use the existing one-second guard cadence and controlled Job Object termination with exit 125.",
+        "Use the existing progress startup/stale bounds and classify progress staleness with device state."
+      ],
+      "known_limit": "The wrapper does not directly measure backing-device I/O latency or queue depth; progress staleness is the bounded indirect stall signal. Synthetic fault qualification does not prove the Windows host remains schedulable during a whole-host storage freeze."
+    },
+    "additional_storage_stability_window_required": "UNRESOLVED",
+    "exact_missing_evidence": [
+      "Qualify the actual production observer when there are zero matching target events but unrelated System events have advanced the log cursor; normal no-match must be distinguished from genuine query failure without weakening fail-closed handling.",
+      "No repository contract defines a finite post-incident stability duration or event-free threshold, and no owner-approved residual-risk rule says whether current runtime monitoring alone is sufficient for the same device after the plausible-but-unproven host-storage incident."
+    ]
+  },
+  "eligibility_decision": {
+    "result": "MEASUREMENT_AUTHORIZATION_BLOCKED",
+    "reason": "The current immutable Package010 is deterministically unusable for a measurement authorization: its fixed package validator requires both process-limit status and eligibility to remain UNRESOLVED, while its measurement entrypoint requires eligibility YES. The same package cannot satisfy both checks. The backing-device stability question also remains unresolved because the production observer returns OBSERVATION_UNAVAILABLE for a verified empty target-event set and no contract or owner-approved policy establishes whether runtime guard coverage alone suffices after the known incident. Do not issue authorization.",
+    "authorization_created": false,
+    "authorization_consumed": false
+  },
+  "execution_boundary": {
+    "package010_launched": false,
+    "child_started": false,
+    "measurement_output_created": false,
+    "package009_changed": false,
+    "package009_retry": false,
+    "preserved_source_or_spool_mutated": false,
+    "heavy_workload_started": false,
+    "package011_prepared": false,
+    "r4b2_launched": false,
+    "network_private_api_account_access_or_credentials_used": false,
+    "orders_transfers_trading_or_promotion": false,
+    "r4b2_ready": "NO",
+    "live": "BLOCKED"
+  },
+  "package009_freeze_reconciliation": {
+    "package_sha256": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+    "external_freeze_receipt_sha256": "a37a33a32cc3433873c8069a1ea9cadd8040c417a6bd079c32f7c7e2f3a50a96",
+    "frozen_output_file_count": 12,
+    "all_recorded_byte_counts_and_sha256_match": true,
+    "disposition": "CONSUMED_INCOMPLETE_FROZEN_NONREUSABLE_NO_RETRY"
+  },
+  "artifacts": [
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/owner-run-package.json",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREPARATION_EVIDENCE_RECEIPT.json",
+    "C:/Users/POOHXYZ/AppData/Local/OV1/R4B1C2-Package010-PRELAUNCH-c6a108b61cc7c325821dc11819855cae4e2e70a3.json",
+    "evidence/OV1-001/R4B1C2_WHOLE_HOST_RESOURCE_GUARD_REPAIR/OV1-001_R4B1C2_WHOLE_HOST_RESOURCE_GUARD_REPAIR_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1",
+    "tools/market_data/r4b1c2_resource_gap_native.cs",
+    "tools/market_data/run_r4b1c2_resource_gap.ps1"
+  ],
+  "commands": [
+    "Read-only git rev-parse/status checks at starting HEAD.",
+    "Get-FileHash checks for Package010, its preparation receipt, external prelaunch record, Package009 package/freeze receipt, and all 12 Package009 frozen output files.",
+    "Read-only Get-Volume/Get-Partition/Get-Disk mapping and bounded Windows System log enumeration capped to 257 records.",
+    "Read-only production helper observation and application of its event classifier to the verified bounded target-event set.",
+    "Focused source and contract searches for Job Object limits, process accounting, guard behavior, and eligibility gates."
+  ],
+  "claims": [
+    {
+      "claim": "No contract-level deterministic process-member maximum is required; the Job topology and retained process accounting provide the applicable invariant.",
+      "evidence": "Canonical policy search, pinned resource plan, Package010 code and policy fields, native supervisor containment/accounting, process-tree RSS and concurrency controls."
+    },
+    {
+      "claim": "The backing device is currently healthy and no target storage-fault event occurred after the saved Package010 baseline.",
+      "evidence": "Current volume/disk health and identity; bounded System RecordIds 53946 through 53954; zero matching Disk 51/153, NTFS 140, or storage reset 129 events."
+    },
+    {
+      "claim": "The prior storage incident remains historical and does not prove permanent device failure or OV1 causality.",
+      "evidence": "Package009 host-freeze receipt records chronology and PLAUSIBLE_NOT_PROVEN; current baseline is later than those faults."
+    },
+    {
+      "claim": "Storage eligibility remains unresolved because the real empty-match event query takes the fail-closed unavailable path and the repository has no policy-backed stability acceptance criterion.",
+      "evidence": "Production helper returned BACKING_DEVICE_OBSERVATION_UNAVAILABLE; independent bounded event enumeration found only unrelated events; package and guard contracts do not specify a finite stability window or owner residual-risk rule."
+    },
+    {
+      "claim": "Package010 remains unlaunched and unconsumed, and Package009 remains frozen.",
+      "evidence": "Prelaunch record reports CHILD_STARTED=NO; authorization, marker, and output paths are absent; all 12 Package009 frozen outputs and their freeze receipt match pinned hashes."
+    }
+  ],
+  "canonical_safety_rule": "Unknown or invalid critical state produces no new risk; UNRESOLVED is not permission.",
+  "artifact_hashes": [
+    {
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/owner-run-package.json",
+      "sha256": "0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a",
+      "role": "immutable Package010; hash reverified"
+    },
+    {
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREPARATION_EVIDENCE_RECEIPT.json",
+      "sha256": "bfb137debc88e7689cd0f972cf933fe34977afd04ab4f9ec762950611148bb03",
+      "role": "Package010 preparation and pin record"
+    },
+    {
+      "path": "C:/Users/POOHXYZ/AppData/Local/OV1/R4B1C2-Package010-PRELAUNCH-c6a108b61cc7c325821dc11819855cae4e2e70a3.json",
+      "sha256": "21365317628e520e474eee0591be303f5b18d3744bac64746ad04f6a8a25f7fb",
+      "role": "external production prelaunch record"
+    },
+    {
+      "path": "evidence/OV1-001/R4B1C2_WHOLE_HOST_RESOURCE_GUARD_REPAIR/OV1-001_R4B1C2_WHOLE_HOST_RESOURCE_GUARD_REPAIR_EVIDENCE_RECEIPT.json",
+      "sha256": "8663dde7c011497797805bab3450ac65f38008915e6b8eea199905c29675fc13",
+      "role": "whole-host and backing-device guard qualification"
+    },
+    {
+      "path": "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json",
+      "sha256": "615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0",
+      "role": "historical Package009 host-freeze evidence"
+    },
+    {
+      "path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+      "sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+      "role": "pinned resource-plan contract"
+    },
+    {
+      "path": "tools/market_data/r4b1c2_resource_gap_helpers.ps1",
+      "sha256": "cc57d3642f0016eb0f3787b34b1e5bdec5271413d4ee5bff3fc10e6e7db824c9",
+      "role": "production device observer; inspected, not modified"
+    },
+    {
+      "path": "tools/market_data/r4b1c2_resource_gap_native.cs",
+      "sha256": "cf1b3e194fce9a2de6b85127517578a7c5223ccc724429499c4820a918057cd8",
+      "role": "native Job Object supervisor; inspected, not modified"
+    },
+    {
+      "path": "tools/market_data/run_r4b1c2_resource_gap.ps1",
+      "sha256": "cbc9093d18e5dd168d310bf1499069deeed0af5a7a0be6c0cba30207de43a577",
+      "role": "production wrapper and eligibility gate; inspected, not modified"
+    }
+  ],
+  "next_action": "Complete one bounded Package010 eligibility-contract repair: qualify empty-match event handling and the storage-stability disposition, then issue a new immutable package/wrapper revision that accepts the evidence-backed typed result. Do not create authorization or launch."
+}

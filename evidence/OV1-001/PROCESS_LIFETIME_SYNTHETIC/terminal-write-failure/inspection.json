@@ -1,0 +1,22 @@
+{
+  "error": "[Errno 13] Permission denied: 'F:\\\\quant\\\\OV1_Adaptive_Volatility_Quant_Engine\\\\evidence\\\\OV1-001\\\\PROCESS_LIFETIME_SYNTHETIC\\\\terminal-write-failure\\\\terminal.json'",
+  "last_heartbeat": {
+    "child_identity": {
+      "creation_filetime": "01dd50bc7c7faef6",
+      "pid": 56652
+    },
+    "child_state": "EXITED",
+    "monotonic_elapsed_ns": 1250000000,
+    "observed_at_utc": "2026-09-30T09:17:17.621681Z",
+    "run_id": "test-d551458fec73427d9cc783aa8d7eddac",
+    "stop_requested": false,
+    "terminal_receipt_error": "PermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-POOHXYZ\\\\pytest-14734\\\\test_terminal_receipt_write_fa0\\\\terminal-write-failure\\\\terminal.json.bc5435eb197b4dfc95fa72d33656475c.tmp' -> 'C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-POOHXYZ\\\\pytest-14734\\\\test_terminal_receipt_write_fa0\\\\terminal-write-failure\\\\terminal.json'",
+    "wrapper_identity": {
+      "creation_filetime": "01dd50bc7b9d3d8a",
+      "pid": 58180
+    },
+    "wrapper_state": "TERMINAL_RECEIPT_WRITE_FAILED"
+  },
+  "state": "TERMINAL_RECEIPT_MISSING",
+  "terminal_receipt_present": true
+}

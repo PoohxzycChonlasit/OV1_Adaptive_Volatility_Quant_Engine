@@ -1,0 +1,56 @@
+{
+  "task_id": "OV1_S2_CANDIDATE_BASELINE_IDENTITY_REPAIR_001",
+  "recorded_at_utc": "2026-10-07T07:25:36Z",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "commands": [
+    ".venv/Scripts/python.exe -m pytest tests/test_s2_candidate_baseline_identity.py tests/test_s2_development_precision_method.py tests/test_s2_cost_evaluator.py tests/test_s2_capture_profile.py — exit 0; 151 passed",
+    ".venv/Scripts/python.exe -m ruff check tests/test_s2_candidate_baseline_identity.py — exit 0",
+    ".venv/Scripts/python.exe -m ruff format --check tests/test_s2_candidate_baseline_identity.py — exit 0",
+    ".venv/Scripts/python.exe -m compileall -q tests/test_s2_candidate_baseline_identity.py — exit 0",
+    "MYPYPATH=src .venv/Scripts/python.exe -m mypy --strict --follow-imports=silent tests/test_s2_candidate_baseline_identity.py — exit 0; no issues",
+    ".venv/Scripts/python.exe -m ov1 research validate-config — exit 0; PASS",
+    ".venv/Scripts/python.exe -m ov1 research verify-ledger — exit 0; PASS_EMPTY; zero trials/events/OOS accesses",
+    ".venv/Scripts/python.exe tools/ai_harness/preflight.py — exit 0; PRE-FLIGHT PASS",
+    "jsonschema validation of this receipt against .ai/harness/evidence_receipt.schema.json — exit 0; PASS",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py generate — exit 0; 2,659 entries",
+    ".venv/Scripts/python.exe tools/ai_harness/manifest.py verify — exit 0; PASS; 2,659 expected files; no missing, unexpected, mismatched, or untracked files",
+    "git diff --check — exit 0",
+    "git diff --cached --check — exit 0"
+  ],
+  "artifacts": [
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "docs/research/OV1_FIRST_EXECUTABLE_EDGE_PREREGISTRATION_READINESS.md",
+    "docs/research/OV1_S2_DEVELOPMENT_NUISANCE_ACCRUAL_CONTRACT.md",
+    "docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md",
+    "docs/research/OV1_S2_SAMPLE_ADEQUACY_CHRONOLOGICAL_SPLIT_CONTRACT.md",
+    "tests/test_s2_candidate_baseline_identity.py",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "The current candidate has no frozen causal economic TRADE-versus-ABSTAIN rule; the older P*-net-edge text is proposal only. The repair classifies development as pre-candidate structure/P*/cost/data-quality nuisance work and defers final candidate freeze until after development and before validation.",
+      "evidence": "docs/research/OV1_S2_DEVELOPMENT_NUISANCE_ACCRUAL_CONTRACT.md V2; docs/research/OV1_FIRST_EXECUTABLE_EDGE_PREREGISTRATION_READINESS.md; deterministic candidate identity tests."
+    },
+    {
+      "claim": "The always-enter baseline is structurally specified; candidate entry must share its date, cutoff, expiry, strike, quantity, legs, books, execution assumptions, cost model, fee truth, and settlement. Candidate-specific net values and paired contrasts are not evaluated during current development; variance/covariance/dependence are post-freeze planning only.",
+      "evidence": "docs/research/OV1_S2_DEVELOPMENT_NUISANCE_ACCRUAL_CONTRACT.md V2; docs/research/OV1_S2_SAMPLE_ADEQUACY_CHRONOLOGICAL_SPLIT_CONTRACT.md; synthetic term-mismatch and collision fixtures."
+    },
+    {
+      "claim": "Invalid/missing evidence, P* warmup, unavailable outcomes, and insufficient displayed depth cannot be counted as economic abstentions, no-fills, or zero returns. The current cost contract does not establish a complete marketable-book no-fill.",
+      "evidence": "docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md; docs/research/OV1_S2_DEVELOPMENT_NUISANCE_ACCRUAL_CONTRACT.md; docs/research/OV1_S2_SAMPLE_ADEQUACY_CHRONOLOGICAL_SPLIT_CONTRACT.md; 151 focused tests passed, including existing insufficient-depth evaluator tests."
+    },
+    {
+      "claim": "No numeric edge threshold, buffer, confidence multiplier, or model-risk reserve was invented; the stress-window policy and capture profile remain unchanged, and stress evidence is still required for execution robustness.",
+      "evidence": "OV1_S2_DEVELOPMENT_NUISANCE_ACCRUAL_CONTRACT.md; unchanged docs/research/OV1_S2_NARROW_DEVELOPMENT_CAPTURE_PROFILE.md; tests asserting blocked stress-window/profile state."
+    },
+    {
+      "claim": "No capture, heavy replay, formal S2 trial, or locked-OOS inspection was performed. The production ledger remains PASS_EMPTY, validated alpha and executable EV remain NO, and LIVE remains BLOCKED.",
+      "evidence": "Bounded commands above; research ledger reports zero events/trials/OOS accesses; PROJECT_STATUS.md."
+    },
+    {
+      "claim": "Manifest integrity and repository preflight passed; the staged files are limited to the six intended documentation files, the new deterministic test, this excluded receipt, and the regenerated manifest.",
+      "evidence": "Manifest verifier PASS for 2,659 indexed files; preflight PRE-FLIGHT PASS; git status and staged diff inspection."
+    }
+  ]
+}

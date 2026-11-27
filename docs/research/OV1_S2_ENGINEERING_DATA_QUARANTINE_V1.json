@@ -1,0 +1,88 @@
+{
+  "created_at_utc": "2026-10-19T13:05:54Z",
+  "data_access_limitations": [
+    "No sample file has been requested or inspected.",
+    "This record does not verify actual source response size, schema, timestamp extrema, or gzip integrity.",
+    "The documented sample is generic BTC-PERPETUAL engineering data and cannot qualify BTC_USDC S2 source coverage or outcomes."
+  ],
+  "no_alpha_use": true,
+  "owner_authorization": {
+    "decision": "Explicit owner approval of Option A: engineering-only historical data permanently excluded from all future S2 scientific partitions.",
+    "mission_id": "OV1_ENGINEERING_QUARANTINE_DATA_BATCH_010",
+    "provenance_limit": "Authorization is present in the task instruction; this record is not a signed or cryptographically authenticated owner receipt."
+  },
+  "purpose": "Engineering-only parser, order-book reconstruction, and data-quality diagnostics.",
+  "quarantine_id": "ov1-s2-engineering-tardis-deribit-btc-perpetual-2019-07-01-v1",
+  "record_sha256": "82b88696c8b1106176dd2ed4e9dae5bf1a6ef842c0f89901543874ef2f7ebabf",
+  "record_status": "IMPLEMENTED_LOCAL_NOT_COMMITTED",
+  "s2_excluded_intervals": [
+    {
+      "end_utc_exclusive": "2019-07-03T00:00:00Z",
+      "rationale": "Covers the entire provider source day plus the preceding and following UTC calendar days. It therefore contains the 09:00 UTC S2 decision day 2019-07-01, the 08:00 UTC D+1 terminal window through 2019-07-02, and the prior decision day whose D+1 terminal window reaches the source day. The whole adjacent dates conservatively cover daily-file/event-time boundary ambiguity.",
+      "scope": [
+        "development",
+        "validation",
+        "locked_oos",
+        "walk_forward_folds",
+        "trial_and_model_selection_inputs",
+        "economic_promotion_datasets"
+      ],
+      "start_utc": "2019-06-30T00:00:00Z"
+    }
+  ],
+  "s2_qualification": "NON_S2_ENGINEERING_SAMPLE; BTC-PERPETUAL is not substituted for BTC_USDC S2 evidence.",
+  "selection_rule": "Select the earliest first-of-month date explicitly listed by the official Deribit historical-data page for the chosen public order-book sample types. The page lists both book_snapshot_25 and incremental_book_L2 for BTC-PERPETUAL on 2019-07-01. This is a documented sample date, not a claim that it is the earliest date in the provider's complete archive.",
+  "source_candidate": {
+    "artifact_hashes": [],
+    "data_downloaded": false,
+    "data_types": [
+      "book_snapshot_25",
+      "incremental_book_L2"
+    ],
+    "official_source_documentation": [
+      "https://docs.tardis.dev/historical-data-details/deribit",
+      "https://docs.tardis.dev/downloadable-csv-files/api"
+    ],
+    "provider": "Tardis.dev",
+    "sample_url_templates": [
+      "https://datasets.tardis.dev/v1/deribit/book_snapshot_25/2019/07/01/BTC-PERPETUAL.csv.gz",
+      "https://datasets.tardis.dev/v1/deribit/incremental_book_L2/2019/07/01/BTC-PERPETUAL.csv.gz"
+    ],
+    "symbol": "BTC-PERPETUAL",
+    "utc_date": "2019-07-01",
+    "venue": "Deribit"
+  },
+  "source_partition": {
+    "boundary_field": "local_timestamp",
+    "end_utc_exclusive": "2019-07-02T00:00:00Z",
+    "provider_boundary": "Tardis documents daily CSV files partitioned by local_timestamp (message arrival time); exchange event timestamps may differ and must remain attached to each row.",
+    "start_utc": "2019-07-01T00:00:00Z",
+    "timezone": "UTC"
+  },
+  "split_enforcement": {
+    "acceptance_paths": [
+      "SplitPlan model validation during direct construction and ledger-event parsing/replay",
+      "governance.make_split_plan",
+      "ResearchGovernance.freeze_split via the validated SplitPlan contract"
+    ],
+    "dependency_expansion": "Expand each split range by its declared purge and embargo bounds on both sides, and by the fixed 82,800-second S2 decision-to-terminal horizon on the right. Reject half-open interval intersections with the quarantined S2 interval.",
+    "plan_binding": "The quarantine ID and payload SHA-256 are required SplitPlan fields and are included in split_hash.",
+    "ranges_checked": [
+      "development",
+      "validation",
+      "locked_oos",
+      "each walk-forward development and validation fold"
+    ],
+    "unknown_or_invalid_bounds": "Missing, negative, invalid, or unrepresentable bounds reject split construction. Canonical row-level source, label, and availability dependencies must still be proven before S2 split registration; unresolved dependencies remain blocked."
+  },
+  "verification": {
+    "focused_pytest": "PASSED: tests/test_s2_quarantine.py, tests/test_research_governance.py, tests/test_derivative_multi_session_materialization.py",
+    "governance_schema_parity": "PASSED in tests/test_research_governance.py",
+    "mypy": "PASSED on src/ov1/research/s2_quarantine.py, models.py, governance.py",
+    "ruff_check": "PASSED on all changed Python files",
+    "ruff_format_check": "PASSED on all changed Python files",
+    "sample_data_requests": 0
+  },
+  "verified_at_utc": "2026-10-19T13:12:04Z",
+  "version": 1
+}

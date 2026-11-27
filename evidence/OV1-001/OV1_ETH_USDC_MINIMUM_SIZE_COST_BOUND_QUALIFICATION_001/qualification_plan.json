@@ -1,0 +1,45 @@
+{
+  "mission": "OV1_ETH_USDC_MINIMUM_SIZE_COST_BOUND_QUALIFICATION_001",
+  "phase": "FROZEN_BEFORE_SUPPLEMENTAL_RECALCULATION_AND_TESTS",
+  "classification": "OFFLINE_SYNTHETIC_RISK_AND_COST_BOUND_QUALIFICATION",
+  "objective": "Separate the conditional loss bound for fully paid long ETH_USDC options from unresolved early-exit and account-cost economics using only existing admissible evidence.",
+  "inputs": {
+    "existing_grid": "evidence/OV1-001/OV1_ETH_USDC_MINIMUM_SIZE_FEE_AND_RISK_SENSITIVITY_001/calculation_results.json",
+    "existing_grid_trials": 15,
+    "structures": ["minimum-size long Call", "minimum-size long Put (synthetic unit assumptions)", "same-strike/same-expiry minimum-size long Straddle (synthetic unit assumptions)"],
+    "initial_cash_usdc": "100",
+    "aggregate_risk_cap_usdc": "5",
+    "minimum_quantity_eth": "0.1",
+    "contract_size_eth_per_contract": "1",
+    "existing_risk_and_reserves_usdc": "0 per prior checkpoint",
+    "strategy_mode": "NO_TRADE"
+  },
+  "frozen_invariants": [
+    "For each leg, modeled entry cash debit is displayed ask debit plus exactly one adverse-entry-tick cost plus the existing published-standard-fee scenario.",
+    "Maximum-loss entry amount excludes the separate one-tick policy reserve; risk load includes that reserve once.",
+    "Early-exit non-fill has zero exit proceeds and zero exit fee, leaves the option position open, and does not create a fill or decision.",
+    "Hold-to-expiry worthless payoff is zero; conditional loss equals the entry cash debit and the open-position reserve is released only on close/expiry.",
+    "Applicable delivery-fee sensitivities are deducted from positive proceeds and cannot also be booked as a separate debit in the same conditional case.",
+    "All inputs and outputs remain SYNTHETIC_ESTIMATE; the prior 15-case grid and S1 protocol are unchanged.",
+    "If product source applicability or extra-liability exclusions are not established, product-wide loss-bound status remains UNKNOWN and decision quantity stays zero."
+  ],
+  "verification": {
+    "reproduce_existing_grid_without_mutating_its_receipt": true,
+    "validate_all_15_entry_cases_with_decimal_accounting": true,
+    "validate_all_15_early_exit_non_fill_cases": true,
+    "validate_all_15_worthless_expiry_cases": true,
+    "validate_itm_delivery_fee_is_proceeds_deducted": true,
+    "validate_cash_and_risk_reserve_are_distinct": true,
+    "validate_unknown_fee_rounding_and_eth_daily_scope_do_not_become_zero_assumptions": true,
+    "network_http_requests": 0,
+    "websocket_sessions": 0,
+    "protected_data_access": false,
+    "alpha_evaluation": false,
+    "strategy_or_market_claim": false
+  },
+  "decision_rule": {
+    "conditional_mathematical_bound": "VERIFIED only under fully paid premium, nonnegative payoff, entry costs paid, and no external liabilities beyond amounts explicitly deducted from proceeds.",
+    "published_eth_usdc_product_bound": "QUALIFIED only if admissible product/fee/settlement evidence establishes fee applicability and excludes extra standalone liabilities for this product scope.",
+    "unresolved_account_or_exit_costs": "Remain UNKNOWN and block decision-grade quantity/EV without changing the 5 USDC limit."
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "task_id": "OV1_S2_OUTCOME_PAGINATION_OFFLINE_PROOF_001",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "baseline": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "60136a338410b4a4603d9fdeb120ea1dc4fda193",
+    "worktree": "CLEAN",
+    "preflight": "PASS"
+  },
+  "source_evidence_review": {
+    "official_source": "https://docs.deribit.com/api-reference/market-data/public-get_delivery_prices",
+    "reviewed_date": "2026-10-08",
+    "review_method": "Read-only official documentation review; no API endpoint request",
+    "documented_claims": [
+      "offset is a pagination offset",
+      "count has documented range 1 through 1000",
+      "records_total reports available delivery prices",
+      "result rows contain date and delivery_price"
+    ],
+    "not_documented_and_not_assumed": [
+      "stable ordering across requests",
+      "a server snapshot or version token binding multiple requests",
+      "atomicity or immutability across a multi-request page walk",
+      "historical row insertion, deletion, correction, or revision semantics",
+      "publication-time semantics for a delivery-price row"
+    ],
+    "current_records_total_queried": false,
+    "historical_observation": "The repository handoff reports 1,672 outcome records; this task did not query a venue endpoint."
+  },
+  "root_cause": "A result set larger than 1,000 requires multiple requests. Matching records_total, exact page cardinalities, unique event dates, and distinct response hashes cannot prove that rows did not move or change between offset requests. The official source documentation reviewed here does not guarantee one unchanged source snapshot across those requests. The previous structural-completeness claim was therefore insufficient as venue-authoritative multi-page outcome evidence.",
+  "implementation_assessment": {
+    "production_logic_changed": false,
+    "existing_behavior": "The current page walker persists hash-bound request/response evidence and checks observed totals, exact cardinalities, duplicate rows, repeated bodies, ordering of local evidence times, and size limits. Structurally consistent multi-page sets terminate OUTCOME_PAGESET_ATOMICITY_UNPROVEN before outcome minting or an absence classification.",
+    "offline_tests_added": [
+      "A 2,000-row/two-page exact boundary requests offsets 0 and 1,000 only, makes no empty sentinel request, and remains OUTCOME_PAGESET_ATOMICITY_UNPROVEN.",
+      "A next-page retrieval that starts before the preceding page's evidence is durable fails closed and leaves the retained first-page evidence without a series or normalized outcome."
+    ],
+    "source_authority_effect": "None. Synthetic tests verify local fail-closed behavior and do not establish a Deribit guarantee."
+  },
+  "offline_verification": {
+    "focused_suite": "PASS; 51 tests; 75.88 seconds",
+    "covered_dimensions": [
+      "totals 0, 999, 1,000, 1,001, 2,000, and 2,001 and exact offset termination",
+      "unordered rows without an ordering assumption",
+      "target on later/final page, target absence, and duplicate target/date handling",
+      "changed total, short page, missing page, interrupted acquisition, and no automatic retry/resume",
+      "duplicate/repeated pages, response mutation/hash invalidation, and retained page-set evidence",
+      "response size cap rejects oversized bytes without truncating them",
+      "local retrieval, page durability, series availability, and timestamp-order checks"
+    ],
+    "timestamp_limit": "The tests establish local retrieval/durability ordering only. Event date is not publication time, and no venue publication-time guarantee is documented."
+  },
+  "source_evidence_requirements_for_multi_page_pass": [
+    "Verified official Deribit origin or official support channel and stable ticket/correspondence identity.",
+    "UTC response timestamp and the complete relevant written response, including relevant attachments or export metadata.",
+    "Exact endpoint and btc_usdc scope, applicable product/date scope, and any API/document version or effective-date limitation.",
+    "An explicit guarantee that all pages in the walk are bound to one stable snapshot/version, or an equivalent guarantee that membership, order, and values cannot change during traversal.",
+    "Documented records_total meaning, ordering and termination behavior, and insertion/deletion/correction/revision semantics sufficient to interpret the entire requested range.",
+    "Preserved provenance and SHA-256 hashes where the source/export format permits; no response may be fabricated or reconstructed from a summary."
+  ],
+  "adjudication_rules": {
+    "pass": "Only an unambiguous official guarantee covering this endpoint and scope can authorize the exact multi-page reconstruction rule. A supported snapshot/version token or explicit stable immutable traversal guarantee must bind all pages and total/range semantics.",
+    "remain_blocked": "Equal totals, exact cardinalities, unique dates, distinct hashes, local sorting, repeated acquisition, a target found once, or a target absent are insufficient by themselves. Ambiguous, incomplete, out-of-scope, third-party-only, or unverifiable responses remain blocked.",
+    "absence": "OUTCOME_NOT_YET_AVAILABLE is not permitted from an unproven multi-page set.",
+    "publication_time": "Do not infer publication time from event date or local retrieval. Preserve local retrieval/durability as evidence availability under the existing causal rule."
+  },
+  "smallest_fallback": "Keep the existing single-response authority limit: a fully verified response with records_total <= 1,000 can follow the existing single-page rule; larger sets remain diagnostic and cannot produce an authoritative outcome, return pair, or P*. The reported 1,672-row set stays blocked. Do not add a retry, recorder, or alternate API path without source evidence and a separately authorized contract review.",
+  "gate_disposition": {
+    "multi_page_outcome_completeness": "BLOCKED / OUTCOME_PAGESET_ATOMICITY_UNPROVEN",
+    "eligible_s2_pairs": 0,
+    "registered_formal_trials": 0,
+    "pstar_adequacy": "NOT_ASSESSED",
+    "validated_alpha": "NO",
+    "validated_executable_ev": "NO",
+    "launch_ready": "NO",
+    "live": "BLOCKED",
+    "d04": "UNCHANGED / BLOCKED"
+  },
+  "operational_boundaries": {
+    "deribit_api_or_market_data_calls": 0,
+    "capture_launches": 0,
+    "locked_oos_access": 0,
+    "formal_trials": 0,
+    "orders_or_trading": 0,
+    "d04_contract_or_authority_change": false,
+    "project_status_changed": false
+  },
+  "commands": [
+    "git rev-parse HEAD -> 60136a338410b4a4603d9fdeb120ea1dc4fda193 (PASS)",
+    "git branch --show-current -> task/ov1-001-historical-live-readonly-feasibility (PASS)",
+    "git status --short -> empty at preflight (PASS)",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py -> PASS before mutation, exit 0",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py -> PASS after artifact edits and before commit, exit 0",
+    ".venv\\Scripts\\python.exe -m pytest -v --tb=short tests\\test_prospective_delivery_prices.py -> PASS, 51 tests, exit 0",
+    ".venv\\Scripts\\ruff.exe check tests\\test_prospective_delivery_prices.py -> PASS, exit 0",
+    ".venv\\Scripts\\ruff.exe format --check tests\\test_prospective_delivery_prices.py -> PASS, exit 0",
+    "git diff --check -> PASS, exit 0; Git emitted only the HANDOFF.md CRLF-to-LF working-copy warning",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate -> GENERATED, 2,669 entries, exit 0",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify -> PASS, 2,669 entries; no missing, unexpected, untracked, or hash-mismatched files, exit 0"
+  ],
+  "manifest_verification": {
+    "result": "PASS",
+    "entry_count": 2669,
+    "missing_entries": 0,
+    "unexpected_entries": 0,
+    "missing_files": 0,
+    "untracked_files": 0,
+    "hash_mismatches": 0,
+    "manifest_sha256": "c3b4e85542cf9cb9b3d4b75608c8be32944e723f1f1252696a23655bceb66399"
+  },
+  "artifacts": [
+    "tests/test_prospective_delivery_prices.py",
+    "src/ov1/market/deribit/prospective_delivery_prices.py",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json",
+    "evidence/OV1-001/OV1_S2_OUTCOME_PAGINATION_OFFLINE_PROOF_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/OV1-001_DELIVERY_PAGESET_ATOMICITY_AUTHORITY_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/OV1-001_PROSPECTIVE_DELIVERY_PAGESET_COMPLETENESS_EVIDENCE_RECEIPT.json"
+  ],
+  "artifact_sha256": {
+    "src/ov1/market/deribit/prospective_delivery_prices.py": "a205c717893cbb4638466a0c76d0a0b814500eae13e5601bfe1fc6251464e65f",
+    "tests/test_prospective_delivery_prices.py": "620b8761ec686573e0c6fe14ddef8fb4980cc3b5e324862321c14aa1d1d2fbf9",
+    "HANDOFF.md": "de2ada7bf66ebe4623fa70d498eff5aab060946122a81cf1a565f87a39a86475",
+    "MANIFEST_SHA256.json": "c3b4e85542cf9cb9b3d4b75608c8be32944e723f1f1252696a23655bceb66399",
+    "evidence/OV1-001/OV1-001_DELIVERY_PAGESET_ATOMICITY_AUTHORITY_EVIDENCE_RECEIPT.json": "506713200a9ce73add27ab3458f50248ba45048760b95df7cdd2d93321bb7499",
+    "evidence/OV1-001/OV1-001_PROSPECTIVE_DELIVERY_PAGESET_COMPLETENESS_EVIDENCE_RECEIPT.json": "798ce496d7b0262c567f8953bc16c7fb6793d4e6d60376baed48c6f7ce539db5"
+  },
+  "claims": [
+    {
+      "claim": "The official documentation establishes offset/count and row structure but not multi-request snapshot atomicity, stable ordering, revision behavior, or publication-time semantics.",
+      "evidence": "Official documentation URL in source_evidence_review; the later atomicity authority receipt supersedes the older structural-completeness verdict."
+    },
+    {
+      "claim": "Current implementation already fails closed for structurally consistent multi-page results, and the two added regressions prove exact-multiple termination and retrieval-after-durability ordering offline.",
+      "evidence": "src/ov1/market/deribit/prospective_delivery_prices.py:381-534, 1258-1333; tests/test_prospective_delivery_prices.py:536-605; focused pytest result above."
+    },
+    {
+      "claim": "The synthetic tests establish local deterministic behavior only; they do not promote venue authority or research eligibility.",
+      "evidence": "Injected fixtures, unchanged single-page-only source rule, and gate_disposition."
+    },
+    {
+      "claim": "No venue data request, capture, OOS inspection, formal trial, trading activity, D-04 change, or gate transition occurred.",
+      "evidence": "Task execution was limited to official documentation review and local synthetic tests; operational_boundaries and unchanged PROJECT_STATUS.md."
+    }
+  ],
+  "next_task": "OBTAIN AND ADJUDICATE THE OFFICIAL DERIBIT public/get_delivery_prices MULTI-PAGE SNAPSHOT, ORDERING, AND REVISION GUARANTEES.",
+  "receipt_exclusion": "This *_EVIDENCE_RECEIPT.json is excluded from MANIFEST_SHA256.json by repository policy to avoid a circular hash dependency."
+}

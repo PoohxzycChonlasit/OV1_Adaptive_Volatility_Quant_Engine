@@ -1,0 +1,108 @@
+{
+  "experiment_id": "OV1_ETH_USDC_CONTRACT_AND_EFFECTIVE_FEE_QUALIFICATION_001",
+  "source_experiment": "CALLBACK_DRIVEN_FULL_POSITION_EXIT_003",
+  "classification": "synthetic fixture estimate / NON_ALPHA_ENGINEERING_PROBE",
+  "source_timeline": "evidence/OV1-001/CALLBACK_DRIVEN_FULL_POSITION_EXIT_003/timeline.json",
+  "recalculation": "independent Decimal arithmetic from the saved fixture inputs; no source observation was edited",
+  "inputs": {
+    "instrument_id": "ETH_USDC-11NOV26-2420-C",
+    "starting_cash_usdc": "100",
+    "aggregate_risk_cap_usdc": "5",
+    "index_price_usdc_per_eth": "2286.46",
+    "fixture_contract_size_eth_per_contract": "1",
+    "fixture_quantity_eth": "0.1",
+    "derived_fixture_contract_quantity": "0.1",
+    "entry_synthetic_premium_usdc_per_eth": "4.0",
+    "exit_actual_bid_depth_eth": "0.1",
+    "exit_weighted_displayed_bid_usdc_per_eth": "2.4",
+    "exit_adverse_tick_usdc_per_eth": "0.2",
+    "exit_synthetic_estimate_usdc_per_eth": "2.2",
+    "fixture_taker_commission": "0.0003",
+    "modeled_option_premium_cap_fraction": "0.125",
+    "modeled_delivery_rate": "0.00015",
+    "modeled_delivery_cap_fraction": "0.125",
+    "delivery_fee_charged": "0",
+    "delivery_reason": "position closed through the market exit before expiry"
+  },
+  "units": {
+    "contract_quantity_equation": "0.1 ETH / (1 ETH per contract) = 0.1 contracts",
+    "premium_unit": "USDC per ETH in the synthetic fixture",
+    "gross_value_equation": "premium in USDC/ETH * quantity in ETH = USDC",
+    "authority_limit": "The multiplier and denomination are internally consistent fixture/model assumptions, not qualified ETH venue contract rules."
+  },
+  "fee_recalculation": {
+    "formula": "min(rate * index_price_usdc_per_eth, premium_cap_fraction * option_premium_usdc_per_eth) * quantity_contracts * contract_size_eth_per_contract",
+    "entry": {
+      "underlying_fee_per_eth": "0.0003 * 2286.46 = 0.685938",
+      "premium_cap_per_eth": "0.125 * 4.0 = 0.500",
+      "applied_fee_per_eth": "0.500",
+      "entry_gross_usdc": "4.0 * 0.1 = 0.400",
+      "entry_fee_usdc": "0.500 * 0.1 contracts * 1 ETH/contract = 0.05000",
+      "entry_cost_basis_usdc": "0.400 + 0.05000 = 0.45000"
+    },
+    "exit": {
+      "underlying_fee_per_eth": "0.0003 * 2286.46 = 0.685938",
+      "premium_cap_per_eth": "0.125 * 2.2 = 0.275",
+      "applied_fee_per_eth": "0.275",
+      "exit_gross_usdc": "2.2 * 0.1 = 0.220",
+      "exit_fee_usdc": "0.275 * 0.1 contracts * 1 ETH/contract = 0.02750",
+      "net_exit_proceeds_usdc": "0.220 - 0.02750 = 0.19250"
+    },
+    "total_modeled_fees_usdc": "0.05000 + 0.02750 = 0.07750",
+    "fee_minimum_or_rounding": "No minimum or rounding is applied by the local model. The venue rule is UNKNOWN from retained local sources."
+  },
+  "accounting_recalculation": {
+    "entry_cash_after_usdc": "100 - 0.400 - 0.05000 = 99.55000",
+    "final_cash_usdc": "99.55000 + 0.220 - 0.02750 = 99.74250",
+    "realized_net_pnl_usdc": "0.220 - 0.02750 - 0.45000 = -0.25750",
+    "cross_check_cash_less_initial_capital_usdc": "99.74250 - 100 = -0.25750",
+    "position_after_close_eth": "0",
+    "cost_basis_after_close_usdc": "0",
+    "reserved_cash_after_close_usdc": "0",
+    "open_order_risk_after_close_usdc": "0",
+    "position_risk_reserve_before_exit_usdc": "0.47000",
+    "position_risk_reserve_while_exit_pending_usdc": "0.47000",
+    "aggregate_risk_after_close_usdc": "0",
+    "risk_cap_usdc": "5",
+    "risk_cap_check": "0.47000 <= 5"
+  },
+  "journal_accounting_chronology": [
+    {"sequence": 1, "event": "SESSION_OPENED", "cash_usdc": "100", "reserved_cash_usdc": "0", "position_eth": "0", "cost_basis_usdc": "0", "fees_paid_usdc": "0", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0"},
+    {"sequence": 2, "event": "PAPER_ORDER_OPENED_ENTRY", "cash_usdc": "100", "reserved_cash_usdc": "0.45000", "position_eth": "0", "cost_basis_usdc": "0", "fees_paid_usdc": "0", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0", "open_order_risk_usdc": "0.47000", "aggregate_risk_usdc": "0.47000"},
+    {"sequence": 3, "event": "PAPER_ORDER_EVALUATION_ENTRY_INTERMEDIATE", "cash_usdc": "100", "reserved_cash_usdc": "0", "position_eth": "0", "cost_basis_usdc": "0", "fees_paid_usdc": "0", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0"},
+    {"sequence": 4, "event": "PAPER_DECISION_ENTRY_INTERMEDIATE", "cash_usdc": "100", "reserved_cash_usdc": "0", "position_eth": "0", "cost_basis_usdc": "0", "fees_paid_usdc": "0", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0"},
+    {"sequence": 5, "event": "PAPER_BUY_OPEN", "cash_usdc": "99.55000", "reserved_cash_usdc": "0", "position_eth": "0.10000", "cost_basis_usdc": "0.45000", "fees_paid_usdc": "0.05000", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0.47000", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0.47000"},
+    {"sequence": 6, "event": "PAPER_ORDER_STATUS_ENTRY_FILLED", "cash_usdc": "99.55000", "reserved_cash_usdc": "0", "position_eth": "0.10000", "cost_basis_usdc": "0.45000", "fees_paid_usdc": "0.05000", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0.47000", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0.47000"},
+    {"sequence": 7, "event": "PAPER_ORDER_OPENED_EXIT_PENDING", "cash_usdc": "99.55000", "reserved_cash_usdc": "0", "position_eth": "0.10000", "cost_basis_usdc": "0.45000", "fees_paid_usdc": "0.05000", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0.47000", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0.47000"},
+    {"sequence": 8, "event": "PAPER_ORDER_EVALUATION_EXIT_NO_FILL", "cash_usdc": "99.55000", "reserved_cash_usdc": "0", "position_eth": "0.10000", "cost_basis_usdc": "0.45000", "fees_paid_usdc": "0.05000", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0.47000", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0.47000"},
+    {"sequence": 9, "event": "PAPER_ORDER_EVALUATION_EXIT_FULL_ESTIMATE_INTERMEDIATE", "cash_usdc": "99.55000", "reserved_cash_usdc": "0", "position_eth": "0.10000", "cost_basis_usdc": "0.45000", "fees_paid_usdc": "0.05000", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0.47000", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0.47000"},
+    {"sequence": 10, "event": "PAPER_DECISION_EXIT_INTERMEDIATE", "cash_usdc": "99.55000", "reserved_cash_usdc": "0", "position_eth": "0.10000", "cost_basis_usdc": "0.45000", "fees_paid_usdc": "0.05000", "realized_net_pnl_usdc": "0", "position_risk_usdc": "0.47000", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0.47000"},
+    {"sequence": 11, "event": "PAPER_SELL_CLOSE", "cash_usdc": "99.74250", "reserved_cash_usdc": "0", "position_eth": "0", "cost_basis_usdc": "0", "fees_paid_usdc": "0.07750", "realized_net_pnl_usdc": "-0.25750", "position_risk_usdc": "0", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0"},
+    {"sequence": 12, "event": "PAPER_ORDER_STATUS_EXIT_FILLED", "cash_usdc": "99.74250", "reserved_cash_usdc": "0", "position_eth": "0", "cost_basis_usdc": "0", "fees_paid_usdc": "0.07750", "realized_net_pnl_usdc": "-0.25750", "position_risk_usdc": "0", "open_order_risk_usdc": "0", "aggregate_risk_usdc": "0"}
+  ],
+  "journal_projection_note": "Sequences 3-4 and 9-10 are intermediate records inside their atomic fill transactions; their projections are not separate committed ledger states.",
+  "callback_order_chronology": [
+    {"step": 1, "event": "stale-clock callback", "outcome": "rejected; no journal mutation"},
+    {"step": 2, "event": "entry fully filled", "outcome": "position 0.1 ETH; entry cost basis 0.45 USDC; position risk 0.47 USDC"},
+    {"step": 3, "event": "exit intent", "outcome": "EXIT_PENDING"},
+    {"step": 4, "event": "change_id 103 with 0.05 ETH bid depth", "outcome": "NO_MARKETABLE_DEPTH; position retained"},
+    {"step": 5, "event": "duplicate no-fill callback", "outcome": "no-op"},
+    {"step": 6, "event": "restart", "outcome": "pending order and ledger recovered"},
+    {"step": 7, "event": "out-of-order, mismatched, or unverified-continuity events", "outcome": "rejected without ledger mutation"},
+    {"step": 8, "event": "change_id 104 with 0.1 ETH bid depth", "outcome": "full-size depth supported; one adverse tick applied; synthetic full-exit estimate"},
+    {"step": 9, "event": "close committed", "outcome": "POSITION_CLOSED; order FILLED; ledger reconciled"},
+    {"step": 10, "event": "restart and duplicate close callback", "outcome": "terminal no-op; duplicate close attempt rejected"}
+  ],
+  "fee_sensitivity": {
+    "status": "bounded illustrative scenario grid only; not a bound or estimate of the account-effective fee",
+    "rate_basis_points": ["0", "1", "2", "3", "4"],
+    "scenarios": [
+      {"rate_bps": "0", "entry_fee_usdc": "0", "exit_fee_usdc": "0", "total_fee_usdc": "0", "final_cash_usdc": "99.8200000", "realized_net_pnl_usdc": "-0.1800000"},
+      {"rate_bps": "1", "entry_fee_usdc": "0.0228646", "exit_fee_usdc": "0.0228646", "total_fee_usdc": "0.0457292", "final_cash_usdc": "99.7742708", "realized_net_pnl_usdc": "-0.2257292"},
+      {"rate_bps": "2", "entry_fee_usdc": "0.0457292", "exit_fee_usdc": "0.0275000", "total_fee_usdc": "0.0732292", "final_cash_usdc": "99.7467708", "realized_net_pnl_usdc": "-0.2532292"},
+      {"rate_bps": "3", "entry_fee_usdc": "0.0500000", "exit_fee_usdc": "0.0275000", "total_fee_usdc": "0.0775000", "final_cash_usdc": "99.7425000", "realized_net_pnl_usdc": "-0.2575000"},
+      {"rate_bps": "4", "entry_fee_usdc": "0.0500000", "exit_fee_usdc": "0.0275000", "total_fee_usdc": "0.0775000", "final_cash_usdc": "99.7425000", "realized_net_pnl_usdc": "-0.2575000"}
+    ]
+  },
+  "result": "The original synthetic ledger accounting reconciles exactly under the fixture's model assumptions. This does not qualify the ETH_USDC multiplier, published rule applicability, account-effective fee, or a real-market fill."
+}

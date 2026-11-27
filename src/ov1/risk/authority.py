@@ -216,24 +216,16 @@ def evaluate_new_risk(assessment: RiskAssessment) -> RiskDecision:
     evidence = _enum(assessment.evidence_tier, EvidenceTier)
     promotion = _enum(assessment.live_promotion_state, LivePromotionState)
     mode = _enum(assessment.mode, OrderMode)
+    unknown_paper_tier = (
+        type(assessment.capital_tier) is str
+        and assessment.capital_tier == "UNKNOWN"
+        and mode is OrderMode.PAPER
+    )
     structure = _enum(assessment.position_structure, PositionStructure)
     behavior = _enum(assessment.behavior, RiskBehavior)
     authority = _enum(assessment.decision_authority, DecisionAuthority)
-    if any(
-        value is None
-        for value in (
-            runtime,
-            data,
-            model,
-            capital,
-            capability,
-            evidence,
-            promotion,
-            mode,
-            structure,
-            behavior,
-            authority,
-        )
+    if any(value is None for value in (runtime, data, model, capability, evidence, promotion, mode, structure, behavior, authority)) or (
+        capital is None and not unknown_paper_tier
     ):
         return _reject(assessment, NoTradeReason.UNKNOWN_STATE)
 
@@ -292,8 +284,9 @@ def evaluate_new_risk(assessment: RiskAssessment) -> RiskDecision:
     if required_risk > authorized_budget:
         return _reject(assessment, NoTradeReason.RISK_BUDGET_EXCEEDED)
 
-    # Capital tier is validated and retained in the assessment, but cannot grant
-    # capability, evidence maturity, or permission.
+    # A USDC account may have a known paper risk amount while its USD-equivalent
+    # organizational tier remains unknown. That sentinel is accepted only in
+    # PAPER mode; it cannot grant capability, evidence maturity, or permission.
     if structure in {
         PositionStructure.NAKED_SHORT_CALL,
         PositionStructure.NAKED_SHORT_PUT,

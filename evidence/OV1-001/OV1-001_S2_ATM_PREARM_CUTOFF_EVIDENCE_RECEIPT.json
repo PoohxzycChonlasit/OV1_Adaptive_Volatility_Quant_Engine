@@ -1,0 +1,67 @@
+{
+  "task_id": "OV1_S2_ATM_PREARM_CUTOFF",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "commands": [
+    ".venv\\Scripts\\python.exe -m pytest -q -o addopts= tests\\test_s2_capture_profile.py tests\\test_s2_prearm.py — PASS, 92 tests",
+    ".venv\\Scripts\\python.exe -m pytest -q -o addopts= tests\\test_s2_capture_profile.py tests\\test_s2_prearm.py tests\\test_market_data_capture.py tests\\test_ov1_001_pilot.py tests\\test_derivative_multi_session_materialization.py tests\\test_s2_cost_evaluator.py tests\\test_official_delivery_price_physical.py tests\\test_s2_development_precision_method.py tests\\test_research_governance.py tests\\test_manifest.py — PASS, 373 tests",
+    ".venv\\Scripts\\ruff.exe check — PASS, full repository",
+    ".venv\\Scripts\\ruff.exe format --check src\\ov1\\execution\\s2_capture_profile.py src\\ov1\\execution\\s2_prearm.py src\\ov1\\market\\data.py src\\ov1\\market\\deribit\\public_capture.py tests\\test_s2_capture_profile.py tests\\test_s2_prearm.py — PASS",
+    ".venv\\Scripts\\ruff.exe format --check — existing formatting differences in four unchanged files: tests/test_r4b1c2_package010.py, tests/test_r4b1c2_source_build_progress.py, tools/market_data/prepare_r4b1c2_package007.py, tools/market_data/prepare_r4b1c2_package010.py",
+    "$env:MYPYPATH='src'; .venv\\Scripts\\python.exe -m mypy --strict --follow-imports=silent src\\ov1\\execution\\s2_capture_profile.py src\\ov1\\execution\\s2_prearm.py src\\ov1\\market\\data.py src\\ov1\\market\\deribit\\public_capture.py — PASS",
+    ".venv\\Scripts\\python.exe -m compileall -q src — PASS",
+    ".venv\\Scripts\\python.exe -m ov1 research validate-config — PASS",
+    ".venv\\Scripts\\python.exe -m ov1 research verify-ledger — PASS_EMPTY; 0 trials and 0 OOS accesses",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py — PRE-FLIGHT PASS",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate — GENERATED, 2,658 entries",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify — PASS, 2,658 entries; no missing, unexpected, untracked, or mismatched files",
+    "jsonschema.validate against .ai/harness/evidence_receipt.schema.json — PASS",
+    "git diff --check and git diff --cached --check — PASS"
+  ],
+  "artifacts": [
+    "src/ov1/execution/s2_capture_profile.py",
+    "src/ov1/execution/s2_prearm.py",
+    "src/ov1/market/data.py",
+    "src/ov1/market/deribit/public_capture.py",
+    "tests/test_s2_capture_profile.py",
+    "tests/test_s2_prearm.py",
+    "docs/research/OV1_S2_NARROW_DEVELOPMENT_CAPTURE_PROFILE.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-001/OV1-001_S2_ATM_PREARM_CUTOFF_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "The task started on task/ov1-001-historical-live-readonly-feasibility at clean HEAD 38abc0b7fc8d9e252bc87b9f8b5388c67741f33f.",
+      "evidence": "The starting git status, git rev-parse HEAD, and git branch --show-current checks recorded before changes."
+    },
+    {
+      "claim": "The previous 12-option cap was an inherited broad-pilot scope bound, not an established transport or measured resource limit.",
+      "evidence": "Commit d4037c39c95f916b036c53723735c3a1cf931ab3 contains the initial derivative v1 two-option cap. Commit 27f7e6639608425cfe9452533edbb494d31652b3 introduces the v2 12-option cap and the pilot configuration/selector for three paired strikes across two expiries. Neither change records a transport or measured resource rationale."
+    },
+    {
+      "claim": "The S2 candidate set is never truncated. Up to 14 option instruments plus one matching future fit the existing 15-instrument cap; the maximum plan uses 16 channels under the existing 64-channel cap.",
+      "evidence": "MAX_OPTION_INSTRUMENTS, MAX_TOTAL_INSTRUMENTS, MAX_CHANNELS, the derivative manifest validator, the seven-pair boundary and overflow fixtures, and tests/test_s2_prearm.py manifest fixture. No current venue count was queried."
+    },
+    {
+      "claim": "The deterministic gate requires the exact subscription acknowledgment and a complete valid initial grouped-book state for every paired option and the exact matching future strictly before cutoff; all candidate cutoff books must remain causal and fresh within 100 ms.",
+      "evidence": "S2PrearmGate, receive_public_s2_prearm_stream, the profile selector, and the focused deterministic fixtures."
+    },
+    {
+      "claim": "A finite positive caller-supplied pre-arm timeout is enforced without extension. Sequence, transport, readiness, cutoff, and book-integrity failures fail closed without reconnect; frozen cutoff evidence cannot be replaced by later messages.",
+      "evidence": "The gate's monotonic deadlines, the receiver timeout boundary, no-reconnect fake-WebSocket test, native-sequence tests, and immutable-decision/post-cutoff tests."
+    },
+    {
+      "claim": "The profile is not launch-ready: the stress trade-trigger window and prospective outcome ingestion remain unresolved; no post-cutoff stress phase or dynamic unsubscribe was implemented.",
+      "evidence": "PROJECT_STATUS.md, HANDOFF.md, the profile document, and unchanged stress/outcome implementation scope."
+    },
+    {
+      "claim": "No live venue connection or capture, pilot, outcome request, heavy replay, trial registration, OOS inspection, private/account access, orders, trading, promotion, H selection, LOOK_VECTOR selection, or numeric timeout selection occurred. DATA_ACCRUAL remains NOT STARTED; alpha and executable EV remain NO; R4B2_READY is NO; LIVE is BLOCKED.",
+      "evidence": "The bounded deterministic commands, PASS_EMPTY ledger verification, current project status, and the fake transport in tests/test_s2_prearm.py."
+    },
+    {
+      "claim": "The single bounded next action is to resolve the S2 stress trade-trigger window policy; no capture is part of that action.",
+      "evidence": "The final next-action entry in PROJECT_STATUS.md and HANDOFF.md, consistent with the task's next-action rule."
+    }
+  ]
+}

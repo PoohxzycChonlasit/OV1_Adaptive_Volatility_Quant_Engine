@@ -1,0 +1,186 @@
+ M .ai/context/RULES.md
+ M .ai/harness/task_contract.schema.json
+ M .ai/prompts/HANDOFF_TEMPLATE.md
+ M .ai/prompts/TASK_TEMPLATE.md
+ M .ai/skills/agentic-engineering/SKILL.md
+ M AGENTS.md
+ M AI_HARNESS.md
+ M CODEX.md
+ M HANDOFF.md
+ M PROJECT_STATUS.md
+ M docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md
+ M schemas/research_governance.schema.json
+ M src/ov1/cli.py
+ M src/ov1/execution/paper.py
+ M src/ov1/market/deribit/public_capture.py
+ M src/ov1/market/tardis_recovery.py
+ M src/ov1/research/governance.py
+ M src/ov1/research/models.py
+ M src/ov1/runtime/control_api.py
+ M src/ov1/runtime/control_center.html
+ M src/ov1/runtime/supervisor.py
+ M tests/test_derivative_multi_session_materialization.py
+ M tests/test_mission_workflow.py
+ M tests/test_prospective_pair_profile.py
+ M tests/test_research_governance.py
+ M tests/test_s2_cost_evaluator.py
+ M tests/test_s2_prearm.py
+ M tests/test_tardis_recovery.py
+ M tools/ai_harness/mission_workflow.py
+?? docs/engineering/OFFLINE_PAPER_BOT.md
+?? docs/engineering/SYNTHETIC_PAPER_ROUND_TRIP.md
+?? docs/research/OV1_S2_APPLICABILITY_CONTRACT_V1.md
+?? docs/research/OV1_S2_ENGINEERING_DATA_QUARANTINE_V1.json
+?? evidence/OV1-001/OV1-001_P2_MISSION_AUTH_EXPIRY_EVIDENCE_RECEIPT.json
+?? evidence/OV1-001/OV1_AI_HARNESS_CONTINUOUS_EXECUTION_RECOVERY_001_EVIDENCE_RECEIPT.json
+?? evidence/OV1-001/OV1_AI_HARNESS_CONTINUOUS_EXECUTION_RECOVERY_001_EVIDENCE_RECEIPT.sha256
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/capture-repair.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/capture-verification-retry.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/capture-verification.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/final-offline-verification-retry.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/final-offline-verification.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/final-repair.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/frozen-revision.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/implementation-inspection.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/mission-preflight.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/official-api-schema-review.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_CONTROL_FLOW_RECOVERY_003/workflow-control-flow-proof.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ECONOMIC_TRUTH_001/capture-repair.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ECONOMIC_TRUTH_001/focused-test-report.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ECONOMIC_TRUTH_001/implementation.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ECONOMIC_TRUTH_001/mission-preflight.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ECONOMIC_TRUTH_001/offline-capture-verification.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ECONOMIC_TRUTH_RECOVERY_002/mission-preflight.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/capture/request-ledger.jsonl
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/capture/response-bodies.pack
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/cleanup-verification.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/economic-disposition.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/final-offline-verification.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/frozen-revision.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/git-closure.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/implementation.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/mission-contract.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/mission-preflight.json
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/owner-authorization.txt
+?? evidence/OV1-001/OV1_CURRENT_MARKET_ROUTE_FIX_AND_OBSERVATION_004/public-capture-disposition.json
+?? evidence/OV1-001/OV1_D2_PROSPECTIVE_UTC_EVIDENCE_READINESS_001/receipt.json
+?? evidence/OV1-001/OV1_D2_PROSPECTIVE_UTC_EVIDENCE_READINESS_001/receipt.sha256
+?? evidence/OV1-001/OV1_D2_PROSPECTIVE_UTC_EVIDENCE_READINESS_001/scoped.diff
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/capture/request-ledger.jsonl
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/capture/response-bodies.pack
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/cleanup-verification.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/economic-snapshot-draft-pre-reservation.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/economic-snapshot.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/final-report.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/frozen-revision.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/git-closure.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/implementation.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/mission-contract.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/mission-preflight.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/offline-verification.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/owner-authorization.txt
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/ownership-classification.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/protocol-source-review.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/public-capture-disposition.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/scoped-manifest.json
+?? evidence/OV1-001/OV1_DERIBIT_POST_CORRELATION_AND_SNAPSHOT_007/workflow-sequencing-correction.json
+?? evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001_EVIDENCE_RECEIPT.json
+?? evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001_EVIDENCE_RECEIPT.json.sha256
+?? evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001/metadata-preflight/preflight-claim.json
+?? evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001/metadata-preflight/profile.json
+?? evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001/metadata-preflight/receipt.json
+?? evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001/metadata-preflight/receipt.sha256
+?? evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001/metadata-preflight/request-ledger.jsonl
+?? evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_DIAGNOSTIC_OBSERVATION_001/metadata-preflight/response-bodies.pack
+?? evidence/OV1-001/OV1_M033_PROSPECTIVE_MOMENTUM_OOS/OV1_M033_EVIDENCE_RECEIPT.json
+?? evidence/OV1-001/OV1_M033_PROSPECTIVE_MOMENTUM_OOS/OV1_M033_PREREGISTRATION.json
+?? evidence/OV1-001/OV1_MARKET_HTTP_ID_CORRELATION_005/final-offline-verification.json
+?? evidence/OV1-001/OV1_MARKET_HTTP_ID_CORRELATION_005/frozen-revision.json
+?? evidence/OV1-001/OV1_MARKET_HTTP_ID_CORRELATION_005/implementation.json
+?? evidence/OV1-001/OV1_MARKET_HTTP_ID_CORRELATION_005/mission-contract.json
+?? evidence/OV1-001/OV1_MARKET_HTTP_ID_CORRELATION_005/mission-preflight.json
+?? evidence/OV1-001/OV1_MARKET_HTTP_ID_CORRELATION_005/owner-authorization.txt
+?? evidence/OV1-001/OV1_MARKET_HTTP_ID_CORRELATION_005/workflow-fixture.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/baseline-mypy-after-fix.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/baseline-mypy.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/capture/request-ledger.jsonl
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/capture/response-bodies.pack
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/cleanup-verification.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/economic-disposition.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/final-offline-verification.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/frozen-revision.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/git-closure.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/manifest-contract-acceptance.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/mission-contract.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/mission-preflight.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/owner-authorization.txt
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/public-capture-disposition.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/repair-receipt.json
+?? evidence/OV1-001/OV1_MARKET_OFFLINE_GATE_RECOVERY_006/workflow-fixture.json
+?? evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_MISSION_CONTRACT.json
+?? evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_PREFLIGHT.json
+?? evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_OWNER_AUTHORIZATION.txt
+?? evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_PLAN.json
+?? evidence/OV1-001/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json
+?? evidence/OV1-001/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json.sha256
+?? evidence/OV1-001/OV1_P1H_FUNCTIONAL_OFFLINE_PAPER_BOT/mission-contract.json
+?? evidence/OV1-001/OV1_P1H_FUNCTIONAL_OFFLINE_PAPER_BOT/mission-preflight.json
+?? evidence/OV1-001/OV1_P1H_FUNCTIONAL_OFFLINE_PAPER_BOT/owner-authorization.txt
+?? evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/control-center.inline.js
+?? evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/finalization.json
+?? evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/implementation.json
+?? evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/mission-contract.json
+?? evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/owner-authorization.txt
+?? evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/preflight.json
+?? evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/verification.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/capture/request-ledger.jsonl
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/capture/response-bodies.pack
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/checkpoint-after-canary.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/checkpoint-before-canary.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/deribit-clarification-question.txt
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/final-report.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/frozen-revision.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/independent-review.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/mission-preflight.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/offline-verification-final.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/offline-verification.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/owner-authorization.txt
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/ownership-classification.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/post-capture-audit.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/protocol-source-review.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/request-plan.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/source-adjudication.json
+?? evidence/OV1-001/OV1_PSTAR_EXPIRED_TICKER_PROBE_009A/ticker-observations.jsonl
+?? evidence/OV1-001/OV1_REPOSITORY_BASELINE_RESTORATION_014/OV1_REPOSITORY_BASELINE_RESTORATION_014_EVIDENCE_RECEIPT.json
+?? evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/fee-reconciliation.md
+?? evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/final-report.md
+?? evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/frozen-hashes.json
+?? evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/independent-review.json
+?? evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/mission-preflight.json
+?? evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/verification.json
+?? evidence/OV1-001/OV1_TARDIS_METADATA_COMPLETION_AND_SAMPLE_003/focused-test-report.json
+?? evidence/OV1-001/OV1_TARDIS_METADATA_COMPLETION_AND_SAMPLE_003/implementation.json
+?? evidence/OV1-001/OV1_TARDIS_METADATA_COMPLETION_AND_SAMPLE_003/mission-preflight.json
+?? evidence/OV1-001/OV1_TARDIS_METADATA_COMPLETION_AND_SAMPLE_003/offline-streaming-verification.json
+?? evidence/OV1-001/P1H-CHECKPOINT-RECOVERY-001/implementation.json
+?? evidence/OV1-001/P1H-CHECKPOINT-RECOVERY-001/mission-contract.json
+?? evidence/OV1-001/P1H-CHECKPOINT-RECOVERY-001/owner-authorization.txt
+?? evidence/OV1-001/P1H-CHECKPOINT-RECOVERY-001/preflight.json
+?? evidence/OV1-001/P1H-CHECKPOINT-RECOVERY-001/repair.json
+?? evidence/OV1-001/P1H-CHECKPOINT-RECOVERY-001/verification.json
+?? evidence/OV1_FULL_SAMPLE_ENGINEERING_QA_021_20261019/owner-authorization.txt
+?? run-paper.bat
+?? src/ov1/accounting/paper_ledger.py
+?? src/ov1/market/tardis_metadata_streaming.py
+?? src/ov1/research/s2_quarantine.py
+?? src/ov1/research/s2_row_lineage.py
+?? src/ov1/runtime/offline_paper_app.py
+?? src/ov1/runtime/paper_session.py
+?? tests/test_offline_paper_app.py
+?? tests/test_paper_decision_loop.py
+?? tests/test_paper_journal_api.py
+?? tests/test_paper_round_trip.py
+?? tests/test_s2_quarantine.py
+?? tests/test_s2_row_lineage.py
+?? tests/test_tardis_metadata_streaming.py
+?? test-results/.last-run.json

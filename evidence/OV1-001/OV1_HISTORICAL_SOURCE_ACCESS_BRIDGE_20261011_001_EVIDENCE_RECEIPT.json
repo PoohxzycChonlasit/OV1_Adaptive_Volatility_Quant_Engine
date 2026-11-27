@@ -1,0 +1,786 @@
+{
+  "artifacts": [
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_MISSION_CONTRACT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_CHECKPOINT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_PREFLIGHT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_DOCS_REVIEW.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_BODY.bin",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_CAPTURE.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE_MISSION_CONTRACT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE_CHECKPOINT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE_PREFLIGHT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_MISSION_CONTRACT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_CHECKPOINT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_PREFLIGHT.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_ROUTE_DECISION.json",
+    ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_CLEANUP.json",
+    "evidence/OV1-001/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_EVIDENCE_RECEIPT.json"
+  ],
+  "campaign_disposition": "INCONCLUSIVE_BLOCKED",
+  "campaign_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001",
+  "campaign_timing": {
+    "attachment_filesystem_created_at_utc": "2026-10-10T23:08:22.2849789Z",
+    "elapsed_seconds_from_attachment_time_proxy_to_receipt": 1836.330081,
+    "receipt_written_at_utc": "2026-10-10T23:38:58.615059Z",
+    "start_time_caveat": "Attachment filesystem creation time is the earliest available timestamp proxy; exact UI submission time was not surfaced."
+  },
+  "claims": [
+    {
+      "claim": "The metadata step was reserved before one request invocation. The request attempt is consumed; delivery to the server and HTTP response status are unknown.",
+      "evidence": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_CHECKPOINT.json and .ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_CAPTURE.json"
+    },
+    {
+      "claim": "The retained metadata body file is zero bytes with the empty-file SHA-256; this does not establish that the server returned an empty body.",
+      "evidence": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_BODY.bin and .ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_CAPTURE.json"
+    },
+    {
+      "claim": "No option or matched-future dataset GET was made; exact symbols and sample coverage remain unknown.",
+      "evidence": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_ROUTE_DECISION.json and both mission checkpoints"
+    },
+    {
+      "claim": "The source route is INCONCLUSIVE_BLOCKED. Source admission remains NOT_ADMITTED, S2 remains FROZEN, no trials/OOS/paper/live gates changed, and strategy EV is not validated.",
+      "evidence": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_ROUTE_DECISION.json and .ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_PREFLIGHT.json"
+    },
+    {
+      "claim": "Repository preflight passed; manifest verification remains failed on the pre-existing tests/test_mission_workflow.py hash mismatch and four earlier untracked files.",
+      "evidence": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_PREFLIGHT.json"
+    },
+    {
+      "claim": "No code changes or tests were made/run; no sample existed for offline parsing or parser-gap assessment.",
+      "evidence": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_ROUTE_DECISION.json and Git status"
+    }
+  ],
+  "commands": [
+    "python tools/ai_harness/preflight.py (exit 0)",
+    "python tools/ai_harness/manifest.py verify (exit 1; pre-existing mismatch)",
+    "Existing mission_workflow.initialize_checkpoint/reserve_step/record_step_result/evaluate_checkpoint functions",
+    "One reserved Python http.client HTTPS GET invocation to https://api.tardis.dev/v1/exchanges/deribit; capture failed before HTTP metadata persistence",
+    "Direct official Tardis and Deribit documentation page review; no API/data endpoint beyond the single metadata attempt"
+  ],
+  "mission_progress": {
+    "approval_provenance_sha256": "151bab9ebbdb4580d84ecb27cad840d897c23f0a496d4bce72d130ed4051c094",
+    "cancellation": null,
+    "contract_sha256": "905ca461b7f49a0813520aced922a79ac34d694b11fc97883c4939ebb053b634",
+    "evidence_hashes": [
+      {
+        "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_MISSION_CONTRACT.json",
+        "sha256": "d9fc0fcfe123a8066084ac2836290b760d419d7b37822f275c38e7a3cb6d9386"
+      },
+      {
+        "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_PREFLIGHT.json",
+        "sha256": "6d84c8c1ca92402a79f7599bcc55747aebc2fa07ae7567c4dc47606ea4567aa6"
+      },
+      {
+        "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_ROUTE_DECISION.json",
+        "sha256": "7b1f454f6821e7796ef56c2c13ec502022bc199bee3f941a9acac8a1b1ecf9a5"
+      }
+    ],
+    "metrics": {
+      "automatic_repairs": 0,
+      "cancellation_cleanup_attempts": 0,
+      "internal_steps_completed": 2,
+      "internal_steps_started": 3,
+      "owner_attention_seconds": "UNKNOWN",
+      "owner_handoffs": 0,
+      "resume_count": 0,
+      "resume_elapsed_seconds": 0.0,
+      "runtime_seconds": 0.0,
+      "tests_passed": 0,
+      "token_usage": "UNKNOWN",
+      "unexpected_handoffs": 0
+    },
+    "mission_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE",
+    "next_step_id": null,
+    "open_blockers": [
+      "step CLEANUP attempt 1 is consumed and must be resolved; do not rerun it"
+    ],
+    "repository_identity": {
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "worktree_sha256": "1e4a49f5c55f43a25915189d127af734c6526b6ba1d7988e20b8411b998942b0"
+    },
+    "single_writer_id": "primary-luna",
+    "step_attempts": [
+      {
+        "attempt": 1,
+        "elapsed_seconds": 0.0,
+        "evidence": [
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_MISSION_CONTRACT.json",
+            "sha256": "d9fc0fcfe123a8066084ac2836290b760d419d7b37822f275c38e7a3cb6d9386"
+          },
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_PREFLIGHT.json",
+            "sha256": "6d84c8c1ca92402a79f7599bcc55747aebc2fa07ae7567c4dc47606ea4567aa6"
+          }
+        ],
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "1e4a49f5c55f43a25915189d127af734c6526b6ba1d7988e20b8411b998942b0"
+        },
+        "status": "VERIFIED",
+        "step_id": "PREFLIGHT",
+        "tests_passed": 0
+      },
+      {
+        "attempt": 1,
+        "elapsed_seconds": 0.0,
+        "evidence": [
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_FINALIZE_ROUTE_DECISION.json",
+            "sha256": "7b1f454f6821e7796ef56c2c13ec502022bc199bee3f941a9acac8a1b1ecf9a5"
+          }
+        ],
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "1e4a49f5c55f43a25915189d127af734c6526b6ba1d7988e20b8411b998942b0"
+        },
+        "status": "VERIFIED",
+        "step_id": "CLASSIFY_ROUTE",
+        "tests_passed": 0
+      },
+      {
+        "attempt": 1,
+        "evidence": [],
+        "status": "RESERVED",
+        "step_id": "CLEANUP"
+      }
+    ],
+    "terminal_outcome": "IN_PROGRESS",
+    "updated_at_utc": "2026-10-10T23:38:22.624085Z"
+  },
+  "mission_progress_snapshot_note": "This receipt captures the finalization mission immediately after CLEANUP reservation and before that step was resolved. The terminal finalization checkpoint and commit record are the authoritative post-step state.",
+  "next_owner_decision": "Decide whether to authorize a separate new bounded mission with a fresh metadata-request budget after the HTTP capture/persistence routine is independently checked. Metadata is required to identify exact option and matched-expiry future symbols before any dataset request.",
+  "no_canonical_gate_change": true,
+  "owner_authorization": {
+    "approval_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001",
+    "approved_by": "owner",
+    "provenance_path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_OWNER_AUTHORIZATION.txt",
+    "provenance_sha256": "151bab9ebbdb4580d84ecb27cad840d897c23f0a496d4bce72d130ed4051c094",
+    "source_attachment": "C:/Users/POOHXYZ/.codex/attachments/d74cb9e4-6101-4c0e-a175-89c171d22645/Pasted text.txt"
+  },
+  "prior_missions": {
+    "metadata_mission": {
+      "capture": {
+        "attempt_timing": {
+          "failure_observed_at_utc": "2026-10-10T23:30:12.625336Z",
+          "reason": "The request code failed after the request invocation and body-file write; the in-process status, response headers and request timestamps were not persisted.",
+          "request_completed_at_utc": null,
+          "request_started_at_utc": null
+        },
+        "campaign_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001",
+        "disposition": {
+          "attempt_consumed": true,
+          "dataset_get_permitted_from_this_evidence": false,
+          "retry_permitted": false,
+          "route": "INCONCLUSIVE_BLOCKED",
+          "source_metadata_qualified": false
+        },
+        "evidence_quality": "FAILED_CAPTURE; do not infer HTTP status, response completion, metadata contents, or symbol eligibility.",
+        "local_failure": {
+          "effect": "HTTP status, headers and request timing were lost when the process exited; the mission cannot select dataset symbols from this unverified attempt.",
+          "exception": "NameError",
+          "location": "capture-object construction after HTTP attempt and body persistence, before capture JSON persistence",
+          "message": "name 'capture' is not defined"
+        },
+        "mission_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA",
+        "request": {
+          "attempt_invoked": true,
+          "attempt_number": 1,
+          "authorization_header_sent": false,
+          "method": "GET",
+          "redirect_following_disabled_by_http_client": true,
+          "reservation_readback_verified": true,
+          "reservation_step_id": "METADATA_GET",
+          "retry_count": 0,
+          "url": "https://api.tardis.dev/v1/exchanges/deribit"
+        },
+        "request_accounting": {
+          "compressed_dataset_bytes": 0,
+          "dataset_attempt_limit": 2,
+          "dataset_attempts_consumed": 0,
+          "decompressed_bytes": 0,
+          "maximum": 3,
+          "metadata_attempt_limit": 1,
+          "metadata_attempts_consumed": 1,
+          "retained_metadata_entity_body_bytes": 0,
+          "rows_processed": 0,
+          "total_tardis_api_data_attempts_consumed": 1
+        },
+        "response": {
+          "body_complete": "UNKNOWN_NOT_PERSISTED",
+          "body_read_or_skipped": "UNKNOWN_NOT_PERSISTED",
+          "content_encoding": null,
+          "content_length": null,
+          "headers": null,
+          "reason": null,
+          "status_code": null
+        },
+        "retained_body": {
+          "bytes": 0,
+          "complete": "UNKNOWN_NOT_PERSISTED",
+          "meaning": "Zero bytes were retained; this does not establish an empty HTTP response body because the script may have skipped a body or failed before reading one.",
+          "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_BODY.bin",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "contract_sha256": "f6d1ac8ba3df5a79f263fae6d92b64053b279240975ac6771e1e83c7df09372c",
+      "docs_review": {
+        "campaign_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001",
+        "discovery_deviation": {
+          "classification": "read-only documentation discovery",
+          "details": "The delegated documentation reviewer made one exact-title search against support.deribit.com while treating the supplied URLs as unspecified; this was outside the requested direct-page review. It did not call a Tardis API/data endpoint, a Deribit API endpoint, or access an account. The primary review then used only direct official pages listed above and the linked Tardis schema/FAQ documentation.",
+          "impact": "No Tardis metadata/data request budget consumed; disclosed for audit."
+        },
+        "recorded_at_utc": "2026-10-10T23:25:48.286026Z",
+        "retrieval_window_utc": {
+          "end": "2026-10-10T23:20:27Z",
+          "precision": "review window; the web tool did not expose an exact per-page fetch timestamp",
+          "start": "2026-10-10T23:13:57Z"
+        },
+        "sources": [
+          {
+            "findings": [
+              "The page describes broad Deribit history beginning 2019-03-30 and monthly first-day samples without an API key; this does not prove BTC_USDC target-symbol availability.",
+              "It describes data in Deribit WebSocket v2 form with local timestamps. For raw channels, the page describes 1 ms aggregation beginning 2026-08-11; the target sample date is after that boundary.",
+              "It describes Deribit prev_change_id sequence validation and restart on a detected missed message, but does not establish archive-level completeness, repair, or absence of gaps."
+            ],
+            "published_version_or_update": "not stated in reviewed page",
+            "title": "Deribit historical data details",
+            "url": "https://docs.tardis.dev/historical-data-details/deribit"
+          },
+          {
+            "findings": [
+              "Daily gzip CSV is partitioned by exchange, data type, symbol, and local_timestamp; availability is typically next day around 06:00 UTC and datasets.exportedUntil indicates the latest exported time.",
+              "An empty gzip can mean no data, downtime, or low activity; disconnect events are omitted from normalized CSV and may be represented in separate raw/normalized replay products.",
+              "The docs say first-of-month sample data is available without an API key; other access may require an API key. Exact full-coverage price and research/redistribution rights were not established from reviewed pages."
+            ],
+            "published_version_or_update": "not stated in reviewed page",
+            "title": "Downloadable CSV API",
+            "url": "https://docs.tardis.dev/downloadable-csv-files/api"
+          },
+          {
+            "findings": [
+              "incremental_book_L2 schema declares exchange, symbol, exchange timestamp, local arrival timestamp, is_snapshot, side, price, and amount. Amount is an updated level value, not a delta; zero removes a level.",
+              "The page says depth/granularity follows the underlying exchange feed and multiple updates can share local_timestamp. Pre-snapshot updates can occur after reconnect; replay should wait for is_snapshot=true and reset state when a later snapshot occurs.",
+              "book_snapshot_25 and book_snapshot_5 are reconstructed top-25/top-5 snapshots on tracked-level changes, with crossed levels removed; they are not full-depth raw incremental data.",
+              "The listed normalized L2 schema does not include Deribit change_id or prev_change_id fields, so native sequence-gap checks cannot be independently replayed from those schema columns alone."
+            ],
+            "published_version_or_update": "not stated in reviewed page",
+            "title": "Downloadable CSV data types",
+            "url": "https://docs.tardis.dev/downloadable-csv-files/data-types"
+          },
+          {
+            "findings": [
+              "Current page identifies BTC_USDC options as linear European contracts priced and settled in USDC and documents symbol form BTC_USDC-DDMMMYY-STRIKE-SIDE.",
+              "It says a two-step ITM delivery via the exact-expiry future began in early April 2026; the page does not give an exact effective UTC timestamp or historical listing date.",
+              "The page describes daily 08:00 UTC expiry and a 07:30-08:00 UTC index TWAP. These are current-page rules, not evidence that each rule held on every historical date.",
+              "The task-provided August 2025 listing boundary was not located in this reviewed article and remains unverified here."
+            ],
+            "published_version_or_update": "updated 2026-09-15 10:24 (page time as published)",
+            "title": "Linear USDC Options",
+            "url": "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options"
+          },
+          {
+            "findings": [
+              "Current page describes USDC cash settlement, underlying-coin-denominated contract size, one linear future per linear-option expiry, and symbol form BTC_USDC-DDMMMYY.",
+              "The page gives 2026-09-24 09:00 UTC as the effective time for its stated maximum-position amounts; this does not establish the original launch date or all earlier contract rules."
+            ],
+            "published_version_or_update": "updated 2026-09-22 13:33 (page time as published)",
+            "title": "Linear Futures",
+            "url": "https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures"
+          }
+        ],
+        "unresolved": {
+          "items": [
+            "Research-use and redistribution license terms.",
+            "Current full-coverage price and plan access restrictions.",
+            "Dataset revision/backfill and immutable version policy.",
+            "Exact option launch date and exact April 2026 lifecycle-change effective timestamp.",
+            "Target-symbol-specific data start, daily completeness, and gap/incident policy."
+          ]
+        }
+      },
+      "mission_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA",
+      "mission_progress": {
+        "approval_provenance_sha256": "151bab9ebbdb4580d84ecb27cad840d897c23f0a496d4bce72d130ed4051c094",
+        "cancellation": null,
+        "contract_sha256": "f6d1ac8ba3df5a79f263fae6d92b64053b279240975ac6771e1e83c7df09372c",
+        "evidence_hashes": [
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_DOCS_REVIEW.json",
+            "sha256": "401b0d74a2ef63033f9e3f484c6b01e937e09ab055f207dbf2db75652b3d6510"
+          },
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_BODY.bin",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_CAPTURE.json",
+            "sha256": "2cfebc3c17bc3e0bc9a5208fae8700b1db125074d50047e548b84e0cb3d2f158"
+          },
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_MISSION_CONTRACT.json",
+            "sha256": "ebe190bfeb1936e12fd324f3e57d1271caed92442bcd1445960f58950c8104dc"
+          },
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_PREFLIGHT.json",
+            "sha256": "fdf845e9c61df5597ac29514a5e9557c77c87ba3104198d1ee435d0f01782d63"
+          }
+        ],
+        "metrics": {
+          "automatic_repairs": 0,
+          "cancellation_cleanup_attempts": 0,
+          "internal_steps_completed": 1,
+          "internal_steps_started": 2,
+          "owner_attention_seconds": "UNKNOWN",
+          "owner_handoffs": 0,
+          "resume_count": 0,
+          "resume_elapsed_seconds": 0.0,
+          "runtime_seconds": 3.7,
+          "tests_passed": 0,
+          "token_usage": "UNKNOWN",
+          "unexpected_handoffs": 0
+        },
+        "mission_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA",
+        "next_step_id": null,
+        "open_blockers": [
+          "step METADATA_GET failed without an eligible repair path"
+        ],
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "1e4a49f5c55f43a25915189d127af734c6526b6ba1d7988e20b8411b998942b0"
+        },
+        "single_writer_id": "primary-luna",
+        "step_attempts": [
+          {
+            "attempt": 1,
+            "elapsed_seconds": 0.0,
+            "evidence": [
+              {
+                "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_DOCS_REVIEW.json",
+                "sha256": "401b0d74a2ef63033f9e3f484c6b01e937e09ab055f207dbf2db75652b3d6510"
+              },
+              {
+                "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_MISSION_CONTRACT.json",
+                "sha256": "ebe190bfeb1936e12fd324f3e57d1271caed92442bcd1445960f58950c8104dc"
+              },
+              {
+                "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_PREFLIGHT.json",
+                "sha256": "fdf845e9c61df5597ac29514a5e9557c77c87ba3104198d1ee435d0f01782d63"
+              }
+            ],
+            "repository_identity": {
+              "branch": "task/ov1-001-historical-live-readonly-feasibility",
+              "head": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+              "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+              "worktree_sha256": "1e4a49f5c55f43a25915189d127af734c6526b6ba1d7988e20b8411b998942b0"
+            },
+            "status": "VERIFIED",
+            "step_id": "PREFLIGHT",
+            "tests_passed": 0
+          },
+          {
+            "attempt": 1,
+            "elapsed_seconds": 3.7,
+            "evidence": [
+              {
+                "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_BODY.bin",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              {
+                "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_MA_METADATA_CAPTURE.json",
+                "sha256": "2cfebc3c17bc3e0bc9a5208fae8700b1db125074d50047e548b84e0cb3d2f158"
+              }
+            ],
+            "reason": "The single reserved request was invoked, but a local NameError occurred after the raw body file was written and before HTTP status, response headers, timestamps, and completeness were persisted. The attempt is consumed; do not retry.",
+            "repository_identity": {
+              "branch": "task/ov1-001-historical-live-readonly-feasibility",
+              "head": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+              "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+              "worktree_sha256": "1e4a49f5c55f43a25915189d127af734c6526b6ba1d7988e20b8411b998942b0"
+            },
+            "status": "FAILED",
+            "step_id": "METADATA_GET",
+            "tests_passed": 0
+          }
+        ],
+        "terminal_outcome": "FAILED",
+        "updated_at_utc": "2026-10-10T23:30:12.625336Z"
+      },
+      "preflight_summary": {
+        "manifest": {
+          "command": "python tools/ai_harness/manifest.py verify",
+          "exit_code": 1,
+          "expected_count": 2712,
+          "hash_mismatches": [
+            {
+              "actual_sha256": "9f4f39a7372c186ba4b5189dbf331eb8702eb4e10bfc85ae9904b8efde29d680",
+              "manifest_sha256": "dd92904c9cd880cb8184fc10a67e953bae757fee0c21e8cfc1c5a90b24b6ec6d",
+              "path": "tests/test_mission_workflow.py"
+            }
+          ],
+          "missing_entries": [],
+          "result": "FAIL",
+          "unexpected_entries": [],
+          "untracked_files": [
+            "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_MISSION_CONTRACT.json",
+            "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_PREFLIGHT.json",
+            "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_OWNER_AUTHORIZATION.txt",
+            "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_PLAN.json"
+          ]
+        },
+        "preflight": {
+          "command": "python tools/ai_harness/preflight.py",
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "PRE-FLIGHT PASS\nLive trading remains blocked; canonical context present; starter secrets blank."
+        }
+      },
+      "raw_body_base64": "",
+      "terminal_outcome": "FAILED"
+    },
+    "offline_closeout_mission": {
+      "contract_sha256": "1f4284d66a03c256d3735ef0b46b776b7bdaabd01e73e7c2bb70d58f9579d390",
+      "failure_record": {
+        "attempt": 1,
+        "campaign_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001",
+        "failure": "A local NameError (name 'hashlib' is not defined) occurred while assembling the audit artifact after the step had reserved and run local validation commands. No audit JSON was persisted. This consumed closure step is not replayed.",
+        "failure_observed_at_utc": "2026-10-10T23:35:43.234717Z",
+        "known_effects": [
+          "Mission A was revalidated in-process before the local NameError.",
+          "Preflight and manifest verification commands were invoked before the error, but their outputs were not persisted by the script.",
+          "No network request or dataset request was made by this closure mission."
+        ],
+        "mission_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE",
+        "result": "FAILED",
+        "step_id": "PREFLIGHT",
+        "workflow_policy": "Resolve the consumed step as FAILED; no retry or follow-on mission step is authorized by this checkpoint."
+      },
+      "mission_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE",
+      "mission_progress": {
+        "approval_provenance_sha256": "151bab9ebbdb4580d84ecb27cad840d897c23f0a496d4bce72d130ed4051c094",
+        "cancellation": null,
+        "contract_sha256": "1f4284d66a03c256d3735ef0b46b776b7bdaabd01e73e7c2bb70d58f9579d390",
+        "evidence_hashes": [
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE_MISSION_CONTRACT.json",
+            "sha256": "5fce4f4e91278bde2bd685137aba64ece139120c24f45a5af9a961e77f9fd09a"
+          },
+          {
+            "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE_PREFLIGHT.json",
+            "sha256": "f65f72da47c1aaf3c630528592fddad375d4ca058b8822b3ba5fb0d9c3e85236"
+          }
+        ],
+        "metrics": {
+          "automatic_repairs": 0,
+          "cancellation_cleanup_attempts": 0,
+          "internal_steps_completed": 0,
+          "internal_steps_started": 1,
+          "owner_attention_seconds": "UNKNOWN",
+          "owner_handoffs": 0,
+          "resume_count": 0,
+          "resume_elapsed_seconds": 0.0,
+          "runtime_seconds": 5.8,
+          "tests_passed": 0,
+          "token_usage": "UNKNOWN",
+          "unexpected_handoffs": 0
+        },
+        "mission_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE",
+        "next_step_id": null,
+        "open_blockers": [
+          "step PREFLIGHT failed without an eligible repair path"
+        ],
+        "repository_identity": {
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "worktree_sha256": "1e4a49f5c55f43a25915189d127af734c6526b6ba1d7988e20b8411b998942b0"
+        },
+        "single_writer_id": "primary-luna",
+        "step_attempts": [
+          {
+            "attempt": 1,
+            "elapsed_seconds": 5.8,
+            "evidence": [
+              {
+                "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE_MISSION_CONTRACT.json",
+                "sha256": "5fce4f4e91278bde2bd685137aba64ece139120c24f45a5af9a961e77f9fd09a"
+              },
+              {
+                "path": ".ai/generated/OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001_CLOSE_PREFLIGHT.json",
+                "sha256": "f65f72da47c1aaf3c630528592fddad375d4ca058b8822b3ba5fb0d9c3e85236"
+              }
+            ],
+            "reason": "Offline closure preflight artifact assembly failed with NameError after reservation; do not replay the consumed step.",
+            "repository_identity": {
+              "branch": "task/ov1-001-historical-live-readonly-feasibility",
+              "head": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+              "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+              "worktree_sha256": "1e4a49f5c55f43a25915189d127af734c6526b6ba1d7988e20b8411b998942b0"
+            },
+            "status": "FAILED",
+            "step_id": "PREFLIGHT",
+            "tests_passed": 0
+          }
+        ],
+        "terminal_outcome": "FAILED",
+        "updated_at_utc": "2026-10-10T23:35:43.234717Z"
+      },
+      "terminal_outcome": "FAILED"
+    }
+  },
+  "repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head_at_start": "32c4168f7ef067448dce5c783cac6bc044eaf8a4",
+    "manifest_verification": {
+      "command": "python tools/ai_harness/manifest.py verify",
+      "exit_code": 1,
+      "expected_count": 2712,
+      "hash_mismatches": [
+        {
+          "actual_sha256": "9f4f39a7372c186ba4b5189dbf331eb8702eb4e10bfc85ae9904b8efde29d680",
+          "manifest_sha256": "dd92904c9cd880cb8184fc10a67e953bae757fee0c21e8cfc1c5a90b24b6ec6d",
+          "path": "tests/test_mission_workflow.py"
+        }
+      ],
+      "result": "FAIL",
+      "untracked_files": [
+        "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_MISSION_CONTRACT.json",
+        "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_PREFLIGHT.json",
+        "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_OWNER_AUTHORIZATION.txt",
+        "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_PLAN.json"
+      ]
+    },
+    "preexisting_tracked_modification": "tests/test_mission_workflow.py",
+    "preexisting_untracked_files": [
+      "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_MISSION_CONTRACT.json",
+      "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_M01_PREFLIGHT.json",
+      "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_OWNER_AUTHORIZATION.txt",
+      "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_PLAN.json"
+    ],
+    "preflight_result": "FAIL",
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "staged_diff_empty": true
+  },
+  "request_accounting": {
+    "authentication_or_registration": false,
+    "dataset_request_limit": 2,
+    "dataset_requests": 0,
+    "deribit_api_endpoint_requests": 0,
+    "metadata_attempt_limit": 1,
+    "metadata_request_delivery_confirmed": false,
+    "metadata_request_end_utc": "UNKNOWN_NOT_PERSISTED",
+    "metadata_request_invocations": 1,
+    "metadata_request_start_utc": "UNKNOWN_NOT_PERSISTED",
+    "metadata_request_status": "UNKNOWN",
+    "other_provider_requests": 0,
+    "paid_requests": 0,
+    "redirects_followed": 0,
+    "request_url": "https://api.tardis.dev/v1/exchanges/deribit",
+    "retries": 0,
+    "total_api_data_request_attempts_consumed": 1,
+    "total_limit": 3
+  },
+  "resource_accounting": {
+    "compressed_dataset_bytes": 0,
+    "decompressed_dataset_bytes": 0,
+    "disk_bytes_created": "NOT_MEASURED",
+    "heavy_concurrency": 1,
+    "metadata_body_bytes_retained": 0,
+    "metadata_body_cap_bytes": 8388608,
+    "peak_memory": "NOT_MEASURED",
+    "request_specific_duration": "UNKNOWN_NOT_PERSISTED",
+    "retained_body_complete": "UNKNOWN",
+    "retained_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rows_processed": 0
+  },
+  "source_route": {
+    "campaign_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001",
+    "documentation_review": {
+      "discovery_deviation": {
+        "classification": "read-only documentation discovery",
+        "details": "The delegated documentation reviewer made one exact-title search against support.deribit.com while treating the supplied URLs as unspecified; this was outside the requested direct-page review. It did not call a Tardis API/data endpoint, a Deribit API endpoint, or access an account. The primary review then used only direct official pages listed above and the linked Tardis schema/FAQ documentation.",
+        "impact": "No Tardis metadata/data request budget consumed; disclosed for audit."
+      },
+      "retrieval_window_utc": {
+        "end": "2026-10-10T23:20:27Z",
+        "precision": "review window; the web tool did not expose an exact per-page fetch timestamp",
+        "start": "2026-10-10T23:13:57Z"
+      },
+      "sources": [
+        {
+          "findings": [
+            "The page describes broad Deribit history beginning 2019-03-30 and monthly first-day samples without an API key; this does not prove BTC_USDC target-symbol availability.",
+            "It describes data in Deribit WebSocket v2 form with local timestamps. For raw channels, the page describes 1 ms aggregation beginning 2026-08-11; the target sample date is after that boundary.",
+            "It describes Deribit prev_change_id sequence validation and restart on a detected missed message, but does not establish archive-level completeness, repair, or absence of gaps."
+          ],
+          "published_version_or_update": "not stated in reviewed page",
+          "title": "Deribit historical data details",
+          "url": "https://docs.tardis.dev/historical-data-details/deribit"
+        },
+        {
+          "findings": [
+            "Daily gzip CSV is partitioned by exchange, data type, symbol, and local_timestamp; availability is typically next day around 06:00 UTC and datasets.exportedUntil indicates the latest exported time.",
+            "An empty gzip can mean no data, downtime, or low activity; disconnect events are omitted from normalized CSV and may be represented in separate raw/normalized replay products.",
+            "The docs say first-of-month sample data is available without an API key; other access may require an API key. Exact full-coverage price and research/redistribution rights were not established from reviewed pages."
+          ],
+          "published_version_or_update": "not stated in reviewed page",
+          "title": "Downloadable CSV API",
+          "url": "https://docs.tardis.dev/downloadable-csv-files/api"
+        },
+        {
+          "findings": [
+            "incremental_book_L2 schema declares exchange, symbol, exchange timestamp, local arrival timestamp, is_snapshot, side, price, and amount. Amount is an updated level value, not a delta; zero removes a level.",
+            "The page says depth/granularity follows the underlying exchange feed and multiple updates can share local_timestamp. Pre-snapshot updates can occur after reconnect; replay should wait for is_snapshot=true and reset state when a later snapshot occurs.",
+            "book_snapshot_25 and book_snapshot_5 are reconstructed top-25/top-5 snapshots on tracked-level changes, with crossed levels removed; they are not full-depth raw incremental data.",
+            "The listed normalized L2 schema does not include Deribit change_id or prev_change_id fields, so native sequence-gap checks cannot be independently replayed from those schema columns alone."
+          ],
+          "published_version_or_update": "not stated in reviewed page",
+          "title": "Downloadable CSV data types",
+          "url": "https://docs.tardis.dev/downloadable-csv-files/data-types"
+        },
+        {
+          "findings": [
+            "Current page identifies BTC_USDC options as linear European contracts priced and settled in USDC and documents symbol form BTC_USDC-DDMMMYY-STRIKE-SIDE.",
+            "It says a two-step ITM delivery via the exact-expiry future began in early April 2026; the page does not give an exact effective UTC timestamp or historical listing date.",
+            "The page describes daily 08:00 UTC expiry and a 07:30-08:00 UTC index TWAP. These are current-page rules, not evidence that each rule held on every historical date.",
+            "The task-provided August 2025 listing boundary was not located in this reviewed article and remains unverified here."
+          ],
+          "published_version_or_update": "updated 2026-09-15 10:24 (page time as published)",
+          "title": "Linear USDC Options",
+          "url": "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options"
+        },
+        {
+          "findings": [
+            "Current page describes USDC cash settlement, underlying-coin-denominated contract size, one linear future per linear-option expiry, and symbol form BTC_USDC-DDMMMYY.",
+            "The page gives 2026-09-24 09:00 UTC as the effective time for its stated maximum-position amounts; this does not establish the original launch date or all earlier contract rules."
+          ],
+          "published_version_or_update": "updated 2026-09-22 13:33 (page time as published)",
+          "title": "Linear Futures",
+          "url": "https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures"
+        }
+      ],
+      "unresolved": {
+        "items": [
+          "Research-use and redistribution license terms.",
+          "Current full-coverage price and plan access restrictions.",
+          "Dataset revision/backfill and immutable version policy.",
+          "Exact option launch date and exact April 2026 lifecycle-change effective timestamp.",
+          "Target-symbol-specific data start, daily completeness, and gap/incident policy."
+        ]
+      }
+    },
+    "economic_path_findings": [
+      {
+        "classification": "VERIFIED_DOCUMENTATION_CLAIM",
+        "finding": "Tardis documentation describes Deribit history beginning 2019-03-30 and first-day-of-month samples without an API key; this does not establish availability of the target BTC_USDC contracts on 2026-10-01.",
+        "question": "General Deribit historical availability",
+        "source": "https://docs.tardis.dev/historical-data-details/deribit"
+      },
+      {
+        "classification": "UNKNOWN",
+        "finding": "Metadata response status and body were not retained. No symbol was selected or guessed.",
+        "question": "Exact BTC_USDC option and matched-future symbols for sample date"
+      },
+      {
+        "classification": "VERIFIED_DOCUMENTATION_CLAIM",
+        "finding": "Published schema includes exchange symbol, exchange timestamp, local arrival timestamp, snapshot flag, side, price and level amount. The docs describe amount as the updated level value rather than a delta, with zero removing a level.",
+        "question": "incremental_book_L2 schema and timing fields",
+        "source": "https://docs.tardis.dev/downloadable-csv-files/data-types"
+      },
+      {
+        "classification": "VERIFIED_DOCUMENTATION_CLAIM",
+        "finding": "Tardis describes incremental L2 depth as dependent on the underlying venue feed. It also documents reconstructed top-25 and top-5 snapshots; those are bounded-depth outputs with crossed levels removed and are not full-depth raw incrementals.",
+        "question": "Incremental depth and snapshots",
+        "source": "https://docs.tardis.dev/downloadable-csv-files/data-types"
+      },
+      {
+        "classification": "PARTIAL_DOCUMENTATION",
+        "finding": "Rows can share local_timestamp; rows before the first snapshot after a reconnect may appear, and a later snapshot resets the existing book. The schema does not expose Deribit change_id/prev_change_id, so native sequence-gap checks cannot be replayed from the listed columns alone. No sample was available to measure ordering or gaps.",
+        "question": "Reconstruction ordering and restart behavior",
+        "source": "https://docs.tardis.dev/downloadable-csv-files/data-types"
+      },
+      {
+        "classification": "UNKNOWN",
+        "finding": "The API docs say disconnect events are omitted from normalized CSV; empty gzip can mean no data, downtime or low activity. No archive revision/backfill or complete finite-cutoff guarantee was established.",
+        "question": "Archive completeness, disconnects and revisions",
+        "source": "https://docs.tardis.dev/downloadable-csv-files/api"
+      },
+      {
+        "classification": "PARTIAL_DOCUMENTATION",
+        "finding": "Documentation advertises free first-day-of-month samples without a key and says other historical access may require an API key. Full-coverage price/plan was not verified; no authentication, paid request or full archive access was attempted.",
+        "question": "Access and cost",
+        "source": "https://docs.tardis.dev/downloadable-csv-files/api"
+      },
+      {
+        "classification": "UNKNOWN",
+        "finding": "Permitted research use and redistribution license were not established from the reviewed documentation.",
+        "question": "Research/redistribution rights"
+      },
+      {
+        "classification": "PARTIAL_DOCUMENTATION",
+        "finding": "The current options page was updated 2026-09-15 and describes USDC-priced/settled linear European options; it says the two-step ITM expiry process began in early April 2026 but gives no exact effective timestamp. The reviewed article did not verify the task-provided August 2025 initial-listing date. The futures page was updated 2026-09-22; its current rules are not proof of every historical rule.",
+        "question": "Historical contract semantics",
+        "sources": [
+          "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options",
+          "https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures"
+        ]
+      }
+    ],
+    "integration": {
+      "code_changes": 0,
+      "offline_sample_validation": "NOT_RUN; no sample file",
+      "parser_gap": "NOT_ASSESSED",
+      "reason": "No authenticated sample was available and no implementation change was justified.",
+      "tests_run": 0
+    },
+    "limitations": [
+      "One delegated reviewer made a read-only exact-title search against support.deribit.com beyond the supplied direct URLs; this did not use a Deribit API endpoint or a Tardis data/API endpoint.",
+      "The source route decision is inconclusive because the metadata attempt capture failed; it is not a finding that Tardis lacks the target products."
+    ],
+    "next_owner_decision": "If the historical-data route is still desired, authorize a new bounded mission with a new metadata-request budget after the capture/persistence path is independently checked. The metadata response is required to establish exact option and matched-future symbols before any dataset GET; the current budget is consumed.",
+    "project_gates": {
+      "S2": "FROZEN",
+      "SOURCE_ADMISSION": "NOT_ADMITTED",
+      "formal_trials": "NONE",
+      "live": "BLOCKED",
+      "locked_oos": "UNTOUCHED",
+      "paper": "UNCHANGED"
+    },
+    "reason": "The only authorized metadata request invocation was consumed, but a local NameError occurred before HTTP status, response headers, timestamps, and body completeness were retained. The zero-byte local body file cannot establish that the HTTP response body was empty. No exact metadata-confirmed BTC_USDC option/future pair can be selected, so both dataset requests remain unused.",
+    "recorded_at_utc": "2026-10-10T23:38:04.211145Z",
+    "request_accounting": {
+      "authentication": false,
+      "dataset_gets": 0,
+      "http_status": "UNKNOWN",
+      "metadata_attempt_invocations": 1,
+      "metadata_body_bytes_retained": 0,
+      "metadata_body_complete": "UNKNOWN",
+      "metadata_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "paid_access": false,
+      "redirects_followed": 0,
+      "retries": 0,
+      "server_receipt_confirmed": false,
+      "total_api_attempt_limit": 3,
+      "total_api_attempts_consumed": 1
+    },
+    "route_decision": "INCONCLUSIVE_BLOCKED",
+    "source_gate_distinctions": {
+      "live_authority": "BLOCKED",
+      "scientifically_admissible": "NO; SOURCE_ADMISSION remains NOT_ADMITTED",
+      "source_can_be_replayed": "UNVERIFIED; no dataset file retained",
+      "source_exists_for_exact_target": "UNKNOWN",
+      "strategy_ev_validated": "NO"
+    }
+  },
+  "task_id": "OV1_HISTORICAL_SOURCE_ACCESS_BRIDGE_20261011_001",
+  "verdict": "FAIL"
+}

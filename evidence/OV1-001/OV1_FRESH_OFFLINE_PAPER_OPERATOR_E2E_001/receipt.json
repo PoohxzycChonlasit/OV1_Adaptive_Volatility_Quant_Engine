@@ -1,0 +1,144 @@
+{
+  "mission": "OV1_FRESH_OFFLINE_PAPER_OPERATOR_E2E_001",
+  "verdict": "PASS_FRESH_INSTALLED_SYNTHETIC_LIFECYCLE_VERIFIED_WITH_PORTABILITY_LIMITATION",
+  "mission_status": "CLOSED",
+  "historical_P0B_browser_acceptance": "NOT_CLOSED_UNCHANGED",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "source_files_changed": 0,
+    "git_mutations": 0,
+    "staged_paths": 0,
+    "status_entries_at_resume": 686,
+    "previous_owner_reported_baseline": 679,
+    "end_status_entries": 710,
+    "end_untracked": 680,
+    "end_modified": 30,
+    "end_deleted": 0,
+    "end_staged_paths": 0
+  },
+  "installed_package": {
+    "distribution": "ov1-adaptive-volatility-quant-engine",
+    "version": "0.1.0",
+    "wheel": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\wheelhouse\\ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+    "wheel_sha256": "28aedd6d4594e1f83176d169febcff5504a250924d31be0320e5754091475acc",
+    "import_root": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\venv\\Lib\\site-packages\\ov1",
+    "control_room_served_hash_matches_installed_and_source": true
+  },
+  "portability": {
+    "bare_temp_venv": "CLI help failed: ModuleNotFoundError pydantic",
+    "required_dependency": "pydantic>=2.9,<3",
+    "workaround": "reused existing local project .venv site-packages via PYTHONPATH",
+    "downloads": 0,
+    "limitation_nonessential_for_this_run": true
+  },
+  "run": {
+    "scenario": "FAVORABLE",
+    "mode": "OFFLINE_PAPER",
+    "authority": "NO_TRADE",
+    "session_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662",
+    "run_id": "a851256c28a643ab9f8e193f5f430662",
+    "started_at_utc": "2026-10-22T05:01:57.312266Z",
+    "replay_started_at_utc": "2026-10-22T05:02:47.045Z",
+    "completed_at_utc": "2026-10-22T05:03:12.352Z",
+    "shutdown_response_at_utc": "2026-10-22T05:11:48.9594274Z",
+    "session_to_shutdown_seconds": 591.6471614,
+    "quotes": 3,
+    "events": 3,
+    "simulated_fills": 2,
+    "rejects": 0,
+    "separate_risk_decision_stream": "UNKNOWN_NOT_PERSISTED_SEPARATELY"
+  },
+  "accounting": {
+    "initial_cash": "1000.00 USDC",
+    "buy": "1 at 5.00, fee 0.10",
+    "sell": "1 at 6.00, fee 0.10",
+    "ending_cash": "1000.80 USDC",
+    "realized_fixture_pnl": "0.80 USDC",
+    "total_fees": "0.20 USDC",
+    "open_positions": 0,
+    "reconciles": true,
+    "capital_argument_supported": false,
+    "research_bankroll": "100 USDC was not used; the fixture is fixed at 1000.00 USDC"
+  },
+  "browser": {
+    "pages": [
+      "/",
+      "/control-room",
+      "Paper Runs",
+      "Evidence Vault",
+      "Data & Safety Gates"
+    ],
+    "controls": [
+      "Start -> RUNNING",
+      "Pause -> PAUSED and progress stable",
+      "Resume -> RUNNING",
+      "replay completion -> PAPER_STOPPED / REPLAY_COMPLETED"
+    ],
+    "refresh": "Control Room refresh and reload restored the same persisted run after asynchronous load",
+    "desktop_viewport": "1440x1000; document scroll width 1425",
+    "mobile_viewport": "390x844; document width 375; nav horizontal scroll is contained within nav",
+    "console_errors": 0,
+    "console_warnings": 0,
+    "screenshot_files_exported": false,
+    "screenshot_capture": "inline browser captures inspected; file export unavailable from the UI tool"
+  },
+  "data_quality": {
+    "paper_db_integrity": "installed PaperJournal.read_only_snapshot AVAILABLE; hash chain validated",
+    "paper_db_sha256": "324f420df3df239022563be472e319e51558aa26ae309e0eeee544e1d8067ac0",
+    "api_and_sqlite_event_identity_match": true,
+    "runtime_safety_sqlite_integrity": "ok",
+    "runtime_safety_events": 10,
+    "runtime_e_stop_latched": false,
+    "no_wal_or_shm_after_shutdown": true,
+    "api_gets": [
+      "/api/status 200",
+      "/api/paper 200",
+      "/api/errors 200",
+      "/api/control-room 200"
+    ],
+    "control_room_html": "GET /control-room 200; SHA-256 matched installed package",
+    "root_html": "GET / 200; SHA-256 matched installed package",
+    "browser_control_http_transcript": "not available; exact browser request count and per-control HTTP response records UNKNOWN",
+    "sample_count_semantics": "API market_data_sample_count=3 is the synthetic fixture replay cursor; persisted runtime market data sample count remains 0."
+  },
+  "safety": {
+    "bound_listener": "127.0.0.1:51147 only",
+    "outbound_process_connections_observed": 0,
+    "external_market_data": "none observed; UI fetches are same-origin; no firewall-level network block claimed",
+    "private_execution": "NOT_IMPLEMENTED",
+    "live_trading": "DISABLED",
+    "owner_live_authorized": false,
+    "exchange_orders": 0,
+    "credentials_or_wallet": "none supplied or used"
+  },
+  "cleanup": {
+    "shutdown_method": "same-origin local POST /api/shutdown",
+    "http_status": 200,
+    "body": "{\"shutdown\":\"REQUESTED\",\"state\":\"STOPPED\"}",
+    "process_id": 13676,
+    "process_terminated": true,
+    "port_51147_released": true,
+    "paper_journal_hash_unchanged": true,
+    "evidence_copy_sidecars": [
+      "runtime-safety.sqlite3-wal",
+      "runtime-safety.sqlite3-shm"
+    ],
+    "evidence_copy_sidecar_note": "These SQLite sidecars appeared alongside the copied WAL-mode safety database during read-only inspection. The source runtime directory had no WAL/SHM after server shutdown; the main database hash remained stable."
+  },
+  "limitations": [
+    "The favorable fixture does not generate a NO_TRADE action or a risk rejection; UI explains NO_TRADE authority and displays fixture reason codes.",
+    "Risk-decision events are not persisted separately and remain UNKNOWN.",
+    "The UI Evidence Vault is a fixed allowlist of prior receipts; the fresh run is preserved separately in this mission evidence directory.",
+    "The UI event list is a synthetic paper journal, not a market execution record.",
+    "Historical P0B Browser Acceptance remains NOT_CLOSED.",
+    "No regression suite rerun because no source defect or source edit occurred; 29 prior tests remain REPORTED from earlier acceptance evidence."
+  ],
+  "changed_paths": [
+    "evidence/OV1-001/OV1_FRESH_OFFLINE_PAPER_OPERATOR_E2E_001/*"
+  ],
+  "tests_this_mission": "Installed-app end-to-end browser/API/journal verification; no source regressions run because source was unchanged.",
+  "evidence_dir": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_FRESH_OFFLINE_PAPER_OPERATOR_E2E_001",
+  "next_experiment": "Run one bounded installed Control Room NO_OPPORTUNITY fixture walkthrough to verify its explicit no-trade reason presentation; not started."
+}

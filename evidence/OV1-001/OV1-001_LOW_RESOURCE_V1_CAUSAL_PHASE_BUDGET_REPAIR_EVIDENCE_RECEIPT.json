@@ -1,0 +1,110 @@
+{
+  "schema": "ov1.low-resource-v1.causal-readiness-phase-budget-repair.evidence.v1",
+  "task": "OV1-001_LOW_RESOURCE_V1_CAUSALLY_ANCHORED_READINESS_PHASE_BUDGET_REPAIR",
+  "result": "PASS",
+  "starting_identity": {
+    "head": "3b9947958b39def777cc17c4651b47d504c7488b",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree_clean": true,
+    "index_clean": true
+  },
+  "historical_trigger": {
+    "attempt_id": "e05421e1-51e2-4802-83bc-a40ff14ee595",
+    "terminal": "CPU_CONTROL_QUALIFICATION_FAIL",
+    "stage": "READINESS_TIMEOUT",
+    "failure_code": "EXPLICIT_ATTRIBUTION_PENDING_AT_TIMEOUT",
+    "root_cause_classification": "ROOT_CAUSE_PARTIALLY_VERIFIED",
+    "launch_started_observed_elapsed_ms_approx": 1145,
+    "final_observation_elapsed_ms_approx": 1548,
+    "explicit_attribution_elapsed_ms_approx": 403
+  },
+  "phase_contract": {
+    "clock": "One monotonic Stopwatch in production; injected elapsed provider in deterministic fixtures",
+    "bound_ms_per_phase": 1500,
+    "bound_status": "UNQUALIFIED_TEST_BOUND",
+    "phase_history_max_entries": 3,
+    "phases": [
+      {
+        "name": "PRE_LAUNCH",
+        "starts": "Readiness observation begins",
+        "ends": "First durably observed PARENT_CHILD_LAUNCH_STARTED or typed terminal parent outcome",
+        "timeout_code": "CHILD_LAUNCH_NOT_STARTED"
+      },
+      {
+        "name": "EXPLICIT_ATTRIBUTION",
+        "starts": "First durably observed PARENT_CHILD_LAUNCH_STARTED",
+        "ends": "Valid explicit writer PID attribution or typed launch/PID terminal outcome",
+        "timeout_code": "EXPLICIT_ATTRIBUTION_PENDING_AT_TIMEOUT"
+      },
+      {
+        "name": "WRITER_READINESS",
+        "starts": "Existing explicit resolver returns ATTRIBUTED with a positive writer PID",
+        "ends": "DESCENDANT_READY or typed writer/readiness failure",
+        "timeout_state": "DESCENDANT_READINESS_TIMEOUT"
+      }
+    ],
+    "phase_order_monotonic": true,
+    "repeated_or_stale_observation_resets_phase": false,
+    "writer_identity_trace_regression": "FAIL_CLOSED"
+  },
+  "changed_paths": [
+    "tests/low_resource_v1_readiness.psm1",
+    "tests/test_r4b1c2_low_resource_v1_readiness.ps1",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-001/OV1-001_LOW_RESOURCE_V1_CAUSAL_PHASE_BUDGET_REPAIR_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "verification": [
+    {
+      "check": "PowerShell AST parse of readiness module and fixture",
+      "result": "PASS"
+    },
+    {
+      "command": ".\\tests\\test_r4b1c2_low_resource_v1_readiness.ps1",
+      "result": "PASS",
+      "evidence": "LOW_RESOURCE_V1_READINESS_TESTS=PASS"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_low_resource_v1.py -q",
+      "result": "PASS",
+      "passed": 16
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check and git diff --cached --check",
+      "result": "PASS"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py generate; .venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify",
+      "result": "PASS"
+    },
+    {
+      "check": "Mypy",
+      "result": "NOT_RUN",
+      "reason": "No Python source was changed; the task directs against unnecessary mypy runs."
+    }
+  ],
+  "resource_policy_changed": false,
+  "runtime_activity": {
+    "cpu_qualification_run": false,
+    "replay_smoke_run": false,
+    "package014_prepared": false,
+    "r4b2_launched": false,
+    "authorization_created": false,
+    "measurement_performed": false,
+    "live_activity": false
+  },
+  "operational_state": {
+    "cpu_qualification": "NOT_PASSED",
+    "replay_smoke": "NOT_RUN",
+    "package014": "NOT_PREPARED",
+    "r4b2_ready": "NO",
+    "live": "BLOCKED"
+  },
+  "commit_policy": "Exactly one atomic repair/closure commit after deterministic verification and manifest verification.",
+  "next_action": "After clean commit closure, run one fresh bounded one-use CPU-control qualification only after fresh explicit owner authorization."
+}

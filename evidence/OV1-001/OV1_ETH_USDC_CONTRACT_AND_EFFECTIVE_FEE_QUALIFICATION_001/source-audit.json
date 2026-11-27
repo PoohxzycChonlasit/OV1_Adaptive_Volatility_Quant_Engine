@@ -1,0 +1,161 @@
+{
+  "experiment_id": "OV1_ETH_USDC_CONTRACT_AND_EFFECTIVE_FEE_QUALIFICATION_001",
+  "reviewed_at_utc": "2026-11-09",
+  "result": "ETH_SPEC_QUALIFICATION_NOT_CLOSED",
+  "classification": "NON_ALPHA_ENGINEERING_PROBE",
+  "access": {
+    "public_requests": 0,
+    "private_account_access": false,
+    "exchange_orders": 0,
+    "m033_or_oos_reads": 0
+  },
+  "canonical_local_truth": {
+    "path": "configs/market_truth/deribit_btc_usdc.yaml",
+    "version": "OV1-DERIBIT-2026-10-07.1",
+    "declared_primary_market": "BTC Linear USDC Options",
+    "scope_conclusion": "BTC-specific contract and settlement facts are not transferred to ETH_USDC.",
+    "raw_http_body_retained": false
+  },
+  "local_official_source_review": {
+    "path": "evidence/OV1-000B/fee_applicability_review/20261007T031243Z/official_source_review.json",
+    "source_review_date_utc": "2026-10-07",
+    "raw_source_response_bytes_retained": false,
+    "source_content_sha256": null,
+    "scope_conclusion": "The local review adjudicates BTC_USDC rules. Its fee-page summaries are reported published schedule evidence, not a current independent ETH_USDC source capture."
+  },
+  "contract_fields": {
+    "quantity_unit": {
+      "model": "ETH quantity",
+      "fixture": "0.1 ETH",
+      "authoritative_eth_usdc_status": "UNKNOWN"
+    },
+    "contract_multiplier": {
+      "model": "1 ETH per contract",
+      "fixture": "1 ETH per contract",
+      "authoritative_eth_usdc_status": "UNKNOWN",
+      "scope_warning": "The retained official product review says 1 BTC per contract for BTC linear USDC options; this does not establish the ETH multiplier."
+    },
+    "premium_denomination": {
+      "model": "USDC per ETH",
+      "fixture": "USDC per ETH",
+      "authoritative_eth_usdc_status": "UNKNOWN"
+    },
+    "minimum_quantity_and_increment": {
+      "model": "instrument metadata values interpreted as ETH quantity",
+      "fixture": "0.1 ETH minimum and 0.1 ETH increment",
+      "authoritative_eth_usdc_status": "UNKNOWN"
+    },
+    "tick_size": {
+      "model": "USDC per ETH with price-dependent tick steps",
+      "fixture": "0.2 USDC/ETH; 1 USDC/ETH above 50",
+      "authoritative_eth_usdc_status": "UNKNOWN"
+    },
+    "settlement_and_delivery": {
+      "fixture_scope": "full market exit before expiry; no delivery fee charged",
+      "authoritative_eth_usdc_status": "UNKNOWN",
+      "scope_warning": "Retained product evidence covers BTC linear USDC mechanics and does not establish the ETH-specific rule."
+    }
+  },
+  "fee_evidence": {
+    "official_published": {
+      "status": "REPORTED",
+      "local_truth_pack": "configs/market_truth/deribit_btc_usdc.yaml",
+      "truth_pack_fee_facts": [
+        {
+          "fact_id": "fee.standard_option",
+          "value": "maker 3 bps; taker 3 bps",
+          "basis": "underlying-value basis per option trade",
+          "cap_fact_id": "fee.option_cap",
+          "cap": "0.125 of option premium",
+          "source_ids": ["fees", "fees_r1_recheck"],
+          "retrieved_at_utc": "2026-09-26T18:57:46Z",
+          "verification_state_in_pack": "DOCUMENTED_CURRENT"
+        },
+        {
+          "fact_id": "fee.usdc_linear_delivery",
+          "value": "0.00015 rate; 0.125 cap",
+          "scope": "USDC Linear Options non-daily expiry",
+          "source_ids": ["fees", "fees_r1_recheck", "fees_20261007"],
+          "retrieved_at_utc": "2026-10-07T03:12:43Z",
+          "verification_state_in_pack": "DOCUMENTED_CURRENT"
+        }
+      ],
+      "truth_pack_capture_limitations": {
+        "fees_source_body_sha256": "dda3f42f768d3dce821eefd0007a03d00154ea35ca665ecfe3bc6b1fb7799838",
+        "fees_r1_recheck_body_sha256": null,
+        "fees_20261007_body_sha256": null,
+        "raw_body_bytes_available_locally": false
+      },
+      "delivery_source_review": "evidence/OV1-000B/fee_applicability_review/20261007T031243Z/official_source_review.json",
+      "sources": [
+        {
+          "title": "Fees",
+          "url": "https://support.deribit.com/hc/en-us/articles/25944746248989-Fees",
+          "locally_reported_schedule": "Standard option rate and USDC Linear Options delivery rows are encoded separately in the truth-pack facts above",
+          "page_update_in_truth_pack": "2026-09-25 10:24 UTC"
+        },
+        {
+          "title": "Linear USDC Options",
+          "url": "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options",
+          "page_update_reported": "2026-09-15 10:24 UTC",
+          "scope_conclusion": "Existing local review and adjudication are BTC_USDC-focused."
+        }
+      ],
+      "eth_usdc_applicability": "The Standard Options rate is a reported venue-general truth-pack fact; current ETH_USDC application is not independently reverified. The delivery row is reported for USDC Linear Options non-daily expiry, while the retained product-specific delivery adjudication is BTC_USDC-focused.",
+      "minimum_fee_rule": "UNKNOWN; no retained source statement establishes a minimum or its absence",
+      "raw_body_retained": false
+    },
+    "paper_modeled": {
+      "status": "VERIFIED_AS_LOCAL_CODE_BEHAVIOR",
+      "trading_rate": "max(0.0003, instrument.taker_commission)",
+      "option_premium_cap_fraction": "0.125",
+      "delivery_rate": "0.00015",
+      "delivery_cap_fraction": "0.125",
+      "daily_delivery_scope": "UNRESOLVED_AND_FAIL_CLOSED",
+      "minimum_fee_floor": "none in model",
+      "fee_rounding": "none in model",
+      "schedule_version": "2026-11-02",
+      "version_semantics": "local model label, not an exchange effective date"
+    },
+    "account_effective": {
+      "status": "UNKNOWN",
+      "reason": "Published schedules and fixture metadata do not establish account tier, discounts, waiver, or effective transaction fee.",
+      "private_access_used": false
+    }
+  },
+  "implementation_refs": {
+    "instrument_parser": "src/ov1/market/deribit/eth_usdc_options.py",
+    "paper_fee_and_ledger": "src/ov1/execution/eth_usdc_options_paper.py",
+    "synthetic_fixture_test": "tests/test_eth_usdc_options_paper_003.py",
+    "fixture_metadata_is_authoritative": false
+  },
+  "required_separate_public_read_grant": {
+    "instrument_api_reference": "https://docs.deribit.com/api-reference/market-data/public-get_instrument",
+    "metadata_methods": [
+      "public/get_instrument for one active ETH_USDC option",
+      "If needed to identify an active instrument: public/get_instruments filtered by currency ETH, kind option, expired false, followed by one selected instrument"
+    ],
+    "required_instrument_fields": [
+      "instrument_name",
+      "state",
+      "base_currency",
+      "quote_currency",
+      "counter_currency",
+      "settlement_currency",
+      "price_index",
+      "instrument_type",
+      "expiration_timestamp",
+      "contract_size",
+      "min_trade_amount",
+      "tick_size",
+      "tick_size_steps",
+      "taker_commission"
+    ],
+    "official_documents": [
+      "https://support.deribit.com/hc/en-us/articles/25944746248989-Fees",
+      "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options",
+      "https://support.deribit.com/hc/en-us/articles/25944688876957-Contract-Introduction-Policy"
+    ],
+    "access_limit": "Unauthenticated public reads only; no private endpoint, account query, order, market-book subscription, or trading permission."
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "mission": "OV1_ETH_USDC_MINIMUM_SIZE_FEE_AND_RISK_SENSITIVITY_001",
+  "bounded_experiment_status": "CLOSED",
+  "final_decision": "COST_BOUND_INSUFFICIENT",
+  "overall_mvp": "NOT_CLOSED",
+  "alpha": "NOT_VALIDATED",
+  "paper_engine_ready": "NOT_ESTABLISHED",
+  "source_integrity": {
+    "existing_authorized_inputs_checked": 7,
+    "existing_manifest_matches": 7,
+    "checks": [
+      {
+        "path": "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/raw/004_exact_instrument.raw",
+        "sha256": "6d9cefe9099f04a5ce0c52f7fc7350ac144a1e56f4e72818ce3a9b9bdcc16d94",
+        "status": "VERIFIED"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/raw/003_api_guidance.raw",
+        "sha256": "b6c7c22c0d3612be548868828287dd81e7842313e257a75d7f19d405a89df4f1",
+        "status": "VERIFIED"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/raw/002_fees.raw",
+        "sha256": "b1455434ccb2eb9ab3b5aca87de64a49b9ec8fa97a4936c3181d3b1dbfa29c4a",
+        "status": "VERIFIED",
+        "source_content_status": "The preserved response is the earlier 403 blocker capture; it does not establish fee-page contents."
+      },
+      {
+        "path": "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/reconciliation.json",
+        "sha256": "873e6e4d0643ee889fd47a0664bb2416590b6bf436b323749db16b54c02cc5f5",
+        "status": "VERIFIED"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_ETH_USDC_PRODUCT_AND_PUBLISHED_FEE_RULE_CAPTURE_002/qualification.json",
+        "sha256": "bd1682393acfe9fd5935ce88782a3f78a83405c24e5713cda5afb386f0cc26df",
+        "status": "VERIFIED"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_ETH_USDC_PRODUCT_AND_PUBLISHED_FEE_RULE_CAPTURE_002/reconciliation.json",
+        "sha256": "7a3e640f0c2703bbd94aafdff9e81fb7f16a25205a3107b6c13bbdd36eb7e5ea",
+        "status": "VERIFIED"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_ETH_USDC_PRODUCT_AND_PUBLISHED_FEE_RULE_CAPTURE_002/raw/01_maker_promotion_2026_11_02.raw",
+        "sha256": "aa73af1422bf9df9e00600cb71b03f6edda33aa512c82103fff292934967a2c4",
+        "status": "VERIFIED",
+        "use": "Promotion excluded from taker-cost scenario; no maker execution assumed."
+      }
+    ],
+    "preregistration_sha256_at_calculation": "7e67fde9eed6a8782d6b810de154a2c663bb29e53ac441c47a12714cb6a3d377"
+  },
+  "latest_paper_account_checkpoint": {
+    "source": "F:/quant/reports/OV1_ETH_USDC_OBSERVATION_ONLY_CRASH_RECOVERY_001_20261110/cash-risk-reconciliation.json",
+    "source_sha256": "58b5e86abc8951bbd29ac9efa827d909f3c2c7845cbd4a59be0f9c6d7e6607a9",
+    "source_manifest_match": true,
+    "initial_final_cash_usdc": "100",
+    "open_orders": 0,
+    "positions_eth": "0",
+    "reserves_usdc": "0",
+    "fees_usdc": "0",
+    "realized_pnl_usdc": "0",
+    "aggregate_risk_usdc": "0",
+    "aggregate_risk_cap_usdc": "5",
+    "classification": "REPORTED / previously independently verified paper evidence; no historical pending order was activated"
+  },
+  "scenario_reproduction": {
+    "entry_scenario_count": 15,
+    "expiry_scenario_count": 45,
+    "exit_cost_scenario_count": 45,
+    "modeled_entry_cases_within_risk_cap": 12,
+    "modeled_entry_cases_over_risk_cap": 3,
+    "final_decision_quantity_eth": "0",
+    "final_decision_quantity_contracts": "0",
+    "final_decision_reason": "Required fee, settlement, instrument-pair, and maximum exit-cost bounds remain unknown."
+  },
+  "focused_verification": {
+    "test_command": "pytest -o addopts='' -q tests/test_eth_usdc_minimum_size_fee_risk_sensitivity_001.py tests/test_eth_usdc_fee_rule_qualification_002.py tests/test_eth_usdc_contract_fee_source_capture_001.py tests/test_eth_usdc_options_paper_003.py tests/test_linear_usdc_settlement_ledger.py tests/test_bankroll_risk.py",
+    "test_result": "127 passed in 24.67s",
+    "test_log": "focused-regressions.log",
+    "ruff_command": ".venv/Scripts/ruff.exe check --ignore E501 tools/ov1_eth_usdc_minimum_size_fee_risk_sensitivity_001.py tests/test_eth_usdc_minimum_size_fee_risk_sensitivity_001.py",
+    "ruff_result": "PASS; E501 excluded per existing project convention",
+    "ruff_format_command": ".venv/Scripts/ruff.exe format --check tools/ov1_eth_usdc_minimum_size_fee_risk_sensitivity_001.py tests/test_eth_usdc_minimum_size_fee_risk_sensitivity_001.py",
+    "ruff_format_result": "PASS",
+    "mypy_command": ".venv/Scripts/mypy.exe --strict --follow-imports=skip --disable-error-code=import-untyped tools/ov1_eth_usdc_minimum_size_fee_risk_sensitivity_001.py",
+    "mypy_result": "PASS; one analysis module checked with external project imports skipped",
+    "compilation_command": ".venv/Scripts/python.exe -m compileall -q tools/ov1_eth_usdc_minimum_size_fee_risk_sensitivity_001.py tests/test_eth_usdc_minimum_size_fee_risk_sensitivity_001.py",
+    "compilation_result": "PASS"
+  },
+  "authoring_checks_repaired_before_final_verification": [
+    "The first analysis-helper check looked for a filename-only manifest entry. The existing manifest stores a full repository-relative path; the matcher was corrected to resolve the exact artifact suffix and the source hash then matched.",
+    "The preregistered exit-cost index was changed from explanatory text to the same fixed numeric value (2420) before the successful calculation run.",
+    "Initial assertion expectations for Decimal formatting and result field names were corrected to match the actual serialized report contract. No source observation, fee input, or result was changed to force a pass.",
+    "Ruff formatting findings were fixed in the two new analysis files. The final Ruff check used the repository's existing E501 exclusion.",
+    "The broad mypy invocation encountered namespace-package duplication and untyped imported project modules. The final targeted check skipped those external imports and passed the new analysis module."
+  ],
+  "safety": {
+    "http_requests": 0,
+    "websocket_sessions": 0,
+    "private_api_access": false,
+    "orders_or_wallet_access": false,
+    "live_capital": false,
+    "m033_or_oos_access": false,
+    "mission013_quarantine_access": false,
+    "synthetic_results_admitted_to_s1": false,
+    "production_fee_model_changed": false,
+    "production_runtime_changed": false
+  },
+  "unknowns": [
+    "Account-effective fees and fee minimums/rounding/lot counting",
+    "ETH daily delivery-fee applicability and standalone settlement liabilities",
+    "Exact matching Put active/minimum/tick metadata",
+    "Maximum exit impact and depth for minimum size",
+    "Current market affordability and actual fill feasibility"
+  ]
+}

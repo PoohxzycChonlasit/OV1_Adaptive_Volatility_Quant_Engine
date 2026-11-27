@@ -1,0 +1,37 @@
+{
+  "approval_expiry_utc": "2026-10-25T12:00:00Z",
+  "approval_sha256": "d59b39743fc3307ca50784b231bf8794740249bdd14c63ac25cd3f0650ecef08",
+  "changed_paths": [
+    "src/ov1/execution/options_paper_adapter.py",
+    "src/ov1/execution/economics.py",
+    "src/ov1/runtime/paper_session.py",
+    "tests/test_options_paper_adapter.py"
+  ],
+  "design": {
+    "adapter": "src/ov1/execution/options_paper_adapter.py",
+    "execution": "walk_marketable_order; BUY walks asks and CLOSE walks bids; partial depth never creates a fill",
+    "fees": "Existing FeeSchedule and estimate_option_trading_fee; a versioned public standard scenario amount is charged while account-specific tier remains explicitly unverified",
+    "ledger_authority": "PaperJournal only; exact 100.00 USDC journal required",
+    "market_types": [
+      "NormalizedInstrument",
+      "NormalizedOptionBook",
+      "NormalizedMarketRecord"
+    ],
+    "open_equity": "PaperJournal equity remains null/UNKNOWN while an option position is open without a validated mark",
+    "persisted_identity": "Source manifest SHA-256 is stable per fixture/rules/fee schedule; per-observation quote and command IDs bind source, book prefix, action, quantity, and reason",
+    "recovery": "PaperJournal atomic decision/fill transaction and durable duplicate identity; mismatches fail closed",
+    "terminal_runtime_bridge": "apply_btc_usdc_options_fixture_decision in src/ov1/runtime/paper_session.py"
+  },
+  "implementation_status": "SOURCE_AND_TEST_ARTIFACTS_CREATED; VERIFICATION_PENDING",
+  "mission_id": "OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001",
+  "objective": "Connect synthetic normalized BTC_USDC linear-option book fixtures to the existing terminal PaperJournal using strict validation, displayed depth walking, versioned public fee scenarios, and idempotent identities.",
+  "test_artifact": "tests/test_options_paper_adapter.py",
+  "validation_contract": [
+    "Synthetic-only capture session/artifact/channel identity",
+    "BTC_USDC option ID, call/put, strike, 08:00 UTC expiry, open state, 1 BTC multiplier, minimum/increment, and tick rules",
+    "Timestamp order, causal availability, bounded age, ordered book levels, two-sided uncrossed spread, change-ID continuity, capture gap rejection",
+    "Fee schedule required; exact Decimal cash affordability and nonnegative cash",
+    "No market API or venue order path introduced"
+  ],
+  "verification": "Not run yet; VERIFY step will run after reservation."
+}

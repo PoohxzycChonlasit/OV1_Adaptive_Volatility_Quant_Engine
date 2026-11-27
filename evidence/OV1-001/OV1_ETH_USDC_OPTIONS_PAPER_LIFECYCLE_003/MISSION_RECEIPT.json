@@ -1,0 +1,66 @@
+{
+  "approval_provenance_sha256": "456f34c0a0aa9a92ed97b3be8f6b07fddce2c61fe3520d9c995b264d11a46864",
+  "cancellation": null,
+  "contract_sha256": "2d7688e018c296c816a65c9204cdf2e87ea5a58fc4c0a1b45e1b213cd7f91fee",
+  "evidence_hashes": [
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_PAPER_LIFECYCLE_003/preflight.json",
+      "sha256": "d418e85d77b9f4e82945791db3245a29b2b68841413f1bda69e9edf4a64b2077"
+    }
+  ],
+  "metrics": {
+    "automatic_repairs": 0,
+    "cancellation_cleanup_attempts": 0,
+    "internal_steps_completed": 1,
+    "internal_steps_started": 2,
+    "owner_attention_seconds": "UNKNOWN",
+    "owner_handoffs": 0,
+    "resume_count": 0,
+    "resume_elapsed_seconds": 0.0,
+    "runtime_seconds": 0.0,
+    "tests_passed": 0,
+    "token_usage": "UNKNOWN",
+    "unexpected_handoffs": 0
+  },
+  "mission_id": "OV1_ETH_USDC_OPTIONS_PAPER_LIFECYCLE_003",
+  "next_step_id": null,
+  "open_blockers": [
+    "step IMPLEMENT attempt 1 is consumed and must be resolved; do not rerun it"
+  ],
+  "repository_identity": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "worktree_sha256": "3b43ea1a9046e0928711a249510b6641aa49629416690332be79a4230135ee15"
+  },
+  "single_writer_id": "codex-primary",
+  "step_attempts": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 0.0,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_PAPER_LIFECYCLE_003/preflight.json",
+          "sha256": "d418e85d77b9f4e82945791db3245a29b2b68841413f1bda69e9edf4a64b2077"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "3b43ea1a9046e0928711a249510b6641aa49629416690332be79a4230135ee15"
+      },
+      "status": "VERIFIED",
+      "step_id": "PREFLIGHT",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "evidence": [],
+      "status": "RESERVED",
+      "step_id": "IMPLEMENT"
+    }
+  ],
+  "terminal_outcome": "IN_PROGRESS",
+  "updated_at_utc": "2026-11-04T02:40:55Z"
+}

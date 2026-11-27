@@ -1,0 +1,19 @@
+{
+  "durable_journal": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_100_USDC_PAPER_BANKROLL_001\\paper-journal.sqlite3",
+  "durable_wheel": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_100_USDC_PAPER_BANKROLL_001\\ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+  "graceful_shutdown_message": "Offline paper application received Ctrl+C; stopping safely.",
+  "host_binding_observed_before_shutdown": "127.0.0.1",
+  "journal_copy_hash_matches": true,
+  "journal_evidence_copy_sha256": "B0D712AE4E636F30927CB5ABBFEE5388B483F5C7E2317EB919D4487C26E09AAD",
+  "journal_original_sha256": "B0D712AE4E636F30927CB5ABBFEE5388B483F5C7E2317EB919D4487C26E09AAD",
+  "listening_sockets_on_test_port_52969": 0,
+  "mission_id": "OV1_100_USDC_PAPER_BANKROLL_001",
+  "observed_at_utc": "2026-10-22T05:45:50.095640Z",
+  "post_shutdown_journal_sha256": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+  "post_shutdown_report": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_100_USDC_PAPER_BANKROLL_001\\post-shutdown-check.json",
+  "test_owned_runtime_port_released": true,
+  "test_server_process_matches": 0,
+  "wheel_copy_hash_matches": true,
+  "wheel_evidence_copy_sha256": "027FBECB8303BDD2FB4DFF5227BCAAA7DDA587F7BAD8E2044EBD3626DBA0BAA2",
+  "wheel_original_sha256": "027FBECB8303BDD2FB4DFF5227BCAAA7DDA587F7BAD8E2044EBD3626DBA0BAA2"
+}

@@ -1,0 +1,400 @@
+{
+  "task_id": "OV1-001-R4B1C2-PACKAGE011-STARTUP-QUALIFICATION",
+  "schema": "ov1.r4b1c2.package011.startup-qualification.v1",
+  "result": "PASS",
+  "verdict": "PASS",
+  "starting_head": "bffbb174df1f7f86997b30cdf07959d3571d0abc",
+  "branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "source_revision_state": "Implementation bytes are hash-pinned here and committed in the direct-child Package011 code-parent commit.",
+  "implementation_sha256": {
+    "configs/market_truth/deribit_btc_usdc.yaml": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+    "src/ov1/market/data.py": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+    "src/ov1/market/normalize.py": "00806898a8913080993cceabd28c477259d60f691de554c76dd70fdf66155215",
+    "src/ov1/market/replay_spool.py": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+    "src/ov1/market/storage.py": "80002793d5fdd095134ccff69c3f54059e5caaf963c28c6e0bc2f68b27c29175",
+    "tests/fixtures/r4b1c2_delayed_progress_child.py": "eb4c626ca0620380ac3c5a42d21a55e4667fc0b42922d6c62198dd406e85579b",
+    "tests/test_r4b1c2_backing_device_observer.ps1": "a197301d38c3a00af4865e55aa131de1cc08969afee83a5f68f30f169a927811",
+    "tests/test_r4b1c2_eligibility_contract.py": "a5508f642ecd74d3873d9fbabc1d7857009d4e14a90f55830be6dee6f76813b1",
+    "tests/test_r4b1c2_host_resource_guard.ps1": "f397c5ade861fb13eb60f467a0ca69561c24bbadff58d0cda4f1099f2b8667f5",
+    "tests/test_r4b1c2_package009.py": "d5df00ecebcdecaac916f3b8fe08446688457129108276246fb3bb343208406c",
+    "tests/test_r4b1c2_package010.py": "af256830c52abeef4e6bacdd8a2cc294e3c0705b9ea5025d5ec628492fdf08ef",
+    "tests/test_r4b1c2_package011.py": "42f071c8534ebb61c6885c69f5183b45e506e1aeebea6ff96c42fbec1d6dae8e",
+    "tests/test_r4b1c2_package011_startup.ps1": "5ecdc509a623022559c53ffef7329d212b53f182155e7c8bf8d36c2d92262ab8",
+    "tests/test_r4b1c2_resource_gap.py": "e842ddad2a6ae3f94ca8815727275a7226b28ebd15772887becf9c11f93a3516",
+    "tests/test_r4b1c2_resource_gap_helpers.ps1": "d6ed77ceea4c8abc718b54b55320c8bcf8b1ee749cd390948cd6ddc48ec0dfb2",
+    "tests/test_r4b1c2_resource_gap_native.ps1": "35a7e2ef1580549fc5dcfb85e4b82d9e894c32b2e229cabb91de7c8e7476c7e5",
+    "tests/test_r4b1c2_resource_gap_package009_startup.ps1": "0d8284c208e531e48cf4eb27e3694d95e3d6dd9d7f8c108e7cb94b26317af142",
+    "tests/test_r4b1c2_source_byte_accounting.py": "025d9b5be430d4bd109c3d56a50497cd36dac9d77c5021d7b6ff8bb31b209b72",
+    "tools/market_data/prepare_r4b1c2_package009.py": "16e8c1d46ee0badd2deca684a6996abbe688df92e69d9f7543e8dabbcfbcd3eb",
+    "tools/market_data/prepare_r4b1c2_package010.py": "18283d67a46fc9f23150afd28e18bebae260182295c7385ee7e493358ff75769",
+    "tools/market_data/prepare_r4b1c2_package011.py": "88f936bd5917a8b0f29d3b2ce14d58bcbf20c64e8b038b71ecb92b99e14bcec7",
+    "tools/market_data/profile_r4a_throughput.py": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+    "tools/market_data/profile_r4b1c2_resource_gap009.py": "c57f1ac82dff133009351a5244149c7cf5c69bf757db43fe237f02b0e1efb9a7",
+    "tools/market_data/qualify_r4_replay.py": "9b8519dd05f548099dafd720b56c772d8f1fd10a99c3f4f13e2d5683e27f7103",
+    "tools/market_data/r4_resource_plan.py": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+    "tools/market_data/r4b1c2_eligibility.py": "8533ef4b8cc9bf405605629aa190939acb29de1fb3e75e1ab46ad4a031b84188",
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1": "5eefcaf44d2129a88551a6a5be2f2cfcdec9c32107b0d193eefea80e2a006cff",
+    "tools/market_data/r4b1c2_resource_gap_native.cs": "cf1b3e194fce9a2de6b85127517578a7c5223ccc724429499c4820a918057cd8",
+    "tools/market_data/run_r4b1c2_resource_gap.ps1": "c8d35f5073cad9f9aafd13cbc1d5cc46fb68f231200e84c97af9a13475965844"
+  },
+  "scenarios": [
+    {
+      "scenario": "delayed-progress",
+      "result": "PASS",
+      "terminal_reason": "DELAYED_PROGRESS_STARTING_TO_ACTIVE_COMPLETE",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 2,
+      "active_heartbeat_count": 2,
+      "starting_to_active_observed": true,
+      "synthetic_child_launch_count": 1,
+      "child_pid": 10048,
+      "child_creation_filetime": 134355775403467247,
+      "child_exit_code": 0,
+      "spawned_process_identity_verified": true,
+      "wrapper_exception_occurred": false,
+      "artifact_hashes": {
+        "startup-qualification-terminal.json": {
+          "bytes": 4150,
+          "sha256": "bc5a4dbaf7be40f0115ad1ff92dcacd2efaa93df0e283cb99571a00e988ab4ec"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 5455,
+          "sha256": "096f861fa4e7280ff658a7041c508c68be3b749b031148d784ee8503afb6e8b5"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 59433,
+          "sha256": "eb2439df26515b7ce448f2c6d8de9d264f45f269ea4a64e856e6d7b09192acce"
+        },
+        "resource-gap-progress.json": {
+          "bytes": 485,
+          "sha256": "782d695c45bee5e256f08a930c072eb43807ba3ed1624fd390b2727761f571f9"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 186,
+          "sha256": "50c0036c9c0d439907c64fce58c11f4de063e45a2939833f2b09b645842652ea"
+        },
+        "synthetic-child-terminal.json": {
+          "bytes": 392,
+          "sha256": "f1a22fbcc2145ba09f0754e17ee203482d93d7ff0346618799ab38a81d7fad9b"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wrapper-observed-active.json": {
+          "bytes": 85,
+          "sha256": "92cbc75b42125d3605768cd7cba4d81038b22a6e7ac3e1c5c1ff2576de9b1619"
+        }
+      }
+    },
+    {
+      "scenario": "immediate-progress",
+      "result": "PASS",
+      "terminal_reason": "DELAYED_PROGRESS_STARTING_TO_ACTIVE_COMPLETE",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 0,
+      "active_heartbeat_count": 2,
+      "starting_to_active_observed": true,
+      "synthetic_child_launch_count": 1,
+      "child_pid": 10192,
+      "child_creation_filetime": 134355775510845384,
+      "child_exit_code": 0,
+      "spawned_process_identity_verified": true,
+      "wrapper_exception_occurred": false,
+      "artifact_hashes": {
+        "startup-qualification-terminal.json": {
+          "bytes": 4155,
+          "sha256": "ec73949b9999cad016e2bddaf0f2f3222df32e33c3a1c8fedbed3dd8e6c3315a"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 3197,
+          "sha256": "d534993af06d9b1df12eea25594e5400fd486f910f3ae2cc7c48ed2cfb3e24d1"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 4825,
+          "sha256": "d037d142beacb2cd7a508a7587f82ae129c62c08262a3c3768bd9b5a89df98c3"
+        },
+        "resource-gap-progress.json": {
+          "bytes": 486,
+          "sha256": "660331a4a4e2eff7da1a3d27cad35067873f71fc41f908996af6ed3855b5f45e"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 187,
+          "sha256": "c8e30e4c85d4e631c89fcd521c475e4928fc940602eb80c6c0524b1ba413a13e"
+        },
+        "synthetic-child-terminal.json": {
+          "bytes": 392,
+          "sha256": "e6d511eb5950322f92f8b5367b92c04efaa9af89b4cf68fa2bc8aa86706e3032"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "wrapper-observed-active.json": {
+          "bytes": 85,
+          "sha256": "1f6c02ed3cdd7c2ac4ec2315d814d7b92ad0e6f94726f46bf13d89369a875c61"
+        }
+      }
+    },
+    {
+      "scenario": "exit-zero-before-progress",
+      "result": "INCOMPLETE",
+      "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "synthetic_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "child_exit_code": 0,
+      "spawned_process_identity_verified": true,
+      "wrapper_exception_occurred": false,
+      "artifact_hashes": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3749,
+          "sha256": "57dc79420ae5cdef6e539064a3966a109a5f0229cd259c79da1f9d75aeefa44e"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "a39b41a8f7a5fb974ca6d8d6672143223ed75353abbe40c63251fd3ab6632903"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 7180,
+          "sha256": "13d7a7bd77e059d363b29e000b6311212193e07b8b76f15fed595c84aa545bcb"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 186,
+          "sha256": "4808ea8066f627b53dc008a3a5733cff350fc10237cfe1d2c6c52cc775dfaa4b"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scenario": "exit-nonzero-before-progress",
+      "result": "INCOMPLETE",
+      "terminal_reason": "CHILD_EXITED_BEFORE_PROGRESS",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "synthetic_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "child_exit_code": 23,
+      "spawned_process_identity_verified": true,
+      "wrapper_exception_occurred": false,
+      "artifact_hashes": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3753,
+          "sha256": "2ef32fc0ebc4f42214d26f2f8cb80abc6a066ef7d2ab3f416f401b4e1c5798e1"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "fce14648572bb09e945fbe9b0c3dd1f446a727280007492b078ef1fea5e7217f"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 7178,
+          "sha256": "144dce10411548973953eb5a30cfdce10d52a3be48e27b7b4ac3b3958bc56de8"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 186,
+          "sha256": "0f075f36f6333abe8ded41b0e3e9a84864a55ccc37f90c19a0754590244fad48"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scenario": "cancel-starting",
+      "result": "CANCELLED",
+      "terminal_reason": "SYNTHETIC_OWNER_CANCEL_WHILE_STARTING",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "synthetic_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "child_exit_code": 130,
+      "spawned_process_identity_verified": true,
+      "wrapper_exception_occurred": false,
+      "artifact_hashes": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3782,
+          "sha256": "1fb3a8cbd558fccc9501579447f0b795ba9625e8077f6adf568ba1a6caca3196"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "1b44c200d3dff2e50cfc17fc63d8da6720bad3d3fc1d75d663c8ada17899a73f"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 4815,
+          "sha256": "3baa3210f668afb40811018ac8e4f0526cdaf79a0dfed69a55a40f1648378644"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 186,
+          "sha256": "73d0f817edcf7cf978cb788e91068aaf011ea4f4f94554c73df5d9a16b5b14f2"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scenario": "watchdog-starting",
+      "result": "WATCHDOG",
+      "terminal_reason": "SYNTHETIC_WATCHDOG_WHILE_STARTING",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "synthetic_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "child_exit_code": 124,
+      "spawned_process_identity_verified": true,
+      "wrapper_exception_occurred": false,
+      "artifact_hashes": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3783,
+          "sha256": "317047b4f019f00cc76738008ba717f759ce36e1958e128eca1a22b550e34e22"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "8fa5c453eb1f51af22758b887504ea54eaf256d74f50ce98ace8abe59fb6cd6e"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 7193,
+          "sha256": "a48fae42142f65eb3a239cc69546bb535675b53675b220bad53db440ba764ab6"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 187,
+          "sha256": "8e1c9368cacc587c11a3e502e1b55b1ab78d1cf732ec9dd45b3c23c4d848d543"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scenario": "wrapper-exception",
+      "result": "INCOMPLETE",
+      "terminal_reason": "WRAPPER_EXCEPTION",
+      "expected_outcome_met": true,
+      "startup_heartbeat_count": 1,
+      "active_heartbeat_count": 0,
+      "starting_to_active_observed": false,
+      "synthetic_child_launch_count": 1,
+      "child_pid": null,
+      "child_creation_filetime": null,
+      "child_exit_code": null,
+      "spawned_process_identity_verified": null,
+      "wrapper_exception_occurred": true,
+      "artifact_hashes": {
+        "startup-qualification-terminal.json": {
+          "bytes": 3740,
+          "sha256": "93f863b4aeb1ff63f8e7c82d7458f031aefddaa33ef1300f8d050e5087301eb0"
+        },
+        "owner-wrapper-heartbeat-history.jsonl": {
+          "bytes": 1130,
+          "sha256": "74edf27968a8a40fcf5fc6c688065b6496e735a6c6352b7cb1d259ab2c6d4bc7"
+        },
+        "process-tree-resource-samples.jsonl": {
+          "bytes": 4745,
+          "sha256": "679803fd349b22041c12e36bcba7b6e4a7233bd6eb56ff8e4607788c5b546773"
+        },
+        "synthetic-child-started.json": {
+          "bytes": 187,
+          "sha256": "26714477b3abe5b7cfc24a4824a0e334dc4be2d3ced061d3099524a793975c82"
+        },
+        "synthetic-child.stdout.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "synthetic-child.stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  ],
+  "package009_package_and_receipt_before_after": {
+    "unchanged": true,
+    "before": {
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREP/owner-run-package.json": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREPARATION_EVIDENCE_RECEIPT.json": "864ff4ee7340f6f49fb8e84d73d95def6e2fada86ea50310d7b9340d316e1d48"
+    },
+    "after": {
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREP/owner-run-package.json": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREPARATION_EVIDENCE_RECEIPT.json": "864ff4ee7340f6f49fb8e84d73d95def6e2fada86ea50310d7b9340d316e1d48"
+    }
+  },
+  "package010_package_and_receipt_before_after": {
+    "unchanged": true,
+    "before": {
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/owner-run-package.json": "0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a",
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREPARATION_EVIDENCE_RECEIPT.json": "bfb137debc88e7689cd0f972cf933fe34977afd04ab4f9ec762950611148bb03"
+    },
+    "after": {
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/owner-run-package.json": "0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a",
+      "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREPARATION_EVIDENCE_RECEIPT.json": "bfb137debc88e7689cd0f972cf933fe34977afd04ab4f9ec762950611148bb03"
+    }
+  },
+  "package_010_measurement_launched": false,
+  "package_011_measurement_launched": false,
+  "package_010_production_output_before_after": {
+    "unchanged": true,
+    "directory_preexisted": false,
+    "before": [],
+    "after": []
+  },
+  "package_011_production_output_before_after": {
+    "unchanged": true,
+    "directory_preexisted": false,
+    "before": [],
+    "after": []
+  },
+  "package_011_authorization_present": false,
+  "package_011_external_evidence_present": false,
+  "package_011_package_prepared": false,
+  "r4b2_launched": false,
+  "network_activity": false,
+  "private_api_or_credentials": false,
+  "orders_or_transfers": false,
+  "preserved_source_traversal": false,
+  "fresh_production_spool": false,
+  "owner_authorization_present": false,
+  "generated_at_utc": "2026-10-04T08:52:54.0495401Z"
+}

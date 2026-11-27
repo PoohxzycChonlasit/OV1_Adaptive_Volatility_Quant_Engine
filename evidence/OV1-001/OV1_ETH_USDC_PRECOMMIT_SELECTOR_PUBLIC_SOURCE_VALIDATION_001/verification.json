@@ -1,0 +1,54 @@
+{
+  "compilation": {
+    "command": "python -m compileall -q src/ov1/market/deribit/public_capture.py tests/test_eth_usdc_precommit_recorder_integration_001.py",
+    "result": "PASS"
+  },
+  "covered_cases": [
+    "valid source-validation-only fake capture",
+    "fixed future/pair provenance and Decimal midpoint",
+    "order-independent exact six-channel acknowledgment",
+    "both option snapshots",
+    "one contiguous increment on each leg",
+    "missing increments abstain at duration cap",
+    "bad acknowledgment fails closed",
+    "sequence gap fails closed with zero reconnects",
+    "duration cap rejects before output",
+    "production path identity and frozen-T0 guard"
+  ],
+  "default_recorder_behavior": "PRESERVED_BY_OPT_IN; existing bounded fake precommit regression remains green",
+  "initial_verification_attempts": [
+    {
+      "command": "python -m pytest tests/test_eth_usdc_precommit_recorder_integration_001.py -q",
+      "result": "COLLECTION_FAILED: PYTHONPATH did not include src; no test code ran."
+    },
+    {
+      "command": "PYTHONPATH=src pytest focused module",
+      "result": "One test assertion failed because pytest pre-creates tmp_path; assertion corrected to inspect contents; implementation behavior was not implicated."
+    }
+  ],
+  "lint_and_types": {
+    "mypy": "UNKNOWN: mypy executable is not installed or discoverable in this environment.",
+    "ruff": "UNKNOWN: ruff executable is not installed or discoverable in this environment."
+  },
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001",
+  "offline_only": true,
+  "result": "OFFLINE_PREFLIGHT_VERIFIED_FOR_ONE_CAPTURE_ATTEMPT",
+  "safety": {
+    "actionability": "PARKED",
+    "aggregate_risk_usdc": "0",
+    "cash_usdc": "100",
+    "fills": 0,
+    "network_requests": 0,
+    "orders": 0,
+    "research_admission": false,
+    "strategy_evaluations": 0,
+    "websocket_sessions": 0
+  },
+  "schema": "ov1.precommit_public_source_validation_verification.v1",
+  "tests": {
+    "command": "$env:PYTHONPATH = src; python -m pytest tests/test_eth_usdc_precommit_recorder_integration_001.py -v",
+    "result": "14 passed in 6.64s",
+    "test_count": 14
+  },
+  "verified_at_utc": "2026-11-11T18:03:27Z"
+}

@@ -1,0 +1,208 @@
+{
+  "task_id": "OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_001",
+  "reviewed_at_utc": "2026-10-08T04:20:47Z",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "commands": [
+    "git status --short --branch",
+    "git rev-parse HEAD",
+    "git branch --show-current",
+    "git rev-list --left-right --count origin/task/ov1-001-historical-live-readonly-feasibility...HEAD",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify | ConvertFrom-Json | Select-Object result,expected_count,missing_entries,unexpected_entries,missing_files,hash_mismatches,untracked_files | ConvertTo-Json -Compress",
+    "git diff --cached --check",
+    ".venv\\Scripts\\python.exe -c \"import json, jsonschema; from pathlib import Path; receipt=json.loads(Path('evidence/OV1-001/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_EVIDENCE_RECEIPT.json').read_text(encoding='utf-8')); schema=json.loads(Path('.ai/harness/evidence_receipt.schema.json').read_text(encoding='utf-8')); jsonschema.validate(receipt, schema); print('RECEIPT_SCHEMA_PASS')\""
+  ],
+  "decision_state": "OWNER_DECISION_PENDING",
+  "recommended_owner_choice": "APPROVE_OFFLINE_ONLY_OPTIONS_PROTOTYPE",
+  "owner_constraint": "DO NOT CONTACT DERIBIT SUPPORT. No Support contact, API/WebSocket connection, market capture, strategy trial, backtest, locked-OOS access, orders, or trading occurred.",
+  "baseline": {
+    "repository_root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "4a77d9dc329dc470de135a921304b1e335fabf72",
+    "worktree_and_index_at_start": "CLEAN",
+    "upstream_relation_at_start": {
+      "ahead": 102,
+      "behind": 0
+    },
+    "status_file_previous_review_head": "9a5803eebad12a277683e71e72cb14b20c51e4ac",
+    "reconciliation": "The prior HEAD is the baseline recorded for the feasibility review and is the parent of the current starting HEAD; this task began from the clean feasibility-report commit."
+  },
+  "source_authority": {
+    "options": {
+      "verdict": "DOCUMENTED_FOR_OFFLINE_REDUCER_DESIGN; LIVE_AND_CUTOFF_COMPLETENESS_UNPROVEN",
+      "established": [
+        "BTC linear USDC options are BTC-underlying, USDC-quoted/settled, and linked to btc_usdc.",
+        "The product multiplier is 1 BTC per option contract; option amounts use the underlying coin.",
+        "The official ungrouped-channel reference specifies a full initial snapshot, subsequent action deltas, change_id, and exact prev_change_id equality; official options guidance applies the book mechanics to option books."
+      ],
+      "limits": [
+        "The options-data guidance and ungrouped channel page were reviewed as rendered official documentation on 2026-10-08; their page response bytes were not retained in the feasibility receipt.",
+        "The claims do not establish delivery completeness at a finite cutoff or full-depth resource feasibility."
+      ]
+    },
+    "matched_btc_usdc_expiry_future": {
+      "verdict": "REQUIRED_BY_COMPLETE_S2_PROFILE; UNGROUPED_AMOUNT_UNIT_UNRESOLVED",
+      "established": [
+        "Product settlement terms describe an in-the-money option settling into its matching expiry future.",
+        "The retained point-in-time sample pairs BTC_USDC-27SEP26-84000-C with BTC_USDC-27SEP26 at the same exact expiry timestamp and btc_usdc index.",
+        "The sampled future instrument metadata reports contract_size=0.0001 BTC and min_trade_amount=0.0001 BTC; these are instrument-specific point-in-time values."
+      ],
+      "contradiction": "The ungrouped channel page says futures amounts are USD without distinguishing linear futures; Linear Futures terms and the grouped-book reference say linear-future amounts use the underlying coin.",
+      "limits": [
+        "No speculative conversion is authorized.",
+        "The sampled 0.0001 BTC contract_size is not a universal future multiplier and does not resolve the ungrouped-channel amount unit.",
+        "The complete S2 profile requires the matching future midpoint for ATM-forward strike selection; excluding futures is not established as complete S2."
+      ]
+    },
+    "continuity_and_cutoff": {
+      "established": [
+        "The documented continuity test is exact prev_change_id equality with the preceding received change_id; no arithmetic +1 rule is documented.",
+        "The venue timestamp is last-change time in epoch milliseconds and is not marked required."
+      ],
+      "unknown": [
+        "No reviewed source defines a finite-cutoff delivery watermark or heartbeat cadence.",
+        "Predecessor equality detects a break only if a later notification arrives; it cannot establish that a final notification was not missed at cutoff.",
+        "No finite maximum full-depth size or level count is documented."
+      ]
+    },
+    "source_evidence_retention": {
+      "feasibility_review_date": "2026-10-08",
+      "rendered_page_body_hashes": null,
+      "retained_linear_usdc_options_response": {
+        "path": "evidence/OV1-000B/delivery_price_public_probe/20261006T145351Z/official_sources/linear_usdc_options.http-200.bin",
+        "sha256": "47cac3f4a19e068c994897d14a387f793437c2f1cf25598162eca11dfbbd0197",
+        "capture_receipt": "evidence/OV1-000B/delivery_price_public_probe/20261006T145351Z/official_sources/official_source_capture_receipt.json"
+      }
+    }
+  },
+  "proposed_contract": [
+    "Add a new isolated, versioned ungrouped profile; do not mutate or relabel the grouped profile.",
+    "The complete S2 profile must include every candidate option and the exact metadata-matched BTC_USDC expiry future; keep the existing btc_usdc index and selected-option trade scope.",
+    "The narrow prototype is options-only and offline with synthetic fixtures; it is not a complete S2 source profile and has no capture, observation, or strategy authority.",
+    "Seed from a complete full-depth snapshot per epoch; apply ordered action deltas atomically; require exact predecessor equality and do not infer numeric adjacency.",
+    "Preserve all levels without depth-10 truncation. Set explicit finite input, state, action, numeric, and replay-work caps before allocation; retain existing hard caps; overflow fails closed.",
+    "Preserve immutable raw bytes/hashes, causal timestamps, epoch identity, reducer/cap versions, and deterministic replay identity.",
+    "Require existing causal cutoff rules and 100 ms freshness; later arrival cannot repair the immutable cutoff. Mark finite-cutoff terminal completeness UNKNOWN unless separately established; under the proposal, unknown terminal completeness is research-ineligible.",
+    "Keep future amount units raw/unknown until resolved by applicable official evidence or an explicit owner-reviewed representation; never speculate a conversion."
+  ],
+  "gate_disposition": {
+    "grouped_d04": "BLOCKED; unchanged and not passed by the alternative.",
+    "diagnostic_capture": {
+      "fixture_boundary_pass": ["D-01", "D-02", "D-03", "D-06", "D-08"],
+      "blocked": ["D-04", "D-05", "D-07", "D-09", "D-10", "D-11", "D-12"],
+      "launch_ready": false
+    },
+    "formal_research": {
+      "blocked": ["F-01", "F-02", "F-03", "F-04", "F-05", "F-06", "F-07", "F-08", "F-09"],
+      "data_accrual": "NOT STARTED",
+      "eligible_s2_pairs": 0,
+      "formal_trials": 0,
+      "locked_oos": "UNTOUCHED",
+      "pstar_adequacy": "NOT_ASSESSED",
+      "validated_alpha": "NO",
+      "validated_executable_ev": "NO"
+    },
+    "live": "BLOCKED"
+  },
+  "resource_limits_and_risks": {
+    "preserved_caps": {
+      "max_option_ids": 14,
+      "max_total_derivative_ids": 15,
+      "max_channels": 64,
+      "s2_channels_at_max_profile": 30,
+      "websocket_frame_bytes": 4194304,
+      "serialized_raw_record_bytes": 25165824,
+      "raw_session_bytes": 536870912,
+      "raw_record_count": 50000,
+      "normalized_output_bytes": 536870912,
+      "per_opportunity_structural_envelope_bytes": 1191182336,
+      "per_opportunity_structural_envelope_mib": 1136
+    },
+    "interpretation": "Existing caps are enforced ceilings, not measured full-depth size, CPU/RSS, throughput, free disk, reserved storage, or H_storage. No benchmark measurement was invented.",
+    "required_local_limits": [
+      "Input bytes and pre-parse/token bounds",
+      "Actions per message",
+      "Levels per side/instrument and aggregate state",
+      "Atomic staging memory/work including old and staged state",
+      "Replay work and finite deadline"
+    ],
+    "heavy_concurrency_max": 1
+  },
+  "verification": {
+    "repository_identity": {
+      "git_status_short_branch_at_start": "clean; task/ov1-001-historical-live-readonly-feasibility; ahead 102",
+      "git_rev_parse_head": "4a77d9dc329dc470de135a921304b1e335fabf72",
+      "git_branch_show_current": "task/ov1-001-historical-live-readonly-feasibility",
+      "git_rev_list_left_right_count_origin_branch_head": "0 102"
+    },
+    "checks": [
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+        "result": "PASS",
+        "exit_code": 0,
+        "detail": "Live trading remained blocked; required context was present; starter secrets were blank."
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate",
+        "result": "GENERATED",
+        "exit_code": 0,
+        "detail": "2,671 manifest entries."
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify",
+        "result": "PASS",
+        "exit_code": 0,
+        "detail": "2,671 expected entries; no missing, unexpected, hash-mismatched, missing-file, or untracked entries."
+      },
+      {
+        "command": "git diff --cached --check",
+        "result": "PASS_AFTER_REPAIR",
+        "exit_code": 0,
+        "detail": "An initial check found trailing spaces in the new Markdown hard-wrap lines; they were removed and the check passed on rerun."
+      },
+      {
+        "command": ".venv\\Scripts\\python.exe -c \"import json, jsonschema; from pathlib import Path; receipt=json.loads(Path('evidence/OV1-001/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_EVIDENCE_RECEIPT.json').read_text(encoding='utf-8')); schema=json.loads(Path('.ai/harness/evidence_receipt.schema.json').read_text(encoding='utf-8')); jsonschema.validate(receipt, schema); print('RECEIPT_SCHEMA_PASS')\"",
+        "result": "PASS",
+        "exit_code": 0,
+        "detail": "The task receipt validates against .ai/harness/evidence_receipt.schema.json."
+      }
+    ],
+    "tests": {
+      "run_for_this_task": false,
+      "reason": "Documentation/evidence-only change; no reducer code exists yet.",
+      "prior_feasibility_focused_tests": "214 existing grouped/storage/profile tests passed in the preceding feasibility task. They do not exercise an ungrouped reducer."
+    },
+    "official_source_web_research_repeated": false,
+    "support_contacted": false,
+    "api_calls": 0,
+    "websocket_connections": 0,
+    "captures": 0,
+    "strategy_trials_or_backtests": 0,
+    "locked_oos_access": 0
+  },
+  "artifacts": [
+    "docs/research/OV1_S2_UNGROUPED_OWNER_MIGRATION_DECISION_001.md (SHA-256 7e8bb65eb89a10ca7451d7ced1c1fcae2d87a691fa45efe3f4c379e0f1297b9f)",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "An offline options-only reducer prototype is the narrowest supported implementation candidate, but it is not compatible evidence for the complete S2 source contract by itself.",
+      "evidence": "Owner decision package sections Decision summary, BTC linear USDC options, Metadata-matched BTC_USDC expiry future, and Narrowest implementation candidate; narrow profile requires the exact future midpoint for ATM-forward strike selection."
+    },
+    {
+      "claim": "Future amount conversion is blocked and must remain unasserted.",
+      "evidence": "Official source matrix and prior feasibility receipt: ungrouped page says USD for futures while Linear Futures terms and grouped channel say underlying coin for linear futures. The sample 0.0001 BTC contract_size/min_trade_amount is point-in-time metadata only."
+    },
+    {
+      "claim": "A finite cutoff does not prove terminal message completeness.",
+      "evidence": "Prior feasibility receipt exact unresolved guarantees: no heartbeat cadence or final delivery watermark; prev_change_id detects a missing message only when a later message arrives."
+    },
+    {
+      "claim": "No capture, strategy, OOS, live, or source-admission authority was created.",
+      "evidence": "Task scope, unchanged D/F gate disposition, operational-boundary counts, and no owner approval recorded."
+    }
+  ]
+}

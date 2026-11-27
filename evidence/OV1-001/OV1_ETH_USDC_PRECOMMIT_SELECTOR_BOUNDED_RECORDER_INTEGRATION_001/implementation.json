@@ -1,0 +1,62 @@
+{
+  "accepted_fake_replay": {
+    "classification": "CONTROLLED_SYNTHETIC_FIXTURE",
+    "experiment_purpose": "NON_ALPHA_ENGINEERING_PROBE",
+    "relative_path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/",
+    "session_id": "20261111T164548Z-5ca23e3e1a"
+  },
+  "authorization": {
+    "approval_message_id": "01a1cb44-abf6-7413-8c49-6b12b733fe6f",
+    "approval_provenance_sha256": "0c93db7f2bd6ea726f8a5ffff8f2dcbe266bff07358303e75620c28aff96cb84",
+    "approved_at_utc": "2026-11-11T15:40:37Z",
+    "authority_verified_by": "existing repository mission workflow and recorded owner-message metadata",
+    "authorization_expires_at_utc": "2026-11-14T12:00:00Z"
+  },
+  "failed_attempts_preserved": [
+    "failed-attempts/pytest-basetemp-inside-repository-rejected/",
+    "failed-attempts/precommit-preroll-start-not-persisted/"
+  ],
+  "implementation": [
+    "Added strict public/ticker support for one exact active dated ETH_USDC future with exact instrument identity, integer venue timestamp, finite positive uncrossed BBO, raw-response SHA-256, and local monotonic receipt availability.",
+    "Bound public/ticker to ETH_LINEAR_USDC_OPTIONS in the shared capture request validator; the method is rejected for other product scopes.",
+    "Integrated the existing selector as an explicit precommit_schedule-only fake-transport path. The default recorder selection path remains index-based.",
+    "Resolved the earliest eligible active same-expiry Call/Put pair and exact active matching-expiry future, used a Decimal future BBO midpoint, and froze the pair at the unchanged T_SELECT deadline with source hashes.",
+    "Bound the existing six-channel subscription, eight-request limit, acknowledgement set validation, priming deadline, fixed T0 and T0+60m endpoint, and fail-closed abstention to the frozen pair.",
+    "Persisted the subscription monotonic timestamp used to start index pre-roll in the raw lifecycle and T0 assessment; a late WebSocket open now records the deadline failure without fabricating a sent subscription.",
+    "Repaired raw lifecycle validation so an explicitly receipted PUBLIC_REQUEST_FAILED event on the exact public HTTPS continuity can be sealed and verified without weakening request scope."
+  ],
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001",
+  "recorded_at_utc": "2026-11-11T16:51:05Z",
+  "scope_controls": {
+    "absolute_clock_bound": "UNKNOWN",
+    "actionability": "PARKED",
+    "aggregate_risk_usdc": "0",
+    "alpha_admission": false,
+    "exchange_orders": 0,
+    "fills": 0,
+    "git_delivery_or_deployment": false,
+    "network_requests": 0,
+    "paper_cash_reference_usdc": "100",
+    "paper_orders": 0,
+    "s1_admission": false,
+    "strategy_evaluations": 0,
+    "transport_mode": "FAKE_REST_AND_FAKE_WEBSOCKET_ONLY",
+    "wallet_or_private_api": false,
+    "websocket_sessions": 0
+  },
+  "source_sha256": {
+    "src/ov1/market/data.py": "c10153ef14c376cf01357896563975cfa4dd82e1a917f8cfc50be447ec092280",
+    "src/ov1/market/deribit/eth_usdc_options.py": "25c16edfaff4ba1422dd96cce48e669afdc86cb7797118fb3716d93cf44fd677",
+    "src/ov1/market/deribit/eth_usdc_precommit.py": "bce1bf15bbb692499ccaed25ed22ae1049c1a53fa7f65397e97f96aba9fad0f0",
+    "src/ov1/market/deribit/public_capture.py": "21f1ecc6957e3f32c54811ad717d8d9fb4eb2b747e9411b8ab545acac26da978",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py": "7afbf30145fa3f91cf414c0ee65b9f36c096912616836f98e83418715a5db814"
+  },
+  "supplemental_in_scope_path_note": "src/ov1/market/data.py is a directly required shared request/provenance boundary for public/ticker and timeout event validation. It was not in the initialized explicit fingerprint path list; its complete current content hash is bound here and in the mission manifest. No unrelated edits to that already-dirty file were reverted.",
+  "touched_paths": [
+    "src/ov1/market/deribit/eth_usdc_options.py",
+    "src/ov1/market/deribit/eth_usdc_precommit.py",
+    "src/ov1/market/deribit/public_capture.py",
+    "src/ov1/market/data.py",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+  ]
+}

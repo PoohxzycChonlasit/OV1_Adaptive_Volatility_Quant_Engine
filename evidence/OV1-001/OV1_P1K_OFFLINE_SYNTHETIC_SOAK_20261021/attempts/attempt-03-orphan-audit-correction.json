@@ -1,0 +1,27 @@
+{
+  "accounting": {
+    "cash": "998.55",
+    "events": 3,
+    "fees": "0.20",
+    "pnl": "-1.45",
+    "position_quantity": "0"
+  },
+  "canonicalization": {
+    "implementation": "runner/p1k_verify_cycles.py logical_snapshot()",
+    "same_value_as_standard_cycle_audit": true,
+    "sha256": "40b229bd6250f5a11e6620ab0b0e215f85e54e492688f6b9e2dbb96a0a4f5ce0"
+  },
+  "correction": "attempt-03-orphan-audit logical snapshot hash canonicalization",
+  "created_at_utc": "2026-10-21T22:18:20.509665Z",
+  "journal_file_sha256": "6bbbf2c38bc75deb28ef810443a418015ec4a5b6a9bf61c7ccadf7a503fd67f6",
+  "journal_integrity": "ok",
+  "mission": "OV1_P1K_OFFLINE_SYNTHETIC_RELIABILITY_SOAK",
+  "scenario": "ADVERSE",
+  "session_id": "offline-adverse-f1001b62c5c848b3a6a16ef38df2e5cb",
+  "supersedes_field_only": {
+    "field": "journal.logical_snapshot_sha256",
+    "file": "attempts/attempt-03-orphan-audit.json",
+    "previous_value": "927a9356dbf532023eaf3800a9fe57b330229fa91cb3e4c98b8d0ab934096554",
+    "reason": "The first orphan audit used a structurally different serialization. It did not alter the database, HTTP evidence, file hash, accounting, or completion classification."
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "capture_count": 2,
+  "capture_links": [
+    {
+      "attempt_identity_capture": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003:DVOL_GET#1",
+      "attempt_identity_checkpoint": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003:DVOL_GET#1",
+      "attempt_identity_match": true,
+      "capture_evidence_available_utc": null,
+      "capture_hash_match": true,
+      "capture_path": "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_DVOL_CAPTURE.json",
+      "capture_request_completion_utc": "2026-10-10T14:38:16.583Z",
+      "capture_request_start_utc": "2026-10-10T14:38:16.311Z",
+      "capture_sha256_checkpoint": "d3304a0b37def6a58fec15271a0b830bcc0a984cae057ae0a4bc41b447ec43d3",
+      "capture_sha256_recomputed": "d3304a0b37def6a58fec15271a0b830bcc0a984cae057ae0a4bc41b447ec43d3",
+      "checkpoint_evidence_available_utc": "2026-10-10T14:38:16.591Z",
+      "checkpoint_request_start_marker_utc": "2026-10-10T14:37:27.452Z",
+      "dispatch_key": "DVOL_GET",
+      "http_date": "Sat, 10 Oct 2026 14:38:16 GMT",
+      "payload_shape": {
+        "dvol_data_count": 8,
+        "index_pair_count": null,
+        "index_pair_widths": null,
+        "top_level_result_type": "dict"
+      },
+      "response_bytes_checkpoint": 454,
+      "response_bytes_match": true,
+      "response_bytes_recomputed": 454,
+      "response_hash_match": true,
+      "response_sha256_capture": "4ad7dec06bd1671afb09f6ac2e625c40a82a20212d74305c182f1b785738c716",
+      "response_sha256_checkpoint": "4ad7dec06bd1671afb09f6ac2e625c40a82a20212d74305c182f1b785738c716",
+      "response_sha256_recomputed": "4ad7dec06bd1671afb09f6ac2e625c40a82a20212d74305c182f1b785738c716",
+      "rows_key_present_anywhere": false,
+      "source_label_is_not_evidence_available_time": true
+    },
+    {
+      "attempt_identity_capture": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003:INDEX_GET#1",
+      "attempt_identity_checkpoint": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003:INDEX_GET#1",
+      "attempt_identity_match": true,
+      "capture_evidence_available_utc": null,
+      "capture_hash_match": true,
+      "capture_path": "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_INDEX_CAPTURE.json",
+      "capture_request_completion_utc": "2026-10-10T14:39:06.976Z",
+      "capture_request_start_utc": "2026-10-10T14:39:06.628Z",
+      "capture_sha256_checkpoint": "4c6e9a00a39e4b5568c53d2eab3bcf03a0167fb3af15d099240297c13bdf9a5a",
+      "capture_sha256_recomputed": "4c6e9a00a39e4b5568c53d2eab3bcf03a0167fb3af15d099240297c13bdf9a5a",
+      "checkpoint_evidence_available_utc": "2026-10-10T14:39:06.981Z",
+      "checkpoint_request_start_marker_utc": "2026-10-10T14:38:48.505Z",
+      "dispatch_key": "INDEX_GET",
+      "http_date": "Sat, 10 Oct 2026 14:39:07 GMT",
+      "payload_shape": {
+        "dvol_data_count": null,
+        "index_pair_count": 1460,
+        "index_pair_widths": [
+          2
+        ],
+        "top_level_result_type": "list"
+      },
+      "response_bytes_checkpoint": 42289,
+      "response_bytes_match": true,
+      "response_bytes_recomputed": 42289,
+      "response_hash_match": true,
+      "response_sha256_capture": "fb8c6d2b38cb80786a457320ea87434c1c4d79f1b0d0291a5bb7862e266df7bb",
+      "response_sha256_checkpoint": "fb8c6d2b38cb80786a457320ea87434c1c4d79f1b0d0291a5bb7862e266df7bb",
+      "response_sha256_recomputed": "fb8c6d2b38cb80786a457320ea87434c1c4d79f1b0d0291a5bb7862e266df7bb",
+      "rows_key_present_anywhere": false,
+      "source_label_is_not_evidence_available_time": true
+    }
+  ],
+  "interpretation": {
+    "capture_evidence_available_utc": "null in immutable capture records; matching source-checkpoint dispatch records contain local evidence_available_utc values and matching capture hashes. These are evidence-retention timestamps and do not establish historical DVOL publication or source forecast availability.",
+    "request_start_utc": "The source-checkpoint request_start_utc markers differ from the actual capture request_start_utc fields. Both are preserved with their original paths and meanings; the marker mismatch cause is UNKNOWN.",
+    "source_admission": "NOT_ADMITTED",
+    "timestamp_causality": "No source causal availability or vintage guarantee is established; the future-labeled final index point remains as previously assessed."
+  },
+  "mission_id": "OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001",
+  "previous_reporting_failures": {
+    "recovery_002_final_verify": "FAILED; reporter read final_disposition instead of scientific_disposition; no raw capture or source evidence was modified.",
+    "recovery_003_preflight": "FAILED; inline preflight builder used a misspelled hard-coded checkpoint path; reservation not replayed."
+  },
+  "prohibited_actions_performed": {
+    "capture": false,
+    "locked_oos": false,
+    "network_or_api": false,
+    "source_or_gate_promotion": false,
+    "statistics_or_trial": false,
+    "support_contact": false,
+    "trading_or_live": false
+  },
+  "result": "PASS",
+  "scientific_decision": {
+    "disposition": "PATH_BLOCKED_PRIMARY_EVIDENCE",
+    "independent_review_path": "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_INDEPENDENT_REVIEW.json",
+    "independent_review_sha256": "ca477f6ad247dc636c92ad4badca70550a7b693863377c9193eeb67403a38afa",
+    "path": "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_SCIENTIFIC_DECISION.json",
+    "review_result": "PATH_BLOCKED_PRIMARY_EVIDENCE is supported; no fatal incompatibility is established. Confidence high in the primary-evidence blocker.",
+    "sha256": "5dc3f9050c49dee98d757217e00d65b3bf821f98ca9524b6df3b31d9885fe48a",
+    "source_admission": "NOT_ADMITTED"
+  },
+  "source_checkpoint_path": ".ai/generated/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_EVIDENCE_RECEIPT.json",
+  "source_checkpoint_sha256": "32524a44a2f633fe2c93f17cabaae68d1415c0255142dc190a1561c8921e966f",
+  "verified_at_utc": "2026-10-10T16:00:25.662494Z"
+}

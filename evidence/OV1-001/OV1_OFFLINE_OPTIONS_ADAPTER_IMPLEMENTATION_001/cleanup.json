@@ -1,0 +1,27 @@
+{
+  "mission_id": "OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001",
+  "observed_at_utc": "2026-10-23T14:05:51.8386141+00:00",
+  "operation": "Read-only verification of mission-owned pytest temporary trees",
+  "mission_owned_temp_paths": [
+    {
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-17355",
+      "exists": false
+    },
+    {
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-17356",
+      "exists": false
+    }
+  ],
+  "process_references": [],
+  "observer_process_id_excluded": 16208,
+  "cleanup_result": "VERIFIED_NO_REMAINDER",
+  "unrelated_temp_path": {
+    "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\pytest-of-POOHXYZ\\pytest-17357",
+    "exists": true,
+    "preserved": true,
+    "last_write_time_utc": "2026-10-23T14:05:50.8295076Z"
+  },
+  "recursive_delete_attempt": "Earlier Remove-Item -Recurse request was rejected by tool policy and did not execute; no alternate deletion was attempted. Mission-owned trees were absent at final verification.",
+  "initial_process_scan_note": "Initial scan matched the observer pwsh because its command line contained the search path. Follow-up excluded the observer PID and found no other process references.",
+  "elapsed_seconds": 0.2996642
+}

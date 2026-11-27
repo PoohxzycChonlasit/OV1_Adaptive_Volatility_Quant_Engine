@@ -1,0 +1,159 @@
+{
+  "ancestor_checkpoints": {
+    "parent_failed_attempt": "EVIDENCE_RECONCILIATION#1; KeyError: rows; decision artifact not produced; not retried",
+    "parent_mission_receipt_sha256": "b9a24d8179432604c718ba56ba76d2e19a0f1f2a5312fa6da882940dff7cdfd0",
+    "parent_terminal": "FAILED",
+    "recovery_001_failed_attempt": "PREFLIGHT#1; prior parent fingerprint check occurred after recovery authorization copy changed the worktree; not retried",
+    "recovery_001_receipt_sha256": "38480a40f8e6f17ed5ddbac83cbe507538c79683a00286a2849bcc6d5115dbd5",
+    "recovery_001_terminal": "FAILED",
+    "recovery_002": "fresh unique mission; no earlier state found at preflight"
+  },
+  "capture_immutability": "All four capture-file hashes and response-body hashes were read; no capture bytes were modified.",
+  "created_at_utc": "2026-10-10T15:50:05.403Z",
+  "historical_keyerror_assessment": {
+    "bounded_inference": "A parser or replay-map key assumption is plausible, but not established. The source response is not shown to have malformed or missing data.",
+    "directly_verified": "The exact failed checkpoint records KeyError: rows. Neither retained raw JSON-RPC response body contains a key named rows. DVOL responses expose result.data as an array; BTC_USDC index responses expose result as an array of two-element pairs.",
+    "exact_root_cause": "UNKNOWN; the failing inline script or stack trace was not preserved, so the code path that requested rows cannot be reconstructed."
+  },
+  "method": "Python standard-library Base64 decoding, SHA-256, JSON parsing, and schema-shape inspection; no network or transformation into a research series.",
+  "mission_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002",
+  "responses": [
+    {
+      "body_byte_counts_match": true,
+      "canonical_url": "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=1790812800000&end_timestamp=1791417600000&resolution=1D",
+      "capture_file_bytes": 2319,
+      "capture_file_sha256": "3c15dac0d1cfc05d70421c8e78a8d1ae49b353d6e64c920d42b1696a511a6d60",
+      "capture_path": "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_DVOL_CAPTURE.json",
+      "computed_response_body_sha256": "ce65e4c4f9018e4b811351744c4dd3f0519c2a0cdc8d6b0432f51b57eacfedc9",
+      "declared_response_body_sha256": "ce65e4c4f9018e4b811351744c4dd3f0519c2a0cdc8d6b0432f51b57eacfedc9",
+      "evidence_available_utc": "NOT_PRESENT",
+      "http_date": "Sat, 10 Oct 2026 13:39:37 GMT",
+      "http_status": 200,
+      "jsonrpc_top_level_keys": [
+        "jsonrpc",
+        "result",
+        "testnet",
+        "usDiff",
+        "usIn",
+        "usOut"
+      ],
+      "raw_hash_match": true,
+      "request_completion_utc": "2026-10-10T13:39:37.282Z",
+      "request_start_utc": "2026-10-10T13:39:36.876Z",
+      "response_complete": true,
+      "rows_key_present_anywhere": false,
+      "shape": {
+        "continuation": null,
+        "jsonrpc_result_type": "object",
+        "result.data_count": 8,
+        "result.data_type": "array",
+        "result_keys": [
+          "continuation",
+          "data"
+        ]
+      },
+      "source_body_bytes": 452
+    },
+    {
+      "body_byte_counts_match": true,
+      "canonical_url": "https://www.deribit.com/api/v2/public/get_index_chart_data?index_name=btc_usdc&range=1m",
+      "capture_file_bytes": 30402,
+      "capture_file_sha256": "4dccdd65a8d1af0e7a579b6a88a5ec3a955cb26b2891fdc7f5daa3dbbf9d4591",
+      "capture_path": "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_INDEX_CAPTURE.json",
+      "computed_response_body_sha256": "bd249fb57fa6740a4fa070e867794d7d8d14a53506b5c0d170dff12ddf5b48a4",
+      "declared_response_body_sha256": "bd249fb57fa6740a4fa070e867794d7d8d14a53506b5c0d170dff12ddf5b48a4",
+      "evidence_available_utc": "NOT_PRESENT",
+      "http_date": "Sat, 10 Oct 2026 13:40:20 GMT",
+      "http_status": 200,
+      "jsonrpc_top_level_keys": [
+        "jsonrpc",
+        "result",
+        "testnet",
+        "usDiff",
+        "usIn",
+        "usOut"
+      ],
+      "raw_hash_match": true,
+      "request_completion_utc": "2026-10-10T13:40:20.268Z",
+      "request_start_utc": "2026-10-10T13:40:19.952Z",
+      "response_complete": true,
+      "rows_key_present_anywhere": false,
+      "shape": {
+        "jsonrpc_result_type": "array",
+        "result_count": 744,
+        "row_type": "list",
+        "row_width": 2
+      },
+      "source_body_bytes": 21614
+    },
+    {
+      "body_byte_counts_match": true,
+      "canonical_url": "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=1785542400000&end_timestamp=1786147200000&resolution=1D",
+      "capture_file_bytes": 2777,
+      "capture_file_sha256": "d3304a0b37def6a58fec15271a0b830bcc0a984cae057ae0a4bc41b447ec43d3",
+      "capture_path": "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_DVOL_CAPTURE.json",
+      "computed_response_body_sha256": "4ad7dec06bd1671afb09f6ac2e625c40a82a20212d74305c182f1b785738c716",
+      "declared_response_body_sha256": "4ad7dec06bd1671afb09f6ac2e625c40a82a20212d74305c182f1b785738c716",
+      "evidence_available_utc": null,
+      "http_date": "Sat, 10 Oct 2026 14:38:16 GMT",
+      "http_status": 200,
+      "jsonrpc_top_level_keys": [
+        "jsonrpc",
+        "result",
+        "testnet",
+        "usDiff",
+        "usIn",
+        "usOut"
+      ],
+      "raw_hash_match": true,
+      "request_completion_utc": "2026-10-10T14:38:16.583Z",
+      "request_start_utc": "2026-10-10T14:38:16.311Z",
+      "response_complete": true,
+      "rows_key_present_anywhere": false,
+      "shape": {
+        "continuation": null,
+        "jsonrpc_result_type": "object",
+        "result.data_count": 8,
+        "result.data_type": "array",
+        "result_keys": [
+          "continuation",
+          "data"
+        ]
+      },
+      "source_body_bytes": 454
+    },
+    {
+      "body_byte_counts_match": true,
+      "canonical_url": "https://www.deribit.com/api/v2/public/get_index_chart_data?index_name=btc_usdc&range=1y",
+      "capture_file_bytes": 58427,
+      "capture_file_sha256": "4c6e9a00a39e4b5568c53d2eab3bcf03a0167fb3af15d099240297c13bdf9a5a",
+      "capture_path": "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_INDEX_CAPTURE.json",
+      "computed_response_body_sha256": "fb8c6d2b38cb80786a457320ea87434c1c4d79f1b0d0291a5bb7862e266df7bb",
+      "declared_response_body_sha256": "fb8c6d2b38cb80786a457320ea87434c1c4d79f1b0d0291a5bb7862e266df7bb",
+      "evidence_available_utc": null,
+      "http_date": "Sat, 10 Oct 2026 14:39:07 GMT",
+      "http_status": 200,
+      "jsonrpc_top_level_keys": [
+        "jsonrpc",
+        "result",
+        "testnet",
+        "usDiff",
+        "usIn",
+        "usOut"
+      ],
+      "raw_hash_match": true,
+      "request_completion_utc": "2026-10-10T14:39:06.976Z",
+      "request_start_utc": "2026-10-10T14:39:06.628Z",
+      "response_complete": true,
+      "rows_key_present_anywhere": false,
+      "shape": {
+        "jsonrpc_result_type": "array",
+        "result_count": 1460,
+        "row_type": "list",
+        "row_width": 2
+      },
+      "source_body_bytes": 42289
+    }
+  ],
+  "verification_mode": "LOCAL_READ_ONLY_RAW_RESPONSE_REPLAY"
+}

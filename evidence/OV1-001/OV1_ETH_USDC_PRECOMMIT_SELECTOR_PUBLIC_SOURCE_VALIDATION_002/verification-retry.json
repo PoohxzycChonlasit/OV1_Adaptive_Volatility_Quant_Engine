@@ -1,0 +1,39 @@
+{
+  "attempt": 2,
+  "commands": [
+    {
+      "command": "$env:PYTHONPATH='src'; python -m pytest -q -o addopts='' tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+      "result": "PASS",
+      "tests_passed": 54
+    },
+    {
+      "command": "python -m compileall -q src/ov1/market/deribit/public_capture.py tests/test_eth_usdc_precommit_recorder_integration_001.py",
+      "result": "PASS"
+    },
+    {
+      "command": "ruff check --select E4,E7,E9,F src/ov1/market/deribit/public_capture.py tests/test_eth_usdc_precommit_recorder_integration_001.py",
+      "result": "UNAVAILABLE_NOT_INSTALLED"
+    },
+    {
+      "command": "mypy src/ov1/market/deribit/public_capture.py",
+      "result": "UNAVAILABLE_NOT_INSTALLED"
+    }
+  ],
+  "first_attempt_disposition": "FAILED_TO_COLLECT_TESTS because PYTHONPATH=src was omitted; recorded and corrected by repair step.",
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002",
+  "network_activity": {
+    "http_requests": 0,
+    "websocket_sessions": 0
+  },
+  "recorded_at_utc": "2026-11-12T06:19:14.080351Z",
+  "safety": {
+    "actionability": "PARKED",
+    "aggregate_risk_usdc": "0",
+    "cash_usdc": "100",
+    "decision_quantity": "ZERO",
+    "fills": 0,
+    "orders": 0,
+    "strategy_evaluations": 0
+  },
+  "schema": "ov1.precommit_public_source_validation_verification.v2"
+}

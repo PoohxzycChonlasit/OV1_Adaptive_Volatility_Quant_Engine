@@ -1,0 +1,46 @@
+{
+  "review_type": "independent_read_only_mathematical_review",
+  "reviewer_role": "sol_critic",
+  "status": "COMPLETE",
+  "review_scope": [
+    "per-leg base delivery fee and intrinsic cap",
+    "M007/M008 supplied numeric reconciliation",
+    "state-dependent breakevens and branch regions",
+    "generated-future double charging",
+    "existing-position netting limitations"
+  ],
+  "findings": {
+    "formula": "F_j = min(0.00015 * S * q, 0.125 * intrinsic_j_usdc), summed per ITM option leg",
+    "given_case": {
+      "pre_delivery_cost_usdc": "12.15100027",
+      "call_intrinsic_usdc": "0.0144",
+      "uncapped_fee_usdc": "0.125252160",
+      "cap_usdc": "0.0018000",
+      "applicable_public_scenario_fee_usdc": "0.0018",
+      "terminal_net_excluding_other_costs_usdc": "-12.13840027"
+    },
+    "valid_state_dependent_roots_usdc_per_btc": {
+      "upper": "84727.80919837975696354453168",
+      "lower": "82272.55908913662950557416388"
+    },
+    "cap_to_base_boundaries_usdc_per_btc": {
+      "call": "83600.32038446135362434921906",
+      "put": "83399.92009588493807431082701"
+    },
+    "implementation": "The current evaluator computes settlement-price-dependent base fee and per-leg intrinsic caps correctly; no production logic change is justified by the reviewed evidence.",
+    "generated_future": "Product documentation supports no second delivery fee on the option-generated future.",
+    "existing_future_netting": "Existing positions may net with generated positions, but no account position is modeled and the remaining fee cannot be calculated here. Matching-future market metadata is not evidence of an owned position."
+  },
+  "limitations_preserved": [
+    "owner-effective fee tier and waiver unknown",
+    "owner daily-option exemption applicability unknown",
+    "exchange true fee effective date unknown",
+    "historical applicability before evidence boundary unknown",
+    "exact account-level existing-position netting fee unknown"
+  ],
+  "reviewer_execution": {
+    "files_changed": false,
+    "tests_run": false,
+    "market_requests": false
+  }
+}

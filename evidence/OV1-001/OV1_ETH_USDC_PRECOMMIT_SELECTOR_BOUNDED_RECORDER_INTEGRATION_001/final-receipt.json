@@ -1,0 +1,72 @@
+{
+  "authorization": {
+    "approval_message_id": "01a1cb44-abf6-7413-8c49-6b12b733fe6f",
+    "approved_at_utc": "2026-11-11T15:40:37Z",
+    "expires_at_utc": "2026-11-14T12:00:00Z",
+    "provenance_sha256": "0c93db7f2bd6ea726f8a5ffff8f2dcbe266bff07358303e75620c28aff96cb84",
+    "status": "VERIFIED"
+  },
+  "evidence_manifest": {
+    "file_count": 61,
+    "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/sha256-manifest.json",
+    "sha256": "cd8d4cce40699bd71478c9419fcfde2a6802bf9a1a20e0cd3f95dd1750077f5d"
+  },
+  "finalized_at_utc": "2026-11-11T17:00:21Z",
+  "implementation": {
+    "changed_paths": [
+      "src/ov1/market/data.py",
+      "src/ov1/market/deribit/eth_usdc_options.py",
+      "src/ov1/market/deribit/eth_usdc_precommit.py",
+      "src/ov1/market/deribit/public_capture.py",
+      "tests/test_eth_usdc_precommit_recorder_integration_001.py",
+      "PROJECT_STATUS.md"
+    ],
+    "default_recorder_behavior": "UNCHANGED",
+    "exact_future_ticker": "Strict matching-expiry public/ticker BBO validation, Decimal midpoint, source and expiry identity, raw SHA-256, venue timestamp, and local monotonic availability.",
+    "lifecycle": "Frozen T_SELECT pair, exact six-channel plan, eight-request cap, fixed T0/T0+60m deadlines, snapshot priming and fail-closed abstention; late results do not replace the pair.",
+    "precommit_path": "Opt-in only via precommit_schedule.",
+    "repair": "PUBLIC_REQUEST_FAILED timeout lifecycle is accepted by sealing/replay validation; focused regression passed."
+  },
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001",
+  "mission_status": "CLOSED",
+  "next_product_experiment": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001",
+  "product_state": {
+    "alpha": "NOT VALIDATED",
+    "decision_quantity": "ZERO",
+    "frozen_v1": "UNCHANGED",
+    "overall_mvp": "NOT CLOSED",
+    "paper_engine_ready": "NOT ESTABLISHED",
+    "s1": "PARKED / 0 of 100"
+  },
+  "receipt_schema": "ov1.mission.final_receipt.v1",
+  "scope": "Offline fake-transport integration only; no public network acquisition.",
+  "synthetic_only_results": {
+    "absolute_clock_confidence": "UNKNOWN",
+    "actionability": "PARKED",
+    "data_classification": "CONTROLLED_SYNTHETIC_FIXTURE",
+    "endpoint": "2026-11-12T13:00:00Z",
+    "experiment_purpose": "NON_ALPHA_ENGINEERING_PROBE",
+    "final_cash_usdc": "100",
+    "initial_cash_usdc": "100",
+    "matching_expiry_future": "ETH_USDC-05JAN27",
+    "pair": [
+      "ETH_USDC-05JAN27-2800-C",
+      "ETH_USDC-05JAN27-2800-P"
+    ],
+    "reserves_fees_positions_realized_pnl_and_risk": "ZERO",
+    "strategy_evaluations_orders_and_fills": 0,
+    "t0": "2026-11-12T12:00:00Z",
+    "t0_and_endpoint": "ABSTAINED"
+  },
+  "verdict": "BOUNDED_PRECOMMIT_INTEGRATION_VERIFIED",
+  "verification": {
+    "compilation": "PASS",
+    "fake_transport_evidence": "Verified synthetic session 20261111T164548Z-5ca23e3e1a; 6 fake REST attempts; 1 fake WebSocket session; 1 subscription; 6 exact channels; 74 synthetic market messages; 197 raw records; no sequence gaps; 61 causal index preroll points.",
+    "focused_tests": "122 passed",
+    "git_diff_check": "PASS",
+    "integrity": "All 22 session SHA-256 entries and sizes match; raw-stream verification passed; all four SQLite integrity checks returned ok; session capture manifest SHA-256 ff1362309e6e4ebaf60bfe0e519113f921b1c3bfba5d4fb391da581596a6adab.",
+    "mypy": "UNAVAILABLE in the active Python environment; no installation attempted.",
+    "network": "0 external HTTP requests and 0 external WebSocket sessions.",
+    "ruff": "UNAVAILABLE in the active Python environment; no installation attempted."
+  }
+}

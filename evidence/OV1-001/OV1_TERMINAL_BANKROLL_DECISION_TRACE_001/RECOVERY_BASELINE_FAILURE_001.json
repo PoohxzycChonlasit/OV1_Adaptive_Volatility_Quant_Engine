@@ -1,0 +1,27 @@
+{
+  "classification": "OWNER_REPORTED_FAILURE_RECONCILIATION_NOT_RERUN",
+  "mission_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001_RECOVERY_001",
+  "new_test_execution": false,
+  "parent_mission_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001",
+  "parent_reserved_verify": {
+    "attempt": 2,
+    "original_receipt_unchanged": true,
+    "status": "RESERVED",
+    "step_id": "VERIFY"
+  },
+  "prior_command": "UNKNOWN; no durable command/log artifact retained for parent VERIFY attempt 2",
+  "reported": {
+    "exit_code": 1,
+    "failed": 2,
+    "issues": [
+      "two journal reads disagree on event identity",
+      "Decimal fixed-point string assertion mismatch"
+    ],
+    "passed": 7
+  },
+  "source_review": {
+    "current_test_has_decimal_equity_string_comparison": true,
+    "first_read": "PaperJournal.read_only_projection",
+    "second_read": "application.read_synthetic_paper_journal"
+  }
+}

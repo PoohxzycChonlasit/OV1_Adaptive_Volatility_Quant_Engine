@@ -1,0 +1,93 @@
+import hashlib
+import json
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+from ov1.market.data import ContinuityLifecycleValidator, RawCaptureRecord, canonical_json
+from ov1.market.storage import verify_raw_session_stream
+
+root = Path('evidence/OV1-001/public_four_hour_rerun')
+session = root / '20260930T004217Z-56cd5b165e'
+result = {'session_id': session.name, 'files': [], 'errors': [], 'lifecycle': []}
+counts = Counter()
+lifecycle = ContinuityLifecycleValidator()
+previous_times = {}
+sequence = 0
+first = last = last_market = None
+for path in sorted(session.glob('chunk-*')):
+    digest = hashlib.sha256()
+    count = 0
+    first_seq = last_seq = None
+    for line in path.open('rb'):
+        digest.update(line)
+        try:
+            if not line.endswith(b'\n'):
+                raise ValueError('truncated final line')
+            record = RawCaptureRecord.model_validate_json(line)
+            if canonical_json(record).encode() + b'\n' != line:
+                raise ValueError('noncanonical record')
+            if record.record_sequence != sequence + 1 or record.capture_session_id != session.name:
+                raise ValueError('sequence/session mismatch')
+            lifecycle.accept(record)
+            sequence = record.record_sequence
+            first_seq = first_seq or sequence
+            last_seq = sequence
+            count += 1
+            counts[record.record_type] += 1
+            first = first or record.event_time
+            last = record.event_time
+            if record.record_type == 'market_data':
+                last_market = record.available_to_strategy_time
+                key = record.continuity_id
+                times = (record.received_time, record.ingested_time, record.available_to_strategy_time)
+                if key in previous_times:
+                    prior = previous_times[key]
+                    if times[0] < prior[0] or times[1] < prior[1] or times[2] <= prior[2]:
+                        counts['adjacent_clock_nonincrease_diagnostic'] += 1
+                previous_times[key] = times
+            else:
+                counts[record.lifecycle_kind] += 1
+                result['lifecycle'].append({'sequence': sequence, 'time': str(record.event_time), 'kind': record.lifecycle_kind, 'connection': record.connection_id, 'continuity': record.continuity_id, 'gap_class': record.gap_class, 'details': json.loads(record.raw_payload_text)})
+        except Exception as exc:
+            if len(result['errors']) < 20:
+                result['errors'].append({'file': path.name, 'line': count + 1, 'error': str(exc)})
+    result['files'].append({'file': path.name, 'bytes': path.stat().st_size, 'sha256': digest.hexdigest(), 'records': count, 'first_sequence': first_seq, 'last_sequence': last_seq})
+result.update(counts=dict(counts), records=sequence, raw_bytes=sum(item['bytes'] for item in result['files']), first_raw_time=str(first), last_raw_time=str(last), last_market_available_time=str(last_market), raw_observed_span_seconds=(last_market-first).total_seconds())
+try:
+    lifecycle.finish()
+    result['prefix_lifecycle_acceptance'] = 'PASS'
+except Exception as exc:
+    result['prefix_lifecycle_acceptance'] = str(exc)
+try:
+    verify_raw_session_stream(session)
+    result['sealed_validation'] = 'PASS'
+except Exception as exc:
+    result['sealed_validation'] = str(exc)
+telemetry = []
+with (session / 'resource-observation.jsonl').open() as stream:
+    for line in stream:
+        telemetry.append(json.loads(line))
+result['resource_summary'] = {'samples': len(telemetry), 'last': telemetry[-1], 'peak_rss': max(r['total_process_tree_rss_bytes'] for r in telemetry), 'minimum_available_ram': min(r['system_available_ram_bytes'] for r in telemetry), 'minimum_disk': min(r['free_disk_bytes'] for r in telemetry), 'maximum_queue': max(r['receive_queue_depth'] or 0 for r in telemetry)}
+heartbeats = []
+invalid_stdout = 0
+with (root / 'capture-stdout.log').open() as stream:
+    for line in stream:
+        try:
+            row = json.loads(line)
+            if row.get('event') == 'OV1_001_PILOT_HEARTBEAT':
+                heartbeats.append(row)
+        except ValueError:
+            invalid_stdout += 1
+result['last_complete_heartbeat'] = heartbeats[-1]
+result['invalid_stdout_lines'] = invalid_stdout
+result['sidecar_hashes'] = {}
+for path in [session / 'resource-observation.jsonl', root / 'capture-stdout.log', root / 'capture-stderr.log', root / 'owner-authorization-launch.json']:
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1048576), b''):
+            digest.update(block)
+    result['sidecar_hashes'][str(path)] = digest.hexdigest()
+output = Path('evidence/OV1-001/OV1-001_4H_EARLY_STOP_FORENSIC_DETAILS.json')
+output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+print(json.dumps({k: v for k,v in result.items() if k not in ('files','lifecycle','last_complete_heartbeat')}, indent=2))

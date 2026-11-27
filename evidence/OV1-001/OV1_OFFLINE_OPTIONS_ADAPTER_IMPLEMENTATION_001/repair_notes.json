@@ -1,0 +1,21 @@
+{
+  "attempt": 1,
+  "captured_at_utc": "2026-10-23T13:59:20Z",
+  "minimal_change": {
+    "after": "T0 is set one hour ahead of the test module import time; expiry is derived at 08:00 UTC on the following calendar date; option ID date is derived from that expiry.",
+    "before": "T0/EXPIRY/OPTION_ID fixed to 2026-10-23, 2026-10-24 and 24OCT26.",
+    "path": "tests/test_options_paper_adapter.py"
+  },
+  "mission_id": "OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001",
+  "repair_verification": "Targeted regressions are scheduled as VERIFY attempt 2; no pass is claimed by this repair record.",
+  "root_cause": "The adapter test module used fixture timestamps fixed to 2026-10-23 10:00 UTC, while PaperJournal writes SESSION_OPENED at the actual current UTC time. Once tests ran after 10:00 UTC, the first fixture decision was earlier than the journal opening event and the journal correctly rejected it as a timestamp regression.",
+  "safety_preserved": [
+    "PaperJournal monotonic timestamp validation unchanged",
+    "No trading or strategy behavior changed",
+    "Synthetic fixture provenance unchanged",
+    "No market-data/network/order capability added"
+  ],
+  "status": "VERIFIED",
+  "step_id": "REPAIR",
+  "test_file_sha256_after_repair": "7311630fed7615bf2f73aaf23758197902a121654c870ff6de06f96602d2c2ea"
+}

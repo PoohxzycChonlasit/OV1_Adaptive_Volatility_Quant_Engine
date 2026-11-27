@@ -1,0 +1,54 @@
+{
+  "campaign_id": "OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010",
+  "authorization_artifact": "evidence/OV1-001/OV1_OVERNIGHT_ENGINEERING_CAMPAIGN_V2_20261010_OWNER_AUTHORIZATION.txt",
+  "authorization_sha256": "199bf64d24725cee7a24012c693a74af8e3766635e6c2f7056f721ecfde42398",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "verified_start": {
+    "local": "2026-10-10T23:47:18.5072894+07:00",
+    "utc": "2026-10-10T16:47:18.5072894Z",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "911c148081ee090d47075522003d49b21f769624",
+    "worktree": "clean tracked/index state; no non-ignored untracked paths",
+    "repository_preflight": "PASS",
+    "ignored_state": "84 ignored status lines were inventoried; existing generated receipts, local environment, caches, and preserved evidence were left unchanged",
+    "active_writer": "none found; one short temporary-repository M02 probe exited without changing the repository"
+  },
+  "time_limits": {
+    "maximum_total_seconds": 32400,
+    "maximum_active_seconds": 30600,
+    "final_closure_seconds": 1800,
+    "active_boundary_local": "2026-10-11T08:17:18.5072894+07:00",
+    "hard_boundary_local": "2026-10-11T08:47:18.5072894+07:00",
+    "elapsed_measurement": "Measured from verified_start; no nine-hour completion claim unless elapsed wall-clock reaches the limit."
+  },
+  "resource_and_safety_limits": {
+    "maximum_heavy_concurrency": 1,
+    "maximum_campaign_repairs": 12,
+    "maximum_repairs_per_mission": 3,
+    "market_or_private_api": false,
+    "market_capture_or_support_contact": false,
+    "formal_trials_backtests_or_locked_oos": false,
+    "paper_live_orders_or_gate_promotion": false,
+    "source_admission_or_s2_unfreeze": false,
+    "package_installation": false,
+    "destructive_git_push_merge_rebase_reset_clean": false
+  },
+  "predeclared_backlog": [
+    {"mission": "M01_ONE_MISSION_PILOT_VERIFICATION", "step_budget": 10, "repair_budget": 1},
+    {"mission": "M02_WORKFLOW_FAILURE_REGRESSION_PACKAGE", "step_budget": 8, "repair_budget": 2},
+    {"mission": "M03_CAUSAL_EVIDENCE_INTEGRITY", "step_budget": 8, "repair_budget": 3},
+    {"mission": "M04_RESEARCH_ADMISSION_GUARD_TESTS", "step_budget": 8, "repair_budget": 1},
+    {"mission": "M05_ONE_MISSION_RESUME_REPAIR_SAFETY", "step_budget": 8, "repair_budget": 1},
+    {"mission": "M06_PUBLIC_EXECUTION_EVIDENCE_INVARIANTS", "step_budget": 8, "repair_budget": 1},
+    {"mission": "M07_EVIDENCE_REPLAY_PROVENANCE_HARDENING", "step_budget": 5, "repair_budget": 0},
+    {"mission": "M08_MATHEMATICAL_CONTRACT_REGRESSIONS", "step_budget": 8, "repair_budget": 1},
+    {"mission": "M09_RESOURCE_SAFE_DETERMINISTIC_VERIFICATION", "step_budget": 8, "repair_budget": 1},
+    {"mission": "M10_SOURCE_BLOCKER_DECISION_CONSOLIDATION", "step_budget": 4, "repair_budget": 0},
+    {"mission": "M11_INDEPENDENT_SAFETY_REVIEW_CONDITIONAL", "step_budget": 4, "repair_budget": 0},
+    {"mission": "M12_VERIFIED_LOCAL_CLOSURE", "step_budget": 6, "repair_budget": 0},
+    {"mission": "M13_NEXT_ELIGIBLE_TASK_SELECTION", "step_budget": 5, "repair_budget": 1}
+  ],
+  "repair_budget_allocation_total": 12,
+  "historical_accounting": "Prior V1 failures, receipts, and consumed repair attempts remain historical and unchanged; this V2 budget is tracked separately and is not reset within this campaign.",
+  "selection_policy": "Proceed in approved order. Mark a task already complete only with matching current repository evidence. Do not repeat blocked DVOL qualification or infer unsupported scientific readiness."
+}

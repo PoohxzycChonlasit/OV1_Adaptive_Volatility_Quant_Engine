@@ -1,0 +1,228 @@
+{
+  "approval_provenance_sha256": "f58e1a32576219c57a1e1f04530d73e4e599d0378fee2bb2dd8a627f699b97a6",
+  "cancellation": null,
+  "contract_sha256": "b05d3e328ba66866bca8cfa8976383c241cd4bf8a7ce22efa5e7dec185d9bd2d",
+  "evidence_hashes": [
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/cleanup.json",
+      "sha256": "abd756a4bbf8469c02ca9d4c63a841a95c691643f9e59bb38aa9b6559368c6f1"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/closeout.json",
+      "sha256": "b6249433470a4db2cace6648ddbaf277e8f43687ddfa540392fc7051bcaaef0c"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/implementation.json",
+      "sha256": "b174c9560a478fe3886f0b54a9375ca5ef33114a7127487c8fd6f025b267b01c"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/mission-contract.json",
+      "sha256": "ade06865161fbe8f50878578ab3b81dbc4b9c8debd55fa74a6b516bd2cf9a8bb"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/preflight.json",
+      "sha256": "e6d8cff1d80d86ee53de0cdfd7b313e00b5614e1709d20ec474d498ec54866c6"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/real-public-evaluation.json",
+      "sha256": "d26970a9c4983558bef70c3f8e4487f335bfeb7ccb80b6750820b26368b134e3"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/repair.json",
+      "sha256": "fc5be4a9b5175fc5b8ead2aebaa21275e388ad543c04cdd20208ea915546b722"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/verification-retry.json",
+      "sha256": "0c1db674e935097007504370f339ebf6d60d19df25e5a7be11ae5f55c1de2a3c"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/verification.json",
+      "sha256": "951a6a3ffcbb5f215fe8598f586748c2bb33608df7325b4db41bda33c0b3b19d"
+    }
+  ],
+  "metrics": {
+    "automatic_repairs": 1,
+    "cancellation_cleanup_attempts": 0,
+    "internal_steps_completed": 7,
+    "internal_steps_started": 8,
+    "owner_attention_seconds": "UNKNOWN",
+    "owner_handoffs": 0,
+    "resume_count": 0,
+    "resume_elapsed_seconds": 0.0,
+    "runtime_seconds": 3183.5169159999996,
+    "tests_passed": 43,
+    "token_usage": "UNKNOWN",
+    "unexpected_handoffs": 0
+  },
+  "mission_id": "OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002",
+  "next_step_id": null,
+  "open_blockers": [],
+  "repository_identity": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "worktree_sha256": "28fef3d8d882788cbf550380d9e0851692501b9db490b9dd27afaa806e49a7d9"
+  },
+  "single_writer_id": "codex-root-OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002",
+  "step_attempts": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 60.0,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/mission-contract.json",
+          "sha256": "ade06865161fbe8f50878578ab3b81dbc4b9c8debd55fa74a6b516bd2cf9a8bb"
+        },
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/preflight.json",
+          "sha256": "e6d8cff1d80d86ee53de0cdfd7b313e00b5614e1709d20ec474d498ec54866c6"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "50c8efd43d08690c4b6db76bf225d3c61765b5a7759ab12d3000187a4487af0c"
+      },
+      "status": "VERIFIED",
+      "step_id": "PREFLIGHT",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 977.211019,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/implementation.json",
+          "sha256": "b174c9560a478fe3886f0b54a9375ca5ef33114a7127487c8fd6f025b267b01c"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "1d6bf234b449f6652904509aaa9e45771d1b6cb8dd3ab1192519f9ea63016390"
+      },
+      "status": "VERIFIED",
+      "step_id": "IMPLEMENT",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 1110.256741,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/verification.json",
+          "sha256": "951a6a3ffcbb5f215fe8598f586748c2bb33608df7325b4db41bda33c0b3b19d"
+        }
+      ],
+      "reason": "13 of 15 focused tests passed; two fixture expectation errors are repairable.",
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "1d6bf234b449f6652904509aaa9e45771d1b6cb8dd3ab1192519f9ea63016390"
+      },
+      "status": "FAILED",
+      "step_id": "VERIFY",
+      "tests_passed": 13
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 82.595138,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/repair.json",
+          "sha256": "fc5be4a9b5175fc5b8ead2aebaa21275e388ad543c04cdd20208ea915546b722"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "3cfe90c204c6ec5d06830276d145a2a4effdd7cab4d7a1310371a30bfa2dd3e5"
+      },
+      "status": "VERIFIED",
+      "step_id": "REPAIR",
+      "tests_passed": 15
+    },
+    {
+      "attempt": 2,
+      "elapsed_seconds": 73.268579,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/verification-retry.json",
+          "sha256": "0c1db674e935097007504370f339ebf6d60d19df25e5a7be11ae5f55c1de2a3c"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "3cfe90c204c6ec5d06830276d145a2a4effdd7cab4d7a1310371a30bfa2dd3e5"
+      },
+      "status": "VERIFIED",
+      "step_id": "VERIFY",
+      "tests_passed": 15
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 493.747354,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/real-public-evaluation.json",
+          "sha256": "d26970a9c4983558bef70c3f8e4487f335bfeb7ccb80b6750820b26368b134e3"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "ecab1bdadc90022b12740864ae624f1ff81d5eaa940c35a03fb52cbfab0322a8"
+      },
+      "status": "VERIFIED",
+      "step_id": "PUBLIC_EVALUATION",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 308.797381,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/closeout.json",
+          "sha256": "b6249433470a4db2cace6648ddbaf277e8f43687ddfa540392fc7051bcaaef0c"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "28fef3d8d882788cbf550380d9e0851692501b9db490b9dd27afaa806e49a7d9"
+      },
+      "status": "VERIFIED",
+      "step_id": "CLOSE",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 77.640704,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002/cleanup.json",
+          "sha256": "abd756a4bbf8469c02ca9d4c63a841a95c691643f9e59bb38aa9b6559368c6f1"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "28fef3d8d882788cbf550380d9e0851692501b9db490b9dd27afaa806e49a7d9"
+      },
+      "status": "VERIFIED",
+      "step_id": "CLEANUP",
+      "tests_passed": 0
+    }
+  ],
+  "terminal_outcome": "COMPLETED",
+  "updated_at_utc": "2026-11-03T14:13:17.457765Z"
+}

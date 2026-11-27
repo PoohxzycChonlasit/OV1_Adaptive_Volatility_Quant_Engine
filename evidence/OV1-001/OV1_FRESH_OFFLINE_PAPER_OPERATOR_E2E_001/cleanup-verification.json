@@ -1,0 +1,12 @@
+{
+  "verified_at_utc": "2026-10-22T05:11:50.0895882Z",
+  "process_id": 13676,
+  "process_absent": true,
+  "port": 51147,
+  "port_released": true,
+  "within_poll_budget": true,
+  "paper_journal_sha256_before": "324f420df3df239022563be472e319e51558aa26ae309e0eeee544e1d8067ac0",
+  "paper_journal_sha256_after": "324f420df3df239022563be472e319e51558aa26ae309e0eeee544e1d8067ac0",
+  "paper_journal_unchanged": true,
+  "wal_shm_sidecars": []
+}

@@ -192,6 +192,72 @@
       "title": "NormalizedFunding",
       "type": "object"
     },
+    "NormalizedFutureBook": {
+      "additionalProperties": false,
+      "properties": {
+        "asks": {
+          "items": {
+            "$ref": "#/$defs/BookLevel"
+          },
+          "title": "Asks",
+          "type": "array"
+        },
+        "bids": {
+          "items": {
+            "$ref": "#/$defs/BookLevel"
+          },
+          "title": "Bids",
+          "type": "array"
+        },
+        "change_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Change Id"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "prev_change_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prev Change Id"
+        },
+        "record_type": {
+          "const": "future_book",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "update_semantics": {
+          "const": "VENUE_REPORTED_LEVELS",
+          "default": "VENUE_REPORTED_LEVELS",
+          "title": "Update Semantics",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_type",
+        "instrument_id",
+        "bids",
+        "asks"
+      ],
+      "title": "NormalizedFutureBook",
+      "type": "object"
+    },
     "NormalizedFuturePerpState": {
       "additionalProperties": false,
       "properties": {
@@ -545,6 +611,45 @@
         "product_kind"
       ],
       "title": "NormalizedInstrument",
+      "type": "object"
+    },
+    "NormalizedInstrumentState": {
+      "additionalProperties": false,
+      "properties": {
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "record_type": {
+          "const": "instrument_state",
+          "title": "Record Type",
+          "type": "string"
+        },
+        "state": {
+          "minLength": 1,
+          "title": "State",
+          "type": "string"
+        },
+        "venue_timestamp_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Venue Timestamp Utc"
+        }
+      },
+      "required": [
+        "record_type",
+        "instrument_id",
+        "state"
+      ],
+      "title": "NormalizedInstrumentState",
       "type": "object"
     },
     "NormalizedOptionBook": {
@@ -1073,9 +1178,11 @@
         "mapping": {
           "capture_event": "#/$defs/NormalizedCaptureEvent",
           "funding": "#/$defs/NormalizedFunding",
+          "future_book": "#/$defs/NormalizedFutureBook",
           "future_perp_state": "#/$defs/NormalizedFuturePerpState",
           "index_price": "#/$defs/NormalizedIndexPrice",
           "instrument": "#/$defs/NormalizedInstrument",
+          "instrument_state": "#/$defs/NormalizedInstrumentState",
           "option_book": "#/$defs/NormalizedOptionBook",
           "option_ticker": "#/$defs/NormalizedOptionTicker",
           "trade": "#/$defs/NormalizedTrade",
@@ -1089,6 +1196,12 @@
         },
         {
           "$ref": "#/$defs/NormalizedOptionBook"
+        },
+        {
+          "$ref": "#/$defs/NormalizedFutureBook"
+        },
+        {
+          "$ref": "#/$defs/NormalizedInstrumentState"
         },
         {
           "$ref": "#/$defs/NormalizedOptionTicker"
@@ -1178,14 +1291,20 @@
       "type": "integer"
     },
     "normalized_schema_version": {
-      "const": "ov1.normalized_market.v1",
       "default": "ov1.normalized_market.v1",
+      "enum": [
+        "ov1.normalized_market.v1",
+        "ov1.normalized_market.v2"
+      ],
       "title": "Normalized Schema Version",
       "type": "string"
     },
     "normalizer_version": {
-      "const": "ov1.deribit_btc_usdc_normalizer.v1",
       "default": "ov1.deribit_btc_usdc_normalizer.v1",
+      "enum": [
+        "ov1.deribit_btc_usdc_normalizer.v1",
+        "ov1.deribit_btc_usdc_normalizer.v2"
+      ],
       "title": "Normalizer Version",
       "type": "string"
     },
@@ -1193,8 +1312,11 @@
       "$ref": "#/$defs/PayloadUnion"
     },
     "product_scope": {
-      "const": "BTC_LINEAR_USDC_OPTIONS",
       "default": "BTC_LINEAR_USDC_OPTIONS",
+      "enum": [
+        "BTC_LINEAR_USDC_OPTIONS",
+        "BTC_LINEAR_USDC_DERIVATIVES"
+      ],
       "title": "Product Scope",
       "type": "string"
     },

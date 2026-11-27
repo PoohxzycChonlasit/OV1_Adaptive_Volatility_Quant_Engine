@@ -1,0 +1,93 @@
+{
+  "task_id": "OV1_S2_PSTAR_PREFIX_COHORT_METHOD_FREEZE",
+  "verdict": "PSTAR_PREFIX_METHOD_REQUIRES_BOTH",
+  "starting_state": {
+    "head": "e1b3bbc2ddf5fca8e158751baf2476fd1da37575",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree_and_index": "CLEAN"
+  },
+  "current_pstar_rule": {
+    "model_id": "ov1.physical.official_delivery_price_log_return.v1",
+    "observation": "Attested BTC-USDC decision-reference / official-delivery-price log-return pair",
+    "eligibility": "Exact target semantics and horizon; outcome availability, pair decision, and prior expiry strictly before current decision; target expiry excluded",
+    "duplicate_handling": "Duplicate pair identities and duplicate eligible expiries fail closed",
+    "ordering": "Official estimator preserves supplied eligible-pair order; prefix snapshot canonicalizes oldest-to-newest by expiry, availability, outcome identity, pair identity",
+    "weighting": "Equal scenario probability per included pair, with final Decimal residual rounding",
+    "sample_identity": "included_pair_identities",
+    "sample_adequacy": "NOT_ASSESSED"
+  },
+  "prefix_grid": {
+    "construction": "For frozen pre-accrual M >= 2: 1, 2, 4, ... through greatest power of two <= M, append M if needed",
+    "frozen_before_scores": true,
+    "numeric_grid": "UNRESOLVED",
+    "J": "UNRESOLVED",
+    "materialization_dependency": "PREFIX_GRID_MATERIALIZATION_REQUIRES_OUTCOME_INGESTION",
+    "blocker": "Committed probe outcomes are not paired there with verified causal index-reference identities; general prospective per-expiry outcome ingestion is absent"
+  },
+  "evaluation_and_comparison": {
+    "common_cohort": "FROZEN_RULE_ONLY; NO COHORT MATERIALIZED",
+    "membership": "All frozen prefixes causally constructible and same decision, expiry, horizon, model, official outcome, realized return, and source-integrity disposition; exclude whole date with reason codes if any required cell is unavailable",
+    "comparison": "CRPS(m_j) - CRPS(m_J) for each j < J",
+    "claim": "ONE_SIDED_NONINFERIORITY",
+    "margin": "delta_NI / OWNER_RESEARCH_POLICY_REQUIRED",
+    "prefix_assertions": "J-1",
+    "absolute_crps_role": "CRPS_ESTIMATION_PRECISION only",
+    "calibration_cohort": "Same common evaluation cohort for every prefix",
+    "mbb_row": "All prefix scores and shared outcome stay together in a full UTC calendar-day row; gaps remain visible",
+    "training_count_vs_evaluation_count": "N_Pstar_train=M is separate from N_Pstar_eval; prefix count does not multiply evaluation N"
+  },
+  "classification": {
+    "PSTAR_PREFIX_METHOD": "PSTAR_PREFIX_METHOD_REQUIRES_BOTH",
+    "COMMON_EVALUATION_COHORT": "FROZEN",
+    "PREFIX_GRID_NUMERIC": "UNRESOLVED",
+    "PSTAR_ADEQUACY": "NOT_ASSESSED",
+    "PRE_CANDIDATE_K": "UNRESOLVED",
+    "NUMERIC_H": "UNRESOLVED",
+    "LOOK_VECTOR": "UNRESOLVED"
+  },
+  "implementation_limits": [
+    "The method primitives consume but do not independently authenticate raw source artifacts or prove snapshot completeness.",
+    "CRPS calculation and MBB interval estimation are not implemented by these primitives.",
+    "No evaluation cohort, numeric grid, or P* adequacy result was materialized."
+  ],
+  "verification": {
+    "focused_prefix_tests": "PASS: 35 tests",
+    "bounded_regression_tests": "PASS: 195 tests across 7 selected suites",
+    "compileall": "PASS",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "mypy_strict_scoped": "PASS",
+    "research_config": "PASS",
+    "research_ledger": "PASS_EMPTY; zero events, plans, trials, attempts, and OOS accesses",
+    "repository_preflight": "PRE-FLIGHT PASS",
+    "git_diff_check": "PASS",
+    "manifest": "PASS: 2661 entries; no missing, unexpected, untracked, or mismatched files"
+  },
+  "commands": [
+    ".venv/Scripts/python.exe -m pytest -q tests/test_s2_pstar_prefix_method.py",
+    ".venv/Scripts/python.exe -m pytest -q -rA tests/test_s2_pstar_prefix_method.py tests/test_official_delivery_price_physical.py tests/test_btc_usdc_delivery_payoff.py tests/test_quant_distributions.py tests/test_s2_development_precision_method.py tests/test_s2_candidate_baseline_identity.py tests/test_research_governance.py",
+    ".venv/Scripts/python.exe -m compileall -q src/ov1/quant/forecasting/pstar_prefix.py tests/test_s2_pstar_prefix_method.py tests/test_s2_development_precision_method.py",
+    ".venv/Scripts/ruff.exe check src/ov1/quant/forecasting/pstar_prefix.py tests/test_s2_pstar_prefix_method.py tests/test_s2_development_precision_method.py",
+    ".venv/Scripts/ruff.exe format --check src/ov1/quant/forecasting/pstar_prefix.py tests/test_s2_pstar_prefix_method.py tests/test_s2_development_precision_method.py",
+    ".venv/Scripts/mypy.exe --strict src/ov1/quant/forecasting/pstar_prefix.py",
+    ".venv/Scripts/python.exe -m ov1.cli research validate-config",
+    ".venv/Scripts/python.exe -m ov1.cli research verify-ledger",
+    ".venv/Scripts/python.exe tools/ai_harness/preflight.py",
+    "git diff --check",
+    "python tools/ai_harness/manifest.py generate",
+    "python tools/ai_harness/manifest.py verify"
+  ],
+  "verification_history": "An initial broader test run identified one stale assertion expecting the P* prefix method to remain unresolved. The assertion was updated to the new frozen-method / ingestion-blocked status; the final 193-test run passed.",
+  "authority_boundary": {
+    "capture": "NOT RUN",
+    "outcome_request_or_acquisition": "NOT RUN",
+    "heavy_replay": "NOT RUN",
+    "candidate_profitability": "NOT EVALUATED",
+    "formal_s2_trial": "NONE",
+    "locked_oos": "UNTOUCHED",
+    "validated_alpha": "NO",
+    "validated_executable_ev": "NO",
+    "live": "BLOCKED"
+  },
+  "independent_review": "No native Luna worker or Sol critic capability was exposed; no delegated or independent review is claimed."
+}

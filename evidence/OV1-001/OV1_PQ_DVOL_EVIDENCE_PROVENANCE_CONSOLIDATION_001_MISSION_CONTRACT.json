@@ -1,0 +1,255 @@
+{
+  "deliverables": [
+    "Unique mission contract, preflight, provenance verification, cleanup and commit receipts.",
+    "Current project status and handoff updated with retained-evidence findings and unchanged gates.",
+    "One atomic local commit if all scoped checks pass."
+  ],
+  "mission": {
+    "acceptance_predicates": [
+      "p_preflight",
+      "p_provenance",
+      "p_cleanup",
+      "p_commit",
+      "p_cleanup_complete"
+    ],
+    "authorization": {
+      "approval_id": "OV1_OVERNIGHT_AUTONOMOUS_EVIDENCE_CAMPAIGN_20261010_001",
+      "approved_at_utc": "2026-10-10T15:40:15.153Z",
+      "approved_by": "owner",
+      "approved_operations": [
+        "repository_verification",
+        "retained_evidence_review",
+        "source_authority_assessment",
+        "evidence_write",
+        "status_update",
+        "manifest_generation",
+        "manifest_verification",
+        "git_commit"
+      ],
+      "provenance_path": "evidence/OV1-001/OV1_OVERNIGHT_AUTONOMOUS_EVIDENCE_CAMPAIGN_20261010_001_OWNER_AUTHORIZATION.txt",
+      "provenance_reference": "Owner-submitted campaign authorization; the repository copy matches its approved SHA-256.",
+      "provenance_sha256": "8e6beda30599b7b99b6ee7295e07edfd4db08e8b9a94bb3468a45b961c12dc51",
+      "status": "AUTHORIZED"
+    },
+    "authorized_operations": [
+      "repository_verification",
+      "retained_evidence_review",
+      "source_authority_assessment",
+      "evidence_write",
+      "status_update",
+      "manifest_generation",
+      "manifest_verification",
+      "git_commit"
+    ],
+    "baseline": {
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "76854ecec34900f5163d0eecd674f447ff5bb468",
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "worktree_sha256": "a1457fc6bd20127b9e92ab3337d46620124f12eec4ba57295706b413f2383c1c"
+    },
+    "budgets": {
+      "max_cancellation_cleanup_attempts": 1,
+      "max_heavy_concurrency": 1,
+      "max_internal_steps": 4,
+      "max_repair_attempts": 0,
+      "max_wall_clock_seconds": 1800
+    },
+    "cancel_cleanup_step_id": "CLEANUP",
+    "cancellation_cleanup_operations": [
+      "evidence_write"
+    ],
+    "checkpoint_artifact": ".ai/generated/OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001_EVIDENCE_RECEIPT.json",
+    "forbidden_actions": [
+      "web_or_network_request",
+      "market_data_api",
+      "http_request",
+      "websocket",
+      "support_contact",
+      "market_data_capture",
+      "new_source_data",
+      "source_admission",
+      "realized_return_calculation",
+      "realized_variance_calculation",
+      "forecast_scoring",
+      "correlation_or_statistical_evaluation",
+      "formal_trial_registration",
+      "strategy_trial",
+      "backtest",
+      "locked_oos_access",
+      "s2_reopening",
+      "source_migration",
+      "research_gate_promotion",
+      "paper_gate_promotion",
+      "live_gate_promotion",
+      "trading",
+      "order_placement",
+      "new_dependency",
+      "destructive_git",
+      "push",
+      "merge",
+      "rebase",
+      "reset",
+      "git_clean"
+    ],
+    "mission_id": "OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001",
+    "objective": "Reconcile retained DVOL/index capture provenance to the matching mission checkpoint, then consolidate the current source-admission disposition and preserved failures into status/handoff with one scoped local commit if verification passes.",
+    "predicates": [
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_preflight",
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_provenance",
+        "step_id": "PROVENANCE_VERIFY"
+      },
+      {
+        "kind": "CLEANUP_COMPLETE",
+        "predicate_id": "p_cleanup",
+        "step_id": "CLEANUP"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_commit",
+        "step_id": "COMMIT_EVIDENCE"
+      },
+      {
+        "kind": "CLEANUP_COMPLETE",
+        "predicate_id": "p_cleanup_complete",
+        "step_id": "CLEANUP"
+      }
+    ],
+    "resume_preconditions": [
+      "SAME_REPOSITORY",
+      "SAME_BRANCH",
+      "SAME_HEAD",
+      "WORKTREE_FINGERPRINT_MATCHES",
+      "MISSION_CONTRACT_HASH_MATCHES",
+      "APPROVAL_PROVENANCE_HASH_MATCHES",
+      "EVIDENCE_HASHES_MATCH",
+      "CUMULATIVE_BUDGETS_REMAIN",
+      "SINGLE_WRITER_CONFIRMED"
+    ],
+    "single_writer_id": "primary-luna",
+    "steps": [
+      {
+        "depends_on": [],
+        "exit_predicates": [
+          "p_preflight"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001_MISSION_CONTRACT.json",
+          "evidence/OV1-001/OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001_PREFLIGHT.json"
+        ],
+        "operations": [
+          "repository_verification",
+          "retained_evidence_review",
+          "evidence_write"
+        ],
+        "order": 1,
+        "owner_approval_required": false,
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "depends_on": [
+          "PREFLIGHT"
+        ],
+        "exit_predicates": [
+          "p_provenance"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001_PROVENANCE_VERIFICATION.json"
+        ],
+        "operations": [
+          "repository_verification",
+          "retained_evidence_review",
+          "evidence_write"
+        ],
+        "order": 2,
+        "owner_approval_required": false,
+        "step_id": "PROVENANCE_VERIFY"
+      },
+      {
+        "depends_on": [
+          "PROVENANCE_VERIFY"
+        ],
+        "exit_predicates": [
+          "p_cleanup",
+          "p_cleanup_complete"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001_CLEANUP.json"
+        ],
+        "kind": "CLEANUP",
+        "operations": [
+          "evidence_write"
+        ],
+        "order": 3,
+        "owner_approval_required": false,
+        "step_id": "CLEANUP"
+      },
+      {
+        "depends_on": [
+          "CLEANUP"
+        ],
+        "exit_predicates": [
+          "p_commit"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001_COMMIT.json"
+        ],
+        "operations": [
+          "status_update",
+          "manifest_generation",
+          "manifest_verification",
+          "git_commit",
+          "repository_verification",
+          "evidence_write"
+        ],
+        "order": 4,
+        "owner_approval_required": false,
+        "step_id": "COMMIT_EVIDENCE"
+      }
+    ],
+    "stop_conditions": [
+      "Any ancestor hash, repository identity, approval provenance, or source response hash mismatch; stop without modifying affected evidence.",
+      "Any unavailable authority means UNKNOWN or PATH_BLOCKED_PRIMARY_EVIDENCE; do not seek it externally under this campaign.",
+      "Any independent review unavailability or unresolved material challenge prevents COMPLETED; preserve exact checkpoint state.",
+      "Any safety, budget, writer, or repository-integrity invariant fails; do not bypass or replay a consumed reservation."
+    ]
+  },
+  "objective": "Reconcile retained DVOL/index capture provenance to the matching mission checkpoint, then consolidate the current source-admission disposition and preserved failures into status/handoff with one scoped local commit if verification passes.",
+  "out_of_scope": [
+    "Network/API/WebSocket, market capture, new external evidence, Support/provider contact.",
+    "Source admission, research scoring, realized-variance calculation, strategy trials, backtests, locked-OOS access, S2 reopening, trading, or gate promotion.",
+    "Source contract relaxation, code changes, broad audit/refactor, package installation.",
+    "Push, merge, rebase, reset, clean, or deletion of historical evidence."
+  ],
+  "risks": [
+    "Treating a capture-file null timestamp as a source guarantee or silently overwriting it.",
+    "Confusing prior mission dispatch markers with actual request start timestamps.",
+    "Losing or misclassifying terminal failed attempts.",
+    "Staging unrelated user work."
+  ],
+  "scope": [
+    "Verify only retained capture bytes, hashes, availability timestamps, attempt identities, and their existing checkpoint links.",
+    "Preserve all prior scientific and operational failure checkpoints without replay.",
+    "Update PROJECT_STATUS.md and HANDOFF.md with the source-admission decision and exact limits; retain all source and research gates.",
+    "Generate and verify the repository manifest after exact task-scoped staging, then make one local atomic commit if all checks pass."
+  ],
+  "success_criteria": [
+    "Every verified capture-to-checkpoint hash link matches; capture null fields remain unchanged and are explicitly distinguished from checkpoint timestamps.",
+    "Historical failures remain preserved and terminal; scientific source verdict remains PATH_BLOCKED_PRIMARY_EVIDENCE / NOT_ADMITTED.",
+    "No prohibited network, source, statistics, strategy, OOS, trading, or gate action occurs.",
+    "Scoped status/evidence/manifest commit verifies and leaves a clean worktree, or an exact blocker is recorded without a false pass."
+  ],
+  "task_id": "OV1_PQ_DVOL_EVIDENCE_PROVENANCE_CONSOLIDATION_001",
+  "verification": [
+    "Validate mission contract and receipt schemas.",
+    "Decode retained captures locally and verify capture-file and response-body hashes against checkpoint records.",
+    "Verify the required FAILED checkpoints and source NOT_ADMITTED status remain unchanged.",
+    "Run bounded repository preflight, manifest generation/verification, and Git diff checks.",
+    "Inspect exact staged paths, commit identity, and final worktree."
+  ]
+}

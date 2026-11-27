@@ -1,0 +1,12 @@
+{
+  "cause": "ModuleNotFoundError: No module named ov1; PYTHONPATH=src was not set in the test runner environment. No tests executed and no source defect is implied.",
+  "command": "python -m pytest -q tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+  "exit_code": 1,
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002",
+  "network_activity": {
+    "http_requests": 0,
+    "websocket_sessions": 0
+  },
+  "result": "FAILED_TO_COLLECT_TESTS",
+  "schema": "ov1.precommit_public_source_validation_verification.v1"
+}

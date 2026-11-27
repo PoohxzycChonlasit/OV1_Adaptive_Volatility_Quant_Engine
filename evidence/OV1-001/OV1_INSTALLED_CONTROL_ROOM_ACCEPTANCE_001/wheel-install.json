@@ -1,0 +1,18 @@
+{
+  "package": "ov1-adaptive-volatility-quant-engine",
+  "version": "0.1.0",
+  "requires_python": ">=3.12",
+  "wheel_file": "ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+  "wheel_sha256": "28aedd6d4594e1f83176d169febcff5504a250924d31be0320e5754091475acc",
+  "wheel_bytes": 501181,
+  "build_method": "pip wheel --no-deps --no-build-isolation --no-index from temporary staging copy of pyproject.toml and src/ov1; __pycache__ and .pyc excluded",
+  "install_method": "temporary Python 3.12 venv; pip install --no-deps --no-index --no-cache-dir",
+  "dependency_acquisition": "none; build/runtime dependencies reused from existing local environment; network not used",
+  "package_import_root": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\venv\\Lib\\site-packages\\ov1",
+  "runtime_module": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\venv\\Lib\\site-packages\\ov1\\runtime\\offline_paper_app.py",
+  "html_resource": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\\venv\\Lib\\site-packages\\ov1\\runtime\\control_room.html",
+  "html_bytes": 33400,
+  "html_sha256": "c0ff55755c23403a0f8a45bf9f1320a83913d1ac1371259e06975f5726767692",
+  "html_equal_to_source": true,
+  "evidence_root_argument": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001"
+}

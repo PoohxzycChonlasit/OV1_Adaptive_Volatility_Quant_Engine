@@ -1,0 +1,60 @@
+{
+  "absolute_clock_confidence": "UNKNOWN",
+  "accepted_book_events": 0,
+  "ack_channel_order_received": [
+    "book.ETH_USDC-10NOV26-2120-P.100ms",
+    "book.ETH_USDC-10NOV26-2120-C.100ms"
+  ],
+  "ack_exact_set_matches_request": true,
+  "ack_order_differs_from_request": true,
+  "actionability": "PARKED",
+  "as_of_diagnostic": "UNAVAILABLE_NO_BOOK_EVENTS",
+  "as_of_pair_checkpoints": 0,
+  "book_observations_received": 0,
+  "collector_ack_classification": "SUBSCRIPTION_CHANNEL_MISMATCH",
+  "integrity_verdict": "VERIFIED_CAPTURE_BYTES_AND_RECEIPTS",
+  "mission_id": "OV1_ETH_USDC_S1_SYNCHRONIZED_PAIR_CAPITAL_RESCREEN_001",
+  "network_used_by_verifier": 0,
+  "paper_account_checkpoint_verified": true,
+  "paper_orders_fills_exchange_orders": 0,
+  "raw_frame_hash_checks": [
+    {
+      "global_sequence": 1,
+      "hash_match": true,
+      "path": "raw_websocket/frame-000001.bin",
+      "sha256": "7bdc9fb301bcce0eff9527c6c23f641d3769b0a60acef2a1e0f50e254032c704"
+    }
+  ],
+  "rest_hash_checks": [
+    {
+      "hash_match": true,
+      "http_status": 200,
+      "method": "public/get_instrument",
+      "sequence": 1,
+      "sha256": "5be3757e43b6fcb0d82f2acd09eda9bf3aca64321a0935970df14855de228c32"
+    },
+    {
+      "hash_match": true,
+      "http_status": 200,
+      "method": "public/get_instrument",
+      "sequence": 2,
+      "sha256": "8b0e614bf0d172bac486e57d2ec6f2006d8433bbbed0c3b8e2f30bb0677bcca1"
+    },
+    {
+      "hash_match": true,
+      "http_status": 200,
+      "method": "public/get_index_price",
+      "sequence": 3,
+      "sha256": "13d1a4a466c3b4ef4feb3862bdcd1f673f1b05f52720300d99ec2102523e972f"
+    }
+  ],
+  "rest_request_count": 3,
+  "session_id": "s1-pair-rescreen-096f1389bf9994471d10fe06",
+  "strategy_evaluations": 0,
+  "strict_admission": "FAILED_NO_BOOK_EVENTS",
+  "subscription_channels_requested": [
+    "book.ETH_USDC-10NOV26-2120-C.100ms",
+    "book.ETH_USDC-10NOV26-2120-P.100ms"
+  ],
+  "websocket_session_count": 1
+}

@@ -1,0 +1,67 @@
+{
+  "mission": "OV1_DECISION_HISTORY_DISCLOSURE_FIX_001",
+  "result": "PASS",
+  "status": "CLOSED",
+  "authorization": {
+    "source": "Owner authorization message in the active task conversation",
+    "scope": "Bounded source changes, focused tests, routine debugging, and offline verification for this mission",
+    "expires_at_utc": "2026-10-25T00:00:00Z",
+    "verified_at_utc": "2026-10-22T06:50:36Z",
+    "expiry_valid_at_verification": true
+  },
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "head_changed": false,
+    "dirty_status_entries_at_mission_start_reported": 730,
+    "dirty_status_entries_before_receipt": 731,
+    "staged_files_before_receipt": 0,
+    "dirty_status_entries_after_receipt_expected": 733,
+    "staged_files_after_receipt_expected": 0,
+    "preservation": "No reset, clean, restore, stash, stage, commit, push, or merge was performed."
+  },
+  "change_summary": {
+    "failure_mode": "At 201+ runtime_events rows, the newest-200 read could hide an older persisted NO_TRADE decision and incorrectly imply that no decision had been recorded.",
+    "correction": "Runtime event count and bounded newest-event window are read from one SQLite snapshot. API responses expose event_window_limit, total_event_count, history_truncated, availability, and counting scope. When decision history is absent from a truncated or unavailable window, decision status is UNKNOWN rather than NO_DECISIONS_RECORDED_YET. Complete history retains accurate no-decision semantics.",
+    "scope": "Counts cover all rows in the runtime safety database runtime_events table, across runs; they do not count paper-journal rows and are not per-run counts.",
+    "browser_rendering": "NOT_OBSERVED; P0B remains NOT_CLOSED. UI behavior was verified through targeted API/presentation assertions and JavaScript syntax validation, not a browser session."
+  },
+  "changed_paths": [
+    {"path": "src/ov1/runtime/store.py", "sha256": "46f168c83f8bfb1a6929946690d19d5e3f9a4493853d2eef33f42625c1d9f032"},
+    {"path": "src/ov1/runtime/supervisor.py", "sha256": "bd7bbeddab15053882367bcb44e3a6699cb5860106a66e4fb13c3ac7c6ecd7c1"},
+    {"path": "src/ov1/runtime/offline_paper_app.py", "sha256": "5caf2d4fea2e95b75ab8be868998d718b9835ec400c64b5787c6a34e46ed1857"},
+    {"path": "src/ov1/runtime/control_room_adapter.py", "sha256": "c96525650e27d7cd5dcbe25637a34556fb4d592088d74610821702d229e2e3b1"},
+    {"path": "src/ov1/runtime/control_room.html", "sha256": "8f879e7350562ceec945e2470b5213274ecdc746dae6012bdfa02b7b5fdccf97"},
+    {"path": "tests/test_control_room_adapter.py", "sha256": "661e5930aee3a02e1783dd566008cf5c0b234bcbfe432ac862b71260781a94a4"}
+  ],
+  "verification": {
+    "focused_pytest": {
+      "command": "$env:PYTHONPATH = (Resolve-Path -LiteralPath 'src').Path; python -m pytest tests/test_control_room_adapter.py tests/test_offline_paper_app.py tests/test_runtime_supervisor.py tests/test_runtime_control_api.py tests/test_paper_journal_api.py -q",
+      "result": "PASS",
+      "passed": 68,
+      "failed": 0,
+      "scope": "Includes 0/199/200/201/202 event boundaries, hidden and visible NO_TRADE, complete no-decision history, multiple runs, unavailable/invalid history metadata, GET non-mutation, API/journal reconciliation, and a writer-process to reader-process restart regression."
+    },
+    "ruff_check": "PASS for targeted Python source and test files.",
+    "ruff_format": "PASS for store.py, offline_paper_app.py, control_room_adapter.py, and test_control_room_adapter.py. Whole-file supervisor.py format check reports two pre-existing formatting differences outside this change; file was not reformatted to avoid unrelated edits.",
+    "mypy": "Scoped strict check passed for store.py, offline_paper_app.py, and control_room_adapter.py. Including supervisor.py reports two existing diagnostics (optional timedelta call at line 739 and optional _index_reader call at line 972); neither was introduced or changed by this mission.",
+    "control_room_javascript_syntax": "PASS using the locally installed Node runtime; no dependency installation.",
+    "external_market_data_requests": 0,
+    "external_network_requests": 0,
+    "exchange_orders": 0,
+    "wallet_or_signing_operations": 0
+  },
+  "evidence_reused": [
+    {
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_DECISION_HISTORY_BOUNDARY_001_20261022A\\decision-history-boundary-correction.json",
+      "sha256": "c11e4d26633a383386b997d76002712cc82620eacccabd4dee8d34cbe423532e",
+      "verification": "Hash verified; source evidence was not modified."
+    }
+  ],
+  "limitations": [
+    "No actual browser rendering was performed; P0B acceptance remains NOT_CLOSED.",
+    "This fixes bounded runtime decision-history disclosure only; it does not establish market-data admission, trading Alpha, or executable net EV."
+  ],
+  "next_product_experiment": "Resolve rights-admitted native BTC_USDC options data access, then conduct one separately authorized bounded quote/depth and cost qualification; do not begin acquisition under this mission."
+}

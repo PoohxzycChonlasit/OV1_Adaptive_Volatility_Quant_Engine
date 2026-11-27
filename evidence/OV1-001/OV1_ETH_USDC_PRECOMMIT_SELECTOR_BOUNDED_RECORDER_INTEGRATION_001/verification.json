@@ -1,0 +1,97 @@
+{
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001",
+  "checked_at_utc": "2026-11-11T16:58:16Z",
+  "result": "VERIFIED",
+  "scope": "offline fake REST and WebSocket transports only",
+  "commands": {
+    "focused_tests": {
+      "command": "pytest -q tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py tests/test_eth_usdc_prospective_recorder_pilot.py tests/test_eth_usdc_options_book_stream_008.py tests/test_eth_usdc_options_paper_003.py tests/test_eth_usdc_rpc_correlation_005.py::test_exact_usdc_future_inventory_and_dated_future_book_are_supported",
+      "result": "122 passed",
+      "timing_note": "Run completed after the final code changes; no source changes followed."
+    },
+    "compilation": {
+      "command": "python -m py_compile src/ov1/market/data.py src/ov1/market/deribit/eth_usdc_options.py src/ov1/market/deribit/eth_usdc_precommit.py src/ov1/market/deribit/public_capture.py tests/test_eth_usdc_precommit_recorder_integration_001.py",
+      "result": "PASS"
+    },
+    "diff_check": {
+      "command": "git diff --check -- src/ov1/market/data.py src/ov1/market/deribit/public_capture.py",
+      "result": "PASS"
+    },
+    "ruff": {
+      "result": "UNAVAILABLE",
+      "detail": "Ruff command and Python module were not installed in the active environment; no installation attempted."
+    },
+    "mypy": {
+      "result": "UNAVAILABLE",
+      "detail": "Mypy command and Python module were not installed in the active environment; no installation attempted."
+    }
+  },
+  "canonical_synthetic_session": {
+    "session_id": "20261111T164548Z-5ca23e3e1a",
+    "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a",
+    "classification": "CONTROLLED_SYNTHETIC_FIXTURE",
+    "purpose": "NON_ALPHA_ENGINEERING_PROBE",
+    "instrument_pair": [
+      "ETH_USDC-05JAN27-2800-C",
+      "ETH_USDC-05JAN27-2800-P"
+    ],
+    "matching_expiry_future": "ETH_USDC-05JAN27",
+    "rest_attempts": 6,
+    "websocket_sessions": 1,
+    "subscription_requests": 1,
+    "exact_channel_count": 6,
+    "market_messages": 74,
+    "raw_records": 197,
+    "raw_sequence_gaps": 0,
+    "index_preroll_points": 61,
+    "t0_utc": "2026-11-12T12:00:00Z",
+    "endpoint_utc": "2026-11-12T13:00:00Z",
+    "t0_and_endpoint": "both recorded as abstentions; frozen skew, receive-skew, and unknown-clock gates remain fail-closed",
+    "accounting": {
+      "initial_cash_usdc": "100",
+      "final_cash_usdc": "100",
+      "reserves_usdc": "0",
+      "fees_usdc": "0",
+      "position_quantity": "0",
+      "realized_pnl_usdc": "0",
+      "aggregate_risk_usdc": "0",
+      "aggregate_risk_cap_usdc": "5",
+      "strategy_evaluations": 0,
+      "orders": 0,
+      "fills": 0
+    },
+    "integrity": {
+      "session_manifest_entries": 22,
+      "all_entry_hashes_and_sizes_match": true,
+      "bundle_manifest_sha256": "3a6b2bffdbd7b7734374f1737fb1dc42b0a7656dfe7743d24491c7a764734da6",
+      "raw_stream_records_verified": 197,
+      "raw_stream_gap_count": 0,
+      "capture_manifest_sha256": "ff1362309e6e4ebaf60bfe0e519113f921b1c3bfba5d4fb391da581596a6adab",
+      "sqlite_integrity": {
+        "paper-journal.sqlite": "ok",
+        "paper-journal-snapshot.sqlite": "ok",
+        "runtime-safety.sqlite": "ok",
+        "runtime-safety-snapshot.sqlite": "ok"
+      }
+    }
+  },
+  "network_activity": {
+    "actual_external_http_requests": 0,
+    "actual_external_websocket_sessions": 0,
+    "test_fake_rest_attempts": 6,
+    "test_fake_websocket_sessions": 1
+  },
+  "limitations": [
+    "Ticker schema/source behavior has been verified only with controlled fake transport; no production source-conformance capture was authorized.",
+    "Absolute clock confidence remains UNKNOWN and hard-bound actionability remains PARKED.",
+    "Ruff and mypy could not be executed in this environment."
+  ],
+  "product_state": {
+    "s1": "PARKED / 0 of 100",
+    "alpha": "NOT VALIDATED",
+    "actionability": "PARKED",
+    "decision_quantity": "ZERO",
+    "paper_engine_ready": "NOT ESTABLISHED",
+    "overall_mvp": "NOT CLOSED"
+  }
+}

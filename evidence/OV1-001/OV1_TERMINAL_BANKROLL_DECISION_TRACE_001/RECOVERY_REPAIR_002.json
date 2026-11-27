@@ -1,0 +1,124 @@
+{
+  "authorization": {
+    "approved_at_utc": "2026-10-23T15:32:24Z",
+    "expires_at_utc": "2026-10-27T12:00:00Z",
+    "provenance_sha256": "4da601e5fa92a66c1671ae644c31062c211fac78d9984d5f0e96c4d8bb6e4c15",
+    "validated": true
+  },
+  "captured_at_utc": "2026-10-23T15:48:11Z",
+  "changes": [
+    {
+      "path": "src/ov1/runtime/offline_paper_app.py",
+      "summary": "Added an opt-out for paper-journal decision-history reads in terminal-only status; default browser/control-room status behavior remains unchanged."
+    },
+    {
+      "path": "src/ov1/accounting/paper_ledger.py",
+      "summary": "Exposed canonical validated event payload JSON on immutable per-event projections; persistent journal schema and reducer accounting are unchanged."
+    },
+    {
+      "path": "src/ov1/cli.py",
+      "summary": "Terminal tracing now uses one validated PaperJournal projection for decisions, event records, bankroll projection, risk gate, account and final state. Decision fields and pending actionability are derived from that snapshot; final output reuses it."
+    },
+    {
+      "path": "tests/test_offline_paper_app.py",
+      "summary": "Added deterministic separate-thread append-after-snapshot regression and existing terminal scenario coverage retained."
+    },
+    {
+      "path": "tests/test_paper_bankroll_projection.py",
+      "summary": "Changed equity assertion to exact Decimal comparison and added terminal pending-action/reason projection regression."
+    }
+  ],
+  "checkpoint_binding_correction": {
+    "correct_contract_binding_sha256": "32cad554cf72d42b9f18df75e148ac5d108f4762e3e3f18221d409c6ca6520d5",
+    "prior_checkpoint_sha256": "276573d55159aebce52956fcd8ed6761e63fb8f5ecec53e7a2671e4d9f66b845",
+    "prior_contract_binding_sha256": "6f95da8e8b3c4afd9e6bee0baa47a89e226e7cd45b65ed16c7bd360e6ddf26a8",
+    "reason": "The recovery checkpoint had stored the parent mission contract hash. The active workflow requires the canonical hash of the additive recovery contract. The checkpoint was corrected in the same reserved recovery transition without changing historical attempts or receipts."
+  },
+  "earlier_test_harness_failures_preserved": [
+    {
+      "result": "One test assertion initially read JOURNAL_EVENT sequence from journal_sequence; the emitted event schema correctly uses sequence. Assertion corrected; no product defect."
+    },
+    {
+      "result": "A pending-journal test initially called strict PaperJournal.state() on an intentionally incomplete tail. Test corrected to use the validated pending projection; production correctly fails strict replay closed."
+    }
+  ],
+  "file_sha256": {
+    "src/ov1/accounting/paper_ledger.py": "c3350308cd62d85a38d520b68d7ebc33c65ef7295dd452bedf65ad3d3fcf156f",
+    "src/ov1/cli.py": "990bbc369e302598eae1a3d1bbb45f97bf407ef88f1e96ae53562f06a9b9e600",
+    "src/ov1/runtime/offline_paper_app.py": "c4c6439a7f00e5dfef82cb7d0a27194a297ceef068d2feeaa7bb4c60e67821fa",
+    "tests/test_offline_paper_app.py": "d4e5240f09f0e9a6bf1c71cf84f3f84aac75af330cb8f114aaaea7b31b3804c2",
+    "tests/test_paper_bankroll_projection.py": "1f5952d77400eacc1d313f474902eddd9edaf47bf8627edd2ca44c04f009fbcd"
+  },
+  "journal_view_invariants": {
+    "concurrent_append_behavior": "trace remains internally consistent at captured snapshot; later append appears on next trace",
+    "decision_rows_source": "same validated projection event payload",
+    "event_hash_and_sequence_validation": "canonical reducer unchanged",
+    "final_state_source": "same validated projection snapshot",
+    "projection_reads_per_trace": 1,
+    "second_runtime_paper_journal_read": false
+  },
+  "original_mission_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001",
+  "original_mission_receipt_sha256": "9071e8199ce947a7bdde60ccd840e20bf07de360c1da3a9f9c3e1945679a4602",
+  "original_parent_receipt_modified": false,
+  "quantitative_invariants": {
+    "cash_authority": "PaperJournal only",
+    "fees_and_cash": "not recalculated or mutated by observation",
+    "fixture_buy": "not quant entry authorization",
+    "money": "Decimal; USDC",
+    "pending": "NON_ACTIONABLE",
+    "risk_inputs": "incomplete remains NO_TRADE",
+    "risk_reducing_close": "existing gate retained",
+    "tier": "UNKNOWN without conversion/version",
+    "usd_nav": "UNKNOWN"
+  },
+  "recovery_mission_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001_RECOVERY_001",
+  "repair_attempt": {
+    "attempt": 1,
+    "reserved": true,
+    "result": "VERIFIED",
+    "step_id": "REPAIR"
+  },
+  "repository_state": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "identity": {
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "worktree_sha256": "d6490b141ede536404ef56c53548045f6b58f01420e10d419c17d47a681d778c"
+    },
+    "staged_count": 0,
+    "status_entries": 788
+  },
+  "root_cause": "The terminal trace read runtime status (which read its own journal decision snapshot), then a reducer projection, then a second journal snapshot for events. A concurrent append between the two journal views could raise a false disagreement; runtime decision rows could also describe a different event version.",
+  "status": "VERIFIED",
+  "task_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001_RECOVERY_001_REPAIR_002",
+  "verification": [
+    {
+      "command": "$env:PYTHONPATH='src'; python -m pytest -q tests/test_offline_paper_app.py tests/test_paper_bankroll_projection.py",
+      "exit_code": 0,
+      "note": "Completed before the final field-only distinction between journal-backed and runtime-reported processed quote counts; final focused verification covers the final source.",
+      "result": "42 collected; 42 passed"
+    },
+    {
+      "command": "$env:PYTHONPATH='src'; python -m pytest -q tests/test_offline_paper_app.py::test_terminal_trace_uses_one_consistent_projection_during_concurrent_append tests/test_offline_paper_app.py::test_terminal_cli_reconciles_all_100_usdc_fixture_scenarios tests/test_paper_bankroll_projection.py::test_terminal_decision_trace_preserves_pending_action_and_reason tests/test_paper_bankroll_projection.py::test_terminal_bankroll_trace_uses_projection_and_keeps_pending_non_actionable",
+      "exit_code": 0,
+      "result": "6 passed"
+    },
+    {
+      "command": "python -m compileall -q src/ov1/accounting/paper_ledger.py src/ov1/runtime/offline_paper_app.py src/ov1/cli.py tests/test_offline_paper_app.py tests/test_paper_bankroll_projection.py",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS; existing CRLF normalization warning for schemas/research_governance.schema.json"
+    },
+    {
+      "command": "python Ruff/MyPy availability check",
+      "exit_code": 0,
+      "result": "not installed; not run and no dependencies installed"
+    }
+  ]
+}

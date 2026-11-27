@@ -14,8 +14,10 @@ def verified_index_replay(
     directory: Path,
     session_id: str,
     observations: tuple[tuple[datetime, float, str, str], ...],
+    *,
+    view_at_last_observation: bool = False,
 ) -> tuple[_VerifiedReplaySessionAPI, AuthoritativeCausalView]:
-    """Build a sealed, replay-verified synthetic index session for quant tests."""
+    """Build a sealed synthetic index session and its requested replay prefix."""
 
     from tests.test_market_data_capture import (
         _append_market,
@@ -29,6 +31,7 @@ def verified_index_replay(
         writer, [(observed_at, observed_at, observed_at) for observed_at, _, _, _ in observations]
     )
     active: tuple[str, str] | None = None
+    last_observation_sequence: int | None = None
     for index, (observed_at, price, continuity_id, connection_id) in enumerate(observations):
         next_active = (continuity_id, connection_id)
         if next_active != active:
@@ -76,7 +79,7 @@ def verified_index_replay(
                     connection_id=connection_id,
                 )
             active = next_active
-        _append_market(
+        market_record = _append_market(
             writer,
             {
                 "method": "subscription",
@@ -94,9 +97,17 @@ def verified_index_replay(
             connection_id=connection_id,
             received_time=observed_at,
         )
+        last_observation_sequence = market_record.record_sequence
     writer.stop()
     writer.seal()
     replay = VerifiedReplaySession.from_directory(writer.directory)
-    while replay.step() is not None:
-        pass
+    if view_at_last_observation and last_observation_sequence is None:
+        raise ValueError("a last-observation view requires at least one index observation")
+    target_sequence = (
+        last_observation_sequence if view_at_last_observation else replay.final_arrival_sequence
+    )
+    assert target_sequence is not None
+    while replay.current_arrival_sequence < target_sequence:
+        if replay.step() is None:
+            raise AssertionError("verified replay ended before the requested index observation")
     return replay, replay.authoritative_view()

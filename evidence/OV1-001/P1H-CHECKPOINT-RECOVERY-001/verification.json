@@ -1,0 +1,57 @@
+{
+  "api_test_evidence": {
+    "actual_browser_post": "NOT_VERIFIED",
+    "e_stop_persistence_and_start_restart_block": "VERIFIED_BY_FOCUSED_OFFLINE_TESTS_ONLY",
+    "ledger_expected_favorable": "1000.80 USDC cash; +0.80 USDC realized fixture P&L; 0.20 USDC fees; zero final position; three journal events (test asserted)",
+    "local_http_api": "VERIFIED_BY_FOCUSED_TESTS_ONLY"
+  },
+  "attempt": 1,
+  "blocker": "Real browser verification is required for the E-Stop Cancel/Confirm click path, browser-origin POST, visible latch after refresh, and browser console. Local browser use is disabled in Work settings; no safe in-scope way to enable or bypass it was available.",
+  "browser_access": {
+    "attempted_operation": "Read existing Edge automation capabilities; no tab was opened and no application session was started.",
+    "browser_origin_emergency_stop_post_observed": false,
+    "browser_ui_actions_performed": false,
+    "cancel_no_post_observed": false,
+    "refresh_or_browser_console_observed": false,
+    "tool_result": "Local browser use is disabled in Work settings."
+  },
+  "elapsed_seconds": 177.048485,
+  "focused_tests": {
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/test_offline_paper_app.py tests/test_runtime_supervisor.py tests/test_runtime_control_api.py tests/test_paper_decision_loop.py tests/test_paper_round_trip.py tests/test_paper_journal_api.py -q",
+    "coverage_note": "Offline fixtures/API/supervisor/journal tests passed, including local control lifecycle, synthetic accounting, persisted Emergency Stop, START/restart rejection, and the accessible confirmation markup regression.",
+    "exit_code": 0,
+    "passed": 52
+  },
+  "incidents": [
+    "The first inline-JavaScript syntax-check command hit the Windows cp874 stdin encoding limit; rerun with explicit UTF-8 passed. No source/evidence change resulted from the failed check.",
+    "The IMPLEMENT evidence command raised NameError while formatting its console summary after implementation.json and the VERIFIED checkpoint result had already been durably written. The result was inspected in-place; IMPLEMENT was not rerun or recreated."
+  ],
+  "mission_id": "P1H-CHECKPOINT-RECOVERY-001",
+  "next_workflow_step": "REPAIR is declared for an in-scope defect, but no code defect was reproduced; the remaining blocker is the disabled browser capability. Do not weaken or bypass that setting.",
+  "recorded_at_utc": "2026-10-21T19:31:35.163Z",
+  "result": "FAILED_REQUIRED_BROWSER_VERIFICATION_BLOCKED",
+  "safety": {
+    "credentials_wallet_signing": 0,
+    "exchange_orders": 0,
+    "external_market_requests_this_turn": 0,
+    "external_network_or_exchange_requests_by_test": "0 observed; local test guard asserted no non-loopback connection attempts in offline app integration test",
+    "frozen_s2_or_m033_access": false,
+    "runtime_session_started_this_verify_step": false,
+    "test_owned_processes_or_ports_left_running": false
+  },
+  "static_checks": {
+    "diff_check": "git diff --check -- src/ov1/runtime/control_center.html tests/test_offline_paper_app.py",
+    "diff_check_result": "PASS",
+    "inline_javascript": "node --check -",
+    "inline_javascript_result": "PASS",
+    "ruff": "PASS",
+    "ruff_command": ".\\.venv\\Scripts\\ruff.exe check tests/test_offline_paper_app.py"
+  },
+  "step_id": "VERIFY",
+  "worktree": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "porcelain_path_count": 176,
+    "staged_path_count": 0
+  }
+}

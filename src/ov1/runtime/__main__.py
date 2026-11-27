@@ -5,6 +5,7 @@ import sys
 from contextlib import suppress
 from pathlib import Path
 
+from ov1.config.paths import resolve_data_root
 from ov1.config.settings import Settings
 
 from .control_api import RuntimeControlServer
@@ -27,9 +28,10 @@ def _runtime_store_path() -> Path:
     configured = os.getenv("OV1_RUNTIME_DB")
     if configured:
         path = Path(configured)
-        return path if path.is_absolute() else Path.cwd() / path
-    root = Path(__file__).resolve().parents[3]
-    return root / "data" / "evidence" / "runtime" / "runtime.sqlite3"
+        if not path.is_absolute():
+            raise ValueError("OV1_RUNTIME_DB must be an absolute path")
+        return path
+    return resolve_data_root() / "runtime" / "runtime.sqlite3"
 
 
 def main() -> None:

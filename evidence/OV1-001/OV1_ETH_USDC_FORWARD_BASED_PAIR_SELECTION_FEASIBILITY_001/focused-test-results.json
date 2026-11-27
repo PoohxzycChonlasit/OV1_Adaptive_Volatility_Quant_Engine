@@ -1,0 +1,27 @@
+{
+  "mission_id": "OV1_ETH_USDC_FORWARD_BASED_PAIR_SELECTION_FEASIBILITY_001",
+  "network_http_requests": 0,
+  "websocket_sessions": 0,
+  "market_acquisition": false,
+  "strategy_evaluations": 0,
+  "orders_or_fills": 0,
+  "portfolio_changes": 0,
+  "pytest": {
+    "command": "python -m pytest -o addopts='' -q tests/test_eth_usdc_forward_pair_selection_feasibility_001.py tests/test_eth_usdc_prospective_recorder_pilot.py::test_selection_is_fixed_expiry_then_index_distance_and_lower_strike_tiebreak tests/test_eth_usdc_prospective_recorder_pilot.py::test_matching_future_must_have_exact_same_expiration_timestamp tests/test_eth_usdc_prospective_recorder_pilot.py::test_eth_channel_set_is_scoped_and_subscription_builder_is_explicit tests/test_eth_usdc_prospective_recorder_pilot.py::test_reducer_continuation_preserves_snapshot_without_delta_and_accepts_linked_update tests/test_eth_usdc_options_book_stream_008.py::test_pair_subscription_ack_accepts_reordering_but_rejects_duplicate_channels tests/test_eth_usdc_options_book_stream_008.py::test_same_socket_pair_streams_keep_independent_sequences_and_causal_as_of_states",
+    "environment": "PYTHONPATH=src",
+    "result": "PASS",
+    "passed": 10,
+    "failed": 0
+  },
+  "targeted_ruff": {
+    "command": "uv run --offline --no-project --with ruff ruff check tests/test_eth_usdc_forward_pair_selection_feasibility_001.py",
+    "result": "PASS"
+  },
+  "compilation": {
+    "command": "python -m py_compile tests/test_eth_usdc_forward_pair_selection_feasibility_001.py",
+    "result": "PASS"
+  },
+  "production_source_modified": false,
+  "frozen_contract_modified": false,
+  "decision": "CAUSAL_SELECTION_NOT_FEASIBLE"
+}

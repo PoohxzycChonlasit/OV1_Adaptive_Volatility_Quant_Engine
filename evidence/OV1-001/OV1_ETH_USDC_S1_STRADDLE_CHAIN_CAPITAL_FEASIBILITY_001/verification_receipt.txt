@@ -1,0 +1,28 @@
+Mission: OV1_ETH_USDC_S1_STRADDLE_CHAIN_CAPITAL_FEASIBILITY_001
+Session: s1-chain-screen-bd397f31689c4430a0c40c04945dc599
+Network during verification: zero requests; acquisition receipt remains 8/8 HTTP 200.
+
+Offline evidence reconstruction
+Command: python evidence/OV1-001/OV1_ETH_USDC_S1_STRADDLE_CHAIN_CAPITAL_FEASIBILITY_001/verify_capture.py
+Result: PASS; all 8 raw response hashes, request receipts, JSON-RPC identities, selection chronology, timestamps, depth, and stale-only cost arithmetic reconstructed.
+
+Focused regression selection
+Command: $env:PYTHONPATH='src'; python -m pytest -q tests/test_eth_usdc_rpc_correlation_005.py -k 'exact_usdc_future_inventory_and_dated_future_book_are_supported or future_inventory_and_order_book_remain_strictly_scoped or inventory_result_outside_exact_filters_is_rejected'
+Result: PASS; 3 selected tests completed, no failures.
+
+Targeted lint
+Command: uv run --offline ruff check --select E4,E7,E9,F --ignore F401 src/ov1/market/deribit/eth_usdc_options.py tests/test_eth_usdc_rpc_correlation_005.py evidence/OV1-001/OV1_ETH_USDC_S1_STRADDLE_CHAIN_CAPITAL_FEASIBILITY_001/capture_and_screen.py evidence/OV1-001/OV1_ETH_USDC_S1_STRADDLE_CHAIN_CAPITAL_FEASIBILITY_001/verify_capture.py
+Result: PASS; All checks passed.
+
+Formatting and compilation
+Command: uv run --offline ruff format --check evidence/OV1-001/OV1_ETH_USDC_S1_STRADDLE_CHAIN_CAPITAL_FEASIBILITY_001/capture_and_screen.py evidence/OV1-001/OV1_ETH_USDC_S1_STRADDLE_CHAIN_CAPITAL_FEASIBILITY_001/verify_capture.py
+Result: PASS; both evidence scripts already formatted.
+Command: python -m compileall -q src/ov1/market/deribit/eth_usdc_options.py tests/test_eth_usdc_rpc_correlation_005.py evidence/OV1-001/OV1_ETH_USDC_S1_STRADDLE_CHAIN_CAPITAL_FEASIBILITY_001/capture_and_screen.py evidence/OV1-001/OV1_ETH_USDC_S1_STRADDLE_CHAIN_CAPITAL_FEASIBILITY_001/verify_capture.py
+Result: PASS.
+
+Known wider checks (reported, not repaired)
+- Full Ruff on the already-untracked adapter/test files has four existing style/import findings outside the mission request/filter logic.
+- Targeted mypy on the already-untracked adapter reports 26 errors in other pre-existing parser/validation paths; none point to the request cap or future-filter logic changed for this mission.
+
+Acceptance: DATA_INSUFFICIENT; bounded mission CLOSED. No strategy evaluation,
+paper or exchange order, simulated fill, position, fee, reserve, or cash change.

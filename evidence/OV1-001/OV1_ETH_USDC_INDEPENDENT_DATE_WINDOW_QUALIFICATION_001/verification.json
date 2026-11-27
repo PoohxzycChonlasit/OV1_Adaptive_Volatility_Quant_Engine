@@ -1,0 +1,44 @@
+{
+  "mission_id": "OV1_ETH_USDC_INDEPENDENT_DATE_WINDOW_QUALIFICATION_001",
+  "verified_utc": "2026-11-09T11:00:39Z",
+  "verdict": "INDEPENDENCE_UNPROVEN",
+  "mission_status": "NOT_CLOSED",
+  "reused_prior_result": {
+    "mission_id": "OV1_ETH_USDC_INDEPENDENT_STRADDLE_OBSERVATION_CAPTURE_001",
+    "result": "INDEPENDENCE_NOT_ESTABLISHED",
+    "incident_metadata_reopened": false,
+    "prior_verified_manifest_line_lookups": 4,
+    "prior_report_sha256": "8f1f3fdef85e038ce7be5d86e035ce3c295c509f5ec2fbd4fb018021ad03f320",
+    "s1_incident_impact_sha256": "dd1b382918cd91653198e50a532985615eab1be13758bd8321104269df3bd937",
+    "s1_allowlist_sha256": "ba4bc616c271429499cf58d3981b1e09cf0e815055ca69d73613c7dc0730e399",
+    "previous_admission_result_sha256": "82cacd2887b9a99dc34c783e88323d5fbc845e8ca6c67c2d0531c11dea243679"
+  },
+  "boundary_fields": {
+    "m033_utc_start_end": "UNKNOWN",
+    "mission013_quarantine_utc_boundaries": "UNKNOWN",
+    "embargo_and_reuse_restrictions": "UNKNOWN",
+    "source_provenance_and_attestation_authority": "UNKNOWN",
+    "prospective_independent_window": "NOT_ESTABLISHED"
+  },
+  "capture": {
+    "market_data_requests": 0,
+    "websocket_subscriptions": 0,
+    "market_observations": 0,
+    "protected_observations_opened_or_searched": 0,
+    "incident_metadata_files_reopened": 0
+  },
+  "protocol": {
+    "prospective_window_frozen": false,
+    "s1_preregistration_changed": false,
+    "minimum_outcome_windows": 100,
+    "alpha_evaluation": false,
+    "strategy_mode": "NO_TRADE"
+  },
+  "checks": {
+    "json_parse": "PASSED for both mission JSON artifacts after final writes",
+    "sha256_manifest": "PASSED for all three mission artifacts after final writes; manifest itself is excluded",
+    "tests": "NOT_RUN; metadata-only boundary could not be established"
+  },
+  "overall_mvp": "NOT_CLOSED",
+  "alpha": "NOT_VALIDATED"
+}

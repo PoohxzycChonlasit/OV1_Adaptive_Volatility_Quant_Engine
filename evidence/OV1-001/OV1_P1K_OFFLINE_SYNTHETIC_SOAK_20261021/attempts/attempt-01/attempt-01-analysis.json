@@ -1,0 +1,44 @@
+{
+  "recorded_at_utc": "2026-10-21T22:05:32Z",
+  "attempt": 1,
+  "classification": "TEMPORARY_TEST_ORACLE_DEFECT",
+  "completed_cycles": 0,
+  "elapsed_seconds": 5.313,
+  "failed_assertion": "RuntimeError: partial journal mismatch: pos=0, events=['SESSION_OPENED']",
+  "root_cause": "After the paper Restart API returned a new session and journal, the harness called wait_partial() which resolves the journal from current /api/status, then incorrectly compared the new empty journal to the saved interrupted journal. It should read the preserved prior journal by its recorded path and compare that journal hash.",
+  "source_product_defect": "NOT_ESTABLISHED",
+  "evidence": {
+    "http_requests": 51,
+    "network_blocked_attempts": 0,
+    "driver_socket_events": 104,
+    "app_socket_events": 2,
+    "all_socket_events_loopback": true,
+    "control_transitions": {
+      "emergency-stop": 0,
+      "pause": 1,
+      "restart": 1,
+      "resume": 1,
+      "shutdown": 1,
+      "start": 1,
+      "stop": 1
+    },
+    "app_pid": 18764,
+    "app_exit_code": 0,
+    "shutdown_http": "STOPPED",
+    "app_port": 64489,
+    "app_port_released": true,
+    "monitor_pid": 20208,
+    "monitor_exit_code": 0,
+    "sqlite_integrity_checks": [
+      "ok",
+      "ok"
+    ],
+    "partial_journal_event_count": 2,
+    "partial_journal_position": "1",
+    "new_restart_journal_event_count": 1,
+    "new_restart_journal_position": "0",
+    "runtime_failure_events": [],
+    "owner_port_8766_pid": 16648
+  },
+  "retry_authorization": "Within the same P1K grant; cumulative app runtime will include this 5.313-second attempt and the same 200-cycle aggregate cap."
+}

@@ -1,0 +1,59 @@
+{
+  "attempt": "attempt-03-orphan-completion-audit",
+  "classification": "COMPLETED_REPLAY_AND_JOURNAL_VERIFIED; runner validation lost a terminal-state race",
+  "counts_toward_cycle_budget": true,
+  "created_at_utc": "2026-10-21T22:15:37.498708Z",
+  "http_evidence": {
+    "completion_observation": {
+      "method": "GET",
+      "paper_state": "PAPER_STOPPING",
+      "path": "/api/status",
+      "replay": {
+        "active": false,
+        "complete": true,
+        "processed_quotes": 3,
+        "status": "REPLAY_COMPLETED",
+        "total_quotes": 3
+      },
+      "request_number": 1021,
+      "response_sha256": "784a8fee7064a57388545a3756884062aae1dc3dfeffb5dfb3a93cc52a3779c0",
+      "state": "STOPPING",
+      "status": 200,
+      "utc": "2026-10-21T22:11:57.215739Z"
+    },
+    "matching_session_requests": 10,
+    "request_log": "attempts/attempt-03/logs/http-request-response.jsonl"
+  },
+  "journal": {
+    "cash": "998.55",
+    "command_ids": [
+      "offline-adverse-f1001b62c5c848b3a6a16ef38df2e5cb:SESSION_OPENED",
+      "offline-adverse-f1001b62c5c848b3a6a16ef38df2e5cb-entry-buy",
+      "offline-adverse-f1001b62c5c848b3a6a16ef38df2e5cb-risk-sell"
+    ],
+    "completed_round_trips": 1,
+    "event_count": 3,
+    "event_hashes": [
+      "546765046619c6ea50c5c14312742a0e75a33f421d9a3f81bde5ae41117683b4",
+      "59c3acb180c6f2db179622fc9f85d02dde3a7fea9301ecc655659e3979b63411",
+      "448f3c98e7aa07726e172a01db310c74b95bb847511b93d7ad92a66eed10b4cc"
+    ],
+    "event_types": [
+      "SESSION_OPENED",
+      "PAPER_BUY_OPEN",
+      "PAPER_SELL_CLOSE"
+    ],
+    "fees": "0.20",
+    "file_sha256": "6bbbf2c38bc75deb28ef810443a418015ec4a5b6a9bf61c7ccadf7a503fd67f6",
+    "logical_snapshot_sha256": "927a9356dbf532023eaf3800a9fe57b330229fa91cb3e4c98b8d0ab934096554",
+    "path": "attempts\\attempt-03\\data\\adverse\\sessions\\f1001b62c5c848b3a6a16ef38df2e5cb\\paper.sqlite3",
+    "position_quantity": "0",
+    "realized_pnl": "-1.45",
+    "sqlite_integrity_check": "ok"
+  },
+  "mission": "OV1_P1K_OFFLINE_SYNTHETIC_RELIABILITY_SOAK",
+  "provenance": "SYNTHETIC_FIXTURE",
+  "runner_gap": "No completed-cycles JSONL row exists for this session because the harness observed PAPER_STOPPING/STOPPING immediately after replay.complete=true. The completion is supported by the HTTP status row and the complete 3-event SQLite journal. No action/reason trace is inferred from this audit.",
+  "scenario": "ADVERSE",
+  "session_id": "offline-adverse-f1001b62c5c848b3a6a16ef38df2e5cb"
+}

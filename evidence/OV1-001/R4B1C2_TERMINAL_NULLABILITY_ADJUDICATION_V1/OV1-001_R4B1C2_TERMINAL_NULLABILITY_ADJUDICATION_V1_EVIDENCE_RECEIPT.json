@@ -1,0 +1,667 @@
+{
+  "task_id": "OV1-001-R4B1C2-TERMINAL-NULLABILITY-REPAIR-AND-EXISTING-EVIDENCE-ADJUDICATION",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "commands": [
+    "Read-only preflight: git branch/status/HEAD/main/cached-upstream relation and process enumeration.",
+    "Python forensic check: compare eight Package 004 run artifact hashes with the preserved forensic receipt; parse 1702 samples and calculate extrema and gaps.",
+    "Python forensic check: verify all 14 package-pinned code hashes using git show at delivery HEAD 8c6ad91007dddf8a6022e8aab6510e5df79fb158.",
+    "Initial system-Python pytest command without PYTHONPATH=src: collection failed with ModuleNotFoundError: ov1; rerun with PYTHONPATH=src passed.",
+    "Initial system-Python ruff/mypy module invocations: tools unavailable; installed Ruff and mypy into an isolated %TEMP% target only, outside the repository.",
+    "Focused suite: python -m pytest tests/test_r4b1c2_resource.py with PYTHONPATH=src: 21 passed, 2 consumed one-use prelaunch tests skipped; legacy parser reads the actual receipt and asserts SHA-256 8c55480ea3ed39586819e8992702b3d903afd4dfee8e9ca1b9e11bd923d2bd97.",
+    "python -m ruff check tests/test_r4b1c2_resource.py: passed.",
+    "python -m ruff format --check tests/test_r4b1c2_resource.py: passed.",
+    "python -m mypy --strict --follow-imports=silent tests/test_r4b1c2_resource.py with MYPYPATH=src: passed.",
+    "python -m mypy --strict tests/test_r4b1c2_resource.py: 34 errors in five unchanged imported modules / installed untyped ov1 package; see handoff.",
+    "python -m compileall -q tests/test_r4b1c2_resource.py: passed.",
+    "PowerShell Parser.ParseFile on both changed .ps1 files: passed.",
+    "python tools/market_data/r4_resource_plan.py --validate evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json: passed; non-executable, T_limit=null.",
+    "python tools/ai_harness/preflight.py: PRE-FLIGHT PASS.",
+    "Draft202012Validator against .ai/harness/evidence_receipt.schema.json: PASS; I/O/timing phase labels checked against task vocabulary.",
+    "python tools/ai_harness/manifest.py generate; python tools/ai_harness/manifest.py verify: PASS, 570 tracked entries, no mismatches or untracked files.",
+    "git diff --cached --check; git diff --check: PASS."
+  ],
+  "artifacts": [
+    "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1",
+    "tools/market_data/run_r4b1c2_resource.ps1",
+    "tests/test_r4b1c2_resource.py",
+    "evidence/OV1-001/R4B1C2_PACKAGE_004_ATTEMPT/OV1-001_R4B1C2_PACKAGE_004_ATTEMPT_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/owner-run-package.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/full-cutoff-resource-measurement.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/owner-resource-terminal-receipt.json",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-004/process-tree-resource-samples.jsonl",
+    "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+    "F:/quant/OV1_local_evidence/OV1-001/R4B1C2-PACKAGE-004-8c6ad910/production-prelaunch.json",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md"
+  ],
+  "claims": [
+    {
+      "claim": "The wrapper exception state is explicit and cannot confuse no exception with an exception carrying empty text.",
+      "evidence": "Changed helper/wrapper, exact PowerShell production-helper regression coverage; commit 67945c46d3033704eccf06af967233ed5f674f06."
+    },
+    {
+      "claim": "Package 004 historical terminal remains INCOMPLETE / SUCCESS_CONTRACT_UNMET.",
+      "evidence": "Preserved owner-resource-terminal-receipt.json and matching original run artifact SHA-256 values."
+    },
+    {
+      "claim": "Package 004 measurement evidence is admissible for Stage B resource analysis only.",
+      "evidence": "This versioned record cross-checks package/code identities, child completion, causal extent/EOF, source/spool identity, samples, resource checks, and artifact hashes."
+    },
+    {
+      "claim": "R4B2 remains not ready; no plan v2 or owner package was issued.",
+      "evidence": "This record leaves certified RSS envelope, full future sidecar I/O, timing upper bounds, and T_limit unresolved."
+    },
+    {
+      "claim": "The backward-compatible receipt parser was exercised against the actual preserved Package 004 terminal JSON, not a synthetic stand-in.",
+      "evidence": "tests/test_r4b1c2_resource.py verifies SHA-256 8c55480ea3ed39586819e8992702b3d903afd4dfee8e9ca1b9e11bd923d2bd97 before parsing the original file; test follow-up commit 733c61ba55c1df3e1cc37ff85e3fccd8aaaab5e0."
+    }
+  ],
+  "evidence_version": 1,
+  "status": "OV1-001_R4B1C2_PACKAGE_004_EVIDENCE_ADMISSIBLE_STAGE_B_GATES_UNRESOLVED",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "b6a9dea8a2210bccaf94d66c60140369411b7ab9",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "starting_cached_upstream_relation": {
+      "ahead": 19,
+      "behind": 0
+    },
+    "nullability_repair_commit": "67945c46d3033704eccf06af967233ed5f674f06",
+    "fetch_pull_push": "NONE",
+    "package004_or_plan_v1_git_mutation": false,
+    "preserved_receipt_regression_commit": "733c61ba55c1df3e1cc37ff85e3fccd8aaaab5e0"
+  },
+  "package_004": {
+    "package_id": "OV1-001-R4B1C2-FULL-CUTOFF-RESOURCE-004",
+    "package_sha256": "712e3107bc0968bec0fbf30e7f2a5653d74387232d9ab714935add4bf9c2bd34",
+    "delivery_head": "8c6ad91007dddf8a6022e8aab6510e5df79fb158",
+    "original_terminal_status": "INCOMPLETE / SUCCESS_CONTRACT_UNMET",
+    "terminal_success_checks_passed": 12,
+    "terminal_success_checks_total": 13,
+    "adjudication": "PACKAGE_004_MEASUREMENT_EVIDENCE_ADMISSIBLE_FOR_R4B1C2_STAGE_B",
+    "scope": "Resource analysis only; no terminal-status promotion or source/replay authority change.",
+    "child": {
+      "wrapper_pid": 50248,
+      "pid": 51040,
+      "exit_code": 0,
+      "result": "MEASUREMENT_COMPLETE",
+      "child_elapsed_seconds": 957.7191332000075,
+      "wrapper_elapsed_seconds": 959.7900306,
+      "raw_cutoff": 671670,
+      "normalized_extent": 751085,
+      "eof_observed": true,
+      "pstar_retained_records": 14172
+    },
+    "source": {
+      "identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+      "files_each_endpoint": 51,
+      "bytes_each_endpoint": 2489906215,
+      "pre_equals_post": true
+    },
+    "spool": {
+      "manifest_sha256_before_and_after": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+      "files_each_endpoint": 646,
+      "bytes_each_endpoint": 2544727389,
+      "rebuilt": false
+    },
+    "terminal_checks": {
+      "child_exit_zero": true,
+      "child_measurement_complete": true,
+      "child_process_identity": true,
+      "exact_cutoff_and_eof": true,
+      "source_identity_and_pre_post_hashes": true,
+      "spool_identity": true,
+      "child_repository_identity": true,
+      "package_identity": true,
+      "child_receipt_hashable": true,
+      "sample_closed_readable_and_hashable": true,
+      "child_logs_hashable": true,
+      "resource_guards_passed": true,
+      "wrapper_exception_absent": false
+    },
+    "package_code_hashes_at_delivery": {
+      "configs/market_truth/deribit_btc_usdc.yaml": {
+        "expected_sha256": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+        "actual_sha256": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f"
+      },
+      "src/ov1/market/data.py": {
+        "expected_sha256": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+        "actual_sha256": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0"
+      },
+      "src/ov1/market/normalize.py": {
+        "expected_sha256": "1f93bfea163feec723827d5e34b737956c305c5a654df11e64a8aa159a4b475a",
+        "actual_sha256": "1f93bfea163feec723827d5e34b737956c305c5a654df11e64a8aa159a4b475a"
+      },
+      "src/ov1/market/replay_spool.py": {
+        "expected_sha256": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+        "actual_sha256": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d"
+      },
+      "tools/market_data/profile_r4a_throughput.py": {
+        "expected_sha256": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+        "actual_sha256": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d"
+      },
+      "tools/market_data/profile_r4b1b_incremental.py": {
+        "expected_sha256": "3e6d2ab46b81cea6d7636a3d0c5edd3044ae0ce8c0c1ef41282b71a1dbb1ba9f",
+        "actual_sha256": "3e6d2ab46b81cea6d7636a3d0c5edd3044ae0ce8c0c1ef41282b71a1dbb1ba9f"
+      },
+      "tools/market_data/profile_r4b1c2_resource.py": {
+        "expected_sha256": "af269f36cf779142dbd27cfd2b3ef3e0971fec97d7318025435d879b1f25cc10",
+        "actual_sha256": "af269f36cf779142dbd27cfd2b3ef3e0971fec97d7318025435d879b1f25cc10"
+      },
+      "tools/market_data/qualify_r4_replay.py": {
+        "expected_sha256": "91ea1e1b3254cce50edcf3e1f06e03fb26c9131946b18cbf6c8b03fb18950e53",
+        "actual_sha256": "91ea1e1b3254cce50edcf3e1f06e03fb26c9131946b18cbf6c8b03fb18950e53"
+      },
+      "tools/market_data/r4_process_tree.ps1": {
+        "expected_sha256": "35edbc0b80175187b2aa8b659ac55715d00decddbb3365d23b17058edc0e01b2",
+        "actual_sha256": "35edbc0b80175187b2aa8b659ac55715d00decddbb3365d23b17058edc0e01b2"
+      },
+      "tools/market_data/r4_resource_plan.py": {
+        "expected_sha256": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+        "actual_sha256": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598"
+      },
+      "tools/market_data/r4a_progress.py": {
+        "expected_sha256": "b0c12c2a44c4f450e88cde947e0643bfc12d19b54f531000fcf79772e9fcac5f",
+        "actual_sha256": "b0c12c2a44c4f450e88cde947e0643bfc12d19b54f531000fcf79772e9fcac5f"
+      },
+      "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1": {
+        "expected_sha256": "cc9f238613d0dfefa4c2559cc36a42e6554d08056e42961a92d7bc55b9d75b22",
+        "actual_sha256": "cc9f238613d0dfefa4c2559cc36a42e6554d08056e42961a92d7bc55b9d75b22"
+      },
+      "tools/market_data/run_r4b1c2_resource.ps1": {
+        "expected_sha256": "469d6a468bc545180a5853de89008a75c01b9a8781231992b10349942c5f33c2",
+        "actual_sha256": "469d6a468bc545180a5853de89008a75c01b9a8781231992b10349942c5f33c2"
+      },
+      "tests/test_r4b1c2_resource.py": {
+        "expected_sha256": "a891c4d1c4169318a517431c0da83136ef3f135f85894d625a77675a61d847a0",
+        "actual_sha256": "a891c4d1c4169318a517431c0da83136ef3f135f85894d625a77675a61d847a0"
+      }
+    },
+    "all_14_code_hashes_match": true,
+    "preserved_run_artifact_sha256": {
+      "full-cutoff-resource-measurement.json": "80651acab4b687f0a2b6dcf763f48af80e4a45edc6bca49b6a7a3318311873ca",
+      "owner-resource-terminal-receipt.json": "8c55480ea3ed39586819e8992702b3d903afd4dfee8e9ca1b9e11bd923d2bd97",
+      "process-tree-resource-samples.jsonl": "540e086a45bb6c906581d0190edf0a92269832bd3febd56cd9a60e8be635a3cd",
+      "full-cutoff-progress.json": "44b4157c56f5d818627e222aa4fb19262135f65db1790508bb772fc861d3c23e",
+      "full-cutoff-progress.jsonl": "d781490656c3a85ca5891f8be93fef6d720a0e50f1cf3ff2454c2b7c5c819d45",
+      "owner-wrapper-heartbeat.json": "e0e159138b173e3307df813a1a71512821a5273f66b99f4ec9d6f40e04a94bcd",
+      "measurement.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "measurement.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "all_eight_run_artifacts_match_original_receipt": true,
+    "prelaunch_receipt_sha256": "9aedb5eb4d3bb350b12937da86af9315a4a5c51566d18ea2dfc79369ecf3f69a",
+    "expected_prelaunch_receipt_sha256": "9aedb5eb4d3bb350b12937da86af9315a4a5c51566d18ea2dfc79369ecf3f69a",
+    "original_forensic_receipt_sha256": "11ce8c5abcaa5f4aa889e9241a5744712417d16d87a725dd62cc119f168746dc",
+    "legacy_parser_test_receipt_sha256": "8c55480ea3ed39586819e8992702b3d903afd4dfee8e9ca1b9e11bd923d2bd97"
+  },
+  "terminal_exception_adjudication": {
+    "root_cause": "Normal-path $null passed into [AllowNull()][string]$WrapperException is coerced by PowerShell to empty string, making $null -eq $WrapperException false and failing the sole wrapper_exception_absent check.",
+    "repaired_semantics": {
+      "no_exception": {
+        "state": "NO_EXCEPTION",
+        "occurred": false,
+        "text": null,
+        "absent_check": true
+      },
+      "empty_exception_text": {
+        "state": "EXCEPTION_OCCURRED",
+        "occurred": true,
+        "text": "",
+        "absent_check": false
+      },
+      "exception_with_text": {
+        "state": "EXCEPTION_OCCURRED",
+        "occurred": true,
+        "text": "preserved text",
+        "absent_check": false
+      },
+      "legacy_empty_text": {
+        "state": "LEGACY_EMPTY_TEXT_AMBIGUOUS",
+        "occurred": null,
+        "absent_check": null
+      }
+    },
+    "state_at_initial_receipt_write": "NO_EXCEPTION; this is before the fail-closed incomplete-result throw.",
+    "post_receipt_control_flow": "The wrapper deliberately throws/catches Owner resource run stopped: SUCCESS_CONTRACT_UNMET after writing the INCOMPLETE receipt. As terminalPath exists, catch does not replace that historical receipt.",
+    "actual_post_receipt_sentinel": true,
+    "unexpected_measurement_or_receipt_finalization_exception_evidenced": false,
+    "prior_forensic_receipt_claim": "wrapper_threw_exception=false; too broad because it omits the intentional post-receipt sentinel. Superseded here without editing the old receipt.",
+    "retroactive_weakening_or_hidden_exception": false,
+    "admissibility_reason": "The only failed check is the proven null/empty representation test. The consequential fail-closed sentinel is disclosed. Child completion, integrity, and resource facts are independently evidenced; no safety check is waived or reinterpreted."
+  },
+  "evidence_adjudication": {
+    "package_and_code_identity": "PASS: exact package hash and all 14 pinned delivery-code blob hashes match.",
+    "child_completion": "PASS: child exit 0, MEASUREMENT_COMPLETE, cutoff and EOF are independently cross-bound in report and terminal receipt.",
+    "causal_extent": "PASS: raw 671670, normalized 751085, EOF=true.",
+    "source_and_spool": "PASS: stable source identity and 51-file pre/post hashes; stable spool manifest, 646 files and 2544727389 bytes per endpoint; no rebuild.",
+    "sample_series": {
+      "count": 1702,
+      "sha256": "540e086a45bb6c906581d0190edf0a92269832bd3febd56cd9a60e8be635a3cd",
+      "process_id_sets": [
+        [
+          50248,
+          51040
+        ]
+      ],
+      "nominal_interval_ms": 250,
+      "actual_gap_min_seconds": 0.50945,
+      "actual_gap_max_seconds": 0.7789591
+    },
+    "resource_guards": {
+      "rss_peak_below_cap": true,
+      "logical_io_below_cap": true,
+      "minimum_available_ram_bytes": 15377739776,
+      "minimum_ram_floor_bytes": 1140850688,
+      "minimum_free_disk_bytes": 319596990464,
+      "minimum_free_disk_floor_bytes": 5905580032,
+      "watchdog_seconds": 3459,
+      "elapsed_below_watchdog": true,
+      "all_12_non_exception_checks_true": true
+    },
+    "post_run_mutation_check": "PASS for all eight run artifacts and all 14 delivery code pins; all current hashes match immutable expected values.",
+    "terminal_failure_scope": "Representation false-negative plus its deliberate fail-closed sentinel; no independent resource, integrity, child completion, or receipt-write failure is evidenced."
+  },
+  "anti_retroactive_weakening": {
+    "weakens_safety": false,
+    "waives_missing_empirical_observation": false,
+    "reinterprets_failed_resource_guard": false,
+    "modifies_historical_evidence": false,
+    "changes_source_or_replay_authority": false,
+    "hides_actual_post_receipt_exception": false,
+    "decision": "Accept the measurement for resource analysis only; terminal status remains INCOMPLETE."
+  },
+  "stage_b": {
+    "rss": {
+      "measured_peak_bytes": 431235072,
+      "peak_phase": "TRAVERSAL_1_CANONICAL_DIGEST",
+      "peak_elapsed_seconds": 921.0436232,
+      "rss_cap_bytes": 603979776,
+      "rss_cap_mib": 576,
+      "observed_headroom_bytes": 172744704,
+      "observed_headroom_percent": 28.60107421875,
+      "certified_envelope_bytes": null,
+      "certified_headroom_bytes": null,
+      "sample_count": 1702,
+      "nominal_sample_interval_ms": 250,
+      "actual_max_gap_seconds": 0.7789591,
+      "process_tree_pids": [
+        50248,
+        51040
+      ],
+      "pstar_history_records": 14172,
+      "observer_shallow_container_bytes": 142551,
+      "snapshots": [
+        {
+          "freeze_wall_seconds": 7.740000728517771e-05,
+          "normalized_extent": 191944,
+          "raw_cutoff": 167918,
+          "retained_instrument_count": 14,
+          "retained_projection_records": {
+            "execution_000f": 30,
+            "p_star": 3975,
+            "q": 25
+          },
+          "retained_pstar_records": 3975,
+          "snapshot_shallow_container_bytes_excluding_shared_history": 2352
+        },
+        {
+          "freeze_wall_seconds": 8.750002598389983e-05,
+          "normalized_extent": 385159,
+          "raw_cutoff": 335835,
+          "retained_instrument_count": 14,
+          "retained_projection_records": {
+            "execution_000f": 30,
+            "p_star": 7400,
+            "q": 25
+          },
+          "retained_pstar_records": 7400,
+          "snapshot_shallow_container_bytes_excluding_shared_history": 2352
+        },
+        {
+          "freeze_wall_seconds": 8.530000923201442e-05,
+          "normalized_extent": 569252,
+          "raw_cutoff": 503753,
+          "retained_instrument_count": 14,
+          "retained_projection_records": {
+            "execution_000f": 30,
+            "p_star": 10417,
+            "q": 25
+          },
+          "retained_pstar_records": 10417,
+          "snapshot_shallow_container_bytes_excluding_shared_history": 2352
+        },
+        {
+          "freeze_wall_seconds": 0.0001713000237941742,
+          "normalized_extent": 751085,
+          "raw_cutoff": 671670,
+          "retained_instrument_count": 14,
+          "retained_projection_records": {
+            "execution_000f": 30,
+            "p_star": 14172,
+            "q": 25
+          },
+          "retained_pstar_records": 14172,
+          "snapshot_shallow_container_bytes_excluding_shared_history": 2352
+        }
+      ],
+      "uncertainty_basis": "Sampler gaps reached 0.7789591 s, so transient peaks may be missed. Shallow snapshots exclude shared P* history; simultaneous observer/model objects, bounded replay caches, decode buffers, digest temporaries, wrapper state, and report serialization have no joint allocation upper.",
+      "status": "UNRESOLVED"
+    },
+    "authenticated_io": {
+      "measured_stage_a_bytes": 20149040931,
+      "cap_bytes": 68719476736,
+      "traversal_a_bytes": 6453549999,
+      "traversal_b_projected_max_bytes": 6453549999,
+      "projected_complete_authenticated_logical_io_bytes": 26602590930,
+      "projected_headroom_bytes": 42116885806,
+      "projected_headroom_percent": 61.28813519317191,
+      "amplification_basis": "Add at most one Traversal-A authenticated read ledger for B. Both traverse the same steps/cutoffs and do the same digest/probe calls; A observer/diagnostics read zero authenticated bytes. B foreign-view rejection occurs at issuer validation before reads; comparison is in-memory.",
+      "ledger": [
+        {
+          "component": "Source pre-hash",
+          "classification": "MEASURED",
+          "bytes": 2489906215
+        },
+        {
+          "component": "Semantic source verification and normalization",
+          "classification": "MEASURED",
+          "bytes": 3626223724
+        },
+        {
+          "component": "Spool pre-verification",
+          "classification": "MEASURED",
+          "bytes": 2544727389
+        },
+        {
+          "component": "Traversal A including observer/digests/probes/diagnostics",
+          "classification": "MEASURED",
+          "bytes": 6453549999
+        },
+        {
+          "component": "A canonical prefix digest scans",
+          "classification": "MEASURED",
+          "bytes": 3539146112,
+          "included_within": "Traversal A"
+        },
+        {
+          "component": "A bounded probes",
+          "classification": "MEASURED",
+          "bytes": 306683345,
+          "included_within": "Traversal A"
+        },
+        {
+          "component": "A observer and diagnostic evaluations",
+          "classification": "MEASURED",
+          "bytes": 0,
+          "included_within": "Traversal A"
+        },
+        {
+          "component": "Traversal B replay/digests/probes",
+          "classification": "PROJECTED_FROM_FULL_CUTOFF",
+          "projected_max_bytes": 6453549999,
+          "certified_planning_upper": false
+        },
+        {
+          "component": "B foreign-view rejection and cross-traversal comparison",
+          "classification": "INSPECTABLE_BOUND",
+          "authenticated_bytes_upper_bound": 0,
+          "basis": "Issuer rejection before authenticated data access; A/B comparison consumes in-memory proofs."
+        },
+        {
+          "component": "Spool post-verification",
+          "classification": "MEASURED",
+          "bytes": 2544727389
+        },
+        {
+          "component": "Source post-hash",
+          "classification": "MEASURED",
+          "bytes": 2489906215
+        },
+        {
+          "component": "Future wrapper progress/report/sample/terminal material I/O",
+          "classification": "UNRESOLVED",
+          "observed_stage_a_artifact_bytes": 692796,
+          "reason": "Progress JSON is reread each sampling loop; a future two-proof report/sample series differs in size. No numeric future sidecar size/read-count contract exists. These local material reads are outside the authenticated logical-I/O counter."
+        }
+      ],
+      "complete_future_io_envelope": "UNRESOLVED for all sidecar/material I/O; authenticated logical-I/O projection by itself is below cap.",
+      "traversal_b_code_proof": {
+        "shared_traverse_path": "tools/market_data/qualify_r4_replay.py::_traverse; both A and B call replay.step, update the transcript, validate emissions, mint four cutoff views, compute digests, and perform bounded witnesses before/after EOF.",
+        "b_foreign_view_rejection": "tools/market_data/qualify_r4_replay.py::_assert_rejects_foreign_view calls replay.require_authoritative_view and catches the issuer mismatch.",
+        "issuer_check_precedes_data_access": "src/ov1/market/normalize.py::_build_verified_replay_session_type.require_authoritative_view checks mint.issuer_capability is not state.issuer_capability and raises ReplayCursorValidationError before any authenticated source read.",
+        "a_only_extra_work": "A alone receives diagnostic_observer and diagnostics; report records zero authenticated bytes for diagnostic_evaluation and observer updates use emitted ReplayStep records.",
+        "comparison": "tools/market_data/qualify_r4_replay.py::_compare_traversals compares in-memory proof identities, counts, checkpoint dictionaries, and view bindings; no source read call.",
+        "io_conclusion": "For an identical verified source/cutoff set, B authenticated logical reads are bounded by A; if per-session cache behavior yields the same misses, the byte count is equal. No Traversal B was executed."
+      }
+    },
+    "timing": {
+      "child_elapsed_seconds": 957.7191332000075,
+      "wrapper_elapsed_seconds": 959.7900306,
+      "wrapper_minus_child_seconds": 2.070897399992532,
+      "child_cpu_seconds": 926.4375,
+      "prior_plan_subtotal_seconds_range": [
+        1619.4,
+        1729.4
+      ],
+      "reconciliation": "A-only full-cutoff child 957.7191332 s and wrapper 959.7900306 s; the earlier 1619.4โ€“1729.4 s was an incomplete A+B subtotal. Source/spool and A points below replace comparable historical points. Rows 07โ€“09 are measured subsets of row 06 and are not added again.",
+      "phase_ledger": [
+        {
+          "phase_id": "01",
+          "operation": "Preflight and package validation",
+          "classification": "UNRESOLVED",
+          "measured_seconds": null,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "No separate phase timer."
+        },
+        {
+          "phase_id": "02",
+          "operation": "Source artifact pre-hash",
+          "classification": "MEASURED",
+          "measured_seconds": 8.0736154000042,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Single full-cutoff point; no variation bound."
+        },
+        {
+          "phase_id": "03",
+          "operation": "Spool pre-verification",
+          "classification": "MEASURED",
+          "measured_seconds": 16.14627989998553,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Single point; included once in source admission aggregate."
+        },
+        {
+          "phase_id": "04",
+          "operation": "Semantic source verification/normalization residual",
+          "classification": "MEASURED",
+          "measured_seconds": 420.1591990000452,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "436.3054789 s source admission including spool pre-verification minus 16.1462799 s spool pre-verification."
+        },
+        {
+          "phase_id": "05",
+          "operation": "Traversal A setup",
+          "classification": "UNRESOLVED",
+          "measured_seconds": null,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Not separately timed; no arbitrary split from A."
+        },
+        {
+          "phase_id": "06",
+          "operation": "Traversal A full cutoff including transcript, observer, diagnostics, digests, probes and progress",
+          "classification": "MEASURED",
+          "measured_seconds": 497.84185319999233,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Full cutoff/EOF. Rows 07โ€“09 are nested components."
+        },
+        {
+          "phase_id": "07",
+          "operation": "Four A canonical prefix digests",
+          "classification": "MEASURED",
+          "measured_seconds": 42.671627899981104,
+          "component_seconds": [
+            4.382930799969472,
+            8.356887599977199,
+            12.94516460003797,
+            16.986644899996463
+          ],
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Subset of phase 06."
+        },
+        {
+          "phase_id": "08",
+          "operation": "Eight A bounded-view probes",
+          "classification": "MEASURED",
+          "measured_seconds": 0.9788904998567887,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Subset of phase 06."
+        },
+        {
+          "phase_id": "09",
+          "operation": "Observer, snapshot freezes and diagnostic evaluations",
+          "classification": "MEASURED",
+          "observer_seconds": 11.016893194173463,
+          "snapshot_freeze_seconds": 0.00042150006629526615,
+          "diagnostic_evaluation_seconds": 13.536135299946181,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Sequential measured subcomponents of phase 06."
+        },
+        {
+          "phase_id": "10",
+          "operation": "Traversal B setup with distinct issuer",
+          "classification": "UNRESOLVED",
+          "measured_seconds": null,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Traversal B was not executed."
+        },
+        {
+          "phase_id": "11",
+          "operation": "Traversal B replay core excluding observer/digests/probes/diagnostics",
+          "classification": "PROJECTED_FROM_FULL_CUTOFF",
+          "projected_central_from_A_residual_seconds": 429.6378848059685,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Subtract measured sequential A subcomponents from A aggregate. Projection only; not an upper."
+        },
+        {
+          "phase_id": "12",
+          "operation": "Four B canonical prefix digests",
+          "classification": "PROJECTED_FROM_FULL_CUTOFF",
+          "projected_seconds_from_A": 42.671627899981104,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Same four cutoff operations; B timing and run variation unmeasured."
+        },
+        {
+          "phase_id": "13",
+          "operation": "B probes, foreign-view checks, issuer checks and A/B comparison",
+          "classification": "UNRESOLVED",
+          "projected_B_probe_seconds_from_A": 0.9788904998567887,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Eight probes project from A; foreign-view/comparison CPU time has no measured or accepted upper."
+        },
+        {
+          "phase_id": "14",
+          "operation": "Source artifact post-hash",
+          "classification": "MEASURED",
+          "measured_seconds": 7.368891399994027,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Single full-cutoff point; no variation bound."
+        },
+        {
+          "phase_id": "15",
+          "operation": "Spool post-verification",
+          "classification": "MEASURED",
+          "measured_seconds": 7.9584767000051215,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Single full-cutoff point; no variation bound."
+        },
+        {
+          "phase_id": "16",
+          "operation": "Receipt/report serialization and finalization",
+          "classification": "UNRESOLVED",
+          "observed_child_report_serialize_seconds": 0.0008911999757401645,
+          "observed_progress_write_seconds": 0.31283120019361377,
+          "observed_wrapper_minus_child_seconds": 2.070897399992532,
+          "uncertainty_seconds": null,
+          "upper_seconds": null,
+          "basis": "Only Stage A points; future two-proof report and progress-read/report allowance have no planning upper."
+        }
+      ],
+      "probes": {
+        "A_measured_wall_seconds": 0.9788904998567887,
+        "A_measured_authenticated_bytes": 306683345,
+        "B_probe_count_projected": 8,
+        "B_time_upper_seconds": null
+      },
+      "reporting": {
+        "A_child_serialization_seconds": 0.0008911999757401645,
+        "A_progress_write_seconds": 0.31283120019361377,
+        "future_R4B2_reporting_upper_seconds": null
+      },
+      "uncertainty": "Phase-specific only: no accepted run variation; sampler resolution bounds neither CPU phase nor allocation transients; identical operation counts support projections but not time uppers. No blanket percentage.",
+      "t_limit_seconds": null,
+      "t_limit_unresolved_reason": "Preflight/setup, B checks/comparison, reporting, and multiple phase-specific uncertainty/upper bounds remain unresolved; the locked T_limit formula cannot produce a defensible finite value."
+    },
+    "resource_plan_v1": {
+      "plan_id": "OV1-001-R4B1C-R4B2-RESOURCE-PLAN-V1",
+      "plan_sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+      "file_sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+      "technical_readiness": false,
+      "t_limit_seconds": null,
+      "modified": false
+    },
+    "resource_plan_v2": null,
+    "r4b2_ready": false,
+    "r4b2_owner_run_package": null
+  },
+  "safety": {
+    "new_measurement": false,
+    "traversal_b_execution": false,
+    "r4b2_launch": false,
+    "network_or_deribit_activity": false,
+    "private_or_account_access": false,
+    "credentials_orders_transfers_paper_shadow_live": false,
+    "strategy_or_risk_promotion": false,
+    "package004_run_directory_modified": false,
+    "package004_terminal_status_rewritten": false,
+    "resource_plan_v1_modified": false,
+    "owner_measurement_authorization": "CONSUMED; no attempts remain",
+    "sol_6_1_checkpoint_recommended": false
+  },
+  "documentation": {
+    "project_status_updated": true,
+    "handoff_updated": true
+  },
+  "next_task": "OV1-001-R4B1C2-RESOURCE-PLAN-V2-GAP-CLOSURE-REVIEW",
+  "next_task_scope": "Determine from local code and existing evidence whether remaining RSS, phase timing, and report/material bounds can close without another measurement. If not, specify the smallest fresh owner authorization needed before proposing a new measurement. Do not launch a run.",
+  "artifact_sha256": {
+    "package_004_json": "712e3107bc0968bec0fbf30e7f2a5653d74387232d9ab714935add4bf9c2bd34",
+    "package_004_forensic_receipt": "11ce8c5abcaa5f4aa889e9241a5744712417d16d87a725dd62cc119f168746dc",
+    "package_004_run_artifacts": {
+      "full-cutoff-resource-measurement.json": "80651acab4b687f0a2b6dcf763f48af80e4a45edc6bca49b6a7a3318311873ca",
+      "owner-resource-terminal-receipt.json": "8c55480ea3ed39586819e8992702b3d903afd4dfee8e9ca1b9e11bd923d2bd97",
+      "process-tree-resource-samples.jsonl": "540e086a45bb6c906581d0190edf0a92269832bd3febd56cd9a60e8be635a3cd",
+      "full-cutoff-progress.json": "44b4157c56f5d818627e222aa4fb19262135f65db1790508bb772fc861d3c23e",
+      "full-cutoff-progress.jsonl": "d781490656c3a85ca5891f8be93fef6d720a0e50f1cf3ff2454c2b7c5c819d45",
+      "owner-wrapper-heartbeat.json": "e0e159138b173e3307df813a1a71512821a5273f66b99f4ec9d6f40e04a94bcd",
+      "measurement.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "measurement.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "package_004_prelaunch_receipt": "9aedb5eb4d3bb350b12937da86af9315a4a5c51566d18ea2dfc79369ecf3f69a",
+    "resource_plan_v1": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e"
+  }
+}

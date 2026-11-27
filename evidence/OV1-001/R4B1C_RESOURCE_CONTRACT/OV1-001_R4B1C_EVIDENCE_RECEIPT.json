@@ -1,0 +1,126 @@
+{
+  "task_id": "OV1-001-R4B1C_EVIDENCE_DERIVED_QUALIFICATION_RESOURCE_CONTRACT",
+  "result": "PASS_WITH_BLOCKERS",
+  "status": "OV1-001_R4B1C_RESOURCE_CONTRACT_IMPLEMENTED_R4B2_NOT_READY",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "f97e039305866f79366de0426121b0428b40159f",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "starting_worktree": "clean",
+    "starting_cached_upstream_relation": {
+      "behind": 0,
+      "ahead": 7
+    },
+    "git_network_operations": false
+  },
+  "scope_and_safety": {
+    "implementation_scope": "R4B1C qualification resource-plan contract, deadline/I/O guards, durable progress/terminal behavior, and local tests",
+    "preserved_data_r4b2_run": false,
+    "network_or_capture": false,
+    "private_api_credentials_account_orders_or_transfers": false,
+    "paper_shadow_live_or_promotion": false,
+    "owner_capture_authorization_present": false,
+    "launch_permitted": false,
+    "automatic_restart": false,
+    "ov1_000a_through_ov1_000g_reopened": false
+  },
+  "watchdog_provenance_and_method": {
+    "historical_value_seconds": 1800,
+    "first_repository_commit": "2fd0ae38fff80e4bb74d786fdd15a688857ffda6",
+    "classification": "TASK_LOCAL_OPERATIONAL_GUARD",
+    "canonical_invariant": false,
+    "locked_method": "REVISE_SINGLE_RUN_WATCHDOG_TO_AN_EVIDENCE_DERIVED_BOUNDED_VALUE",
+    "blanket_20_percent_contingency_retained": false,
+    "additional_sol_checkpoint_needed": false
+  },
+  "resource_plan": {
+    "path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+    "schema": "ov1.r4b2-resource-plan",
+    "version": 1,
+    "sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+    "phase_count": 16,
+    "phase_ids": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16"],
+    "timing_reconciliation_seconds": {
+      "source_hash_spool": 478.588,
+      "replay_proof_aggregate_range": [1024, 1134],
+      "observer_projection": 11.422,
+      "snapshot_evaluation_projection": 105.39,
+      "reconciled_subtotal_range": [1619.4, 1729.4],
+      "arithmetic": "478.588 + 1,024..1,134 + 11.422 + 105.390 = 1,619.400..1,729.400"
+    },
+    "double_count_review": "Source/spool phases are included once outside the explicitly separate replay-proof aggregate. Observer and snapshot projections are each added once. The historical 20% contingency is removed.",
+    "phase_upper_bounds_and_uncertainty": "Not established for all required phases; sparse measurements remain point observations or projections and are not promoted to bounds.",
+    "probe_allowance_seconds": null,
+    "reporting_allowance_seconds": null,
+    "t_limit_seconds": null,
+    "t_limit_unresolved_reason": "No phase-specific upper bounds or uncertainty are evidenced for proof phases 05-13; source/spool single points have no accepted variation bound; retained-view probes and terminal reporting are unallocated. A finite deadline would be arbitrary.",
+    "cumulative_io_cap_bytes": 68719476736,
+    "cumulative_io_projected_total_bytes": null,
+    "cumulative_io_unresolved_reason": "The full frozen-cutoff authenticated read/cache-miss amplification is not bounded. Runtime enforcement at 64 GiB is not a prelaunch upper bound.",
+    "process_tree_rss_cap_bytes": 603979776,
+    "full_cutoff_rss_bound_bytes": null,
+    "prior_coarse_rss_screen_bytes": 386179164,
+    "prior_rss_screen_is_upper_bound": false,
+    "resource_guards_unchanged": {
+      "minimum_free_ram_bytes": 1140850688,
+      "startup_free_disk_reserve_bytes": 5905580032,
+      "estimated_spool_bytes": 3221225472,
+      "raw_artifact_hard_limit_bytes": 2684354560,
+      "normalized_artifact_hard_limit_bytes": 1610612736,
+      "max_heavy_concurrency": 1
+    },
+    "owner_run_package_issued": false,
+    "technical_readiness": false
+  },
+  "implementation": {
+    "changed_paths": [
+      "HANDOFF.md",
+      "PROJECT_STATUS.md",
+      "tools/market_data/r4_resource_plan.py",
+      "tools/market_data/qualify_r4_replay.py",
+      "tools/market_data/run_r4_qualification.ps1",
+      "tools/market_data/r4_process_tree.ps1",
+      "tests/test_r4_resource_plan.py",
+      "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+      "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/OV1-001_R4B1C_EVIDENCE_RECEIPT.json",
+      "MANIFEST_SHA256.json"
+    ],
+    "internal_external_deadline": "Both sides use the pinned plan identity and same monotonic start/deadline; disagreement and origin mismatch fail closed.",
+    "cumulative_io": "One attempt-wide counter records operations without phase resets and aborts above the existing cap.",
+    "progress_and_terminal": "Coarse durable progress carries phase/cursor/count/I/O state; timeout, cancel, and child loss remain incomplete and preserve available partial state.",
+    "restart_authority": "Durable progress cannot restore replay cursor, issuer, authoritative view, verified capability, or observer authority.",
+    "proof_and_canonical_contracts_changed": false
+  },
+  "verification": {
+    "regression_command": ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_r4_resource_plan.py tests/test_r4_qualification_proof.py tests/test_market_data_capture.py tests/test_quant_causal_bridge.py tests/test_research_governance.py tests/test_process_lifetime.py",
+    "regression_result": "PASS; 195 tests passed",
+    "regression_areas": ["R4B1C resource contract", "R4B1 proof harness", "R4B1A shared scan", "R4B1B observer/snapshot", "replay/source/spool integrity", "process lifetime", "governance/non-promotion"],
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "strict_mypy": "PASS; 3 touched Python files",
+    "python_compile": "PASS; 3 touched Python files",
+    "powershell_parse": "PASS; owner wrapper and process-tree helper",
+    "data_contract_validation": "PASS; 5 Draft 2020-12 schemas, 14 YAML files loaded twice, no raw/normalized records requested",
+    "resource_plan_validation": "PASS; exact pinned hash, executable=false, T_limit=null",
+    "repository_preflight": "PASS",
+    "git_diff_check": "PASS",
+    "manifest": "PASS; 562 tracked entries, with no missing, unexpected, mismatched, or unstaged files"
+  },
+  "git_completion": {
+    "commit_count": 1,
+    "commit_scope": "One atomic local R4B1C commit; no push",
+    "precommit_worktree": "All 10 task-scoped paths staged; integrity verification found no untracked files.",
+    "final_worktree": "Post-commit result is reported in the completion handoff.",
+    "final_head": "Reported in the completion handoff to avoid self-referential commit metadata."
+  },
+  "gates": {
+    "r4b2_ready": false,
+    "four_hour_rerun_ready": false,
+    "owner_capture_authorization_present": false,
+    "launch_permitted": false,
+    "sol_6_1_checkpoint_recommended": false
+  },
+  "exactly_one_next_task": "OV1-001-R4B1C1_FULL_CUTOFF_RSS_ENVELOPE_QUALIFICATION",
+  "final_verdict": "PASS_WITH_BLOCKERS"
+}

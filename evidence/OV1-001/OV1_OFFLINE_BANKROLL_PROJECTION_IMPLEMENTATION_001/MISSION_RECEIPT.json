@@ -1,0 +1,178 @@
+{
+  "task_id": "OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001",
+  "verdict": "PASS",
+  "commands": [
+    "mission_workflow.validate_contract",
+    "initialize_checkpoint",
+    "reserve_step(PREFLIGHT)",
+    "preflight repository identity/status comparison",
+    "record_step_result(PREFLIGHT attempt 1)",
+    "reserve_step(IMPLEMENT)",
+    "record_step_result(IMPLEMENT attempt 1)",
+    "reserve_step(VERIFY attempt 1)",
+    "focused pytest regression suite (184 passed; exit 0)",
+    "projection-focused pytest rerun after test strengthening (6 passed; exit 0)",
+    "record_step_result(VERIFY attempt 1)",
+    "reserve_step(CLEANUP attempt 1)",
+    "read-only post-test Git status reconciliation",
+    "record_step_result(CLEANUP attempt 1)"
+  ],
+  "artifacts": [
+    ".ai/generated/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001_MISSION_CONTRACT.json",
+    "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/MISSION_RECEIPT.json",
+    "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/OWNER_AUTHORIZATION.txt",
+    "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/preflight.json",
+    "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/implementation.json",
+    "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/verification_attempt_1.json",
+    "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/cleanup.json"
+  ],
+  "claims": [
+    {
+      "claim": "The owner grant and expiry are validated; exact existing worktree state is recorded and unchanged before implementation.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/preflight.json"
+    },
+    {
+      "claim": "The existing reducer and typed risk primitives are the intended reuse boundary; implementation will not introduce a second ledger or numerical policy.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/preflight.json"
+    },
+    {
+      "claim": "Implementation uses the authoritative reducer for immutable event projection and gates new exposure on complete, journal-bound risk inputs; preliminary diagnostics are preserved and formal verification is pending.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/implementation.json"
+    },
+    {
+      "claim": "The reserved offline verification passed, including cross-process projection identity recovery, pending-tail safety, risk fail-closed behavior, exact Decimal reconciliation, and focused regressions.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/verification_attempt_1.json"
+    },
+    {
+      "claim": "All 769 baseline dirty paths remain present with unchanged status modes; no paths were staged and HEAD/branch are unchanged. Only mission source/test/evidence paths were added or edited.",
+      "evidence": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/cleanup.json"
+    }
+  ],
+  "mission_progress": {
+    "mission_id": "OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001",
+    "contract_sha256": "ea33c9e3329fa2f155271357a2822050e9f8004719f7912fec67d20ed86a5010",
+    "approval_provenance_sha256": "84266950a33ad23c74e7443444b03568f3df3b0eec2765e6bfcdd607e9b63092",
+    "repository_identity": {
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+      "worktree_sha256": "06e6127e24c78160a324fd7ebd350ab8ac6f46ae45adaa0d65cb17122abae447"
+    },
+    "single_writer_id": "codex-primary",
+    "step_attempts": [
+      {
+        "step_id": "PREFLIGHT",
+        "attempt": 1,
+        "status": "VERIFIED",
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/preflight.json",
+            "sha256": "17e2f29c8818695305c2cefef928e3ac478660218a87d14f465ea53b11dc9e3b"
+          }
+        ],
+        "repository_identity": {
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "worktree_sha256": "9daa22ee25b23de9e3fe6a1244490bda06ce5d362f03687b277def65dc883e52"
+        },
+        "tests_passed": 0,
+        "elapsed_seconds": 97.0
+      },
+      {
+        "step_id": "IMPLEMENT",
+        "attempt": 1,
+        "status": "VERIFIED",
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/implementation.json",
+            "sha256": "ecd0bfed94ebe0e66d01ad7db7fdbf894dd1d81dfbefe1c08b50f7b24b89d054"
+          }
+        ],
+        "repository_identity": {
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "worktree_sha256": "201d6247f55e488098974e2fd7f4de14e1e862d342a69e3e1c94749249a54c42"
+        },
+        "tests_passed": 0,
+        "elapsed_seconds": 746.558136
+      },
+      {
+        "step_id": "VERIFY",
+        "attempt": 1,
+        "status": "VERIFIED",
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/verification_attempt_1.json",
+            "sha256": "8ffc3d880b61d92455511a3df12b6b3666be520ab607048f10dedd7739b45f69"
+          }
+        ],
+        "repository_identity": {
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "worktree_sha256": "06e6127e24c78160a324fd7ebd350ab8ac6f46ae45adaa0d65cb17122abae447"
+        },
+        "tests_passed": 184,
+        "elapsed_seconds": 272.240371
+      },
+      {
+        "step_id": "CLEANUP",
+        "attempt": 1,
+        "status": "VERIFIED",
+        "evidence": [
+          {
+            "path": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/cleanup.json",
+            "sha256": "80daf243b8eb5fca29c18a9ba90d8bf96f40cdc63d2ed511a2e36783397b70bd"
+          }
+        ],
+        "repository_identity": {
+          "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+          "branch": "task/ov1-001-historical-live-readonly-feasibility",
+          "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+          "worktree_sha256": "06e6127e24c78160a324fd7ebd350ab8ac6f46ae45adaa0d65cb17122abae447"
+        },
+        "tests_passed": 0,
+        "elapsed_seconds": 41.255591
+      }
+    ],
+    "next_step_id": null,
+    "evidence_hashes": [
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/cleanup.json",
+        "sha256": "80daf243b8eb5fca29c18a9ba90d8bf96f40cdc63d2ed511a2e36783397b70bd"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/implementation.json",
+        "sha256": "ecd0bfed94ebe0e66d01ad7db7fdbf894dd1d81dfbefe1c08b50f7b24b89d054"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/preflight.json",
+        "sha256": "17e2f29c8818695305c2cefef928e3ac478660218a87d14f465ea53b11dc9e3b"
+      },
+      {
+        "path": "evidence/OV1-001/OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001/verification_attempt_1.json",
+        "sha256": "8ffc3d880b61d92455511a3df12b6b3666be520ab607048f10dedd7739b45f69"
+      }
+    ],
+    "open_blockers": [],
+    "terminal_outcome": "COMPLETED",
+    "cancellation": null,
+    "metrics": {
+      "internal_steps_started": 4,
+      "internal_steps_completed": 4,
+      "owner_handoffs": 0,
+      "unexpected_handoffs": 0,
+      "resume_count": 0,
+      "automatic_repairs": 0,
+      "cancellation_cleanup_attempts": 0,
+      "resume_elapsed_seconds": 0.0,
+      "runtime_seconds": 1157.054098,
+      "tests_passed": 184,
+      "token_usage": "UNKNOWN",
+      "owner_attention_seconds": "UNKNOWN"
+    },
+    "updated_at_utc": "2026-10-23T14:47:51Z"
+  }
+}

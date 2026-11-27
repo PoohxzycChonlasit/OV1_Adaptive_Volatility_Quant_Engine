@@ -1,0 +1,262 @@
+{
+  "task_id": "OV1-001-SUCCESSOR-MEASUREMENT-ELIGIBILITY-CONTRACT-REPAIR-AND-SOURCE-BUILD-STALE-ROOT-CAUSE-CLOSURE",
+  "verdict": "PASS",
+  "commands": [
+    "pwsh -NoProfile -NonInteractive -File tests/test_r4b1c2_backing_device_observer.ps1 — PASS",
+    "pwsh -NoProfile -NonInteractive -File tests/test_r4b1c2_host_resource_guard.ps1 — PASS",
+    "pwsh -NoProfile -NonInteractive -File tests/test_r4b1c2_resource_gap_helpers.ps1 — PASS",
+    ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_source_build_progress.py — PASS",
+    ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_eligibility_contract.py — PASS",
+    "Package010, source accounting/resource-gap, replay API, startup, and native lifecycle synthetic qualifications — PASS",
+    "Ruff, strict mypy, compileall, PowerShell AST parse, repository preflight, receipt schema, manifest, and diff checks — PASS"
+  ],
+  "starting_head": "175f88beb281aa9b2f3f6b761d6f4ee7fbd331bc",
+  "branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "objective": "Repair successor measurement eligibility semantics and the SOURCE_BUILD progress publication gap using bounded synthetic/local evidence only.",
+  "scope": {
+    "in_scope": [
+      "Reproduce and repair the exact successful empty-match Windows System event-query error.",
+      "Encode a versioned deterministic backing-device eligibility policy without arbitrary time waiting.",
+      "Add throttled monotonic progress checkpoints inside source verification and fresh spool construction.",
+      "Separate immutable package preparation facts from runtime eligibility adjudication and enforce evidence at child entry.",
+      "Qualify affected behavior with synthetic/local fixtures and record repository handoff state."
+    ],
+    "out_of_scope": [
+      "Package009 or Package010 measurement, retry, authorization, or artifact mutation.",
+      "Package011 preparation or measurement authorization.",
+      "Preserved-source traversal, spool rebuild, Traversal A/B, benchmarks, or heavy workloads.",
+      "R4B2, network/private/account access, credentials, orders, transfers, trading, or promotion."
+    ],
+    "heavy_jobs_permitted": 0,
+    "ov1_max_heavy_concurrency": 1
+  },
+  "package009": {
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-009",
+    "sha256": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+    "state": "CONSUMED_INCOMPLETE_NONREUSABLE_UNCHANGED",
+    "terminal": "INCOMPLETE / CHILD_PROGRESS_STALE",
+    "phase": "SOURCE_BUILD",
+    "last_valid_progress_utc": "2026-10-03T18:27:22.1681059Z",
+    "stale_observed_utc": "2026-10-03T18:27:37.4856154Z",
+    "process_exit_utc": "2026-10-03T18:27:37.1720242Z",
+    "last_progress_logical_read_bytes": 2491139992,
+    "child_logical_io_ledger": "MISSING",
+    "traversal_a": "NOT_STARTED",
+    "traversal_b": "NOT_STARTED",
+    "frozen_terminal_host_receipt": {
+      "path": "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json",
+      "sha256": "615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0"
+    }
+  },
+  "package010": {
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-010",
+    "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/owner-run-package.json",
+    "sha256": "0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a",
+    "delivery_head": "c6a108b61cc7c325821dc11819855cae4e2e70a3",
+    "state": "PREPARED_PRELAUNCH_PASS_UNLAUNCHED_UNCONSUMED_AUTHORIZATION_BLOCKED_UNCHANGED",
+    "measurement_output_exists": false,
+    "authorization_created": false
+  },
+  "empty_match_observer": {
+    "pre_change_result": "BACKING_DEVICE_OBSERVATION_UNAVAILABLE",
+    "exact_error": {
+      "message": "No events were found that match the specified selection criteria.",
+      "category": "ObjectNotFound",
+      "fully_qualified_error_id": "NoMatchingEventsFound,Microsoft.PowerShell.Commands.GetWinEventCommand"
+    },
+    "post_change_result": "BACKING_DEVICE_OK",
+    "semantics": {
+      "successful_zero_matches": "BACKING_DEVICE_OK",
+      "successful_unrelated_matches_only": "BACKING_DEVICE_OK",
+      "relevant_Disk_153_Disk_51_NTFS_140_or_reset_129": "TYPED_BACKING_DEVICE_FAILURE",
+      "query_failure_malformed_attribution_or_cursor_gap_rollover_saturation": "FAIL_CLOSED_TYPED_OBSERVATION_FAILURE"
+    },
+    "matching_error_only": true,
+    "synthetic_scenario_count": 14
+  },
+  "storage_stability_policy": {
+    "policy_id": "BACKING_DEVICE_RUNTIME_MONITORING_SUFFICIENT",
+    "version": 1,
+    "decision": "SUFFICIENT_FOR_SUCCESSOR_PRELAUNCH_ELIGIBILITY",
+    "stability_window_seconds": 0,
+    "time_wait_required": false,
+    "historical_rule": "IGNORE_RECORD_IDS_AT_OR_BEFORE_SUCCESSFULLY_ESTABLISHED_RUN_BASELINE",
+    "required_current_evidence": [
+      "required volumes resolve and current health observations succeed",
+      "backing-device and volume mapping remains stable",
+      "event-log cursor baseline is established and not saturated or rolled over",
+      "no relevant attributable event exists after the prelaunch baseline",
+      "whole-host memory and commit guards pass",
+      "runtime event monitoring and progress/watchdog termination are qualified"
+    ],
+    "fail_closed_conditions": [
+      "new relevant device event",
+      "event-log query failure, gap, rollover, or saturation",
+      "unknown event attribution",
+      "device or volume mapping change",
+      "unavailable required volume/device",
+      "unknown or stale host observation"
+    ]
+  },
+  "source_build": {
+    "old_progress_publication": "Progress was published before entering and after returning from VerifiedReplaySession.from_directory; no periodic checkpoint existed through the internal SOURCE_BUILD work.",
+    "exact_path": [
+      "Complete source prehash and persist SOURCE_BUILD phase.",
+      "VerifiedReplaySession.from_directory enters build_verified_source.",
+      "verify_raw_session_stream streams and validates raw artifacts and capture/session metadata.",
+      "When no verified source is cached, ReplaySpoolBuilder is created and _iter_verified_raw_records streams the raw inputs again.",
+      "Each raw record is normalized or checked against stored normalized data, then raw and normalized blocks/indexes are appended.",
+      "publish flushes and fsyncs block/index files, writes and fsyncs the spool manifest, atomically publishes the spool, rereads the manifest, and binds the verified source identity.",
+      "The caller checks the returned spool identity and extent before advancing to SPOOL_VERIFY_PRE."
+    ],
+    "package009_root_cause": "SOURCE_BUILD lacked in-operation progress publication across long source verification and fresh spool construction. This instrumentation gap explains why an active operation could be classified stale; it does not prove the historical child was healthy.",
+    "historical_health_adjudication": {
+      "valid_source_work_vs_blocked_io": "UNRESOLVED",
+      "deadlock_or_hang": "NOT_ESTABLISHED",
+      "evidence_limit": "The child logical-I/O ledger is missing. OS process read-transfer counters increased in final samples, but do not distinguish valid source work from slow/blocked I/O. Progress and timestamps do not identify the operation in flight."
+    },
+    "repair": "VerifiedReplaySession.from_directory_with_progress emits typed monotonic source metadata, verification, spool-build, cache-hit, and completion checkpoints. Validated raw-line reads and emitted records update cumulative counters; publication is throttled to at most one second between activity checkpoints, with forced initial/final checkpoints. The child persists the checkpoint and retains deadline/cancellation checks.",
+    "stale_contract": "The 15-second runtime stale threshold is unchanged. Synthetic healthy multi-record SOURCE_BUILD lasting more than 15 seconds publishes fresh checkpoints; a 16-second no-progress SOURCE_BUILD state remains CHILD_PROGRESS_STALE. An individual blocked operation that exceeds 15 seconds remains fail-closed.",
+    "synthetic_results": {
+      "fast_build": "PASS",
+      "healthy_build_over_15_seconds": "PASS; periodic sequence/counter monotonicity and checkpoint gap below 15 seconds",
+      "genuine_no_progress_stall": "PASS; unchanged guard returns CHILD_PROGRESS_STALE at 16 seconds",
+      "storage_io_exception": "PASS; CaptureIntegrityError, no success publication",
+      "real_preserved_source_traversed": false,
+      "preserved_spool_rebuilt": false,
+      "synthetic_fixture_spool_constructed": true,
+      "spool_bytes_written_counter_semantics": "Canonical raw and normalized block payload bytes submitted to the builder; index and manifest metadata are excluded, so this progress field is not a complete I/O ledger."
+    }
+  },
+  "eligibility_contract": {
+    "immutable_preparation_facts": [
+      "package identity and exact package SHA-256",
+      "source identity",
+      "code parent HEAD and required executable code SHA-256 map",
+      "eligibility policy and backing-device/process-accounting policy versions",
+      "hashed qualification evidence receipts"
+    ],
+    "separate_runtime_evidence": [
+      "prelaunch gate observations",
+      "delivery HEAD",
+      "current device-mapping signature",
+      "event cursor and baseline timestamp",
+      "new attributable relevant events and observation digest"
+    ],
+    "measurement_entry": "Re-adjudicates runtime observations and requires ELIGIBLE plus exact package SHA, source, code hash map/parent pin, delivery HEAD, and current device-baseline binding. Static authorization_eligibility or measurement_authorization_eligibility fields in the immutable package are rejected.",
+    "head_semantics": "Code parent HEAD and delivery HEAD are distinct pins and are recorded separately; the child entry check binds the runtime evidence delivery HEAD to the launch HEAD.",
+    "process_member_numeric_limit_required": false,
+    "required_process_invariants": [
+      "child assigned to Job before resume and descendants remain contained",
+      "process identities and exit metrics retained",
+      "cumulative Job accounting reconciles",
+      "zero active members at finalization",
+      "process-tree RSS enforced",
+      "controlled Job termination"
+    ]
+  },
+  "verification": {
+    "commands": [
+      "Read-only bounded Get-WinEvent no-match reproduction; observed NoMatchingEventsFound,Microsoft.PowerShell.Commands.GetWinEventCommand / ObjectNotFound.",
+      "pwsh -NoProfile -NonInteractive -File tests/test_r4b1c2_backing_device_observer.ps1 — PASS, 14 synthetic cases.",
+      "pwsh -NoProfile -NonInteractive -File tests/test_r4b1c2_host_resource_guard.ps1 — PASS, 42 synthetic scenarios; Package009 frozen artifacts rechecked.",
+      "pwsh -NoProfile -NonInteractive -File tests/test_r4b1c2_resource_gap_helpers.ps1 — PASS, including SOURCE_BUILD no-progress stale at 16 seconds.",
+      ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_source_build_progress.py — PASS, 3 tests.",
+      ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_eligibility_contract.py — PASS, 14 tests.",
+      ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_package010.py — PASS, 2 tests.",
+      ".venv/Scripts/python.exe -m pytest -q tests/test_r4b1c2_source_byte_accounting.py tests/test_r4b1c2_resource_gap.py — PASS, 11 tests.",
+      ".venv/Scripts/python.exe -m pytest -q tests/test_market_data_capture.py::test_streaming_seal_normalization_and_two_replays_are_chunk_bounded tests/test_market_data_capture.py::test_replay_authority_backend_is_not_exposed_through_module_apis — PASS, 2 tests.",
+      "pwsh -NoProfile -NonInteractive -File tests/test_r4b1c2_resource_gap_package009_startup.ps1 — PASS, 7 synthetic production-wrapper startup cases; no source traversal or measurement child.",
+      "pwsh -NoProfile -NonInteractive -File tests/test_r4b1c2_resource_gap_native.ps1 — PASS, six synthetic lifecycle cases and Job accounting/identity checks.",
+      ".venv/Scripts/ruff.exe check on all changed Python source and test files — PASS.",
+      ".venv/Scripts/mypy.exe src/ov1/market/normalize.py src/ov1/market/storage.py tools/market_data/profile_r4b1c2_resource_gap009.py — PASS, strict project configuration.",
+      ".venv/Scripts/mypy.exe --explicit-package-bases tools/market_data/r4b1c2_eligibility.py — PASS.",
+      ".venv/Scripts/python.exe -m compileall -q on all changed Python source and test files — PASS.",
+      "PowerShell AST parse of changed helper, production wrapper, observer test, and helper test — PASS.",
+      ".venv/Scripts/python.exe tools/ai_harness/preflight.py — PASS.",
+      "Receipt JSON Schema validation against .ai/harness/evidence_receipt.schema.json — PASS after adding the schema-required root commands field.",
+      "Manifest generate — GENERATED with 2,117 entries; manifest verify — PASS with no missing, unexpected, mismatched, or untracked files. The active 2.49 GB source path had zero tracked files.",
+      "git diff --check — PASS."
+    ],
+    "manifest_result": {
+      "generation": "GENERATED",
+      "verification": "PASS",
+      "entry_count": 2117,
+      "missing_entries": 0,
+      "unexpected_entries": 0,
+      "missing_files": 0,
+      "hash_mismatches": 0,
+      "untracked_files": 0
+    },
+    "test_execution": "Sequential; no tests were run in parallel.",
+    "system_python_collection_attempt": "One initial pytest invocation through system Python could not import ov1; no tests were collected. The same focused source-build suite passed with the repository virtual-environment Python."
+  },
+  "safety": {
+    "package009_retried": false,
+    "package010_launched": false,
+    "package010_authorization_created": false,
+    "package011_prepared": false,
+    "measurement_child_started": false,
+    "heavy_workload_started": false,
+    "preserved_source_traversed": false,
+    "preserved_spool_rebuilt": false,
+    "repository_manifest_scope": {
+      "tracked_file_count": 2117,
+      "tracked_file_bytes": 420229217,
+      "historical_tracked_capture_file_count": 11,
+      "historical_tracked_capture_bytes": 233482966,
+      "active_2_49_gb_source_tracked_file_count": 0,
+      "note": "Required repository manifest generation/verification hashes the tracked Git scope, including the already tracked historical capture; the active 2.49 GB source tree is outside Git's tracked scope and is not traversed."
+    },
+    "r4b2_ready": "NO",
+    "r4b2_launched": false,
+    "live": "BLOCKED",
+    "network_used": false,
+    "private_api_used": false,
+    "account_accessed": false,
+    "credentials_used": false,
+    "orders_or_transfers": false,
+    "trading_or_promotion": false
+  },
+  "decision": "SUCCESSOR_PACKAGE_ELIGIBLE",
+  "decision_scope": "Eligibility to prepare a separately pinned successor and complete its production nonlaunch prelaunch only; no measurement authorization or launch is granted.",
+  "next_action": "PREPARE A SEPARATELY PINNED PACKAGE011 AND COMPLETE ITS PRODUCTION NONLAUNCH PRELAUNCH.",
+  "artifacts": [
+    "src/ov1/market/normalize.py",
+    "src/ov1/market/storage.py",
+    "tools/market_data/profile_r4b1c2_resource_gap009.py",
+    "tools/market_data/r4b1c2_eligibility.py",
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1",
+    "tools/market_data/run_r4b1c2_resource_gap.ps1",
+    "tests/test_r4b1c2_backing_device_observer.ps1",
+    "tests/test_r4b1c2_eligibility_contract.py",
+    "tests/test_r4b1c2_source_build_progress.py",
+    "tests/test_r4b1c2_resource_gap_helpers.ps1",
+    "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691004T071328Z-3acccc28/OV1-001_R4B1C2_PACKAGE009_STARTUP_QUALIFICATION_RECEIPT.json",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "The empty-match observer defect was reproduced and repaired without weakening failure handling.",
+      "evidence": "The observer synthetic test records the exact FQID/category and all 14 post-change success/failure states; only NoMatchingEventsFound with ObjectNotFound becomes an empty successful query."
+    },
+    {
+      "claim": "Package009's stale classification was caused by absent in-operation SOURCE_BUILD progress, while its actual historical work state remains unknown.",
+      "evidence": "Package009 frozen progress/host evidence has no child logical-I/O ledger; code-path inspection shows no callback within raw verification/spool build, and the terminal host receipt shows OS reads rose near exit without attributing them to valid or blocked work. Synthetic slow, stall, and I/O-error cases qualify the repaired progress behavior."
+    },
+    {
+      "claim": "The 15-second stale contract remains intact and detects genuine no-progress stalls.",
+      "evidence": "The helper suite holds SOURCE_BUILD progress static for 16 seconds and receives CHILD_PROGRESS_STALE; the slow healthy source-build test exceeds 15 seconds while checkpoint gaps remain below 15 seconds."
+    },
+    {
+      "claim": "Future successor eligibility is a separate runtime adjudication bound to immutable preparation facts and exact launch identity.",
+      "evidence": "The 14 eligibility tests cover package immutability, distinct code-parent/delivery HEAD pins, package/code/device binding, unknown versus blocked outcomes, event-log faults, and required process-accounting invariants."
+    },
+    {
+      "claim": "Package010 and Package009 remain frozen and no measurement was run.",
+      "evidence": "Package010 current SHA-256 matches 0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a and its output directory is absent; Package009 frozen-artifact regression checks pass. No production measurement command was invoked."
+    }
+  ]
+}

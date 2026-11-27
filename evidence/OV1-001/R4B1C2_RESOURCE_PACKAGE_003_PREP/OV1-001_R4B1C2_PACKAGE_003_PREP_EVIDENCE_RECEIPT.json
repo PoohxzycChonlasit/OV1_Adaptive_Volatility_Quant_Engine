@@ -1,0 +1,191 @@
+{
+  "task_id": "OV1-001-R4B1C2_OVERNIGHT_AUTONOMOUS_RESOURCE_CLOSURE_PACKAGE_003_PREPARATION",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "status": "OV1-001_R4B1C2_PACKAGE_003_PREPARED_AWAITING_PRODUCTION_PRELAUNCH",
+  "artifacts": [
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_003_PREP/owner-run-package.json",
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_003_PREP/OV1-001_R4B1C2_PACKAGE_003_PREP_EVIDENCE_RECEIPT.json",
+    "tools/market_data/run_r4b1c2_resource.ps1",
+    "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1",
+    "tools/market_data/profile_r4b1c2_resource.py",
+    "tests/test_r4b1c2_resource.py",
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "task_start_head": "54445aab487bae857bfad750423d24077922739a",
+    "code_commit": "0d5fe1159a181e6cc6f4ff5c8b66de6ac0ac4069",
+    "expected_delivery_commit_parent": "0d5fe1159a181e6cc6f4ff5c8b66de6ac0ac4069",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "cached_upstream_at_code_commit": {
+      "ref": "origin/task/ov1-001-historical-live-readonly-feasibility",
+      "upstream_only": 0,
+      "local_only": 15
+    },
+    "network_fetch_or_push": false,
+    "package_delivery_contract": "One direct child of the code commit; exact literal delivery HEAD is checked at launch and is not embedded in the package."
+  },
+  "package_002": {
+    "package_id": "OV1-001-R4B1C2-FULL-CUTOFF-RESOURCE-002",
+    "package_sha256": "fcd0a301283609c1721ecca4a4437be017f475979c8bab30b23e7beae2743fe9",
+    "receipt_sha256": "28b151a8723b8d4146fd624fe968d0ed180245e1c98eed2f6497ba7f2a2ae916",
+    "disposition": "PACKAGE_002_PRELAUNCH_REJECTED_NONREUSABLE",
+    "owner_reported_error": "Cached upstream relation differs from package: 0 14",
+    "reproduced_relation_at_delivery_head": "origin/task/ov1-001-historical-live-readonly-feasibility...54445aab487bae857bfad750423d24077922739a = 0 14",
+    "package_relation_fields": {
+      "remote_only": 0,
+      "local_only_after_delivery": 14
+    },
+    "pinned_wrapper_commit": "72e316e84c79ee6c6f290864ecbd07783e19c48b",
+    "pinned_wrapper_read": "package.cached_upstream_ahead",
+    "package_field_read_by_wrapper": "absent; package instead stored nested cached_upstream_relation",
+    "power_shell_missing_integer_cast": 0,
+    "rejection_predicate_result": true,
+    "measurement_child_started": false,
+    "output_directory_created": false,
+    "reusable": false,
+    "package_and_receipt_mutated": false
+  },
+  "upstream_contract": {
+    "classification": "REPOSITORY_HYGIENE_PRECHECK",
+    "policy": "CACHED_BEHIND_ZERO_AHEAD_INFORMATIONAL",
+    "require_cached_behind_count": 0,
+    "ahead_count": "record only; no package equality and no hardcoded count",
+    "authority_bindings": [
+      "exact final HEAD",
+      "clean worktree",
+      "pinned code commit as direct parent",
+      "exact allowlisted delivery paths",
+      "code hashes",
+      "source/spool identities",
+      "package hash"
+    ]
+  },
+  "package_003": {
+    "package_id": "OV1-001-R4B1C2-FULL-CUTOFF-RESOURCE-003",
+    "path": "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_003_PREP/owner-run-package.json",
+    "sha256": "8ed79cef9078f78bd9171dca406472c4291cff8200ffab61c1e4ab7fd0059886",
+    "code_commit": "0d5fe1159a181e6cc6f4ff5c8b66de6ac0ac4069",
+    "output_directory": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-FULL-CUTOFF-RESOURCE-003",
+    "one_use": true,
+    "package_launched_at_issue": false,
+    "owner_resource_measurement_authorization_present": true,
+    "owner_authorization_source": "Owner-supplied explicit authorization in OV1-001-R4B1C2_OVERNIGHT_AUTONOMOUS_RESOURCE_CLOSURE",
+    "automatic_luna_launch_authorized": true,
+    "conditional_launch_policy": "CONDITIONAL_ON_ALL_FRESH_PRODUCTION_PRELAUNCH_GATES_PASSING",
+    "no_automatic_retry": true,
+    "r4b2_launch_authorized": false
+  },
+  "code_sha256": {
+    "configs/market_truth/deribit_btc_usdc.yaml": "581ead3853852c7a2b8f317b4defb49ca28e5f62b7d9b8c7d63266eb71b7672f",
+    "src/ov1/market/data.py": "a7492d3a70aafef82bd4897a6dc3926bc1aebeb2e016a26a7a8167739cb163f0",
+    "src/ov1/market/normalize.py": "1f93bfea163feec723827d5e34b737956c305c5a654df11e64a8aa159a4b475a",
+    "src/ov1/market/replay_spool.py": "57f92a57f2ad5adb6c19ad5404e350cd345fb02b6fd1ddeef82a5d032f9bce0d",
+    "tools/market_data/profile_r4a_throughput.py": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+    "tools/market_data/profile_r4b1b_incremental.py": "3e6d2ab46b81cea6d7636a3d0c5edd3044ae0ce8c0c1ef41282b71a1dbb1ba9f",
+    "tools/market_data/profile_r4b1c2_resource.py": "b2c63c8ab0c0d3c1d1cdbe1038ff467282f2055dda1b6bdeea1d9827ba2c68e8",
+    "tools/market_data/qualify_r4_replay.py": "91ea1e1b3254cce50edcf3e1f06e03fb26c9131946b18cbf6c8b03fb18950e53",
+    "tools/market_data/r4_process_tree.ps1": "35edbc0b80175187b2aa8b659ac55715d00decddbb3365d23b17058edc0e01b2",
+    "tools/market_data/r4_resource_plan.py": "48df8ae9cb7639b1207135dc53e1bd65e0d475a9332283ce11b0698907908598",
+    "tools/market_data/r4a_progress.py": "b0c12c2a44c4f450e88cde947e0643bfc12d19b54f531000fcf79772e9fcac5f",
+    "tools/market_data/r4b1c2_resource_wrapper_helpers.ps1": "cc9f238613d0dfefa4c2559cc36a42e6554d08056e42961a92d7bc55b9d75b22",
+    "tools/market_data/run_r4b1c2_resource.ps1": "69aee7c2984818b6ae603f9f4774eb91a9626cf9c50700140b7b62d019663619",
+    "tests/test_r4b1c2_resource.py": "fb2497da12e5109b4427feb3e6f1c058a66789378a4dc951bf30f59629e7b175"
+  },
+  "measurement_contract": {
+    "source_session_id": "20260930T120436Z-adc7adb1b7",
+    "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "capture_manifest_file_sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+    "capture_manifest_identity_sha256": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+    "session_manifest_file_sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+    "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "target_raw_cutoff": 671670,
+    "expected_normalized_extent": 751085,
+    "watchdog_seconds": 3459,
+    "watchdog_derivation": "ceil(2 * 1,729.4 seconds) = ceil(3,458.8) = 3,459 seconds; revalidated from the prior package subtotal. The startup import/path and sample-close repair does not change Traversal A, source/spool reads, diagnostics or report serialization; manifest-only launch checks are outside the watchdog. This is an administrative stop, not R4B2 T_limit.",
+    "watchdog_is_future_r4b2_t_limit": false,
+    "rss_cap_bytes": 603979776,
+    "logical_io_cap_bytes": 68719476736,
+    "max_heavy_concurrency": 1,
+    "source_or_spool_rebuilt": false
+  },
+  "host_sleep": {
+    "active_power_plan": "High performance",
+    "sleep_after_ac_seconds": 0,
+    "sleep_after_dc_seconds": 0,
+    "interpretation": "Automatic sleep disabled on both AC and DC at inspection; no keep-awake mechanism or persistent power-plan change used."
+  },
+  "safety_and_gates": {
+    "OWNER_RESOURCE_MEASUREMENT_AUTHORIZATION_PRESENT": "YES",
+    "OWNER_CAPTURE_AUTHORIZATION_PRESENT": "NO",
+    "AUTOMATIC_LUNA_LAUNCH_AUTHORIZED": "YES",
+    "PACKAGE_003_LAUNCHED": "NO_AT_PREPARATION",
+    "MEASUREMENT_CHILD_STARTED": "NO",
+    "NETWORK_CAPTURE": "NO",
+    "DERIBIT_NETWORK_API": "NO",
+    "PRIVATE_ACCOUNT_CREDENTIAL_ACCESS": "NO",
+    "ORDERS_TRANSFERS_TRADING": "NO",
+    "PAPER_SHADOW_LIVE": "NO",
+    "PROMOTION": "NO",
+    "AUTOMATIC_SECOND_ATTEMPT": "NO",
+    "AUTOMATIC_R4B2_LAUNCH": "NO",
+    "R4B2_READY": "NO",
+    "FOUR_HOUR_RERUN_READY": "NO",
+    "SOL_6_1_CHECKPOINT_RECOMMENDED": "NO"
+  },
+  "prelaunch": {
+    "production_prelaunch_only": "NOT_YET_RUN_AT_PREPARATION_RECEIPT",
+    "required_before_child": "yes; exact final clean delivery HEAD; full wrapper gates; explicit stop before output creation/measurement child",
+    "launch_preconditions_rechecked_at_execution": true
+  },
+  "verification": {
+    "focused_test_result": "18 passed; 3 Package-003-presence-dependent tests skipped before Package 003 was created",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "mypy_strict": "PASS",
+    "python_compileall": "PASS",
+    "powershell_parse": "PASS after corrected parser invocation",
+    "repository_preflight": "PASS",
+    "resource_plan_validation": "PASS; executable=false; t_limit_seconds=null",
+    "manifest_after_staging_code": "PASS; 568 entries; no mismatches/missing/unexpected/untracked",
+    "git_diff_check": "PASS",
+    "actual_package_validate_package": "PASS with current code hashes and actual source/spool manifest identities",
+    "package_schema": "No dedicated package schema exists; package validated by production validate_package and wrapper contract"
+  },
+  "commands": [
+    "git status --short --branch; git branch --show-current; git rev-parse HEAD; git rev-parse main; git rev-parse --abbrev-ref --symbolic-full-name '@{u}'; git rev-list --left-right --count 'HEAD...@{u}'",
+    "PowerShell reproduction at H4: git rev-list --left-right --count origin/task/ov1-001-historical-live-readonly-feasibility...54445aab487bae857bfad750423d24077922739a; package/wrapper field check; rejection predicate evaluated true",
+    ".venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_resource.py -q: PASS (18 passed, 3 skipped before Package 003 existed)",
+    ".venv\\Scripts\\ruff.exe check tools/market_data/profile_r4b1c2_resource.py tests/test_r4b1c2_resource.py: PASS",
+    ".venv\\Scripts\\ruff.exe format --check tools/market_data/profile_r4b1c2_resource.py tests/test_r4b1c2_resource.py: PASS",
+    "$env:MYPYPATH=src; .venv\\Scripts\\python.exe -m mypy --strict tests/test_r4b1c2_resource.py: PASS",
+    ".venv\\Scripts\\python.exe -m compileall -q tools/market_data/profile_r4b1c2_resource.py tests/test_r4b1c2_resource.py: PASS",
+    "Windows PowerShell Parser.ParseFile on wrapper/helper: PASS",
+    ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py: PASS",
+    ".venv\\Scripts\\python.exe tools/market_data/r4_resource_plan.py --validate evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json: PASS",
+    ".venv\\Scripts\\python.exe validate_package(Package003, actual SHA-256): PASS",
+    ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify: PASS",
+    "git diff --check: PASS"
+  ],
+  "claims": [
+    {
+      "claim": "Package 002 was rejected by a fail-closed package/wrapper field mismatch and remains nonreusable.",
+      "evidence": "Package 002 JSON/receipt hashes above; pinned wrapper line from commit 72e316e; PowerShell reproduction at delivery HEAD returned 0 14 and showed missing scalar cast to zero; output directory absent."
+    },
+    {
+      "claim": "Package 003 is pinned to repaired code and carries no fixed local-ahead count or delivery-commit self-reference.",
+      "evidence": "Package JSON SHA-256 8ed79cef9078f78bd9171dca406472c4291cff8200ffab61c1e4ab7fd0059886; code commit 0d5fe1159a181e6cc6f4ff5c8b66de6ac0ac4069; expected delivery parent is the code commit; exact delivery HEAD supplied as wrapper argument."
+    },
+    {
+      "claim": "Exactly one local measurement is explicitly authorized, subject to production prelaunch gates.",
+      "evidence": "Owner-supplied task text and Package 003 authorization fields; capture/network/trading/R4B2 authority is false."
+    },
+    {
+      "claim": "No measurement child was launched during package preparation.",
+      "evidence": "Package 002 output absent; Package 003 output absent; wrapper production prelaunch-only has not yet been run."
+    }
+  ]
+}

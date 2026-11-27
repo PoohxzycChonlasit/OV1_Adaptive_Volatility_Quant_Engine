@@ -41,12 +41,13 @@ dev = [
 
 [project.scripts]
 ov1 = "ov1.cli:main"
+paper-live = "ov1.runtime.paper_live_spot:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"ov1.runtime" = ["control_center.html"]
+"ov1.runtime" = ["control_center.html", "control_room.html"]
 
 [tool.ruff]
 line-length = 100

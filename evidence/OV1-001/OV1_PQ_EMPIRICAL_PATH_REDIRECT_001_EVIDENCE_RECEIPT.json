@@ -1,0 +1,238 @@
+{
+  "task_id": "OV1_S2_FIRST_EMPIRICAL_RESEARCH_PATH_001",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "owner_decision": {
+    "current_complete_source_s2_backtest": "FROZEN_UNDER_EXISTING_LIMITATIONS",
+    "ov1_project": "ACTIVE",
+    "collector_observed_target": "NOT_ADOPTED_AS_EXECUTABLE_EV_SUBSTITUTE",
+    "contracts_and_gates_changed": false,
+    "path_c_data_acquisition_authorized": false
+  },
+  "repository_state": {
+    "repository_root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "actual_head_at_inspection": "5e980f26c62b221faa6d1f6a037206623039c1e1",
+    "mission_reported_head": "8e1d6ee321f2e1dbd005cf692da6a3954365812a",
+    "reported_head_matches": false,
+    "upstream_relation_at_inspection": "106 ahead; 0 behind",
+    "worktree_at_continuation": "DIRTY_WITH_IN_PROGRESS_REDIRECT_EDITS_RETAINED_AND_INTEGRATED"
+  },
+  "official_documentation_review": {
+    "reviewed_date": "2026-10-10",
+    "method": "Read published official documentation only; no API method, endpoint, or market data was requested",
+    "sources": [
+      {
+        "title": "DVOL - Deribit Implied Volatility Index",
+        "url": "https://insights.deribit.com/exchange-updates/dvol-deribit-implied-volatility-index/",
+        "verified_claims": [
+          "DVOL is a smoothed 30-day forward-looking annualized implied-volatility index derived from options",
+          "methodology uses expiries around 30 days, option depth/trade/mark fallbacks, variance calculation/interpolation, and EMA smoothing",
+          "published methodology parameters may change"
+        ]
+      },
+      {
+        "title": "public/get_volatility_index_data",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get-volatility-index-data",
+        "verified_claims": [
+          "historical volatility-index candles can be queried with currency and start/end timestamps",
+          "documented resolutions include 1, 60, 3600, 43200 seconds, and 1D",
+          "response carries timestamped OHLC candles and a continuation field"
+        ],
+        "limitations": [
+          "retention, publication-time/vintage, revisions, gap behavior, and full-history completeness are not established",
+          "page prose says vix_resolution while request example and parameter schema say resolution"
+        ]
+      },
+      {
+        "title": "public/get_index_chart_data",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get-index-chart-data",
+        "verified_claims": [
+          "btc_usdc is a supported index_name",
+          "documented finite ranges include 1y; all is also an option",
+          "response points are timestamps and average index prices"
+        ],
+        "limitations": [
+          "arbitrary timestamp pagination, cadence, completeness, archive history, publication time, and revisions are not established"
+        ]
+      },
+      {
+        "title": "Linear USDC Options",
+        "url": "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options",
+        "verified_claims": [
+          "BTC linear USDC options use the BTC_USDC index"
+        ],
+        "limitations": [
+          "no reviewed source binds historical DVOL observations to that exact index and option universe for every candidate date"
+        ]
+      },
+      {
+        "title": "public/get_historical_volatility",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get-historical-volatility",
+        "verified_claims": [
+          "the method documents historical timestamp/value observations by currency"
+        ],
+        "limitations": [
+          "lookback, horizon, estimator, and exact source mapping needed to identify a physical baseline are not established"
+        ]
+      },
+      {
+        "title": "public/get_mark_price_history",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get-mark-price-history",
+        "verified_claims": [
+          "five-minute history is available only for a subset participating in volatility-index calculations; other instruments may be empty"
+        ],
+        "limitations": [
+          "marks are not executable quotes and coverage of required short-tenor options is unknown"
+        ]
+      },
+      {
+        "title": "Linear Futures",
+        "url": "https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures",
+        "verified_claims": [
+          "BTC_USDC expiry-future product amounts are underlying BTC; documented contract size is 0.0001 BTC"
+        ],
+        "limitations": [
+          "product-level units conflict with the generic ungrouped-book futures unit wording; exact instrument/channel resolution remains unknown"
+        ]
+      },
+      {
+        "title": "Ungrouped order-book channel and notifications",
+        "url": "https://docs.deribit.com/subscriptions/orderbook/bookinstrument_nameinterval",
+        "related_url": "https://docs.deribit.com/articles/notifications",
+        "verified_claims": [
+          "generic docs describe full initial snapshot, action deltas, change_id and exact prev_change_id predecessor equality, and snapshot recovery after reconnect"
+        ],
+        "limitations": [
+          "no terminal finite-cutoff delivery watermark or heartbeat guarantee identified",
+          "generic future amount units conflict with product-level linear-futures terms"
+        ]
+      },
+      {
+        "title": "public/get_delivery_prices",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get-delivery-prices",
+        "verified_claims": [
+          "pagination count has documented maximum 1000 and rows include date and delivery_price"
+        ],
+        "limitations": [
+          "no snapshot token, revision semantics, or atomicity across pages identified"
+        ]
+      },
+      {
+        "title": "public/get_last_settlements_by_instrument and Settlement",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get-last-settlements-by-instrument",
+        "related_url": "https://support.deribit.com/hc/en-us/articles/29734325712413-Settlement",
+        "verified_claims": [
+          "settlement record index_price is an underlying index value at event time; BTC/USDC expiry delivery is documented as a 30-minute TWAP"
+        ],
+        "limitations": [
+          "no reviewed source equates settlement event index_price to the exact official delivery-TWAP outcome"
+        ]
+      }
+    ]
+  },
+  "source_admission": {
+    "candidate": "Potential 30-day implied-volatility-proxy versus subsequent realized BTC_USDC index-volatility diagnostic; narrowest candidate among official Deribit methods reviewed, not a global provider ranking",
+    "classification": "CANDIDATE_NOT_ADMITTED",
+    "scientific_scope": "Potential scalar 30-day variance-calibration diagnostic only; not full P/Q distributions, the current intraday-to-approximately-7-day strategy horizon, or executable EV",
+    "official_facts": [
+      "historical DVOL and BTC_USDC index-chart methods are documented",
+      "canonical Volume II section 16 includes a DVOL-only baseline where available, but this does not admit a specific source or horizon"
+    ],
+    "unresolved": [
+      "exact DVOL-to-BTC_USDC underlying/index and historical option-universe mapping",
+      "archive coverage, index cadence/completeness, missing-bar behavior, and bounded response behavior",
+      "point-in-time publication/availability, historical vintage, and data revision behavior",
+      "historical DVOL methodology and parameter versions",
+      "retention/use terms and sample adequacy",
+      "owner authorization for any historical data acquisition or source qualification",
+      "separately preregistered hypothesis, estimand, split, and overlap-aware inference before scoring"
+    ],
+    "s2_multi_page_delivery_outcome_atomicity": "BLOCKED_SEPARATE_DEPENDENCY_UNCHANGED"
+  },
+  "existing_reducer_completion_check": {
+    "method": "Compared current source and test file SHA-256 values with the prior reducer evidence receipt; no rebuild or tests rerun",
+    "source_file": "src/ov1/market/ungrouped_options_book.py",
+    "source_sha256": "eb44505c4405fea4347746e15e4e00240eb440b428f66d1a67b5ae1c85bc7530",
+    "source_hash_matches_receipt": true,
+    "test_file": "tests/test_ungrouped_options_book.py",
+    "test_sha256": "873a4ebebfdeddf49d8f9b2d79a9567e24efd4c33bfbc652726faa6363312e5f",
+    "test_hash_matches_receipt": true,
+    "prior_test_result": "24 focused and 238 combined tests passed, per prior reducer receipt; not rerun in this mission"
+  },
+  "preflight": {
+    "repository_preflight": "PASS",
+    "ledger_result": "PASS_EMPTY",
+    "datasets": 0,
+    "events": 0,
+    "hypotheses": 0,
+    "plans": 0,
+    "statistical_trials": 0,
+    "trial_attempts": 0,
+    "oos_locks": 0,
+    "oos_accesses": 0,
+    "trust_level": "ROLLBACK_PROTECTION_UNAVAILABLE"
+  },
+  "operational_boundaries": {
+    "support_contact": false,
+    "api_or_websocket_calls": 0,
+    "market_data_endpoint_calls": 0,
+    "market_data_acquisitions": 0,
+    "market_capture_launches": 0,
+    "production_source_switches": 0,
+    "strategy_trials_or_backtests": 0,
+    "locked_oos_accesses": 0,
+    "orders_or_trading": 0,
+    "code_or_test_changes": 0,
+    "resource_benchmarks": 0,
+    "heavy_concurrency": 1,
+    "delegated_file_writes": 0,
+    "independent_read_only_reviews": "COMPLETE"
+  },
+  "verification": {
+    "preflight_command": ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    "preflight_result": "PASS (exit 0)",
+    "ledger_command": ".venv\\Scripts\\python.exe -m ov1 research verify-ledger",
+    "ledger_result": "PASS_EMPTY (exit 0)",
+    "ledger_counts": "zero datasets, events, hypotheses, plans, statistical trials, trial attempts, OOS locks, and OOS accesses",
+    "reducer_rebuild_or_tests": false,
+    "evidence_receipt_schema_validation": "PASS",
+    "manifest_verification": "PASS; 2676 entries; no missing/unexpected entries, missing files, hash mismatches, or untracked files"
+  },
+  "commands": [
+    "git status --short --branch; git rev-parse HEAD; git branch --show-current -> branch task/ov1-001-historical-live-readonly-feasibility, HEAD 5e980f26c62b221faa6d1f6a037206623039c1e1, 106 ahead / 0 behind; prior in-progress redirect edits were present; reported HEAD 8e1d6ee321f2e1dbd005cf692da6a3954365812a did not match",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py -> PRE-FLIGHT PASS, exit 0",
+    ".venv\\Scripts\\python.exe -m ov1 research verify-ledger -> PASS_EMPTY, zero counts, exit 0",
+    "rg source-path inspection -> canonical DVOL-only baseline references found; no DVOL implementation or adapter found in reviewed repository paths",
+    "Official published documentation review of source URLs listed in this receipt; no endpoint or market-data query",
+    "Independent read-only review covered source authority, cutoff counterexamples, future consumers, outcome alternatives, and scientific scope; no delegated files changed",
+    "Get-FileHash source/test verification -> existing offline reducer source and test hashes match the prior reducer receipt; no rebuild or test rerun",
+    "Evidence receipt validated against .ai/harness/evidence_receipt.schema.json -> PASS",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate -> GENERATED, 2676 entries",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify -> PASS, 2676 entries; no missing/unexpected entries, missing files, hash mismatches, or untracked files"
+  ],
+  "artifacts": [
+    "docs/research/OV1_PQ_EMPIRICAL_PATH_REDIRECT_001.md",
+    "evidence/OV1-001/OV1_PQ_EMPIRICAL_PATH_REDIRECT_001_EVIDENCE_RECEIPT.json",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "The owner froze the current complete-source S2 strategy-backtest path without ending OV1 or changing its contracts and gates.",
+      "evidence": "Current owner decision and updated PROJECT_STATUS.md / HANDOFF.md."
+    },
+    {
+      "claim": "Published official documentation establishes candidate DVOL and BTC_USDC index-history methods but does not establish source-admitted causal history.",
+      "evidence": "Official documentation URLs in this receipt; source identity, vintage, revisions, and coverage limitations are recorded in the decision package."
+    },
+    {
+      "claim": "The 30-day diagnostic does not substitute for full P/Q distributions, the current S2 horizon, or validated executable expected value.",
+      "evidence": "Canonical thesis and mathematics; independent read-only scientific-scope challenge; documented DVOL methodology."
+    },
+    {
+      "claim": "The collector-observed target is not adopted as executable EV, and the separate multi-page delivery-outcome atomicity blocker remains unchanged.",
+      "evidence": "Current owner decision, prior S2 decision package and outcome receipt, PROJECT_STATUS.md, HANDOFF.md, and PASS_EMPTY ledger verification."
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "authorization_expires_at_utc": "2026-11-15T16:00:00Z",
+  "baseline": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d"
+  },
+  "commands": {
+    "compileall": ".venv\\Scripts\\python.exe -m compileall -q src\\ov1\\accounting\\paper_ledger.py src\\ov1\\execution\\eth_usdc_options_paper.py src\\ov1\\runtime\\eth_usdc_options_paper.py tests\\test_eth_usdc_options_paper_003.py",
+    "focused_regression": "$env:PYTHONPATH = 'src'; $ov1Exit003Temp = Join-Path $env:TEMP ('ov1_exit003_verified3_' + [guid]::NewGuid().ToString('N')); & .\\.venv\\Scripts\\python.exe -m pytest -q -o addopts= --basetemp $ov1Exit003Temp tests/test_eth_usdc_options_paper_003.py tests/test_eth_usdc_options_book_stream_008.py tests/test_eth_usdc_event_driven_paper_gate_009.py tests/test_eth_usdc_event_driven_public_acceptance_010.py -k 'not test_validated_update_is_delivered_inside_receive_loop_and_can_stop_it and not test_open_stream_without_updates_is_not_called_disconnected and not test_fresh_stream_update_reaches_paper_runtime_before_session_end and not test_clock_uncertainty_invalid_clock_and_sequence_fail_closed and not test_actual_mission_010_entrypoint_completes_offline_event_to_journal_path'",
+    "mypy": ".venv\\Scripts\\python.exe -m mypy --config-file pyproject.toml src\\ov1\\accounting\\paper_ledger.py src\\ov1\\execution\\eth_usdc_options_paper.py src\\ov1\\runtime\\eth_usdc_options_paper.py",
+    "ruff": ".venv\\Scripts\\ruff.exe check --select F,I,B,UP,SIM src\\ov1\\accounting\\paper_ledger.py src\\ov1\\execution\\eth_usdc_options_paper.py src\\ov1\\runtime\\eth_usdc_options_paper.py tests\\test_eth_usdc_options_paper_003.py"
+  },
+  "controlled_replay": {
+    "atomic_close_reconciliation": {
+      "final_status": "FILLED",
+      "terminal_position_quantity_eth": "0",
+      "transaction_event_types": [
+        "PAPER_ORDER_EVALUATION",
+        "PAPER_DECISION",
+        "PAPER_SELL_CLOSE",
+        "PAPER_ORDER_STATUS"
+      ],
+      "verified": true
+    },
+    "eligible_full_exit_update": {
+      "adverse_tick_usdc_per_eth": "0.2",
+      "change_id": 104,
+      "contract_quantity": "0.1",
+      "contract_size_eth_per_contract": "1",
+      "eligible_displayed_depth_eth": "0.1",
+      "estimated_fill_price_usdc_per_eth": "2.2",
+      "modeled_exit_fee_usdc": "0.02750",
+      "outcome": "ESTIMATED_FULL_FILL",
+      "quantity_eth": "0.1",
+      "weighted_displayed_bid_usdc_per_eth": "2.4"
+    },
+    "insufficient_depth_update": {
+      "change_id": 103,
+      "eligible_displayed_depth_eth": "0.05",
+      "outcome": "NO_MARKETABLE_DEPTH",
+      "required_quantity_eth": "0.1"
+    },
+    "journal_event_count": 12,
+    "negative_cases": [
+      "insufficient bid depth",
+      "partial SELL status",
+      "stale clock",
+      "out-of-order event",
+      "mismatched instrument",
+      "unverified sequence continuity",
+      "duplicate callback replay",
+      "duplicate terminal callback",
+      "duplicate close attempt",
+      "fee discrepancy",
+      "cash/accounting discrepancy",
+      "restart before and after close"
+    ],
+    "order": [
+      "POSITION_OPEN",
+      "STALE_EVENT_REJECTED",
+      "EXIT_PENDING",
+      "NO_FILL_INSUFFICIENT_BID_DEPTH",
+      "PARTIAL_EXIT_REJECTED",
+      "DUPLICATE_NO_FILL_REPLAY_NOOP",
+      "RESTART_BEFORE_EXIT",
+      "OUT_OF_ORDER_EVENT_REJECTED",
+      "MISMATCHED_EVENT_REJECTED",
+      "SEQUENCE_GAP_REJECTED",
+      "VALID_BOOK_UPDATE",
+      "FULL_EXIT_ESTIMATE",
+      "POSITION_CLOSED",
+      "RESTART_AFTER_EXIT",
+      "DUPLICATE_CLOSE_ATTEMPTS_NOOP",
+      "ACCOUNTING_RECONCILIATION"
+    ]
+  },
+  "delivery": {
+    "changed_paths": [
+      "src/ov1/accounting/paper_ledger.py",
+      "src/ov1/execution/eth_usdc_options_paper.py",
+      "src/ov1/runtime/eth_usdc_options_paper.py",
+      "tests/test_eth_usdc_options_paper_003.py",
+      "PROJECT_STATUS.md",
+      "HANDOFF.md"
+    ],
+    "git_staging_or_delivery": "NONE",
+    "one_next_product_experiment": "OV1_ETH_USDC_CONTRACT_AND_EFFECTIVE_FEE_QUALIFICATION_001",
+    "preexisting_dirty_files_and_worktrees_preserved": true
+  },
+  "disposition": {
+    "alpha_or_real_market_claim": false,
+    "bounded_experiment": "IMPLEMENTED_TESTED_VERIFIED_CLOSED",
+    "normal_strategy_mode": "NO_TRADE",
+    "overall_mvp": "NOT_CLOSED"
+  },
+  "evidence_files": [
+    "report.md",
+    "timeline.json",
+    "paper-journal.sqlite3",
+    "receipts/",
+    "verification.json",
+    "SHA256SUMS.txt"
+  ],
+  "experiment_id": "CALLBACK_DRIVEN_FULL_POSITION_EXIT_003",
+  "final_accounting": {
+    "aggregate_risk_exposure_usdc": "0",
+    "cash_usdc": "99.74250",
+    "cost_basis_usdc": "0",
+    "entry_fee_usdc": "0.05000",
+    "exit_fee_usdc": "0.02750",
+    "outstanding_order_risk_usdc": "0",
+    "position_quantity_eth": "0",
+    "position_risk_reservation_usdc": "0",
+    "realized_net_pnl_usdc": "-0.25750",
+    "reserved_cash_usdc": "0",
+    "total_fees_paid_usdc": "0.07750"
+  },
+  "mission_id": "OV1_REAL_MARKET_PAPER_TRADING_MVP",
+  "recorded_at_utc": "2026-11-09T04:17:05Z",
+  "scope": {
+    "all_fills_are_synthetic_estimates": true,
+    "execution_label": "NON_ALPHA_ENGINEERING_PROBE",
+    "execution_path": "PersistentPendingOrderBookCallback -> EthUsdcOptionsPaperAdapter -> PaperJournal",
+    "instrument": "ETH_USDC-11NOV26-2420-C",
+    "maximum_aggregate_risk_usdc": "5",
+    "network_or_exchange_actions": {
+      "exchange_orders": 0,
+      "m033_or_oos_reads": 0,
+      "private_api_requests": 0,
+      "public_network_requests": 0,
+      "real_capital_used": false
+    },
+    "starting_cash_usdc": "100"
+  },
+  "verification": {
+    "compileall": {
+      "scope": "three changed production modules and the new regression module",
+      "status": "PASS"
+    },
+    "focused_regression": {
+      "deselected": 5,
+      "deselection_reason": "Five legacy Mission009/Mission010 tests have fixed authorization timestamps expired on 2026-11-06; authorization dates were not extended.",
+      "passed": 52,
+      "scope": [
+        "tests/test_eth_usdc_options_paper_003.py",
+        "tests/test_eth_usdc_options_book_stream_008.py",
+        "tests/test_eth_usdc_event_driven_paper_gate_009.py",
+        "tests/test_eth_usdc_event_driven_public_acceptance_010.py"
+      ],
+      "status": "PASS"
+    },
+    "mission008_cli_mypy_errors": "Not run; outside bounded scope and explicitly excluded by owner instruction.",
+    "ruff_check": {
+      "rules": [
+        "F",
+        "I",
+        "B",
+        "UP",
+        "SIM"
+      ],
+      "status": "PASS"
+    },
+    "ruff_format_check": {
+      "note": "Whole-file formatting proposed broad changes across pre-existing dirty source/test files, including unrelated regions; no whole-file rewrite was applied.",
+      "status": "FAIL_NON_GATING"
+    },
+    "targeted_mypy": {
+      "files": [
+        "src/ov1/accounting/paper_ledger.py",
+        "src/ov1/execution/eth_usdc_options_paper.py",
+        "src/ov1/runtime/eth_usdc_options_paper.py"
+      ],
+      "result": "Success: no issues found in 3 source files",
+      "status": "PASS"
+    },
+    "unfiltered_legacy_case_observation": {
+      "cases": [
+        "tests/test_eth_usdc_event_driven_paper_gate_009.py::test_validated_update_is_delivered_inside_receive_loop_and_can_stop_it",
+        "tests/test_eth_usdc_event_driven_paper_gate_009.py::test_open_stream_without_updates_is_not_called_disconnected",
+        "tests/test_eth_usdc_event_driven_paper_gate_009.py::test_fresh_stream_update_reaches_paper_runtime_before_session_end",
+        "tests/test_eth_usdc_event_driven_paper_gate_009.py::test_clock_uncertainty_invalid_clock_and_sequence_fail_closed",
+        "tests/test_eth_usdc_event_driven_public_acceptance_010.py::test_actual_mission_010_entrypoint_completes_offline_event_to_journal_path"
+      ],
+      "status": "5 failures due expired authorization guards; 52 other tests passed"
+    }
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "task_id": "OV1_FIRST_PROSPECTIVE_PQ_PAIR_READINESS_001",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "commands": [
+    "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe -m pytest tests/test_prospective_pair_profile.py tests/test_market_data_capture.py tests/test_s2_capture_profile.py tests/test_prospective_delivery_prices.py tests/test_official_delivery_price_physical.py tests/test_ov1_001_pilot.py -q -o addopts= --tb=short",
+    ".venv\\Scripts\\ruff.exe check --no-cache src/ov1/execution/prospective_pair_profile.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/prospective_delivery_prices.py src/ov1/market/normalize.py src/ov1/market/replay_spool.py src/ov1/market/storage.py tests/test_prospective_pair_profile.py tests/test_ov1_001_pilot.py",
+    ".venv\\Scripts\\ruff.exe format --check src/ov1/execution/prospective_pair_profile.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/prospective_delivery_prices.py src/ov1/market/normalize.py src/ov1/market/replay_spool.py src/ov1/market/storage.py tests/test_prospective_pair_profile.py tests/test_ov1_001_pilot.py",
+    "$env:MYPYPATH='src'; .venv\\Scripts\\mypy.exe --strict src/ov1/execution/prospective_pair_profile.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/prospective_delivery_prices.py src/ov1/market/normalize.py src/ov1/market/replay_spool.py src/ov1/market/storage.py",
+    "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe -m compileall -q src/ov1/execution/prospective_pair_profile.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/prospective_delivery_prices.py src/ov1/market/normalize.py src/ov1/market/replay_spool.py src/ov1/market/storage.py",
+    ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+    "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe tools/market_data/validate_data_contracts.py",
+    "git diff --check"
+  ],
+  "artifacts": [
+    "evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_PAIR_READINESS_001/receipt.json",
+    "evidence/OV1-001/OV1_FIRST_PROSPECTIVE_PQ_PAIR_READINESS_001/receipt.sha256",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md"
+  ],
+  "claims": [
+    {
+      "claim": "The prior mainline capture repair is present at the reported base HEAD.",
+      "evidence": "git branch=task/ov1-001-historical-live-readonly-feasibility; HEAD=1f2b319617ea8a6e5e4c2b93890c3ff08d0d590b; git log shows the repair commit."
+    },
+    {
+      "claim": "The synthetic end-to-end path exercises the actual writer, receiver, normalization, replay and candidate verifier.",
+      "evidence": "tests/test_prospective_pair_profile.py::test_offline_replay_integrates_synthetic_pair_without_scientific_admission"
+    },
+    {
+      "claim": "The final bounded offline test suites passed 327 tests.",
+      "evidence": "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe -m pytest tests/test_prospective_pair_profile.py tests/test_market_data_capture.py tests/test_s2_capture_profile.py tests/test_prospective_delivery_prices.py tests/test_official_delivery_price_physical.py tests/test_ov1_001_pilot.py -q -o addopts= --tb=short => exit 0; 327 passed in 79.25s."
+    },
+    {
+      "claim": "Scientific source admission, P* adequacy, alpha, executable EV and live authority were not promoted.",
+      "evidence": "scientific_state; readiness blockers; deterministic integration assertions."
+    }
+  ],
+  "mission_id": "OV1_FIRST_PROSPECTIVE_PQ_PAIR_READINESS_001",
+  "classification": "FIRST_PAIR_OFFLINE_INTEGRATION_PARTIAL",
+  "generated_at_utc": "2026-10-15T13:29:05.210834Z",
+  "workspace": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "base_head": "1f2b319617ea8a6e5e4c2b93890c3ff08d0d590b",
+    "prior_capture_repair_commit_present": "1f2b319617ea8a6e5e4c2b93890c3ff08d0d590b",
+    "commit_identity": "The single atomic mission commit is the Git commit containing this receipt; its exact identity is reported in the completion message.",
+    "worktree_note": "Unrelated inherited modified and untracked files were preserved and excluded from the mission commit."
+  },
+  "security_preflight": {
+    "verdict": "PASS_FOR_OWNER_SELECTED_REPOSITORY_SCOPE",
+    "source_provenance": "The current mission explicitly authorizes the owner's selected repository F:/quant/OV1_Adaptive_Volatility_Quant_Engine and directs that the older isolated-workspace precondition not be reimposed.",
+    "scope_checked": "Only task-relevant source, tests, current handoff/status and the immediately preceding capture-repair receipt were inspected.",
+    "prohibited_paths": "No locked OOS outcomes, backups, unrelated datasets, or private exchange/account paths were inspected.",
+    "credentials": "No credential was used or displayed. The required AI harness preflight checked configured safety flags and secret presence without printing secret values."
+  },
+  "implementation": {
+    "reused_components": [
+      "CaptureSessionWriter write/flush/fsync path",
+      "Deribit public WebSocket receiver _receive_public_stream",
+      "existing normalized market record schemas and authoritative causal replay",
+      "existing streaming normalization and ReplaySpoolBuilder",
+      "existing S2 option/future metadata types and caps without changing S2 rules",
+      "existing official delivery-price outcome reader and authority types"
+    ],
+    "changes": [
+      "Added a non-launchable bounded prospective BTC_USDC profile for exact next-day 08:00 UTC expiry and 09:00 UTC cutoff, three or more paired strikes prearm, matched dated future, deterministic strike choice, per-leg quote/depth/freshness/continuity checks and cross-leg alignment.",
+      "Added opt-in post-fsync observations to the existing writer, bound to target raw record and payload hashes with separate receive and durability monotonic observations; local UTC is explicitly unqualified.",
+      "Extended the existing replay spool with optional capture-manifest lineage for compatibility; prospective candidate verification requires matching manifest provenance and post-fsync receipts.",
+      "Added narrow receiver profile validation and passes actual received monotonic brackets to the existing writer; no launch authority was added.",
+      "Added physical-only explicit Delta_phys policy with no production default and fail-closed S0 qualification; outcome classification remains diagnostic or finality-unknown.",
+      "Extended tests for write/flush failure before parsing and deterministic repeat assessment of the same cutoff replay."
+    ],
+    "modified_files": [
+      {
+        "path": "src/ov1/execution/prospective_pair_profile.py",
+        "bytes": 61485,
+        "sha256": "89ff53b41519153e3709337f2a55938aed344a063a44a12067305ab830b67bf7"
+      },
+      {
+        "path": "src/ov1/market/deribit/prospective_delivery_prices.py",
+        "bytes": 107398,
+        "sha256": "d6d3e4afbbf3eddad1734648cd2f2dc0bf43d7d10e75fcf5083600ee6a27daf3"
+      },
+      {
+        "path": "src/ov1/market/deribit/public_capture.py",
+        "bytes": 91987,
+        "sha256": "de593850607992544c374389c269971baadb3236cb769a773d940b68b2b91844"
+      },
+      {
+        "path": "src/ov1/market/normalize.py",
+        "bytes": 131365,
+        "sha256": "f3c18b21034ad6f9907c060b11ab1bf9f26b127899bc5582d86f0ab79628ddb9"
+      },
+      {
+        "path": "src/ov1/market/replay_spool.py",
+        "bytes": 26144,
+        "sha256": "d193f6cbc421f58f3c9f81b0fe8df1cdb93f6257693c18f6e249edc04864da90"
+      },
+      {
+        "path": "src/ov1/market/storage.py",
+        "bytes": 96029,
+        "sha256": "fe0696a39aa069bca1d81448bcbf071a4481ba50550d0d980d9b4129268f8105"
+      },
+      {
+        "path": "tests/test_prospective_pair_profile.py",
+        "bytes": 35759,
+        "sha256": "178c413f06916ca8fa8842041a72d6c9a3816fa885f059531e65bf4902d48a8c"
+      },
+      {
+        "path": "tests/test_ov1_001_pilot.py",
+        "bytes": 101606,
+        "sha256": "09fddf83714031eb51c4d2ae067ee89268c97e328e2c19fba969084f3f4ab2ed"
+      },
+      {
+        "path": "PROJECT_STATUS.md",
+        "bytes": 121762,
+        "sha256": "29089cc89eff6b055f1d2d51d8747f4828ef2060b4a2b2a862962b6e7cb5302e"
+      },
+      {
+        "path": "HANDOFF.md",
+        "bytes": 274724,
+        "sha256": "f4e674f4aaba36a4dec1ae92783956aaf6d5142405010d42c5ca0109c578c582"
+      }
+    ]
+  },
+  "verification": [
+    {
+      "command": "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe -m pytest tests/test_prospective_pair_profile.py tests/test_market_data_capture.py tests/test_s2_capture_profile.py tests/test_prospective_delivery_prices.py tests/test_official_delivery_price_physical.py tests/test_ov1_001_pilot.py -q -o addopts= --tb=short",
+      "exit_code": 0,
+      "result": "327 passed in 79.25s (0:01:19)."
+    },
+    {
+      "command": ".venv\\Scripts\\ruff.exe check --no-cache src/ov1/execution/prospective_pair_profile.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/prospective_delivery_prices.py src/ov1/market/normalize.py src/ov1/market/replay_spool.py src/ov1/market/storage.py tests/test_prospective_pair_profile.py tests/test_ov1_001_pilot.py",
+      "exit_code": 0,
+      "result": "All checks passed."
+    },
+    {
+      "command": ".venv\\Scripts\\ruff.exe format --check src/ov1/execution/prospective_pair_profile.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/prospective_delivery_prices.py src/ov1/market/normalize.py src/ov1/market/replay_spool.py src/ov1/market/storage.py tests/test_prospective_pair_profile.py tests/test_ov1_001_pilot.py",
+      "exit_code": 0,
+      "result": "8 files already formatted."
+    },
+    {
+      "command": "$env:MYPYPATH='src'; .venv\\Scripts\\mypy.exe --strict src/ov1/execution/prospective_pair_profile.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/prospective_delivery_prices.py src/ov1/market/normalize.py src/ov1/market/replay_spool.py src/ov1/market/storage.py",
+      "exit_code": 0,
+      "result": "Success: no issues found in 6 source files."
+    },
+    {
+      "command": "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe -m compileall -q src/ov1/execution/prospective_pair_profile.py src/ov1/market/deribit/public_capture.py src/ov1/market/deribit/prospective_delivery_prices.py src/ov1/market/normalize.py src/ov1/market/replay_spool.py src/ov1/market/storage.py",
+      "exit_code": 0,
+      "result": "Compilation succeeded."
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      "exit_code": 0,
+      "result": "PRE-FLIGHT PASS; live trading remains blocked; canonical context present; starter secrets blank."
+    },
+    {
+      "command": "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe tools/market_data/validate_data_contracts.py",
+      "exit_code": 0,
+      "result": "Five draft-2020-12 schemas validated; 14 YAML files loaded twice deterministically; no live session data was scanned."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "No whitespace errors."
+    }
+  ],
+  "preserved_initial_test_failures": {
+    "command": "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe -m pytest tests/test_prospective_pair_profile.py tests/test_market_data_capture.py tests/test_s2_capture_profile.py tests/test_prospective_delivery_prices.py tests/test_official_delivery_price_physical.py tests/test_ov1_001_pilot.py -q",
+    "failure_count": 6,
+    "findings": [
+      "One prospective freshness test used a nonexistent NormalizedMarketRecord.exchange_time_utc field; it now uses the actual optional exchange_time and source event_time fields.",
+      "Five existing low-level replay-spool tests exposed a compatibility break from making capture_manifest required; the parameter is now optional for generic replay, and the prospective verifier rejects missing manifest lineage.",
+      "The initial receiver profile check also exposed a sorted source-method tuple mismatch and a selected-receipt scan that included unrelated subscribe acknowledgments; both were corrected while selected record receipts remain fail-closed."
+    ],
+    "resolution": "All failures were retained in the mission record and the corrected full bounded suite passed; no test was skipped or deleted to obtain the final result."
+  },
+  "coverage": [
+    "Normal public stream and hash-bound frame replay; parser error, malformed/truncated/oversized frame, heartbeat timeout/incomplete response, frame write/flush/fsync failure, hash/provenance/timing mismatch.",
+    "Three-strike Call/Put structure; missing leg, wrong expiry/product/settlement, wrong future, missing/crossed/depth-insufficient/stale/different-session books, non-atomic observations, missing/gapped index.",
+    "Post-fsync readback, missing/malformed receipt, profile-manifest mismatch, replay determinism, no scientific promotion from synthetic fixtures.",
+    "Ticker diagnostic, missing/unattested outcome, exact-expiry outcome finality unknown, conflict and multi-page/vintage failures in existing delivery-price and physical outcome regression suites.",
+    "No S2 rule mutation: existing S2 profile and capture suites passed; no S2 configuration or model parameter was changed."
+  ],
+  "official_documentation_review": {
+    "scope": "Read-only official API documentation pages only; no venue API method was called.",
+    "ticker": "delivery_price is documented only when state=closed; the field does not establish TWAP equivalence, finality, revisions or retention.",
+    "delivery_prices": "Historical delivery prices are paginated with offset/count and records_total; documentation does not establish exact BTC_USDC expiry TWAP equivalence or finality/revision guarantees.",
+    "last_settlements": "Delivery events are described as one-time 08:00 UTC expirations and index_price is described as the underlying index at event time; this does not establish expiry TWAP equivalence or finality.",
+    "urls": [
+      "https://docs.deribit.com/api-reference/market-data/public-ticker",
+      "https://docs.deribit.com/api-reference/market-data/public-get-delivery-prices",
+      "https://docs.deribit.com/api-reference/market-data/public-get-last-settlements-by-instrument"
+    ]
+  },
+  "scientific_state": {
+    "D1": "APPROVE_LIMITED_SCOPE",
+    "D2": "DEFER",
+    "D3": "DEFER",
+    "D4": "APPROVE_LIMITED_SCOPE",
+    "D5": "APPROVE_LIMITED_SCOPE",
+    "S2": "FROZEN",
+    "SOURCE_ADMISSION": "NOT_ADMITTED",
+    "PSTAR_ADEQUACY": "NOT_ASSESSED",
+    "VALIDATED_ALPHA": "NO",
+    "VALIDATED_EXECUTABLE_EV": "NO",
+    "LOCKED_OOS": "PROTECTED",
+    "LIVE": "BLOCKED",
+    "M041": "UNKNOWN"
+  },
+  "readiness": {
+    "three_strike_q": "Synthetic integration reaches only THREE_STRIKE_STRUCTURE_ONLY; real listed instruments, complete distribution support and executable fills are unverified.",
+    "d2_causality": "Not ready for scientific admission; independent UTC bounds proving A_upper <= C_lower and D_upper <= C_lower are unavailable.",
+    "d3_physical_s0": "Blocked; no owner-approved numeric Delta_phys exists. The policy has no production default; local UTC remains unqualified even if an owner threshold is later supplied.",
+    "d5_outcome": "Not admitted; exact BTC_USDC expiry-TWAP equivalence, finality, revisions and retention remain unknown.",
+    "pstar": "No real prospective pair exists and sample adequacy is not assessed.",
+    "earliest_calendar_slot": "2026-10-16 09:00 UTC cutoff to 2026-10-17 08:00 UTC target expiry, conditional on actual listing and separate owner approvals; no listing query or capture was performed.",
+    "single_next_action": "Resolve one owner-approved pre-capture qualification package specifying independently evidenced UTC cutoff bounds, numeric physical-only Delta_phys, and admissible outcome finality/revision criteria; only then verify exact next-day instruments and consider separate capture authorization."
+  },
+  "known_failure_cases": [
+    "Missing or malformed replay provenance, timing, selected-leg records, heartbeat evidence, or post-fsync receipt blocks qualification.",
+    "Source gaps, stale/crossed/missing/insufficient-depth books and cross-leg temporal spread above 100 ms fail closed.",
+    "A local wall-clock receipt is not an independent UTC bound; host-clock qualification remains unresolved.",
+    "Three strikes are only a structural floor; displayed depth is not an executable fill and Q density adequacy is NOT_ASSESSED.",
+    "Outcome values remain diagnostic or finality-unknown until exact method equivalence and authority are evidenced."
+  ],
+  "prohibited_activity": "No venue API, WebSocket market-data request/capture, Deribit Support contact, private account/API, order, trade, strategy trial, model tuning, S2 change, locked-OOS/backup read, gate promotion, or live action occurred.",
+  "inherited_worktree_state": {
+    "preserved_and_excluded": [
+      "src/ov1/market/deribit/current_market_capture.py",
+      "src/ov1/market/tardis_recovery.py",
+      "tests/test_current_market_capture.py",
+      "tests/test_mission_workflow.py",
+      "tests/test_s2_cost_evaluator.py",
+      "tests/test_tardis_recovery.py",
+      "evidence/OV1-001 inherited untracked mission evidence directories and campaign artifacts",
+      "src/ov1/market/tardis_metadata_streaming.py",
+      "tests/test_tardis_metadata_streaming.py"
+    ],
+    "clean_worktree_claim": false
+  },
+  "handoff_path": "HANDOFF.md",
+  "project_status_path": "PROJECT_STATUS.md",
+  "atomic_commit": "Authorized; only the ten listed mission source/test/status paths and this receipt/sidecar will be staged."
+}

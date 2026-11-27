@@ -1,0 +1,84 @@
+{
+  "created_at_utc": "2026-11-12T05:18:23.865589Z",
+  "evidence_classification": "OFFLINE_SYNTHETIC_FIXTURE_TESTS",
+  "excluded_for_non_circularity": [
+    "sha256-manifest.json",
+    "final-receipt.json",
+    "checkpoint.json (workflow-owned mutable checkpoint)"
+  ],
+  "files": [
+    {
+      "bytes": 240749,
+      "path": "PROJECT_STATUS.md",
+      "sha256": "c07551da289a159af63ae5f548ea22710beebba4617dd32447c82002919002a7"
+    },
+    {
+      "bytes": 232700,
+      "path": "src/ov1/market/deribit/public_capture.py",
+      "sha256": "8ac6052e19c225364a0d1ced32c211d083590b1e1378959ad8e01c6655df74e7"
+    },
+    {
+      "bytes": 39415,
+      "path": "src/ov1/market/deribit/eth_usdc_precommit.py",
+      "sha256": "d3f396bf586be33af141f0d40d9bed6658f7f096e0a61d7bd0635bf7b523fb88"
+    },
+    {
+      "bytes": 49855,
+      "path": "tests/test_eth_usdc_precommit_recorder_integration_001.py",
+      "sha256": "203360b8ca2313dfad86cb0c049e39a518c626d67ad24d25c834096c7e7f9a16"
+    },
+    {
+      "bytes": 28456,
+      "path": "tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+      "sha256": "8e62e4e29067479f4c7f21f0eaef91d89a7a82c7adc8c42695084e423f00fce3"
+    },
+    {
+      "bytes": 1221,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001/authorization-provenance.json",
+      "sha256": "60eba26bf4d8256b975e116c47093f24045ecfea0f360a1674d37a4e7be97c79"
+    },
+    {
+      "bytes": 10131,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001/mission-contract.json",
+      "sha256": "66fc69caaecd1219b6ea16604dfca99330d904002eaaaf82017d2543b2fd8919"
+    },
+    {
+      "bytes": 1977,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001/preflight.json",
+      "sha256": "cda84b8dcaf6343d182b2fc498384e028f709b6d3badd57903a3f1f9d7f7c821"
+    },
+    {
+      "bytes": 2614,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001/implementation.json",
+      "sha256": "ed0472b5f99571106db13b58243458ae0d4763c3dd654e829868cc51cd44ad16"
+    },
+    {
+      "bytes": 1330,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001/verification.json",
+      "sha256": "8b4032e8a13f711dcef3cfa675c3b041e32b8b5d36a2869437b90d1968769189"
+    },
+    {
+      "bytes": 2431,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001/repair.json",
+      "sha256": "9bcdd7b6da529d29c73e74b4316cb193709c6cd0910de18032edc1a4b0878d67"
+    },
+    {
+      "bytes": 4581,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001/verification-retry.json",
+      "sha256": "27f76fa8085147f07082b1c6cb6405528d65bf333e7d262d05ce8090ddca46b2"
+    },
+    {
+      "bytes": 11907,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/mission-contract.json",
+      "sha256": "a81443409e0d21f8a1ab2510a68c20866c6a7e7ba49292f29d4937448ce1576a"
+    },
+    {
+      "bytes": 9822,
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001/checkpoint.json",
+      "sha256": "f6d7406f8b6adb11c2dbd964ed63d1b92339b23c904869194c8246e3b529bb23"
+    }
+  ],
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001",
+  "real_market_observations": 0,
+  "schema": "ov1.sha256_manifest.v1"
+}

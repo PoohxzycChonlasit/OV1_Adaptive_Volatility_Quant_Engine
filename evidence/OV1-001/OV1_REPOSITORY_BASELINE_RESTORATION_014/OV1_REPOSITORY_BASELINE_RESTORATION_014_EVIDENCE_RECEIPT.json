@@ -1,0 +1,151 @@
+{
+  "mission_id": "OV1_REPOSITORY_BASELINE_RESTORATION_014",
+  "recorded_date": "2026-10-12",
+  "status": "PARTIAL_PORTABILITY_REPAIR",
+  "repository": {
+    "head": "3afe4bc6bbcf227800cb0a6db17d496ec7eb8552",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "tracked_files_modified_before_m014": 6,
+    "nonignored_untracked_before_m014": 104,
+    "staged_paths": 0,
+    "task_source_changes": 0,
+    "commit_created": false,
+    "temporary_worktrees_removed": true
+  },
+  "manifest_policy": {
+    "source": "AI_HARNESS.md:87-89",
+    "semantics": "Git-index scope; SHA-256 of current worktree bytes; nonignored untracked files reported; manifest self-excluded.",
+    "implementation": "tools/ai_harness/manifest.py:77-78 hashes Path.read_bytes().",
+    "attributes": "* text=auto eol=lf; evidence/** -text; evidence/** whitespace=cr-at-eol.",
+    "git_config": {
+      "core.autocrlf": false,
+      "core.eol": "unset"
+    },
+    "current_checkout": {
+      "expected_entries": 2736,
+      "manifest_entries": 2734,
+      "missing_entries": [
+        "src/ov1/market/deribit/current_market_capture.py",
+        "tests/test_current_market_capture.py"
+      ],
+      "hash_mismatch_paths": [
+        "src/ov1/market/tardis_recovery.py",
+        "tests/test_mission_workflow.py",
+        "tests/test_s2_cost_evaluator.py",
+        "tests/test_tardis_recovery.py"
+      ],
+      "nonignored_untracked": 104,
+      "result": "FAIL"
+    },
+    "clean_head_reproduction": {
+      "head": "3afe4bc6bbcf227800cb0a6db17d496ec7eb8552",
+      "expected_entries": 2736,
+      "manifest_entries": 2734,
+      "missing_entries": [
+        "src/ov1/market/deribit/current_market_capture.py",
+        "tests/test_current_market_capture.py"
+      ],
+      "hash_mismatch_count": 9,
+      "untracked_count": 0,
+      "mismatches_are_checkout_byte_differences": true
+    },
+    "line_ending_root_cause": "The inherited checkout's nine affected files match the old raw-byte hashes. A fresh checkout materializes LF bytes under .gitattributes, and each affected file becomes byte-identical to its committed blob after CRLF-to-LF normalization. Git content is unchanged; attributes do not retroactively rewrite an existing worktree.",
+    "missing_entry_root_cause": "Both paths are tracked and are not excluded. Their latest path commit is 3afe4bc; the latest MANIFEST_SHA256.json commit is 483a7a0, so manifest coverage is stale.",
+    "canonical_checkout_candidate": {
+      "changes": {
+        "new_entries": 2,
+        "updated_hashes": 9,
+        "removed_entries": 0
+      },
+      "candidate_manifest_sha256": "2b8eaad93d28bfe5e8b4bec7903541c87b875df906c39f05aa6346cb13c47a46",
+      "first_clean_worktree": "PASS, 2736 entries, no missing/unexpected entries, missing files, hash mismatches, or untracked files",
+      "second_clean_worktree": "PASS with identical candidate manifest SHA-256",
+      "diff_check": "PASS",
+      "integrated_into_primary_checkout": false
+    }
+  },
+  "quality_baseline": {
+    "ruff_check": "M013 supplied baseline: PASS on clean HEAD; not rerun.",
+    "ruff_format": {
+      "result": "FAIL",
+      "command": "ruff format --check src tests tools",
+      "files": [
+        "tests/test_r4b1c2_package010.py",
+        "tests/test_r4b1c2_source_build_progress.py",
+        "tools/market_data/prepare_r4b1c2_package007.py",
+        "tools/market_data/prepare_r4b1c2_package010.py"
+      ],
+      "classification": "Formatting-only reflow; no files modified."
+    },
+    "strict_mypy": {
+      "result": "FAIL",
+      "command": "mypy --no-error-summary --show-error-codes src tests",
+      "errors": 441,
+      "files": 19,
+      "codes": {
+        "no-untyped-def": 172,
+        "attr-defined": 140,
+        "union-attr": 59,
+        "arg-type": 28,
+        "no-untyped-call": 27,
+        "comparison-overlap": 3,
+        "index": 3,
+        "import-untyped": 3,
+        "unused-ignore": 3,
+        "no-any-return": 2,
+        "assignment": 1
+      },
+      "representative_findings": [
+        "Missing annotations in tests/helpers (no-untyped-def)",
+        "Test access to non-exported/internal attributes (attr-defined)",
+        "Optional values not narrowed before access (union-attr)",
+        "Fixture/type mismatches (arg-type)",
+        "Missing third-party jsonschema stubs (import-untyped)"
+      ]
+    },
+    "strict_mypy_configuration": "pyproject.toml:58-60 sets strict=true.",
+    "automated_acceptance": "CI runs preflight, ruff check, and unittest discovery. Pre-commit configures Ruff and Ruff format on staged files. CI does not run Ruff format, mypy, or manifest verification."
+  },
+  "verification": {
+    "tests": {
+      "pytest tests/test_manifest.py": "PASS, 3 passed",
+      "pytest tests/test_json_schema_validation.py": "PASS, 6 passed"
+    },
+    "compileall tools/ai_harness/manifest.py tests/test_manifest.py": "PASS",
+    "preflight": "PASS in isolated checkout after copying blank-secret .env.example to ignored .env; the temporary file was inside a removed worktree.",
+    "git_diff_check": "PASS",
+    "global_manifest_in_primary_checkout": "FAIL as recorded above",
+    "evidence_hash_readback": "PASS, all 17 entries in M011 frozen-hashes.json matched current bytes.",
+    "M011_test_sha256": "0f0863c33893722950342d2609ae82ff2a69c76d73b4348ab6646c2227c24ab4"
+  },
+  "evidence_and_ownership": {
+    "M011_receipt": "evidence/OV1-001/OV1_SETTLEMENT_FEE_CORRECTNESS_011/",
+    "M011_frozen_hashes": "17/17 current readbacks match.",
+    "M012_M013_repository_receipts": "No matching durable mission files found under evidence/ or .ai/. M013 figures were accepted as the provided baseline and independently reproduced where listed above.",
+    "independent_read_only_critic": "Confirmed raw-byte policy, stale manifest coverage, line-ending cause, and that blob/normalized hashing would change policy. No files changed.",
+    "primary_checkout_preservation": "Six inherited tracked edits and 104 existing nonignored untracked paths remain. No Tardis, current-market, UNKNOWN-owned test, M011, M007, or source-evidence files were changed by M014."
+  },
+  "legal_closure": {
+    "decision": "No primary-checkout manifest update or commit.",
+    "reason": "The manifest contract hashes current worktree bytes. Applying the clean candidate to the inherited checkout would not verify its legacy EOL bytes; regenerating there would incorporate active and UNKNOWN-owned dirty tracked files, while 104 inherited nonignored untracked paths remain. The isolated candidate proves a clean-checkout repair but is not a truthful manifest for the current dirty worktree.",
+    "owner_policy_change_required_for_candidate_a": false,
+    "owner_policy_change_required_for_candidate_b": true,
+    "candidate_b": "A versioned canonical Git-content manifest would require a contract amendment and separate worktree-dirty verification; not implemented."
+  },
+  "scientific_gates": {
+    "S2": "FROZEN",
+    "SOURCE_ADMISSION": "NOT_ADMITTED",
+    "PSTAR_ADEQUACY": "NOT_ASSESSED",
+    "VALIDATED_ALPHA": "NO",
+    "VALIDATED_EXECUTABLE_EV": "NO",
+    "LOCKED_OOS": "PROTECTED",
+    "LIVE": "BLOCKED"
+  },
+  "external_actions": {
+    "network_requests": 0,
+    "support_requests": 0,
+    "trading_or_paper_or_shadow_actions": 0,
+    "oos_access": 0
+  },
+  "next_action": "After separately reconciling/checkpointing the six inherited tracked edits and 104 untracked paths without modifying UNKNOWN-owned work, apply the verified canonical-checkout manifest refresh and add a two-clean-checkout portability regression in a clean integration worktree; then re-run repository acceptance before any scoped commit."
+}

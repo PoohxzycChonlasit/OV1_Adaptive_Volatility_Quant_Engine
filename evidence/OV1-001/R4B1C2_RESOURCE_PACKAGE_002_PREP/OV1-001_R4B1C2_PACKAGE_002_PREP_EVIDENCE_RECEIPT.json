@@ -1,0 +1,231 @@
+{
+  "artifacts": [
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_002_PREP/owner-run-package.json",
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_002_PREP/OV1-001_R4B1C2_PACKAGE_002_PREP_EVIDENCE_RECEIPT.json",
+    "tools/market_data/profile_r4b1c2_resource.py",
+    "tools/market_data/run_r4b1c2_resource.ps1",
+    "tests/test_r4b1c2_resource.py",
+    "HANDOFF.md",
+    "PROJECT_STATUS.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "attempt_001": {
+    "authenticated_logical_io_bytes": 0,
+    "child_exit_code_durably_recorded": false,
+    "directory_mutated": false,
+    "disposition": "INCOMPLETE_IMMUTABLE_NON_REUSABLE",
+    "eof_observed": false,
+    "files": [
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/measurement.stderr.log",
+        "sha256": "2d042486aaada13dd8071eec7b99b721a6e4ec2b42c59661fd5c0398b855c7a4",
+        "size_bytes": 275
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/measurement.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/owner-wrapper-heartbeat.json",
+        "sha256": "30d2fe8e9bbe9865f406689095164f23dac22669b9a62d5b513a596dfb6fdc1a",
+        "size_bytes": 253
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-FULL-CUTOFF-RESOURCE-001/process-tree-resource-samples.jsonl",
+        "sha256": "857566dee382e5c3ddac2b3ddabb137222b28a775cb3e05a8698971c0ebb08d8",
+        "size_bytes": 298
+      }
+    ],
+    "measurement_complete": false,
+    "measurement_entry_reached": false,
+    "normalized_count": null,
+    "package_id": "OV1-001-R4B1C2-FULL-CUTOFF-RESOURCE-001",
+    "package_sha256": "1926a9504c9f9cd39a7d09fb6e670fa5145b6fb61fde76212ceb747112fd5787",
+    "raw_cursor": null
+  },
+  "claims": [
+    {
+      "claim": "Attempt 001 is incomplete, immutable and non-reusable.",
+      "evidence": "Forensic receipt and the four rehashed original files listed in attempt_001.files."
+    },
+    {
+      "claim": "Package 002 validates against repaired code and current source/spool manifests without starting measurement.",
+      "evidence": "owner-run-package.json SHA-256 and actual validate_package invocation recorded in verification."
+    },
+    {
+      "claim": "Package 002 is one-use and remains unlaunched.",
+      "evidence": "Distinct output path absent at preflight, wrapper output collision gate, package and status gates."
+    },
+    {
+      "claim": "Resource envelope and R4B2 readiness remain unqualified.",
+      "evidence": "Pinned plan remains non-executable with null T_limit; all promotion and launch gates remain NO."
+    }
+  ],
+  "commands": [
+    ".venv\\Scripts\\python.exe -m pytest tests/test_r4b1c2_resource.py -q: 13 passed",
+    ".venv\\Scripts\\ruff.exe check tools/market_data/profile_r4b1c2_resource.py tests/test_r4b1c2_resource.py: PASS",
+    ".venv\\Scripts\\ruff.exe format --check tools/market_data/profile_r4b1c2_resource.py tests/test_r4b1c2_resource.py: PASS",
+    "MYPYPATH=src .venv\\Scripts\\python.exe -m mypy --strict tests/test_r4b1c2_resource.py: PASS",
+    ".venv\\Scripts\\python.exe -m compileall -q tools/market_data/profile_r4b1c2_resource.py tests/test_r4b1c2_resource.py: PASS",
+    "Windows PowerShell Parser.ParseFile on owner wrapper and helper: PASS",
+    ".venv\\Scripts\\python.exe tools/market_data/r4_resource_plan.py --validate evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json: PASS",
+    ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py: PASS",
+    "actual package validate_package smoke with package SHA fcd0a301283609c1721ecca4a4437be017f475979c8bab30b23e7beae2743fe9: PASS; measurement not called",
+    ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify: PASS",
+    "git diff --check: PASS"
+  ],
+  "measurement": {
+    "available_ram_bytes_at_snapshot": 12881264640,
+    "expected_normalized_extent": 751085,
+    "free_disk_required_bytes": 9126805504,
+    "free_f_drive_bytes_at_snapshot": 319598161920,
+    "logical_io_cap_bytes": 68719476736,
+    "matching_heavy_job_present_at_snapshot": false,
+    "max_heavy_concurrency": 1,
+    "minimum_free_disk_during_run_bytes": 5905580032,
+    "minimum_free_ram_bytes": 1140850688,
+    "mode": "TRAVERSAL_A_FULL_CUTOFF_EOF_WITH_DIAGNOSTICS",
+    "output_directory_existed_at_snapshot": false,
+    "preparation_resource_snapshot_utc": "2026-10-01T23:24:52Z",
+    "python_process_present_at_snapshot": false,
+    "raw_cutoff": 671670,
+    "rss_cap_bytes": 603979776,
+    "watchdog_derivation": "ceil(2 * 1,729.4)=3,459 seconds; administrative stop only, not R4B2 T_limit. The prior run subtotal and measured work path remain unchanged by startup and sample-finalization repairs; new manifest prechecks are outside the watchdog.",
+    "watchdog_seconds": 3459
+  },
+  "package": {
+    "allowed_delivery_paths": [
+      "HANDOFF.md",
+      "MANIFEST_SHA256.json",
+      "PROJECT_STATUS.md",
+      "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_002_PREP/owner-run-package.json",
+      "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_002_PREP/OV1-001_R4B1C2_PACKAGE_002_PREP_EVIDENCE_RECEIPT.json"
+    ],
+    "command_delivery": "Literal PowerShell command is provided in the final task handoff after delivery commit creation; command was not run.",
+    "expected_code_head": "72e316e84c79ee6c6f290864ecbd07783e19c48b",
+    "expected_owner_command_head": "The literal clean delivery HEAD, verified by the wrapper against this direct parent and the exact allowed delivery paths; reported with the command in the final handoff.",
+    "expected_package_parent": "72e316e84c79ee6c6f290864ecbd07783e19c48b",
+    "helper_sha256": "db8d6b2c6da678eb8bdffcca502ec9420b8bd74e1345ad4d37b1dbd91a549524",
+    "launched": false,
+    "measurement_script_sha256": "e9ce41250ea3b973103dc27c0076fac80fd3e04eeb711e047f291f71e0c42300",
+    "one_use": true,
+    "output_directory": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-FULL-CUTOFF-RESOURCE-002",
+    "package_id": "OV1-001-R4B1C2-FULL-CUTOFF-RESOURCE-002",
+    "path": "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_002_PREP/owner-run-package.json",
+    "sha256": "fcd0a301283609c1721ecca4a4437be017f475979c8bab30b23e7beae2743fe9",
+    "wrapper_sha256": "3d245813b4aa5e3e294808c5cc08332271314944e02136b32e5108e09e0b6753"
+  },
+  "repair": {
+    "changes": [
+      "child PYTHONPATH contains repository root and src",
+      "sampler writer closes before hashing",
+      "child executable/exit/stdout/stderr and wrapper exception are terminal fields",
+      "nonzero startup failure is typed CHILD_STARTUP_FAILED"
+    ],
+    "helper_sha256": "db8d6b2c6da678eb8bdffcca502ec9420b8bd74e1345ad4d37b1dbd91a549524",
+    "measurement_script_sha256": "4b6d8692f20c8ca896b27ab171796067199eee952c25269f7bd9201dc9ba8ae3",
+    "receipt": "evidence/OV1-001/R4B1C2A_ATTEMPT_001_FORENSIC_REPAIR/OV1-001_R4B1C2A_EVIDENCE_RECEIPT.json",
+    "repair_head": "8cfc185e41abdb8d5583f6269409b02aaf646c58",
+    "wrapper_sha256": "ac41afd879061d05c04f13bcae4419cd69611f2d4314de59607c1a26ae6b173b"
+  },
+  "repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "code_commit": "72e316e84c79ee6c6f290864ecbd07783e19c48b",
+    "code_commit_upstream": {
+      "ahead": 13,
+      "behind": 0
+    },
+    "delivery_commit": "This receipt is in a direct child commit of code_commit; literal SHA is in the final task handoff.",
+    "expected_delivery_upstream": {
+      "ahead": 14,
+      "behind": 0
+    },
+    "fetch_or_push": false,
+    "final_worktree": "clean after the scoped evidence commit",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "main_changed": false,
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "start_cached_upstream": {
+      "ahead": 12,
+      "behind": 0,
+      "upstream": "origin/task/ov1-001-historical-live-readonly-feasibility"
+    },
+    "start_worktree": "clean",
+    "task_start_head": "8cfc185e41abdb8d5583f6269409b02aaf646c58"
+  },
+  "resource_plan": {
+    "canonical_sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+    "executable": false,
+    "file_sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+    "modified": false,
+    "path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+    "t_limit_seconds": null
+  },
+  "safety_and_gates": {
+    "AUTOMATIC_LUNA_LAUNCH": "NO",
+    "FOUR_HOUR_RERUN_READY": "NO",
+    "LAUNCH_PERMITTED": "NO",
+    "OV1_000A_through_OV1_000G": "CLOSED_UNCHANGED",
+    "OWNER_CAPTURE_AUTHORIZATION_PRESENT": "NO",
+    "OWNER_INITIATED": "YES",
+    "OWNER_RESOURCE_MEASUREMENT_AUTHORIZATION_PRESENT": "NO",
+    "PACKAGE_LAUNCHED": "NO",
+    "R4B2_READY": "NO",
+    "SOL_6_1_CHECKPOINT_RECOMMENDED": "NO",
+    "account_orders_transfers": false,
+    "automatic_restart_or_retry": false,
+    "network": false,
+    "paper_shadow_live": false,
+    "private_api_or_credentials": false,
+    "promotion": false,
+    "resource_envelope_closed": false
+  },
+  "source": {
+    "capture_manifest_file_sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+    "capture_manifest_identity_sha256": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+    "full_source_tree_hashed_during_package_preparation": false,
+    "identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "session_id": "20260930T120436Z-adc7adb1b7",
+    "session_manifest_file_sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+    "source_or_spool_rebuilt": false
+  },
+  "spool": {
+    "manifest_current_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "manifest_path": "evidence/OV1-001/public_four_hour_rerun/.ov1-replay-spools/spool-b4fe5c1135284d7d94a708c587c1a044/spool-manifest.json",
+    "manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5"
+  },
+  "startup_qualification": {
+    "automatic_retry": "DISABLED_AND_ASSERTED",
+    "child_import_probe": "PASS: direct script child imports ov1, tools.market_data.profile_r4b1c2_resource, and tools.market_data.qualify_r4_replay with repository-root and src PYTHONPATH.",
+    "exact_exit_and_log_hash_contract": "PASS: wrapper regression assertions; actual package not run.",
+    "focused_test_count_passed": 13,
+    "focused_test_file": "tests/test_r4b1c2_resource.py",
+    "network_or_r4b2": "NOT_USED",
+    "package_validation_and_measurement_entry": "PASS: main CLI fixture executes actual package validation and reaches the measurement function boundary, then stops before preserved-source reads.",
+    "sample_writer_close_before_hash": "PASS: synthetic PowerShell fixture.",
+    "source_and_spool_manifest_mismatch_rejection": "PASS: focused synthetic fixtures.",
+    "wrapper_exception_and_typed_startup_failure": "PASS: wrapper regression assertions; actual owner process not run."
+  },
+  "status": "OV1-001_R4B1C2_PACKAGE_002_READY_AWAITING_OWNER_INITIATION",
+  "task_id": "OV1-001-R4B1C2_REPLACEMENT_OWNER_RESOURCE_PACKAGE_002",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "verification": {
+    "data_contract_validation": "The pinned resource-plan validation passed; no schema exists for the owner package JSON.",
+    "git_diff_check": "PASS",
+    "integrity_manifest_before_evidence_commit": "PASS: 567 entries; no missing, unexpected, mismatched, or untracked files",
+    "integrity_manifest_final": {
+      "result": "Verified after staging package/status/handoff; evidence receipt is excluded by documented manifest policy."
+    },
+    "mypy": "PASS: MYPYPATH=src .venv\\Scripts\\python.exe -m mypy --strict tests/test_r4b1c2_resource.py",
+    "owner_measurement": "NOT RUN",
+    "package_validation": "PASS using the actual package SHA, code pins, plan, source manifests, and spool manifest",
+    "powershell_parser": "PASS for run_r4b1c2_resource.ps1 and r4b1c2_resource_wrapper_helpers.ps1",
+    "pytest": "13 passed in tests/test_r4b1c2_resource.py",
+    "python_compileall": "PASS for the touched Python files",
+    "repository_preflight": "PASS",
+    "resource_plan_validation": "PASS: executable=false, t_limit_seconds=null, plan hash exact",
+    "ruff_check": "PASS on tools/market_data/profile_r4b1c2_resource.py and tests/test_r4b1c2_resource.py",
+    "ruff_format": "PASS on the same files"
+  }
+}

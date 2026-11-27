@@ -1,0 +1,89 @@
+{
+  "task_id": "OV1_S2_PRE_CANDIDATE_PSTAR_POLICY_PERSISTENCE",
+  "starting_state": {
+    "head": "a18465fc8563f59d6f1ba45883d2290e39803c27",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree_and_index": "CLEAN"
+  },
+  "owner_policy": {
+    "policy_id": "OV1_S2_PRE_CANDIDATE_PSTAR_POLICY_V1",
+    "nuisance_family_coverage": 0.95,
+    "promotion_alpha": "0.025 / separate / never reused for nuisance coverage",
+    "prefix_noninferiority_rho": 0.10,
+    "calibration_levels": [0.50, 0.80],
+    "max_absolute_calibration_error": 0.10,
+    "tail_95_calibration": "DESCRIPTIVE_ONLY_NOT_LAUNCH_CRITICAL",
+    "max_technical_unavailability": 0.05,
+    "cost_precision_fraction": 0.25,
+    "iid_fallback": "FORBIDDEN"
+  },
+  "persisted_semantics": {
+    "prefix_statistic": "Z_i,j = CRPS_i(m_j) - 1.10 * CRPS_i(m_J)",
+    "prefix_pass_rule": "family-adjusted one-sided MBB UCB(E[Z_j]) <= 0",
+    "ratio_or_epsilon": "NONE",
+    "zero_reference": "allowed excess is zero",
+    "near_zero_reference": "allowed excess is proportionally small",
+    "absolute_crps": "no pre-candidate quality threshold; descriptive model-risk input; excluded from K",
+    "calibration_scope": "every frozen prefix on the common evaluation cohort; full adjusted interval inside [q-0.10,q+0.10]",
+    "technical_unavailability": "one all-cause rate; UCB <= 0.05; tau_unavailable=NOT_REQUIRED",
+    "cost_bound": "finite, positive, component-specific, evidence-backed, same native units, frozen before accrual; owner does not choose B_c",
+    "missing_cost_bound": "COST_BOUND_UNAVAILABLE -> INSUFFICIENT_EVIDENCE",
+    "family": "K=(J-1)+2J+1+K_cost=3J+K_cost; numeric K unresolved"
+  },
+  "current_status": {
+    "J": "UNRESOLVED",
+    "K_cost": "UNRESOLVED",
+    "K": "NUMERICALLY_UNRESOLVED",
+    "L": "UNRESOLVED",
+    "H": "UNRESOLVED",
+    "look_vector": "UNRESOLVED",
+    "pstar_adequacy": "NOT_ASSESSED",
+    "candidate_rule": "NOT_FROZEN",
+    "trial": "NONE",
+    "ledger": "PASS_EMPTY",
+    "locked_oos": "UNTOUCHED",
+    "validated_alpha": "NO",
+    "validated_executable_ev": "NO",
+    "r4b2_ready": "NO",
+    "live": "BLOCKED"
+  },
+  "verification": {
+    "focused_deterministic_test_batch": "PASS",
+    "compileall": "PASS",
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "scoped_strict_mypy": "PASS",
+    "research_config_validation": "PASS",
+    "research_ledger": "PASS_EMPTY",
+    "repository_preflight": "PRE-FLIGHT PASS",
+    "git_diff_check": "PASS",
+    "manifest": "PASS: 2661 entries; no missing, unexpected, untracked, or mismatched files"
+  },
+  "commands": [
+    ".venv/Scripts/python.exe -m pytest -q tests/test_s2_pstar_prefix_method.py tests/test_s2_development_precision_method.py tests/test_s2_candidate_baseline_identity.py tests/test_s2_cost_evaluator.py tests/test_research_governance.py",
+    ".venv/Scripts/python.exe -m compileall -q src/ov1/quant/forecasting/pstar_prefix.py tests/test_s2_pstar_prefix_method.py tests/test_s2_development_precision_method.py",
+    ".venv/Scripts/python.exe -m ruff check src/ov1/quant/forecasting/pstar_prefix.py tests/test_s2_pstar_prefix_method.py tests/test_s2_development_precision_method.py",
+    ".venv/Scripts/python.exe -m ruff format --check src/ov1/quant/forecasting/pstar_prefix.py tests/test_s2_pstar_prefix_method.py tests/test_s2_development_precision_method.py",
+    ".venv/Scripts/python.exe -m mypy --strict src/ov1/quant/forecasting/pstar_prefix.py",
+    ".venv/Scripts/python.exe -m ov1.cli research validate-config",
+    ".venv/Scripts/python.exe -m ov1.cli research verify-ledger",
+    ".venv/Scripts/python.exe tools/ai_harness/preflight.py",
+    "git diff --check"
+  ],
+  "additional_diagnostic": {
+    "test": "tests/test_official_delivery_price_physical.py::DeliveryPricePStarTests::test_decision_reference_uses_replay_index_and_snapshots_nested_identity",
+    "result": "FAIL",
+    "observed_error": "DeliveryPricePStarError: decision reference view contains information after decision time",
+    "scope_note": "This optional diagnostic exercised untouched physical replay-reference code and was excluded from the required focused batch. No change was made to that code or test."
+  },
+  "authority_boundary": {
+    "capture_or_outcome_request": "NOT RUN",
+    "heavy_replay": "NOT RUN",
+    "profitability_evaluation": "NOT RUN",
+    "trial_registration": "NOT RUN",
+    "locked_oos_inspection": "NOT RUN",
+    "private_or_account_access": "NOT USED",
+    "orders_or_trading": "NOT RUN",
+    "promotion_or_authority_change": "NOT MADE"
+  }
+}

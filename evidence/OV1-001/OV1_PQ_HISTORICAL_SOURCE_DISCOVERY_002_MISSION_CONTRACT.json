@@ -1,0 +1,350 @@
+{
+  "deliverables": [
+    "Owner authorization provenance copy",
+    "Mission contract",
+    "Official source review",
+    "One capture record per authorized endpoint",
+    "Offline validation and source classification",
+    "Mission receipt/checkpoint",
+    "Final verification and bounded commit"
+  ],
+  "mission": {
+    "acceptance_predicates": [
+      "p_preflight",
+      "p_dvol",
+      "p_index",
+      "p_analysis",
+      "p_assessment",
+      "p_verify",
+      "p_cleanup",
+      "p_commit",
+      "p_no_open_blockers",
+      "p_cleanup_complete"
+    ],
+    "authorization": {
+      "approval_id": "OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002",
+      "approved_at_utc": "2026-10-10T13:38:23Z",
+      "approved_by": "owner",
+      "approved_operations": [
+        "official_source_documentation_review",
+        "public_http_get",
+        "evidence_write",
+        "offline_response_validation",
+        "source_authority_assessment",
+        "repository_verification",
+        "local_process_cleanup",
+        "git_commit"
+      ],
+      "provenance_path": "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_OWNER_AUTHORIZATION.txt",
+      "provenance_reference": "user-submitted owner authorization attachment",
+      "provenance_sha256": "8da38d8bcc15ade43a7b487f60c3ca5d54098f35a4fc6be7789994cbea9f454d",
+      "status": "AUTHORIZED"
+    },
+    "authorized_operations": [
+      "official_source_documentation_review",
+      "public_http_get",
+      "evidence_write",
+      "offline_response_validation",
+      "source_authority_assessment",
+      "repository_verification",
+      "local_process_cleanup",
+      "git_commit"
+    ],
+    "baseline": {
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "656426de3a2c5ad7df1b0d37f89951f5a2955204",
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "worktree_sha256": "0cbc3709eda00a14b35fcadf88501ec8d88ca5c31030c35c173ff331018baf2b"
+    },
+    "budgets": {
+      "max_cancellation_cleanup_attempts": 1,
+      "max_heavy_concurrency": 1,
+      "max_internal_steps": 8,
+      "max_repair_attempts": 0,
+      "max_wall_clock_seconds": 1800
+    },
+    "cancel_cleanup_step_id": "CLEANUP",
+    "cancellation_cleanup_operations": [
+      "local_process_cleanup",
+      "evidence_write"
+    ],
+    "checkpoint_artifact": ".ai/generated/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_EVIDENCE_RECEIPT.json",
+    "forbidden_actions": [
+      "other_market_data_endpoint",
+      "api_retry",
+      "http_redirect_follow",
+      "continuation_request",
+      "authentication",
+      "private_api",
+      "websocket",
+      "market_capture",
+      "source_migration",
+      "strategy_trial",
+      "backtest",
+      "forecast_scoring",
+      "variance_performance_calculation",
+      "locked_oos_access",
+      "trading",
+      "order_placement",
+      "live_gate_promotion",
+      "support_contact"
+    ],
+    "mission_id": "OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002",
+    "objective": "Perform one bounded source-discovery observation under owner authorization; deliver evidence for review only.",
+    "predicates": [
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_preflight",
+        "step_id": "REQUEST_PREFLIGHT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_dvol",
+        "step_id": "DVOL_GET"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_index",
+        "step_id": "INDEX_GET"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_analysis",
+        "step_id": "OFFLINE_VALIDATE"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_assessment",
+        "step_id": "SOURCE_ASSESS"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_verify",
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_cleanup",
+        "step_id": "CLEANUP"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_commit",
+        "step_id": "COMMIT_EVIDENCE"
+      },
+      {
+        "kind": "NO_OPEN_BLOCKERS",
+        "predicate_id": "p_no_open_blockers"
+      },
+      {
+        "kind": "CLEANUP_COMPLETE",
+        "predicate_id": "p_cleanup_complete",
+        "step_id": "CLEANUP"
+      }
+    ],
+    "resume_preconditions": [
+      "SAME_REPOSITORY",
+      "SAME_BRANCH",
+      "SAME_HEAD",
+      "WORKTREE_FINGERPRINT_MATCHES",
+      "MISSION_CONTRACT_HASH_MATCHES",
+      "APPROVAL_PROVENANCE_HASH_MATCHES",
+      "EVIDENCE_HASHES_MATCH",
+      "CUMULATIVE_BUDGETS_REMAIN",
+      "SINGLE_WRITER_CONFIRMED"
+    ],
+    "single_writer_id": "primary-luna",
+    "steps": [
+      {
+        "depends_on": [],
+        "exit_predicates": [
+          "p_preflight"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_MISSION_CONTRACT.json",
+          "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_OFFICIAL_SOURCE_REVIEW.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "official_source_documentation_review",
+          "evidence_write"
+        ],
+        "order": 1,
+        "owner_approval_required": false,
+        "step_id": "REQUEST_PREFLIGHT"
+      },
+      {
+        "depends_on": [
+          "REQUEST_PREFLIGHT"
+        ],
+        "exit_predicates": [
+          "p_dvol"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_DVOL_CAPTURE.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "public_http_get",
+          "evidence_write"
+        ],
+        "order": 2,
+        "owner_approval_required": false,
+        "step_id": "DVOL_GET"
+      },
+      {
+        "depends_on": [
+          "DVOL_GET"
+        ],
+        "exit_predicates": [
+          "p_index"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_INDEX_CAPTURE.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "public_http_get",
+          "evidence_write"
+        ],
+        "order": 3,
+        "owner_approval_required": false,
+        "step_id": "INDEX_GET"
+      },
+      {
+        "depends_on": [
+          "INDEX_GET"
+        ],
+        "exit_predicates": [
+          "p_analysis"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_OFFLINE_VALIDATION.json"
+        ],
+        "kind": "VERIFICATION",
+        "operations": [
+          "offline_response_validation",
+          "evidence_write"
+        ],
+        "order": 4,
+        "owner_approval_required": false,
+        "step_id": "OFFLINE_VALIDATE"
+      },
+      {
+        "depends_on": [
+          "OFFLINE_VALIDATE"
+        ],
+        "exit_predicates": [
+          "p_assessment"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_SOURCE_CLASSIFICATION.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "source_authority_assessment",
+          "evidence_write"
+        ],
+        "order": 5,
+        "owner_approval_required": false,
+        "step_id": "SOURCE_ASSESS"
+      },
+      {
+        "depends_on": [
+          "SOURCE_ASSESS"
+        ],
+        "exit_predicates": [
+          "p_verify"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_FINAL_VERIFICATION.json"
+        ],
+        "kind": "VERIFICATION",
+        "operations": [
+          "repository_verification",
+          "evidence_write"
+        ],
+        "order": 6,
+        "owner_approval_required": false,
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "depends_on": [
+          "FINAL_VERIFY"
+        ],
+        "exit_predicates": [
+          "p_cleanup"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_CLEANUP.json"
+        ],
+        "kind": "CLEANUP",
+        "operations": [
+          "local_process_cleanup",
+          "evidence_write"
+        ],
+        "order": 7,
+        "owner_approval_required": false,
+        "step_id": "CLEANUP"
+      },
+      {
+        "depends_on": [
+          "CLEANUP"
+        ],
+        "exit_predicates": [
+          "p_commit"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_COMMIT.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "git_commit",
+          "repository_verification"
+        ],
+        "order": 8,
+        "owner_approval_required": false,
+        "step_id": "COMMIT_EVIDENCE"
+      }
+    ],
+    "stop_conditions": [
+      "TLS or destination identity verification fails: preserve the consumed attempt and stop without another request.",
+      "An API request attempt has been reserved/dispatched: never repeat it, including after interruption.",
+      "Per-request, aggregate retained-body, elapsed-time, concurrency, or repository limits would be exceeded.",
+      "Any request argument differs from the two owner-authorized canonical identities or an extra endpoint would be required.",
+      "Required integrity, authorization, or repository validation fails: preserve evidence and do not commit."
+    ]
+  },
+  "objective": "Observe, preserve, and classify the results of exactly two owner-authorized unauthenticated public Deribit historical-data GET requests; do not qualify a research source or promote any gate.",
+  "out_of_scope": [
+    "All other endpoints, authentication, private APIs, WebSocket, capture, retries, redirects, continuation calls, or archive expansion.",
+    "Support contact, source migration/admission, strategy trials/backtests, forecast scoring, variance-performance calculations, locked OOS, trading, orders, or live gate changes.",
+    "Assuming DVOL equals the BTC_USDC option universe, inferring historical vintages/revisions, or assigning a duration to range=1m beyond observed timestamps."
+  ],
+  "risks": [
+    "The published method examples show GET bodies, but this authorization requires query parameters; the endpoint schemas list query parameters and the request will contain no body.",
+    "A reserved attempt can be consumed by interruption before a request/result is durable; it must never be repeated.",
+    "The index endpoint may return a large or incomplete body; cap at 2 MiB per response, do not decompress, and discard partial/oversized bytes as valid evidence.",
+    "Historical responses do not establish point-in-time availability, vintage, revision policy, or product-universe equivalence."
+  ],
+  "scope": [
+    "Only https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=1790812800000&end_timestamp=1791417600000&resolution=1D, at most once.",
+    "Only https://www.deribit.com/api/v2/public/get_index_chart_data?index_name=btc_usdc&range=1m, at most once; the meaning of 1m remains unknown until observed.",
+    "Read published official documentation, retain complete response bodies only within the stated caps, and validate/replay offline.",
+    "Use the existing mission_workflow.py reservation/checkpoint functions; preserve each RESERVED attempt before its request.",
+    "Commit the evidence package atomically only after all required integrity checks pass."
+  ],
+  "success_criteria": [
+    "No more than one public GET per named endpoint, no retry/redirect/continuation, and all reservations are persisted first.",
+    "Complete response bytes and hashes are preserved when within limits; failures, truncation, oversize, and missing evidence are classified honestly.",
+    "Observed data is replayed deterministically from retained bytes; scientific limits remain explicit and no source or research gate is promoted.",
+    "Final disposition is exactly one of QUALIFIED_FOR_OWNER_REVIEW, NOT_QUALIFIED_PATH_CLOSED, or INCONCLUSIVE_BLOCKED."
+  ],
+  "task_id": "OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002",
+  "verification": [
+    "Official endpoint parameter/enumeration check; exact canonical request and deterministic UTC millisecond conversion.",
+    "Single attempt reservation persistence, TLS hostname verification, no redirect/retry, bounded response streaming, raw byte hash/readback.",
+    "Offline schema/type/finiteness/timestamp/cadence/gap/overlap checks and deterministic replay hash comparison.",
+    "Evidence receipt/task contract schema validation, mission checkpoint replay, repository preflight, integrity manifest, Git diff checks, one atomic evidence commit, and final clean Git status."
+  ]
+}

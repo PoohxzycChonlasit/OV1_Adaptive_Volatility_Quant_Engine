@@ -1,0 +1,16 @@
+{
+  "cash_balance_usdc": "100.80",
+  "copy_hash_matches": true,
+  "durable_copy_sha256": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+  "event_count": 3,
+  "fees_usdc": "0.20",
+  "foreign_key_violations": 0,
+  "initial_cash_usdc": "100.00",
+  "observed_at_utc": "2026-10-22T05:45:06Z",
+  "position_quantity": "0",
+  "post_shutdown_journal_status": "AVAILABLE",
+  "post_shutdown_source_sha256": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+  "realized_fixture_pnl_usdc": "0.80",
+  "session_id": "offline-favorable-508165c58fea45fd8163bf7f13eb4820",
+  "sqlite_integrity_check": "ok"
+}

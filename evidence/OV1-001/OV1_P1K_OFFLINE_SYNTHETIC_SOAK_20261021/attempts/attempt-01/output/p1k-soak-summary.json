@@ -1,0 +1,278 @@
+{
+  "authority": "NO_TRADE",
+  "bounded_stop": "ACCEPTANCE_COMPLETE_BEFORE_BOUND",
+  "closed": false,
+  "completed_cycle_event_total": 0,
+  "completed_cycles": 0,
+  "completed_cycles_file": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\output\\completed-cycles.jsonl",
+  "control_transition_counts": {
+    "emergency-stop": 0,
+    "pause": 1,
+    "restart": 1,
+    "resume": 1,
+    "shutdown": 1,
+    "start": 1,
+    "stop": 1
+  },
+  "credential_and_proxy_environment_inherited": false,
+  "cycle_count_by_scenario": {
+    "ADVERSE": 0,
+    "FAVORABLE": 0
+  },
+  "driver_socket_audit": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\driver-socket-audit.jsonl",
+  "elapsed_seconds": 5.313,
+  "ended_at_utc": "2026-10-21T22:03:50.314797Z",
+  "environment_keys_in_child": [
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONIOENCODING",
+    "PYTHONNOUSERSITE",
+    "PYTHONPATH",
+    "PYTHONUTF8",
+    "SystemRoot",
+    "TEMP",
+    "TMP",
+    "WINDIR"
+  ],
+  "expected_completed_cycles": {
+    "ADVERSE": 100,
+    "FAVORABLE": 100
+  },
+  "failures": [
+    "RuntimeError: partial journal mismatch: pos=0, events=['SESSION_OPENED']"
+  ],
+  "http_request_count": 51,
+  "http_request_log": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\http-request-response.jsonl",
+  "initial_status": {
+    "emergency_stop_latched": false,
+    "live_trading_enabled": false,
+    "market_data_source": "SYNTHETIC_FIXTURE",
+    "mode": "OFFLINE_PAPER",
+    "owner_live_authorized": false,
+    "paper_authority": "NO_TRADE",
+    "state": "STOPPED"
+  },
+  "max_completed_replay_cycles": 200,
+  "max_elapsed_seconds": 1200.0,
+  "mission": "OV1_P1K_OFFLINE_SYNTHETIC_RELIABILITY_SOAK",
+  "mode": "OFFLINE_PAPER",
+  "network_blocked_attempts": 0,
+  "no_market_data": true,
+  "no_orders_credentials_wallet_signing": true,
+  "paper_journal_count": 2,
+  "paper_journals": [
+    {
+      "cash": "994.90",
+      "event_count": 2,
+      "fees": "0.10",
+      "integrity_check": "ok",
+      "logical_sha256": "3059538e90d03f48b7c0a53590419fd1524772c7e46c8e860dddc2ed29fc3f5e",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\data\\favorable\\sessions\\20add841580d4bd9aceb29c1f1f5dc2e\\paper.sqlite3",
+      "pnl": "0",
+      "position_quantity": "1"
+    },
+    {
+      "cash": "1000.00",
+      "event_count": 1,
+      "fees": "0",
+      "integrity_check": "ok",
+      "logical_sha256": "2cddba6bfc35185ac41b5b0da59e308ad20ef6c83a98922553ca21d519ddd976",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\data\\favorable\\sessions\\a7481b48e13d45128e35e7bd40f8aa51\\paper.sqlite3",
+      "pnl": "0",
+      "position_quantity": "0"
+    }
+  ],
+  "processes": [
+    {
+      "data_root": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\data\\favorable",
+      "initial_paper": {
+        "cash_balance": "1000.00",
+        "classification": "SYNTHETIC_FIXTURE",
+        "currency": "USDC",
+        "emergency_stop_latched": false,
+        "event_history": [
+          {
+            "command_id": "offline-favorable-20add841580d4bd9aceb29c1f1f5dc2e:SESSION_OPENED",
+            "event_hash": "da8bd52b4fd47b6b4392963f420af8270d2854a3a6fb7cf8b83c512f600c4d7b",
+            "event_type": "SESSION_OPENED",
+            "occurred_at_utc": "2026-10-21T22:03:45.732406Z",
+            "payload": {
+              "fixture_id": "offline-paper-v1-favorable",
+              "initial_cash": "1000.00",
+              "provenance": "SYNTHETIC_FIXTURE"
+            },
+            "sequence": 1,
+            "session_id": "offline-favorable-20add841580d4bd9aceb29c1f1f5dc2e"
+          }
+        ],
+        "journal_status": "AVAILABLE",
+        "mode": "NO_TRADE",
+        "open_positions": [],
+        "realized_fixture_pnl": "0",
+        "synthetic_fees": "0"
+      },
+      "initial_status": {
+        "active_config_version": "sha256:ad20c968a0ac1c232edbd0f52a73879f8b85c798c45b498633e384658e4401b7",
+        "consecutive_poll_errors": 0,
+        "control_availability": {
+          "emergency-stop": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "pause": {
+            "enabled": false,
+            "reason": "Pause is available only while paper replay is running."
+          },
+          "restart": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "resume": {
+            "enabled": false,
+            "reason": "Resume is available only while paper replay is paused."
+          },
+          "start": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "stop": {
+            "enabled": false,
+            "reason": "Paper replay is already stopped. Use Ctrl+C in the launcher terminal to shut down the server."
+          }
+        },
+        "decision_trace": [],
+        "emergency_stop_latched": false,
+        "emergency_stop_state": "EMERGENCY_STOP_NOT_LATCHED",
+        "execution_validated": false,
+        "gap_count": 0,
+        "journal_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\data\\favorable\\sessions\\20add841580d4bd9aceb29c1f1f5dc2e\\paper.sqlite3",
+        "last_decision": "NOT_EVALUATED",
+        "last_error": null,
+        "last_heartbeat_utc": null,
+        "last_model_evaluation_source": null,
+        "last_model_evaluation_utc": null,
+        "last_session_uptime_seconds": 0.0,
+        "live_trading_enabled": false,
+        "market_data_age_seconds": null,
+        "market_data_freshness_limit_seconds": 60.0,
+        "market_data_index_price": null,
+        "market_data_received_at_utc": null,
+        "market_data_sample_count": 0,
+        "market_data_source": "SYNTHETIC_FIXTURE",
+        "market_data_source_identity": "ec37365fb6bfd8ba81f18d99c6af49b4c7b785c16d72216973ee899d20927043",
+        "market_data_source_time_utc": null,
+        "market_data_status": "SYNTHETIC_FIXTURE_REPLAY",
+        "mode": "OFFLINE_PAPER",
+        "model_evaluation": {
+          "decision": "NOT_EVALUATED",
+          "execution_validated": false,
+          "no_trade_reason": null,
+          "occurred_at_utc": null,
+          "research_only": true,
+          "source": "SYNTHETIC_FIXTURE"
+        },
+        "no_trade_reason": null,
+        "owner_live_authorized": false,
+        "paper_authority": "NO_TRADE",
+        "paper_replay": {
+          "active": false,
+          "complete": false,
+          "last_action": "NOT_STARTED",
+          "last_reason_code": "SYNTHETIC_FIXTURE_ONLY",
+          "processed_quotes": 0,
+          "provenance": "SYNTHETIC_FIXTURE",
+          "status": "REPLAY_STOPPED",
+          "total_quotes": 3
+        },
+        "paper_state": "PAPER_STOPPED",
+        "poll_error_count": 0,
+        "private_execution": "NOT_IMPLEMENTED",
+        "reconnect_count": null,
+        "reconnect_count_basis": "NOT_APPLICABLE_HTTP_POLLING_HAS_NO_PERSISTENT_CONNECTION",
+        "research_only": true,
+        "restart_count": 0,
+        "scenario": "FAVORABLE",
+        "session_id": "offline-favorable-20add841580d4bd9aceb29c1f1f5dc2e",
+        "started_at_utc": null,
+        "state": "STOPPED",
+        "stopped_at_utc": null,
+        "uptime_seconds": 0.0
+      },
+      "label": "favorable-control",
+      "origin": "http://127.0.0.1:64489",
+      "pace": 0.5,
+      "pid": 18764,
+      "port": 64489,
+      "process": "<Popen: returncode: 0 args: ['F:\\\\quant\\\\OV1_Adaptive_Volatility_Quant_Engin...>",
+      "scenario": "FAVORABLE",
+      "shutdown_result": {
+        "exit_code": 0,
+        "forced_termination": false,
+        "label": "favorable-control",
+        "pid": 18764,
+        "port": 64489,
+        "port_released": true,
+        "scenario": "FAVORABLE",
+        "shutdown_error": null,
+        "shutdown_http_response": {
+          "state": "STOPPED"
+        },
+        "socket_audit_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\app-01-favorable-control.socket-audit.jsonl",
+        "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\app-01-favorable-control.stderr.log",
+        "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\app-01-favorable-control.stdout.log"
+      },
+      "socket_audit_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\app-01-favorable-control.socket-audit.jsonl",
+      "stderr_handle": "<_io.BufferedWriter name='C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\\\logs\\\\app-01-favorable-control.stderr.log'>",
+      "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\app-01-favorable-control.stderr.log",
+      "stdout_handle": "<_io.BufferedWriter name='C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\\\logs\\\\app-01-favorable-control.stdout.log'>",
+      "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\app-01-favorable-control.stdout.log",
+      "url": "http://127.0.0.1:64489/"
+    }
+  ],
+  "provenance": "SYNTHETIC_FIXTURE",
+  "resource_monitor_exit_code": 0,
+  "resource_monitor_pid": 20208,
+  "resource_observations": {
+    "cpu_window_spans_seconds": [],
+    "max_5_second_one_core_cpu_percent": null,
+    "max_post_warmup_working_set_growth_bytes": 0,
+    "max_post_warmup_working_set_growth_mib": 0.0,
+    "passed": false,
+    "peak_private_bytes": 823296,
+    "peak_private_mib": 0.785,
+    "peak_working_set_bytes": 4898816,
+    "peak_working_set_mib": 4.672,
+    "process_count": 1,
+    "resource_bounds": {
+      "max_one_core_cpu_percent_averaged_over_5_seconds": 80,
+      "max_post_warmup_working_set_growth_mib": 128,
+      "peak_private_bytes_mib": 512,
+      "peak_working_set_mib": 512
+    },
+    "sample_count": 17
+  },
+  "resource_samples_file": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\logs\\resource-samples.jsonl",
+  "run_root": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202",
+  "runtime_databases": [
+    {
+      "emergency_stop_events": 0,
+      "event_count": 14,
+      "failure_events": [],
+      "integrity_check": "ok",
+      "label": "FAVORABLE",
+      "latch": false,
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202\\data\\favorable\\runtime-safety.sqlite3",
+      "restart_count": 1,
+      "state": "STOPPED"
+    }
+  ],
+  "socket_evidence": {
+    "all_events_loopback": true,
+    "application_events": 2,
+    "driver_events": 104,
+    "non_loopback_events": []
+  },
+  "socket_guard": "Python audit hook in application and driver permits only loopback bind/connect/DNS/sendto and logs all such events.",
+  "started_at_utc": "2026-10-21T22:03:46.043283Z",
+  "verdict": "FAIL"
+}

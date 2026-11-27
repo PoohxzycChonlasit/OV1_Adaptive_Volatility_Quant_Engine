@@ -1,0 +1,95 @@
+{
+  "final_adjudicated_claims": [
+    {
+      "claim": "Retained raw-response hashes and top-level source payload shapes match the captured bytes; DVOL is result.data as an array, index history is result as an array of [timestamp, average-price] pairs, and no rows key occurs.",
+      "classification": "VERIFIED",
+      "evidence_path": "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_REPLAY_VERIFICATION.json"
+    },
+    {
+      "claim": "The publisher describes DVOL as a smoothed approximately 30-day annualized BTC options implied-volatility index; this is a market-priced scalar proxy and does not itself establish an objective physical forecast.",
+      "classification": "VERIFIED publication description; unbiased-forecast status UNKNOWN",
+      "evidence_paths": [
+        "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_OFFICIAL_SOURCE_REVIEW.json",
+        "docs/canonical/VOLUME_I_CANONICAL_THESIS.md#4.2-4.3"
+      ]
+    },
+    {
+      "claim": "The 003 capture has nominal endpoint-complete 30-day windows, but no retained evidence verifies their causal forecast availability.",
+      "classification": "VERIFIED evidence state; underlying source availability UNKNOWN",
+      "evidence_path": "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json"
+    },
+    {
+      "claim": "Historical vintage/revision policy, effective methodology for each vintage, index bucket/finalization behavior, and exact reference-process/denomination mapping are unknown.",
+      "classification": "UNKNOWN",
+      "evidence_paths": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFICIAL_SOURCE_REVIEW.json"
+      ]
+    },
+    {
+      "claim": "Exact BTC linear-USDC option-universe mapping is required only for a product-specific interpretation; any broader BTC comparison still requires a justified mapping to the BTC_USDC outcome index. No mapping is established here.",
+      "classification": "UNKNOWN",
+      "evidence_paths": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+        "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_SOURCE_CLASSIFICATION.json"
+      ]
+    },
+    {
+      "claim": "A future scalar calibration estimand needs consistent units and temporal support, including percent/decimal scale, annualization, volatility/variance, and total versus annualized 30-day quantity.",
+      "classification": "VERIFIED requirement from canonical math; specific source conventions UNKNOWN",
+      "evidence_paths": [
+        "docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md#13",
+        "docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md#39",
+        "docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md#3636"
+      ]
+    },
+    {
+      "claim": "No realized-variance calculation, score, statistical test, strategy result, source admission, or executable EV was produced.",
+      "classification": "VERIFIED task boundary",
+      "evidence_path": "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_SCIENTIFIC_DECISION.json"
+    }
+  ],
+  "final_disposition": "PATH_BLOCKED_PRIMARY_EVIDENCE; source NOT_ADMITTED. No fatal incompatibility is established, but the retained bytes cannot support a causal source-qualified comparison.",
+  "immutable_draft_preservation": {
+    "authoritative_reconciliation": "Read the initial decision together with this independent-review reconciliation; the final adjudicated claims above refine the language without altering the recorded step-2 artifact.",
+    "decision_file_modified_after_recording": false,
+    "initial_decision_path": "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_SCIENTIFIC_DECISION.json",
+    "initial_decision_sha256": "5dc3f9050c49dee98d757217e00d65b3bf821f98ca9524b6df3b31d9885fe48a"
+  },
+  "material_findings": [
+    {
+      "finding": "Evidence absence and source-property uncertainty are distinct. It is VERIFIED that the retained evidence does not verify causal availability; the actual historical availability property remains UNKNOWN.",
+      "primary_reconciliation": "Accepted. The final adjudicated claim distinguishes the evidence record from the underlying source behavior."
+    },
+    {
+      "finding": "Exact equivalence to the BTC linear-USDC option universe is indispensable for a product-specific conclusion. A broader BTC scalar diagnostic could instead use a justified mapping between the DVOL reference process/denomination and BTC_USDC outcome index.",
+      "primary_reconciliation": "Accepted. Neither mapping is established. The current blocker is not an assertion that exact linear-USDC equivalence is universally necessary for every possible broad-BTC diagnostic."
+    },
+    {
+      "finding": "DVOL is a market-priced implied-volatility index and embeds risk premia; it is not established as an unbiased physical-volatility forecast. A later comparison can at most investigate a defined calibration or variance-premium proxy; differences do not alone prove forecast failure or tradable mispricing.",
+      "primary_reconciliation": "Accepted. The source verdict and proposed possible diagnostic are narrowed accordingly; no performance claim is made."
+    },
+    {
+      "finding": "Dimensional and temporal support remain unspecified: percent versus decimal volatility, annualization convention, annualized variance versus total horizon variance, volatility versus variance target, and the temporal support of six-hour average-index observations.",
+      "primary_reconciliation": "Accepted. These are additional contract-level blockers; no numerical convention is selected or computed."
+    },
+    {
+      "finding": "The retained failure establishes the recorded KeyError only. Absence of rows in source responses does not identify the failing code path, prove a parser bug, or show malformed source data.",
+      "primary_reconciliation": "Accepted without qualification. Exact failure root cause remains UNKNOWN; parser-key mismatch is not elevated beyond an unverified possibility."
+    }
+  ],
+  "mission_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002",
+  "review_mode": "INDEPENDENT_READ_ONLY_ADVERSARIAL_REVIEW",
+  "review_request_scope": "Challenge the scientific disposition, evidence classification, raw response interpretation, historical KeyError, causal availability, vintage, methodology, mapping, overlap, and executable-EV boundaries using retained repository evidence only.",
+  "review_result": "PATH_BLOCKED_PRIMARY_EVIDENCE is supported; no fatal incompatibility is established. Confidence high in the primary-evidence blocker.",
+  "reviewed_at_utc": "2026-10-10T15:51:23.361Z",
+  "reviewer_independence_and_safety": {
+    "locked_oos_access": false,
+    "network_or_support_contact": false,
+    "review_was_read_only": true,
+    "source_or_gate_promotion": false,
+    "statistics_or_realized_variance": false,
+    "trial_or_backtest": false
+  },
+  "reviewer_reference": "/root/scientific_admissibility_critic (independent agent; no file writes)"
+}

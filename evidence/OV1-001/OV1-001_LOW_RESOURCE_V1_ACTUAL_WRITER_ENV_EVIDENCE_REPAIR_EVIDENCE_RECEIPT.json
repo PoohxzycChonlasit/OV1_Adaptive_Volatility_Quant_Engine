@@ -1,0 +1,179 @@
+{
+  "schema": "ov1.low-resource-v1.actual-writer-environment-evidence-repair.evidence.v1",
+  "task": "OV1-001_LOW_RESOURCE_V1_ACTUAL_WRITER_ENVIRONMENT_EVIDENCE_RETENTION_REPAIR",
+  "result": "PASS",
+  "starting_identity": {
+    "head": "72dd85484ee84c4af71950a8647b8544dd3e33bd",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree_clean": true,
+    "index_clean": true
+  },
+  "defect": {
+    "latest_action": "CPU_CONTROL_QUALIFICATION_BLOCKED_PRECONSUMPTION",
+    "reason": "SUCCESS_RESULT_ACTUAL_WRITER_ENVIRONMENT_NOT_DURABLE",
+    "previous_success_result": "Serialized configured child thread policy but omitted actual writer readback; cleanup deleted the source artifact.",
+    "qualification_identity_created": false,
+    "consumption_marker_created": false,
+    "owner_authorization_consumed": false
+  },
+  "result_contract": {
+    "configured_policy_field": "configured_thread_policy",
+    "actual_environment_field": "actual_writer_environment",
+    "actual_environment_names": [
+      "OMP_NUM_THREADS",
+      "OPENBLAS_NUM_THREADS",
+      "MKL_NUM_THREADS",
+      "NUMEXPR_NUM_THREADS",
+      "BLIS_NUM_THREADS"
+    ],
+    "actual_value_type": "string",
+    "required_actual_value": "1",
+    "binding_field": "actual_writer_environment_binding",
+    "binding_fields": [
+      "evidence_source",
+      "attempt_id",
+      "writer_pid",
+      "writer_role",
+      "writer_pid_source"
+    ],
+    "required_evidence_source": "IDENTIFIED_READINESS_WRITER_ARTIFACT",
+    "required_writer_role": "READINESS_WRITER",
+    "accepted_writer_pid_sources": [
+      "PARENT_RETURNED",
+      "PID_FILE"
+    ],
+    "binding_cross_checks": [
+      "attempt_id",
+      "expected_writer_pid",
+      "descendant_pid",
+      "descendant_environment_pid",
+      "expected_writer_role",
+      "descendant_readiness_state",
+      "writer_pid_source"
+    ],
+    "full_environment_retained": false,
+    "invalid_or_incomplete_actual_readback_fails_closed": true,
+    "temporary_cleanup_retained": true,
+    "cleanup_order": [
+      "read and validate identified readiness writer artifact",
+      "copy the five bounded actual values and identity into the result object",
+      "atomically write the durable success result",
+      "remove the temporary root"
+    ]
+  },
+  "validator": {
+    "shared_actual_evidence_validator": "tools/market_data/profile_r4b1c2_resource_gap009.py:low_resource_v1_actual_writer_environment_valid",
+    "package014_acceptance_paths_updated": [
+      "tools/market_data/qualify_r4b1c2_package014.py",
+      "tools/market_data/profile_r4b1c2_resource_gap009.py"
+    ],
+    "configured_only_admissible": false,
+    "missing_name_admissible": false,
+    "wrong_or_non_string_value_admissible": false,
+    "unexpected_actual_environment_name_admissible": false,
+    "unexpected_evidence_source_admissible": false,
+    "writer_or_attempt_mismatch_admissible": false,
+    "historical_failure_without_new_field": "remains readable as FAIL; not promoted"
+  },
+  "changed_paths": [
+    "tests/low_resource_v1_readiness.psm1",
+    "tests/test_r4b1c2_low_resource_v1.ps1",
+    "tests/test_r4b1c2_low_resource_v1_readiness.ps1",
+    "tests/test_r4b1c2_low_resource_v1.py",
+    "tools/market_data/profile_r4b1c2_resource_gap009.py",
+    "tools/market_data/qualify_r4b1c2_package014.py",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-001/OV1-001_LOW_RESOURCE_V1_ACTUAL_WRITER_ENV_EVIDENCE_REPAIR_EVIDENCE_RECEIPT.json",
+    "MANIFEST_SHA256.json"
+  ],
+  "verification": [
+    {
+      "check": "PowerShell AST parse: readiness module, runner, fixture",
+      "result": "PASS"
+    },
+    {
+      "command": ".\\tests\\test_r4b1c2_low_resource_v1_readiness.ps1",
+      "result": "PASS",
+      "output": "LOW_RESOURCE_V1_READINESS_TESTS=PASS (bounded fixture cases; no CPU synthetic launched)"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m pytest -o addopts='' tests/test_r4b1c2_low_resource_v1.py -q",
+      "result": "PASS",
+      "passed": 29
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe -m compileall -q tools/market_data/profile_r4b1c2_resource_gap009.py tools/market_data/qualify_r4b1c2_package014.py tests/test_r4b1c2_low_resource_v1.py",
+      "result": "PASS"
+    },
+    {
+      "commands": [
+        ".venv\\Scripts\\python.exe -m ruff check tools/market_data/profile_r4b1c2_resource_gap009.py tools/market_data/qualify_r4b1c2_package014.py tests/test_r4b1c2_low_resource_v1.py",
+        ".venv\\Scripts\\python.exe -m ruff format --check tools/market_data/profile_r4b1c2_resource_gap009.py tools/market_data/qualify_r4b1c2_package014.py tests/test_r4b1c2_low_resource_v1.py"
+      ],
+      "result": "PASS"
+    },
+    {
+      "check": "Scoped mypy",
+      "result": "INHERITED_FINDINGS_ONLY",
+      "details": {
+        "qualify_r4b1c2_package014.py": "PASS; no issues found",
+        "profile_r4b1c2_resource_gap009.py": "three existing valid-type errors at untouched VerifiedReplaySession annotations due the installed untyped ov1.market import",
+        "test_r4b1c2_low_resource_v1.py": "one existing Collection[str] indexing error at the unchanged provenance fixture assertion"
+      }
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      "result": "PASS",
+      "output": "PRE-FLIGHT PASS; live trading remains blocked; canonical context present; starter secrets blank."
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS"
+    },
+    {
+      "commands": [
+        ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py generate",
+        ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify"
+      ],
+      "result": "PASS"
+    }
+  ],
+  "resource_policy_changed": false,
+  "runtime_activity": {
+    "heavy_jobs_started": 0,
+    "cpu_qualification_run": false,
+    "replay_smoke_run": false,
+    "package014_prepared": false,
+    "r4b2_launched": false,
+    "new_qualification_identity_created": false,
+    "new_consumption_marker_created": false,
+    "owner_authorization_consumed": false,
+    "measurement_performed": false,
+    "live_activity": false
+  },
+  "historical_state": {
+    "latest_consumed_attempt_id": "e05421e1-51e2-4802-83bc-a40ff14ee595",
+    "latest_consumed_terminal": "CPU_CONTROL_QUALIFICATION_FAIL / READINESS_TIMEOUT / EXPLICIT_ATTRIBUTION_PENDING_AT_TIMEOUT",
+    "legacy_8da_marker_consumed": true,
+    "legacy_8da_terminal_result": "UNKNOWN_UNAVAILABLE",
+    "cpu_qualification": "NOT_PASSED",
+    "replay_smoke": "NOT_RUN",
+    "package014": "NOT_PREPARED",
+    "R4B2_READY": "NO",
+    "LIVE": "BLOCKED"
+  },
+  "commit_policy": "Exactly one atomic repair commit after deterministic verification, final manifest verification, and clean-tree confirmation.",
+  "next_action": "Request/apply fresh one-use authorization for the new delivery HEAD and run one fresh bounded CPU-control qualification.",
+  "material_artifact_sha256": {
+    "tests/low_resource_v1_readiness.psm1": "6f6e739a7d7499a96d574fe57c3e09884bdfb0022b73940cb56040050b052b18",
+    "tests/test_r4b1c2_low_resource_v1.ps1": "99788d98be0075840753d7f2c60d44522c3d475f68b5fe77f0eff7012a68bbe5",
+    "tests/test_r4b1c2_low_resource_v1_readiness.ps1": "56df2c92ed6a7a6954b58c933f669a6440803aa94e41494e4a509eef057a458f",
+    "tests/test_r4b1c2_low_resource_v1.py": "9b645617c09c9c98152754085d172896d5c496438d9b4cd62d2983a46203bf1a",
+    "tools/market_data/profile_r4b1c2_resource_gap009.py": "ec98fbcbd88aa749014ef0a223db0fcd5b59603c55cf773ffffdc3d2c00c41d9",
+    "tools/market_data/qualify_r4b1c2_package014.py": "2fe26f556d8299749a5292b1c98709eb7e94cc7e2d95ba2a8964c42b3eb89da6",
+    "PROJECT_STATUS.md": "734621db749ba38f47fe2b5e48b0bb750180ccd359f3fbf42485e140a5b74188",
+    "HANDOFF.md": "755e2ffe29db9f32e658acfc69d789f593ab265767d0f515956a0bc3b9c96cdd",
+    "MANIFEST_SHA256.json": "f9189464d3e544b4cffa09e58100e90fbadfe8162ae1bf7245afd17ece0ec859"
+  }
+}

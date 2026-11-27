@@ -67,7 +67,9 @@
         "repository_root",
         "branch",
         "head",
-        "worktree_sha256"
+        "worktree_sha256",
+        "fingerprint_mode",
+        "fingerprint_paths"
       ],
       "properties": {
         "repository_root": {
@@ -85,6 +87,20 @@
         "worktree_sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "fingerprint_mode": {
+          "const": "SCOPED_EXPLICIT_FILES"
+        },
+        "fingerprint_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minItems": 1,
+          "maxItems": 2048,
+          "uniqueItems": true
         }
       },
       "additionalProperties": false
@@ -144,7 +160,8 @@
           "type": "array",
           "items": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 512
           },
           "uniqueItems": true
         }
@@ -309,6 +326,7 @@
         "mission_id",
         "objective",
         "baseline",
+        "fingerprint_paths",
         "authorization",
         "authorized_operations",
         "cancellation_cleanup_operations",
@@ -334,6 +352,18 @@
         },
         "baseline": {
           "$ref": "#/$defs/RepositoryIdentity"
+        },
+        "fingerprint_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minItems": 1,
+          "maxItems": 2048,
+          "uniqueItems": true,
+          "description": "Explicit exact-file allowlist for a scoped fingerprint; directories are rejected at runtime."
         },
         "authorization": {
           "$ref": "#/$defs/MissionAuthorization"

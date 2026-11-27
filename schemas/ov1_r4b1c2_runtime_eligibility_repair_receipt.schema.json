@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ov1.r4b1c2.runtime-eligibility-serialization-repair-receipt.v1",
+  "title": "OV1 R4B1C2 runtime eligibility serialization repair receipt",
+  "type": "object",
+  "required": [
+    "schema",
+    "task_id",
+    "verdict",
+    "starting_state",
+    "prechange_reproduction",
+    "mapping_signature_contract",
+    "event_collection_contract",
+    "runtime_binding_contract",
+    "verification",
+    "production_nonlaunch_qualification",
+    "package_states",
+    "safety_state",
+    "material_artifacts",
+    "implementation_commit",
+    "successor_package_eligibility",
+    "next_action"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ov1.r4b1c2.runtime-eligibility-serialization-repair-receipt.v1"
+    },
+    "task_id": {
+      "const": "OV1-001-RUNTIME-ELIGIBILITY-EVIDENCE-SERIALIZATION-AND-BINDING-REPAIR"
+    },
+    "verdict": { "enum": ["PASS", "PASS_WITH_BLOCKERS", "FAIL"] },
+    "starting_state": {
+      "type": "object",
+      "required": ["head", "branch", "worktree", "package011_sha256"],
+      "properties": {
+        "head": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "branch": { "type": "string", "minLength": 1 },
+        "worktree": { "const": "CLEAN" },
+        "package011_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "prechange_reproduction": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["defect", "expected_reason", "observed_result", "command", "exit_code"],
+        "properties": {
+          "defect": { "type": "string", "minLength": 1 },
+          "expected_reason": { "type": "string", "minLength": 1 },
+          "observed_result": { "type": "string", "minLength": 1 },
+          "command": { "type": "string", "minLength": 1 },
+          "exit_code": { "type": ["integer", "null"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "mapping_signature_contract": {
+      "type": "object",
+      "required": ["contract", "algorithm", "encoding", "canonical_fields", "verification"],
+      "properties": {
+        "contract": { "const": "ov1.r4b1c2.device-mapping.v1" },
+        "algorithm": { "const": "SHA256" },
+        "encoding": { "const": "compact canonical JSON encoded as UTF-8 without BOM" },
+        "canonical_fields": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "verification": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "event_collection_contract": {
+      "type": "object",
+      "required": ["zero_relevant_events", "unavailable_semantics", "query_failure", "malformed_or_unknown"],
+      "properties": {
+        "zero_relevant_events": { "const": "[]" },
+        "unavailable_semantics": { "const": "null, missing, or malformed is unavailable and fail-closed" },
+        "query_failure": { "type": "string", "minLength": 1 },
+        "malformed_or_unknown": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "runtime_binding_contract": {
+      "type": "array",
+      "minItems": 8,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "verification": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["command", "result", "exit_code"],
+        "properties": {
+          "command": { "type": "string", "minLength": 1 },
+          "result": { "type": "string", "minLength": 1 },
+          "exit_code": { "type": ["integer", "null"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "production_nonlaunch_qualification": {
+      "type": "object",
+      "required": ["result", "path", "sha256", "authorization_eligibility", "measurement_child_started"],
+      "properties": {
+        "result": { "enum": ["PASS", "BLOCKED", "UNRESOLVED"] },
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "authorization_eligibility": { "enum": ["ELIGIBLE", "BLOCKED", "UNRESOLVED"] },
+        "measurement_child_started": { "const": false }
+      },
+      "additionalProperties": true
+    },
+    "package_states": {
+      "type": "object",
+      "required": ["package009", "package010", "package011"],
+      "properties": {
+        "package009": { "type": "object" },
+        "package010": { "type": "object" },
+        "package011": { "type": "object" }
+      },
+      "additionalProperties": true
+    },
+    "safety_state": {
+      "type": "object",
+      "required": [
+        "authorization_created",
+        "consumption_marker_created",
+        "measurement_child_started",
+        "package012_prepared",
+        "heavy_workload_run",
+        "r4b2_ready",
+        "live"
+      ],
+      "properties": {
+        "authorization_created": { "const": false },
+        "consumption_marker_created": { "const": false },
+        "measurement_child_started": { "const": false },
+        "package012_prepared": { "const": false },
+        "heavy_workload_run": { "const": false },
+        "r4b2_ready": { "const": "NO" },
+        "live": { "const": "BLOCKED" }
+      },
+      "additionalProperties": true
+    },
+    "material_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "implementation_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "successor_package_eligibility": {
+      "enum": [
+        "SUCCESSOR_PACKAGE_ELIGIBLE",
+        "SUCCESSOR_PACKAGE_BLOCKED",
+        "SUCCESSOR_PACKAGE_UNRESOLVED"
+      ]
+    },
+    "next_action": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": true
+}

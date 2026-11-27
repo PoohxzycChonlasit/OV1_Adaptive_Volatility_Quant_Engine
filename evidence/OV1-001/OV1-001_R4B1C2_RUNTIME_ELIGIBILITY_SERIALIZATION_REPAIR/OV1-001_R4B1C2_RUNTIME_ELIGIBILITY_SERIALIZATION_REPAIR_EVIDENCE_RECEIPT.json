@@ -1,0 +1,327 @@
+{
+  "schema": "ov1.r4b1c2.runtime-eligibility-serialization-repair-receipt.v1",
+  "task_id": "OV1-001-RUNTIME-ELIGIBILITY-EVIDENCE-SERIALIZATION-AND-BINDING-REPAIR",
+  "verdict": "PASS",
+  "starting_state": {
+    "head": "14720d0a1d1d4e7f99af1af81b2ce03a45a54ba7",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree": "CLEAN",
+    "package011_sha256": "1de8e22019280920f3a3a520972cee76597198e2db05276e26d1053c7b5fca0b"
+  },
+  "prechange_reproduction": [
+    {
+      "defect": "Raw multiline device-mapping signature",
+      "expected_reason": "DEVICE_MAPPING_SIGNATURE_INVALID",
+      "observed_result": "Adjudicator returned UNRESOLVED with DEVICE_MAPPING_SIGNATURE_INVALID; focused regression assertion passed (2 tests passed total).",
+      "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q tests/test_r4b1c2_eligibility_contract.py -k 'raw_multiline or null_relevant'",
+      "exit_code": null
+    },
+    {
+      "defect": "Null relevant-event list for successful empty query",
+      "expected_reason": "RELEVANT_EVENT_LIST_INVALID",
+      "observed_result": "Adjudicator returned UNRESOLVED with RELEVANT_EVENT_LIST_INVALID; focused regression assertion passed (2 tests passed total).",
+      "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q tests/test_r4b1c2_eligibility_contract.py -k 'raw_multiline or null_relevant'",
+      "exit_code": null
+    }
+  ],
+  "mapping_signature_contract": {
+    "contract": "ov1.r4b1c2.device-mapping.v1",
+    "algorithm": "SHA256",
+    "encoding": "compact canonical JSON encoded as UTF-8 without BOM",
+    "canonical_fields": [
+      "volume roles, root paths, drive letters, volume identities and filesystem",
+      "volume backing disk numbers",
+      "partition disk/number/GUID/unique ID/offset/size/type",
+      "target disk number/unique ID/serial/PNP ID/bus/SCSI port/model/path",
+      "all-device topology: disk number/model/PNP ID/SCSI port/serial",
+      "explicit nulls; fixed object-field order; stable role/numeric array order"
+    ],
+    "verification": "The adjudicator recomputes the digest from structured baseline/current mappings, verifies nested and caller signatures, checks both maps are healthy, and rejects identity changes. Health/operational status is validated separately and remains bound by runtime-observations SHA-256."
+  },
+  "event_collection_contract": {
+    "zero_relevant_events": "[]",
+    "unavailable_semantics": "null, missing, or malformed is unavailable and fail-closed",
+    "query_failure": "event_query_succeeded=false and relevant list null; adjudication is unresolved/fail-closed",
+    "malformed_or_unknown": "malformed typed records and unknown device attribution remain unavailable/fail-closed; known unrelated events yield [] only after a successful query",
+    "relevant_event": "successful query with relevant typed record(s) preserves the records and returns a typed blocked eligibility result"
+  },
+  "runtime_binding_contract": [
+    "successor package identity and exact package SHA-256",
+    "code parent HEAD",
+    "delivery HEAD and launch HEAD",
+    "source identity and code-hash manifest digest",
+    "eligibility policy ID/version",
+    "storage policy ID/version",
+    "process-accounting policy ID/version/state and child_started=false",
+    "device mapping contract, algorithm, structured baseline/current mappings and recomputed digest",
+    "event baseline RecordId, current/oldest cursors, observation time, and explicit typed relevant-event list",
+    "physical memory, committed bytes, commit limit/headroom arithmetic, package thresholds, and host guard states",
+    "runtime observation object canonical SHA-256"
+  ],
+  "verification": [
+    {
+      "command": "python -m pytest -q tests/test_r4b1c2_eligibility_contract.py",
+      "result": "PASS: 36 passed",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m pytest -q tests/test_r4b1c2_package011.py",
+      "result": "PASS: 4 passed; frozen Package011 bytes remain intact and old executable code pins are rejected",
+      "exit_code": 0
+    },
+    {
+      "command": "tests/test_r4b1c2_device_mapping_signature.ps1",
+      "result": "PASS: SHA-256 matched cross-language; reordered properties/arrays and Unicode remained stable",
+      "exit_code": 0
+    },
+    {
+      "command": "tests/test_r4b1c2_backing_device_observer.ps1",
+      "result": "PASS: empty/unrelated/relevant/query-failure/malformed/unknown cases; production binding JSON round-trip retained []",
+      "exit_code": 0
+    },
+    {
+      "command": "tests/test_r4b1c2_host_resource_guard.ps1",
+      "result": "PASS: 42 synthetic scenarios",
+      "exit_code": 0
+    },
+    {
+      "command": "ruff check and ruff format --check on eligibility implementation/tests",
+      "result": "PASS",
+      "exit_code": 0
+    },
+    {
+      "command": "mypy --strict --explicit-package-bases tools/market_data/r4b1c2_eligibility.py tests/test_r4b1c2_eligibility_contract.py (MYPYPATH=src)",
+      "result": "PASS: no issues in 2 source files",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m compileall -q tools/market_data/r4b1c2_eligibility.py tests/test_r4b1c2_eligibility_contract.py tests/test_r4b1c2_package011.py",
+      "result": "PASS",
+      "exit_code": 0
+    },
+    {
+      "command": "PowerShell AST parse of production wrapper/helpers and four task test/qualification scripts",
+      "result": "PASS: 6 files",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m tools.ai_harness.preflight",
+      "result": "PASS; live trading remains blocked",
+      "exit_code": 0
+    },
+    {
+      "command": "production nonlaunch qualification using synthetic package identity at HEAD 99109fac8a5de6338ea3a3eba2bab662cf55101c",
+      "result": "PASS: ELIGIBLE, canonical signature, relevant_events=[], HOST_MEMORY_OK, HOST_GUARD_OK, no child",
+      "exit_code": 0
+    },
+    {
+      "command": "python -m tools.ai_harness.manifest verify",
+      "result": "PASS: 2255 entries, zero hash mismatches/missing/unexpected/untracked",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --cached --check",
+      "result": "PASS",
+      "exit_code": 0
+    },
+    {
+      "command": "Draft202012Validator(schema).iter_errors(receipt)",
+      "result": "PASS: zero schema validation errors",
+      "exit_code": 0
+    }
+  ],
+  "production_nonlaunch_qualification": {
+    "result": "PASS",
+    "path": "evidence/OV1-001/OV1-001_R4B1C2_RUNTIME_ELIGIBILITY_SERIALIZATION_REPAIR/production-nonlaunch-qualification-03.json",
+    "sha256": "4c003d113b532b458b7bd8083520bb10e61c55fb7f559e18adcb21771e15d98e",
+    "authorization_eligibility": "ELIGIBLE",
+    "measurement_child_started": false,
+    "package_id": "OV1-001-SYNTHETIC-RUNTIME-ELIGIBILITY-QUALIFICATION",
+    "package_sha256": "fdff7d3c876d38edd666de0c99a0cc4915b3236c3d8359e08d15084a06e6e531",
+    "launch_head": "99109fac8a5de6338ea3a3eba2bab662cf55101c",
+    "runtime_observations_sha256": "2dc16427f6bb0827619c3dbb1bf162875d88137f75d0c3e3cb50e5da01bfa2e4",
+    "device_mapping_signature": "e1708fd4ef32a77f52f225ce41c8fcb849665c14623a9772cefe9aabc27e37c8",
+    "relevant_events": [],
+    "reason_codes": [],
+    "event_query_succeeded": true,
+    "host_memory_guard_state": "HOST_MEMORY_OK",
+    "host_guard_state": "HOST_GUARD_OK",
+    "authorization_created": false,
+    "heavy_workload_started": false,
+    "r4b2_ready": false,
+    "live": "BLOCKED"
+  },
+  "qualification_history": [
+    {
+      "path": "evidence/OV1-001/OV1-001_R4B1C2_RUNTIME_ELIGIBILITY_SERIALIZATION_REPAIR/production-nonlaunch-qualification.json",
+      "sha256": "2cb4ff828ddb96e80dec20cfe224b910623467d2a4a019402cc1c30ac2912759",
+      "launch_head": "f301a201fb660d239bc5a874a5524c1d8e73fc0e",
+      "result": "BLOCKED",
+      "authorization_eligibility": "BLOCKED",
+      "reason_codes": [
+        "HOST_MEMORY_OBSERVATION_AFTER_RUNTIME_RECORD"
+      ],
+      "accepted_as_final_evidence": false
+    },
+    {
+      "path": "evidence/OV1-001/OV1-001_R4B1C2_RUNTIME_ELIGIBILITY_SERIALIZATION_REPAIR/production-nonlaunch-qualification-02.json",
+      "sha256": "6439303fea3e1284e34fce652849e89a13ecac2ea44d57999ca2c3942c86ee20",
+      "launch_head": "a0602bc2d6399a4fdae9036ff1b41a956a046b2c",
+      "result": "PASS",
+      "authorization_eligibility": "ELIGIBLE",
+      "summary_relevant_events": null,
+      "accepted_as_final_evidence": false,
+      "rejection_reason": "Successful query was represented as relevant_events=null in the sanitized summary; the explicit [] proof failed. The following revision added a serializer JSON-round-trip guard."
+    }
+  ],
+  "package_states": {
+    "package009": {
+      "sha256": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+      "unchanged": true,
+      "state": "CONSUMED_INCOMPLETE_NONREUSABLE"
+    },
+    "package010": {
+      "sha256": "0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a",
+      "unchanged": true,
+      "unlaunched": true,
+      "unconsumed": true,
+      "authorization_absent": true,
+      "output_absent": true
+    },
+    "package011": {
+      "sha256": "1de8e22019280920f3a3a520972cee76597198e2db05276e26d1053c7b5fca0b",
+      "unchanged": true,
+      "unlaunched": true,
+      "unconsumed": true,
+      "superseded_for_execution_by_code_change": true,
+      "authorization_absent": true,
+      "consumption_marker_absent": true,
+      "measurement_output_absent": true,
+      "historical_prelaunch_sha256": "0817201ceebffe684901a07ae89cecc20f96fc13c4376b1e51f957697ca668f6",
+      "historical_prelaunch_validation": "PASS",
+      "historical_child_started": "NO",
+      "historical_runtime_eligibility": "UNRESOLVED",
+      "historical_reasons": [
+        "DEVICE_MAPPING_SIGNATURE_INVALID",
+        "RELEVANT_EVENT_LIST_INVALID"
+      ]
+    }
+  },
+  "safety_state": {
+    "authorization_created": false,
+    "consumption_marker_created": false,
+    "measurement_child_started": false,
+    "package012_prepared": false,
+    "heavy_workload_run": false,
+    "r4b2_ready": "NO",
+    "live": "BLOCKED",
+    "package011_authorization_absent": true,
+    "package011_consumption_marker_absent": true,
+    "package011_output_absent": true,
+    "package012_preparation_directory_absent": true,
+    "ov1_max_heavy_concurrency": "1",
+    "competing_heavy_jobs_at_final_nonlaunch_check": 0,
+    "preserved_source_traversed": false,
+    "fresh_spool_created": false,
+    "traversal_a_started": false,
+    "traversal_b_started": false,
+    "network_or_private_api_access": false,
+    "account_or_order_activity": false,
+    "promotion": false
+  },
+  "material_artifacts": [
+    {
+      "path": "MANIFEST_SHA256.json",
+      "sha256": "b4ba8cb2821ce2ebd6a016e5b4d401b94f0b80bb9043f386e7274101ad046ad3"
+    },
+    {
+      "path": "HANDOFF.md",
+      "sha256": "9991243fca76181aa290e855428bba004393aab320c15dab620d15abfab7477e"
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "sha256": "78d88e89da0c056d1e647e3fa3b39b54b4a008c570caa282b3c685b0d717ecee"
+    },
+    {
+      "path": "schemas/ov1_r4b1c2_runtime_eligibility_repair_receipt.schema.json",
+      "sha256": "8d6497d569b61fb775e586bbd7841a540b139b72c7b12b900729b6ad63d071e8"
+    },
+    {
+      "path": "tools/market_data/r4b1c2_eligibility.py",
+      "sha256": "5f71035da9ec2c8245892838835ac0710899daea5352ec8e3d845687b8992bb2"
+    },
+    {
+      "path": "tools/market_data/r4b1c2_resource_gap_helpers.ps1",
+      "sha256": "a3c555be4d89ecb87ebfe0f670d0c7306a52eae3c15883f58f28346cf03c7f1d"
+    },
+    {
+      "path": "tools/market_data/run_r4b1c2_resource_gap.ps1",
+      "sha256": "6701c660b4839de5c4ce5e334a4e7f1a1a1cfad70621be897cbddef462561749"
+    },
+    {
+      "path": "tests/test_r4b1c2_eligibility_contract.py",
+      "sha256": "10120551757c8860a17ac5831c9764cb1ff5a9b871ec09afaaa95cd624ab0797"
+    },
+    {
+      "path": "tests/test_r4b1c2_backing_device_observer.ps1",
+      "sha256": "6646d2a31108864ba6862c1c96dd5ff9865bfc3a66888f5d3a77cb347f5a513a"
+    },
+    {
+      "path": "tests/test_r4b1c2_device_mapping_signature.ps1",
+      "sha256": "af35494a35eeac95372d917f4c4c21c952043b723cf10623c015671a458978c8"
+    },
+    {
+      "path": "tests/test_r4b1c2_host_resource_guard.ps1",
+      "sha256": "0e69deab3ebba2cbe58236e08c5938d100e7baf5ea404efe27d50e1bf0752250"
+    },
+    {
+      "path": "tests/test_r4b1c2_package011.py",
+      "sha256": "71146ceab90fcb92ba89e4fecd04221f94a5484dafc46c334de147cd24e29a98"
+    },
+    {
+      "path": "tests/qualify_r4b1c2_runtime_eligibility_nonlaunch.ps1",
+      "sha256": "d0600ba850b58493ca51b1ee7a88b3131d0370bdeaec862fbf89c66fba57fe5f"
+    },
+    {
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREP/owner-run-package.json",
+      "sha256": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa"
+    },
+    {
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_010_PREP/owner-run-package.json",
+      "sha256": "0226c3472e50ee092c0e91397ea7ac06f57a13af27ab2837448f77c59052b91a"
+    },
+    {
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_011_PREP/owner-run-package.json",
+      "sha256": "1de8e22019280920f3a3a520972cee76597198e2db05276e26d1053c7b5fca0b"
+    },
+    {
+      "path": "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_011_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_011_PREPARATION_EVIDENCE_RECEIPT.json",
+      "sha256": "e75cbc19a776582aa91cb177039b13dbc2a7213e8af50bc07b258e9a219be453"
+    },
+    {
+      "path": "evidence/OV1-001/OV1-001_R4B1C2_RUNTIME_ELIGIBILITY_SERIALIZATION_REPAIR/production-nonlaunch-qualification.json",
+      "sha256": "2cb4ff828ddb96e80dec20cfe224b910623467d2a4a019402cc1c30ac2912759"
+    },
+    {
+      "path": "evidence/OV1-001/OV1-001_R4B1C2_RUNTIME_ELIGIBILITY_SERIALIZATION_REPAIR/production-nonlaunch-qualification-02.json",
+      "sha256": "6439303fea3e1284e34fce652849e89a13ecac2ea44d57999ca2c3942c86ee20"
+    },
+    {
+      "path": "evidence/OV1-001/OV1-001_R4B1C2_RUNTIME_ELIGIBILITY_SERIALIZATION_REPAIR/production-nonlaunch-qualification-03.json",
+      "sha256": "4c003d113b532b458b7bd8083520bb10e61c55fb7f559e18adcb21771e15d98e"
+    },
+    {
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package011-PRELAUNCH-14720d0a1d1d4e7f99af1af81b2ce03a45a54ba7.json",
+      "sha256": "0817201ceebffe684901a07ae89cecc20f96fc13c4376b1e51f957697ca668f6"
+    }
+  ],
+  "manifest_sha256": "b4ba8cb2821ce2ebd6a016e5b4d401b94f0b80bb9043f386e7274101ad046ad3",
+  "implementation_commit": "99109fac8a5de6338ea3a3eba2bab662cf55101c",
+  "implementation_commit_history": [
+    "f301a201fb660d239bc5a874a5524c1d8e73fc0e",
+    "a0602bc2d6399a4fdae9036ff1b41a956a046b2c",
+    "99109fac8a5de6338ea3a3eba2bab662cf55101c"
+  ],
+  "successor_package_eligibility": "SUCCESSOR_PACKAGE_ELIGIBLE",
+  "next_action": "PREPARE ONE SEPARATELY PINNED PACKAGE012 AND COMPLETE ITS PRODUCTION NONLAUNCH PRELAUNCH."
+}

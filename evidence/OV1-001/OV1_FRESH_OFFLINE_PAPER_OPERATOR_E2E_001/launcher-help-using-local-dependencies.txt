@@ -1,0 +1,14 @@
+usage: ov1 paper-app [-h] [--scenario {favorable,adverse,no-opportunity}]
+                     --data-dir DATA_DIR [--port PORT]
+                     [--pace-seconds PACE_SECONDS]
+                     [--evidence-root EVIDENCE_ROOT]
+
+options:
+  -h, --help            show this help message and exit
+  --scenario {favorable,adverse,no-opportunity}
+  --data-dir DATA_DIR   absolute evidence directory outside the repository
+  --port PORT
+  --pace-seconds PACE_SECONDS
+  --evidence-root EVIDENCE_ROOT
+                        absolute local root for the fixed allowlisted paper
+                        evidence receipts

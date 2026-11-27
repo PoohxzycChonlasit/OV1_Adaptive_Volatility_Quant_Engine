@@ -1,0 +1,70 @@
+{
+  "mission_id": "OV1_OPTIONS_5H_AUTONOMOUS_PAPER_RUNTIME_V2_001",
+  "verification_timestamp_local": "2026-10-29T03:17:09.7580491+07:00",
+  "python": "3.12.10",
+  "compile": {
+    "command": "py -3.12 -m py_compile src/ov1/runtime/options_paper_offline.py tests/test_options_paper_offline_runtime.py",
+    "exit_code": 0
+  },
+  "focused_tests": {
+    "command": "py -3.12 -m pytest -q -o addopts= tests/test_options_paper_offline_runtime.py tests/test_usdt_paper_lifecycle.py tests/test_options_paper_adapter.py tests/test_unified_paper_journal_expiry.py tests/test_risk_numeric_contract.py tests/test_paper_round_trip.py tests/test_paper_journal_api.py tests/test_paper_decision_loop.py tests/test_paper_bankroll_projection.py",
+    "exit_code": 0,
+    "passed": 191,
+    "skipped": 1,
+    "subtests_passed": 85,
+    "duration_seconds": 48.75,
+    "skip": "Direct symbolic-link creation requires a Windows privilege absent in this environment (WinError 1314); hard-link rejection and the reparse-point guard are separately tested."
+  },
+  "accelerated_soak": {
+    "classification": "CONTROLLED_OFFLINE_FIXTURE",
+    "fixture_id": "80h-multicycle-v1",
+    "simulated_hours": "80.0",
+    "input_events": 10,
+    "cli_run_exit": 0,
+    "cli_inspect_exit": 0,
+    "cli_resume_exit": 0,
+    "run_status": "COMPLETED",
+    "resume_new_events": 0,
+    "approved_entries": 3,
+    "settlements": 3,
+    "risk_rejections": 3,
+    "no_trade_decisions": 2,
+    "ending_cash_usdt": "104.996000",
+    "entry_fees_usdt": "0.504000",
+    "network_attempts": 0,
+    "order_attempts": 0,
+    "external_data_accessed": false,
+    "runtime_event_log_sha256": "40e5521bea1c1022e1d5d5e507adfa0c369a098364a679fe35688813b447bbd7"
+  },
+  "safe_stop_cli": {
+    "pause_exit": 0,
+    "pause_status": "PAUSED",
+    "processed_events_before_stop": 1,
+    "stop_exit": 0,
+    "stop_status": "STOP_REQUESTED",
+    "resume_status": "HALTED",
+    "halted_resume_exit": 3,
+    "approved_entries_after_stop": 0,
+    "network_attempts": 0,
+    "order_attempts": 0
+  },
+  "independent_decimal_oracle": {
+    "script": "independent_nav_oracle.py",
+    "exit_code": 0,
+    "runtime_imported": false,
+    "ending_cash_usdt": "104.996000",
+    "entry_debits_including_fees_usdt": "10.004000",
+    "intrinsic_settlement_credits_usdt": "15.00",
+    "reserve_booked_as_cash_pnl": false
+  },
+  "real_wall_clock_soak": {
+    "status": "NOT_RUN",
+    "reason": "Optional M13; the 80-hour result is simulated event time, not real uptime."
+  },
+  "exchange_activity": {
+    "market_data_requests": 0,
+    "account_requests": 0,
+    "orders": 0,
+    "wallet_or_capital_operations": 0
+  }
+}

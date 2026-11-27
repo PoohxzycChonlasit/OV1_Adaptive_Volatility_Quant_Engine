@@ -1,0 +1,366 @@
+{
+  "deliverables": [
+    "Owner authorization provenance copy",
+    "Mission contract and official documentation review",
+    "At most one preserved capture record for each authorized endpoint",
+    "Offline coverage reconstruction with per-candidate matured-window matrix",
+    "Source-feasibility assessment and explicit terminal decision",
+    "Final verification, cleanup/commit receipt, and atomic Git commit"
+  ],
+  "mission": {
+    "acceptance_predicates": [
+      "p_preflight",
+      "p_dvol",
+      "p_index",
+      "p_offline",
+      "p_assessment",
+      "p_verify",
+      "p_cleanup",
+      "p_commit",
+      "p_no_open_blockers",
+      "p_cleanup_complete"
+    ],
+    "authorization": {
+      "approval_id": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003",
+      "approved_at_utc": "2026-10-10T14:36:22Z",
+      "approved_by": "owner",
+      "approved_operations": [
+        "official_source_documentation_review",
+        "repository_verification",
+        "evidence_write",
+        "public_http_get",
+        "offline_response_validation",
+        "source_authority_assessment",
+        "local_process_cleanup",
+        "git_commit"
+      ],
+      "provenance_path": "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OWNER_AUTHORIZATION.txt",
+      "provenance_reference": "user-submitted owner authorization attachment; exact submission timestamp unavailable in attachment",
+      "provenance_sha256": "ad7a93841ede52d31c2f5e83d493cb16b417312ed50b5f36726ca0c986f430d2",
+      "status": "AUTHORIZED"
+    },
+    "authorized_operations": [
+      "official_source_documentation_review",
+      "repository_verification",
+      "evidence_write",
+      "public_http_get",
+      "offline_response_validation",
+      "source_authority_assessment",
+      "local_process_cleanup",
+      "git_commit"
+    ],
+    "baseline": {
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "90a77a1384373d06322746eb997f7dfee5beb3d9",
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "worktree_sha256": "17eeca66d09cd07a69d115dd8a8baf23978b2258491b12627a6e754f2ae2b053"
+    },
+    "budgets": {
+      "max_cancellation_cleanup_attempts": 1,
+      "max_heavy_concurrency": 1,
+      "max_internal_steps": 8,
+      "max_repair_attempts": 0,
+      "max_wall_clock_seconds": 1800
+    },
+    "cancel_cleanup_step_id": "CLEANUP",
+    "cancellation_cleanup_operations": [
+      "local_process_cleanup",
+      "evidence_write"
+    ],
+    "checkpoint_artifact": ".ai/generated/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_EVIDENCE_RECEIPT.json",
+    "forbidden_actions": [
+      "additional_market_data_endpoint",
+      "api_retry",
+      "http_redirect_follow",
+      "continuation_request",
+      "authentication",
+      "private_api",
+      "websocket",
+      "support_contact",
+      "third_party_data_provider",
+      "source_admission",
+      "new_research_contract",
+      "forecast_scoring",
+      "realized_variance_calculation",
+      "correlation_calculation",
+      "strategy_trial",
+      "backtest",
+      "candidate_optimization",
+      "locked_oos_access",
+      "order_placement",
+      "trading",
+      "s2_reopening",
+      "research_gate_promotion",
+      "paper_gate_promotion",
+      "live_gate_promotion",
+      "destructive_git",
+      "push",
+      "merge"
+    ],
+    "mission_id": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003",
+    "objective": "Determine whether the two owner-authorized official historical APIs return nominal coverage for already-matured 30-calendar-day forward windows; this is source-feasibility evidence only, not source admission or strategy research.",
+    "predicates": [
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_preflight",
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_dvol",
+        "step_id": "DVOL_GET"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_index",
+        "step_id": "INDEX_GET"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_offline",
+        "step_id": "OFFLINE_COVERAGE"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_assessment",
+        "step_id": "SOURCE_ASSESS"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_verify",
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_cleanup",
+        "step_id": "CLEANUP"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_commit",
+        "step_id": "COMMIT_EVIDENCE"
+      },
+      {
+        "kind": "NO_OPEN_BLOCKERS",
+        "predicate_id": "p_no_open_blockers"
+      },
+      {
+        "kind": "CLEANUP_COMPLETE",
+        "predicate_id": "p_cleanup_complete",
+        "step_id": "CLEANUP"
+      }
+    ],
+    "resume_preconditions": [
+      "APPROVAL_PROVENANCE_HASH_MATCHES",
+      "CUMULATIVE_BUDGETS_REMAIN",
+      "EVIDENCE_HASHES_MATCH",
+      "MISSION_CONTRACT_HASH_MATCHES",
+      "SAME_BRANCH",
+      "SAME_HEAD",
+      "SAME_REPOSITORY",
+      "SINGLE_WRITER_CONFIRMED",
+      "WORKTREE_FINGERPRINT_MATCHES"
+    ],
+    "single_writer_id": "primary-luna",
+    "steps": [
+      {
+        "depends_on": [],
+        "exit_predicates": [
+          "p_preflight"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_MISSION_CONTRACT.json",
+          "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFICIAL_SOURCE_REVIEW.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "repository_verification",
+          "official_source_documentation_review",
+          "evidence_write"
+        ],
+        "order": 1,
+        "owner_approval_required": false,
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "depends_on": [
+          "PREFLIGHT"
+        ],
+        "exit_predicates": [
+          "p_dvol"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_DVOL_CAPTURE.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "public_http_get",
+          "evidence_write"
+        ],
+        "order": 2,
+        "owner_approval_required": false,
+        "step_id": "DVOL_GET"
+      },
+      {
+        "depends_on": [
+          "DVOL_GET"
+        ],
+        "exit_predicates": [
+          "p_index"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_INDEX_CAPTURE.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "public_http_get",
+          "evidence_write"
+        ],
+        "order": 3,
+        "owner_approval_required": false,
+        "step_id": "INDEX_GET"
+      },
+      {
+        "depends_on": [
+          "INDEX_GET"
+        ],
+        "exit_predicates": [
+          "p_offline"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFLINE_COVERAGE_RECONSTRUCTION.json"
+        ],
+        "kind": "VERIFICATION",
+        "operations": [
+          "offline_response_validation",
+          "evidence_write"
+        ],
+        "order": 4,
+        "owner_approval_required": false,
+        "step_id": "OFFLINE_COVERAGE"
+      },
+      {
+        "depends_on": [
+          "OFFLINE_COVERAGE"
+        ],
+        "exit_predicates": [
+          "p_assessment"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "source_authority_assessment",
+          "evidence_write"
+        ],
+        "order": 5,
+        "owner_approval_required": false,
+        "step_id": "SOURCE_ASSESS"
+      },
+      {
+        "depends_on": [
+          "SOURCE_ASSESS"
+        ],
+        "exit_predicates": [
+          "p_verify"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_FINAL_VERIFICATION.json"
+        ],
+        "kind": "VERIFICATION",
+        "operations": [
+          "repository_verification",
+          "evidence_write"
+        ],
+        "order": 6,
+        "owner_approval_required": false,
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "depends_on": [
+          "FINAL_VERIFY"
+        ],
+        "exit_predicates": [
+          "p_cleanup"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_CLEANUP.json"
+        ],
+        "kind": "CLEANUP",
+        "operations": [
+          "local_process_cleanup",
+          "evidence_write"
+        ],
+        "order": 7,
+        "owner_approval_required": false,
+        "step_id": "CLEANUP"
+      },
+      {
+        "depends_on": [
+          "CLEANUP"
+        ],
+        "exit_predicates": [
+          "p_commit"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_COMMIT.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "git_commit",
+          "repository_verification"
+        ],
+        "order": 8,
+        "owner_approval_required": false,
+        "step_id": "COMMIT_EVIDENCE"
+      }
+    ],
+    "stop_conditions": [
+      "Repository identity, branch, HEAD, or baseline is unexpected; preserve all evidence and stop.",
+      "Current official schema fails to document the exact request parameters or range=1y; do not substitute another request.",
+      "Persist each attempt reservation and STARTED state before dispatch; never repeat an attempt after interruption or failure.",
+      "Per-request, aggregate byte, timeout, wall-clock, or concurrency limits would be exceeded.",
+      "Incomplete/oversized bytes are not admissible coverage evidence; preserve and classify, do not retry.",
+      "Any source identity, causal timing, schema, integrity, or repository verification failure must be reported honestly without promoting admission or gates."
+    ]
+  },
+  "objective": "Determine whether the two owner-authorized official historical APIs return nominal coverage for already-matured 30-calendar-day forward windows; this is source-feasibility evidence only, not source admission or strategy research.",
+  "out_of_scope": [
+    "Additional market-data requests, retries, redirects, continuations, private/authenticated API, WebSocket, or Support contact.",
+    "Third-party data providers, source admission, new research contract, forecast scoring, realized-variance calculation, correlations, returns, strategy trials/backtests, optimization, locked OOS access, orders, or trading.",
+    "Reopening frozen S2 or promoting research/OOS/paper/live gates.",
+    "Assuming source candle timestamps are publication/finalization times, assuming index sampling is instantaneous, interpolating missing data, or inferring range=1y duration from its literal."
+  ],
+  "risks": [
+    "The BTC_USDC range=1y response may exceed the 2 MiB cap or may not contain all candidate windows; each request is single-use.",
+    "DVOL daily OHLC timestamps do not establish when the candle or close became available.",
+    "An index timestamp can be future-dated relative to HTTP Date/retrieval completion, and its cause is not to be guessed.",
+    "Hourly observations may support only a coarse sampled daily-variance design; precise estimator compatibility is not established by cadence alone.",
+    "Observed nominal coverage, even if complete, cannot establish point-in-time vintage, revision policy, methodology history, or DVOL-to-BTC-linear-USDC-universe mapping."
+  ],
+  "scope": [
+    "Read the fresh owner authorization and reuse completed discovery-002 evidence without repeating broad source reviews.",
+    "Confirm current official range=1y enum and previously documented method parameters.",
+    "Make exactly one unauthenticated production HTTPS GET per authorized method, with query parameters and no body.",
+    "Preserve bounded raw response bytes, request accounting, hashes, source metadata, and durable evidence-availability times.",
+    "Reconstruct observed DVOL and BTC_USDC index coverage offline, including nominal forward windows, integrity, cadence, gaps, and cutoff anomalies.",
+    "Assess source authority using VERIFIED / INFERENCE / CONTRADICTED / UNKNOWN, without calculating realized variance or evaluating a strategy.",
+    "Update current status/handoff only if justified, run verification, generate and verify the manifest, and atomically commit the package."
+  ],
+  "success_criteria": [
+    "Exactly two or fewer total authorized GETs, at most one per endpoint, each attempt persisted before dispatch; no retries, redirects, or continuation calls.",
+    "Any response used for coverage is complete, at or below its cap, hash-verified, and deterministically replayable; incomplete/oversized responses are not treated as admissible.",
+    "Nominal window coverage and source-authority limits are separately classified; no realized variance or performance metric is computed.",
+    "Exactly one terminal decision is recorded: FEASIBLE_FOR_FURTHER_QUALIFICATION, INFEASIBLE, or INCONCLUSIVE.",
+    "Frozen S2 and all research/OOS/paper/live gates remain unchanged; final evidence is schema-valid and repository is clean after commit."
+  ],
+  "task_id": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003",
+  "verification": [
+    "Current repository identity, clean baseline, repository preflight, exact owner provenance hash, no prior mission receipt/artifacts.",
+    "Official method docs establish query names and range=1y; retained discovery-002 docs establish previously reviewed DVOL parameters and range/index fields.",
+    "Persist one consumed attempt and STARTED dispatch state before each API request; verify one call per endpoint, zero retry/redirect/continuation, HTTPS/TLS, response completeness, caps, raw hashes/readback.",
+    "Deterministic offline parse and replay of retained response bytes; inspect candle components, cadence, gaps, duplicates, positive finite index prices, future timestamps, endpoint coverage, and every nominal 30-calendar-day window.",
+    "Validate mission checkpoint and receipt schemas, repository preflight, manifest generation/verification, Git diff scope, atomic commit, final HEAD, and clean worktree."
+  ]
+}

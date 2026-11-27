@@ -44,6 +44,181 @@
       ],
       "title": "ArtifactRef",
       "type": "object"
+    },
+    "CaptureFinalizationMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "actual_duration_seconds": {
+          "minimum": 0,
+          "title": "Actual Duration Seconds",
+          "type": "number"
+        },
+        "completion_state": {
+          "enum": [
+            "DURATION_COMPLETE",
+            "INTERRUPTED"
+          ],
+          "title": "Completion State",
+          "type": "string"
+        },
+        "data_admission_close_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "DURATION_ELAPSED",
+                "OWNER_STOP",
+                "CAPTURE_STOP",
+                "ADMISSION_FAILURE"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission Close Reason"
+        },
+        "data_admission_closed_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission Closed At Utc"
+        },
+        "data_admission_closed_elapsed_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission Closed Elapsed Seconds"
+        },
+        "data_admission_end_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission End At Utc"
+        },
+        "data_admission_end_elapsed_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Admission End Elapsed Seconds"
+        },
+        "gap_record_sequences": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 8192,
+          "title": "Gap Record Sequences",
+          "type": "array"
+        },
+        "gap_sequence_list_complete": {
+          "title": "Gap Sequence List Complete",
+          "type": "boolean"
+        },
+        "last_sequence": {
+          "minimum": 1,
+          "title": "Last Sequence",
+          "type": "integer"
+        },
+        "late_market_data_rejections": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Late Market Data Rejections",
+          "type": "integer"
+        },
+        "process_capture_stop_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Process Capture Stop At Utc"
+        },
+        "process_capture_stop_elapsed_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Process Capture Stop Elapsed Seconds"
+        },
+        "stop_reason": {
+          "enum": [
+            "DURATION_ELAPSED",
+            "NETWORK",
+            "OWNER_STOP",
+            "RESOURCE_SAFETY",
+            "PUBLIC_CONTRACT",
+            "CAPTURE_ERROR",
+            "DEADLINE"
+          ],
+          "title": "Stop Reason",
+          "type": "string"
+        },
+        "target_duration_seconds": {
+          "minimum": 1,
+          "title": "Target Duration Seconds",
+          "type": "integer"
+        },
+        "unknown_gap_record_sequences": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 8192,
+          "title": "Unknown Gap Record Sequences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_duration_seconds",
+        "actual_duration_seconds",
+        "completion_state",
+        "stop_reason",
+        "last_sequence",
+        "gap_record_sequences",
+        "unknown_gap_record_sequences",
+        "gap_sequence_list_complete"
+      ],
+      "title": "CaptureFinalizationMetadata",
+      "type": "object"
     }
   },
   "$id": "https://ov1.local/schemas/capture_manifest.schema.json",
@@ -80,6 +255,17 @@
       "title": "Endpoint Class",
       "type": "string"
     },
+    "finalization_metadata": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CaptureFinalizationMetadata"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "gap_count": {
       "minimum": 0,
       "title": "Gap Count",
@@ -99,8 +285,11 @@
       "type": "integer"
     },
     "manifest_schema_version": {
-      "const": "ov1.capture_manifest.v1",
       "default": "ov1.capture_manifest.v1",
+      "enum": [
+        "ov1.capture_manifest.v1",
+        "ov1.capture_manifest.v2"
+      ],
       "title": "Manifest Schema Version",
       "type": "string"
     },
@@ -153,14 +342,20 @@
       "type": "integer"
     },
     "normalizer_version": {
-      "const": "ov1.deribit_btc_usdc_normalizer.v1",
       "default": "ov1.deribit_btc_usdc_normalizer.v1",
+      "enum": [
+        "ov1.deribit_btc_usdc_normalizer.v1",
+        "ov1.deribit_btc_usdc_normalizer.v2"
+      ],
       "title": "Normalizer Version",
       "type": "string"
     },
     "product_scope": {
-      "const": "BTC_LINEAR_USDC_OPTIONS",
       "default": "BTC_LINEAR_USDC_OPTIONS",
+      "enum": [
+        "BTC_LINEAR_USDC_OPTIONS",
+        "BTC_LINEAR_USDC_DERIVATIVES"
+      ],
       "title": "Product Scope",
       "type": "string"
     },

@@ -1,0 +1,4568 @@
+{
+  "startup": {
+    "authority": "NO_TRADE",
+    "data_directory": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-fresh-offline-paper-e2e-20261022-001\\runtime-state",
+    "mode": "OFFLINE_PAPER",
+    "scenario": "FAVORABLE",
+    "session_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662",
+    "shutdown": "Ctrl+C in this terminal",
+    "url": "http://127.0.0.1:51147/"
+  },
+  "status": {
+    "active_config_version": "sha256:ca799e9a77a24cfc689a47f861dd651513d00adf422aad50d76ecb8fcd21d3a8",
+    "consecutive_poll_errors": 0,
+    "control_availability": {
+      "emergency-stop": {
+        "enabled": true,
+        "reason": "Available for the current paper runtime state."
+      },
+      "pause": {
+        "enabled": false,
+        "reason": "Pause is available only while paper replay is running."
+      },
+      "restart": {
+        "enabled": true,
+        "reason": "Available for the current paper runtime state."
+      },
+      "resume": {
+        "enabled": false,
+        "reason": "Resume is available only while paper replay is paused."
+      },
+      "start": {
+        "enabled": true,
+        "reason": "Available for the current paper runtime state."
+      },
+      "stop": {
+        "enabled": false,
+        "reason": "Paper replay is already stopped. Use Ctrl+C in the launcher terminal to shut down the server."
+      }
+    },
+    "decision_trace": [],
+    "emergency_stop_latched": false,
+    "emergency_stop_state": "EMERGENCY_STOP_NOT_LATCHED",
+    "execution_validated": false,
+    "gap_count": 0,
+    "journal_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-fresh-offline-paper-e2e-20261022-001\\runtime-state\\sessions\\a851256c28a643ab9f8e193f5f430662\\paper.sqlite3",
+    "last_decision": "NOT_EVALUATED",
+    "last_error": null,
+    "last_heartbeat_utc": null,
+    "last_model_evaluation_source": null,
+    "last_model_evaluation_utc": null,
+    "last_session_uptime_seconds": 0.0,
+    "live_trading_enabled": false,
+    "market_data_age_seconds": null,
+    "market_data_freshness_limit_seconds": 60.0,
+    "market_data_index_price": null,
+    "market_data_received_at_utc": null,
+    "market_data_sample_count": 0,
+    "market_data_source": "SYNTHETIC_FIXTURE",
+    "market_data_source_identity": "ec37365fb6bfd8ba81f18d99c6af49b4c7b785c16d72216973ee899d20927043",
+    "market_data_source_time_utc": null,
+    "market_data_status": "SYNTHETIC_FIXTURE_REPLAY",
+    "mode": "OFFLINE_PAPER",
+    "model_evaluation": {
+      "decision": "NOT_EVALUATED",
+      "execution_validated": false,
+      "no_trade_reason": null,
+      "occurred_at_utc": null,
+      "research_only": true,
+      "source": "SYNTHETIC_FIXTURE"
+    },
+    "no_trade_reason": null,
+    "owner_live_authorized": false,
+    "paper_authority": "NO_TRADE",
+    "paper_replay": {
+      "active": false,
+      "complete": false,
+      "last_action": "NOT_STARTED",
+      "last_reason_code": "SYNTHETIC_FIXTURE_ONLY",
+      "processed_quotes": 0,
+      "provenance": "SYNTHETIC_FIXTURE",
+      "status": "REPLAY_STOPPED",
+      "total_quotes": 3
+    },
+    "paper_state": "PAPER_STOPPED",
+    "poll_error_count": 0,
+    "private_execution": "NOT_IMPLEMENTED",
+    "reconnect_count": null,
+    "reconnect_count_basis": "NOT_APPLICABLE_HTTP_POLLING_HAS_NO_PERSISTENT_CONNECTION",
+    "research_only": true,
+    "restart_count": 0,
+    "scenario": "FAVORABLE",
+    "session_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662",
+    "started_at_utc": null,
+    "state": "STOPPED",
+    "stopped_at_utc": null,
+    "uptime_seconds": 0.0
+  },
+  "paper": {
+    "cash_balance": "1000.00",
+    "classification": "SYNTHETIC_FIXTURE",
+    "currency": "USDC",
+    "emergency_stop_latched": false,
+    "event_history": [
+      {
+        "command_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662:SESSION_OPENED",
+        "event_hash": "7cbb96003ca1a9104bb7aedc2cad66e47a6bb31ad5fdbfb46d277ff02f5a0dd2",
+        "event_type": "SESSION_OPENED",
+        "occurred_at_utc": "2026-10-22T05:01:57.312266Z",
+        "payload": {
+          "fixture_id": "offline-paper-v1-favorable",
+          "initial_cash": "1000.00",
+          "provenance": "SYNTHETIC_FIXTURE"
+        },
+        "sequence": 1,
+        "session_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662"
+      }
+    ],
+    "journal_status": "AVAILABLE",
+    "mode": "NO_TRADE",
+    "open_positions": [],
+    "realized_fixture_pnl": "0",
+    "synthetic_fees": "0"
+  },
+  "control_room": {
+    "classification": "SYNTHETIC_FIXTURE / NO_TRADE",
+    "current_run": {
+      "accounting": {
+        "cash_balance": "1000.00",
+        "completed_round_trips": "0",
+        "cost_basis": "0",
+        "initial_cash": "1000.00",
+        "net_pnl_if_flat": "0.00",
+        "position_quantity": "0",
+        "realized_fixture_pnl": "0",
+        "synthetic_fees": "0"
+      },
+      "decision_history_status": "NO_DECISIONS_RECORDED_YET",
+      "decisions": [],
+      "error": null,
+      "event_count": 1,
+      "events": [
+        {
+          "command_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662:SESSION_OPENED",
+          "event_hash": "7cbb96003ca1a9104bb7aedc2cad66e47a6bb31ad5fdbfb46d277ff02f5a0dd2",
+          "event_type": "SESSION_OPENED",
+          "occurred_at_utc": "2026-10-22T05:01:57.312266Z",
+          "payload": {
+            "fixture_id": "offline-paper-v1-favorable",
+            "initial_cash": "1000.00",
+            "provenance": "SYNTHETIC_FIXTURE"
+          },
+          "provenance": "SYNTHETIC_FIXTURE",
+          "sequence": 1
+        }
+      ],
+      "fill_event_count": 0,
+      "journal_status": "AVAILABLE",
+      "last_event_at_utc": "2026-10-22T05:01:57.312266Z",
+      "provenance": "SYNTHETIC_FIXTURE",
+      "reject_event_count": 0,
+      "risk_decisions_status": "UNKNOWN_NOT_PERSISTED_SEPARATELY",
+      "run_id": "a851256c28a643ab9f8e193f5f430662",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662",
+      "started_at_utc": "2026-10-22T05:01:57.312266Z"
+    },
+    "current_run_id": "a851256c28a643ab9f8e193f5f430662",
+    "current_runtime": {
+      "emergency_stop_latched": false,
+      "latest_recorded_decision": {
+        "decision": "NOT_EVALUATED",
+        "execution_validated": false,
+        "no_trade_reason": null,
+        "occurred_at_utc": null,
+        "research_only": true,
+        "source": "SYNTHETIC_FIXTURE"
+      },
+      "live_trading_enabled": false,
+      "market_data_source": "SYNTHETIC_FIXTURE",
+      "market_data_source_identity": "ec37365fb6bfd8ba81f18d99c6af49b4c7b785c16d72216973ee899d20927043",
+      "mode": "OFFLINE_PAPER",
+      "owner_live_authorized": false,
+      "paper_authority": "NO_TRADE",
+      "paper_state": "PAPER_STOPPED",
+      "private_execution": "NOT_IMPLEMENTED",
+      "replay": {
+        "active": false,
+        "complete": false,
+        "last_action": "NOT_STARTED",
+        "last_reason_code": "SYNTHETIC_FIXTURE_ONLY",
+        "processed_quotes": 0,
+        "provenance": "SYNTHETIC_FIXTURE",
+        "status": "REPLAY_STOPPED",
+        "total_quotes": 3
+      },
+      "runtime_state": "STOPPED",
+      "scenario": "FAVORABLE",
+      "session_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662"
+    },
+    "evidence": [
+      {
+        "artifact_id": "p1a-paper-loop",
+        "availability": "AVAILABLE",
+        "evidence_meaning": "Receipt claims are historical records; hash agreement is not independent validation of those claims.",
+        "mission": "OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP",
+        "recorded_result": "IMPLEMENTED_AND_VERIFIED / CLOSED",
+        "relative_path": "evidence/OV1-001/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json",
+        "sha256": "cb92d722f20d85f4c9b28865381a9cbdb15bc154cb5da6e43c627c084443b571",
+        "sidecar_status": "MATCH",
+        "size_bytes": 6335
+      },
+      {
+        "artifact_id": "p1i-verification",
+        "availability": "AVAILABLE",
+        "evidence_meaning": "Receipt claims are historical records; hash agreement is not independent validation of those claims.",
+        "mission": "OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE",
+        "recorded_result": "VERIFIED",
+        "relative_path": "evidence/OV1-001/OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE/verification.json",
+        "sha256": "10df8784f0e3ad917abc8eac8ea3c52c89891d293177cc73865aa21e6cd8c6d0",
+        "sidecar_status": "NOT_CONFIGURED",
+        "size_bytes": 5503
+      },
+      {
+        "artifact_id": "p1j-browser-acceptance",
+        "availability": "AVAILABLE",
+        "evidence_meaning": "Receipt claims are historical records; hash agreement is not independent validation of those claims.",
+        "mission": "OV1_P1J_OFFLINE_BROWSER_ACCEPTANCE",
+        "recorded_result": "UNKNOWN",
+        "relative_path": "evidence/OV1-001/OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021/p1j-retained/edge-verified-run-03/p1j-final-evidence-receipt.json",
+        "sha256": "6db88027ec5fcd1c4047829df7fd5be5a02f4162063e2ea71365661c2db29058",
+        "sidecar_status": "MATCH",
+        "size_bytes": 22440
+      },
+      {
+        "artifact_id": "p1k-synthetic-soak",
+        "availability": "AVAILABLE",
+        "evidence_meaning": "Receipt claims are historical records; hash agreement is not independent validation of those claims.",
+        "mission": "OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021",
+        "recorded_result": "CLOSED",
+        "relative_path": "evidence/OV1-001/OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021/p1k-final-soak-receipt.json",
+        "sha256": "849861e5d8695dc7645e893014173112d6b1b1fb1442dcab8d3efc44707a8f3a",
+        "sidecar_status": "MATCH",
+        "size_bytes": 10403
+      }
+    ],
+    "gates": [
+      {
+        "basis": "Current runtime status; this is a synthetic fixture when SYNTHETIC_FIXTURE is reported.",
+        "gate_id": "current_input_provenance",
+        "state": "SYNTHETIC_FIXTURE"
+      },
+      {
+        "basis": "Current runtime status; NO_TRADE is not exchange execution authority.",
+        "gate_id": "paper_order_authority",
+        "state": "NO_TRADE"
+      },
+      {
+        "basis": "Current runtime capability declaration.",
+        "gate_id": "private_execution",
+        "state": "NOT_IMPLEMENTED"
+      },
+      {
+        "basis": "Current runtime configuration status; no order capability is implied.",
+        "gate_id": "live_trading_enabled",
+        "state": "DISABLED"
+      },
+      {
+        "basis": "Current runtime configuration status.",
+        "gate_id": "owner_live_authorization",
+        "state": "NOT_AUTHORIZED"
+      },
+      {
+        "basis": "Current persisted runtime status.",
+        "gate_id": "emergency_stop",
+        "state": "NOT_LATCHED"
+      },
+      {
+        "basis": "Not established by this local runtime snapshot; no permission is inferred from technical accessibility.",
+        "gate_id": "market_source_rights_and_research_admission",
+        "state": "UNKNOWN"
+      },
+      {
+        "basis": "Research governance is outside this runtime adapter and is not inspected by this screen.",
+        "gate_id": "frozen_s2_and_protected_oos",
+        "state": "UNKNOWN"
+      }
+    ],
+    "limitations": [
+      "This view contains offline synthetic paper records only; it is not market evidence or strategy acceptance.",
+      "Runtime decision records are bounded by retained runtime event history; absent history is UNKNOWN.",
+      "The runtime does not persist a separate quantitative risk-decision stream; that gate is UNKNOWN unless a source record appears in a journal event.",
+      "Retained receipt hashes are local integrity observations; they do not independently prove the truth of the receipt's claims."
+    ],
+    "runs": [
+      {
+        "accounting": {
+          "cash_balance": "1000.00",
+          "completed_round_trips": "0",
+          "cost_basis": "0",
+          "initial_cash": "1000.00",
+          "net_pnl_if_flat": "0.00",
+          "position_quantity": "0",
+          "realized_fixture_pnl": "0",
+          "synthetic_fees": "0"
+        },
+        "decision_history_status": "NO_DECISIONS_RECORDED_YET",
+        "decisions": [],
+        "error": null,
+        "event_count": 1,
+        "events": [
+          {
+            "command_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662:SESSION_OPENED",
+            "event_hash": "7cbb96003ca1a9104bb7aedc2cad66e47a6bb31ad5fdbfb46d277ff02f5a0dd2",
+            "event_type": "SESSION_OPENED",
+            "occurred_at_utc": "2026-10-22T05:01:57.312266Z",
+            "payload": {
+              "fixture_id": "offline-paper-v1-favorable",
+              "initial_cash": "1000.00",
+              "provenance": "SYNTHETIC_FIXTURE"
+            },
+            "provenance": "SYNTHETIC_FIXTURE",
+            "sequence": 1
+          }
+        ],
+        "fill_event_count": 0,
+        "journal_status": "AVAILABLE",
+        "last_event_at_utc": "2026-10-22T05:01:57.312266Z",
+        "provenance": "SYNTHETIC_FIXTURE",
+        "reject_event_count": 0,
+        "risk_decisions_status": "UNKNOWN_NOT_PERSISTED_SEPARATELY",
+        "run_id": "a851256c28a643ab9f8e193f5f430662",
+        "scenario": "FAVORABLE",
+        "session_id": "offline-favorable-a851256c28a643ab9f8e193f5f430662",
+        "started_at_utc": "2026-10-22T05:01:57.312266Z"
+      }
+    ],
+    "runs_truncated": false,
+    "schema_version": "ov1.control_room.v1",
+    "server_state": "SERVER_ONLINE"
+  },
+  "page": {
+    "http_status": 200,
+    "length": 22054,
+    "content_type": "text/html; charset=utf-8"
+  },
+  "listener": [
+    {
+      "CimClass": {
+        "CimSuperClassName": "MSFT_NetTransportConnection",
+        "CimSuperClass": {
+          "CimSuperClassName": "CIM_NetworkPipe",
+          "CimSuperClass": {
+            "CimSuperClassName": "CIM_EnabledLogicalElement",
+            "CimSuperClass": {
+              "CimSuperClassName": "CIM_LogicalElement",
+              "CimSuperClass": {
+                "CimSuperClassName": "CIM_ManagedSystemElement",
+                "CimSuperClass": {
+                  "CimSuperClassName": "CIM_ManagedElement",
+                  "CimSuperClass": {
+                    "CimSuperClassName": null,
+                    "CimSuperClass": null,
+                    "CimClassProperties": [
+                      {
+                        "Name": "Caption",
+                        "Value": null,
+                        "CimType": 14,
+                        "Flags": "Property, NullValue",
+                        "Qualifiers": [
+                          {
+                            "Name": "MaxLen",
+                            "Value": 64,
+                            "CimType": 7,
+                            "Flags": "EnableOverride, ToSubclass"
+                          }
+                        ],
+                        "ReferenceClassName": null
+                      },
+                      {
+                        "Name": "Description",
+                        "Value": null,
+                        "CimType": 14,
+                        "Flags": "Property, NullValue",
+                        "Qualifiers": [],
+                        "ReferenceClassName": null
+                      },
+                      {
+                        "Name": "ElementName",
+                        "Value": null,
+                        "CimType": 14,
+                        "Flags": "Property, NullValue",
+                        "Qualifiers": [],
+                        "ReferenceClassName": null
+                      },
+                      {
+                        "Name": "InstanceID",
+                        "Value": null,
+                        "CimType": 14,
+                        "Flags": "Property, NullValue",
+                        "Qualifiers": [],
+                        "ReferenceClassName": null
+                      }
+                    ],
+                    "CimClassQualifiers": [
+                      {
+                        "Name": "Abstract",
+                        "Value": true,
+                        "CimType": 1,
+                        "Flags": "EnableOverride, Restricted"
+                      },
+                      {
+                        "Name": "locale",
+                        "Value": 1033,
+                        "CimType": 7,
+                        "Flags": "EnableOverride, Restricted"
+                      },
+                      {
+                        "Name": "UMLPackagePath",
+                        "Value": "CIM::Core::CoreElements",
+                        "CimType": 14,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "CimClassMethods": [],
+                    "CimSystemProperties": {
+                      "Namespace": "ROOT/StandardCimv2",
+                      "ServerName": "DESKTOP-OKJ727T",
+                      "ClassName": "CIM_ManagedElement",
+                      "Path": null
+                    }
+                  },
+                  "CimClassProperties": [
+                    {
+                      "Name": "Caption",
+                      "Value": null,
+                      "CimType": 14,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "MaxLen",
+                          "Value": 64,
+                          "CimType": 7,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "Description",
+                      "Value": null,
+                      "CimType": 14,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "ElementName",
+                      "Value": null,
+                      "CimType": 14,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "InstanceID",
+                      "Value": null,
+                      "CimType": 14,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "CommunicationStatus",
+                      "Value": null,
+                      "CimType": 4,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "ValueMap",
+                          "Value": [
+                            "0",
+                            "1",
+                            "2",
+                            "3",
+                            "4",
+                            "..",
+                            "0x8000.."
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "DetailedStatus",
+                      "Value": null,
+                      "CimType": 4,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "ModelCorrespondence",
+                          "Value": [
+                            "CIM_EnabledLogicalElement.PrimaryStatus",
+                            "CIM_ManagedSystemElement.HealthState"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ValueMap",
+                          "Value": [
+                            "0",
+                            "1",
+                            "2",
+                            "3",
+                            "4",
+                            "5",
+                            "..",
+                            "0x8000.."
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "HealthState",
+                      "Value": null,
+                      "CimType": 4,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "ValueMap",
+                          "Value": [
+                            "0",
+                            "5",
+                            "10",
+                            "15",
+                            "20",
+                            "25",
+                            "30",
+                            ".."
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "InstallDate",
+                      "Value": null,
+                      "CimType": 13,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "Name",
+                      "Value": null,
+                      "CimType": 14,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "MaxLen",
+                          "Value": 1024,
+                          "CimType": 7,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "OperatingStatus",
+                      "Value": null,
+                      "CimType": 4,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "ModelCorrespondence",
+                          "Value": [
+                            "CIM_EnabledLogicalElement.EnabledState"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ValueMap",
+                          "Value": [
+                            "0",
+                            "1",
+                            "2",
+                            "3",
+                            "4",
+                            "5",
+                            "6",
+                            "7",
+                            "8",
+                            "9",
+                            "10",
+                            "11",
+                            "12",
+                            "13",
+                            "14",
+                            "15",
+                            "16",
+                            "..",
+                            "0x8000.."
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "OperationalStatus",
+                      "Value": null,
+                      "CimType": 20,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "ArrayType",
+                          "Value": "Indexed",
+                          "CimType": 14,
+                          "Flags": "DisableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ModelCorrespondence",
+                          "Value": [
+                            "CIM_ManagedSystemElement.StatusDescriptions"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ValueMap",
+                          "Value": [
+                            "0",
+                            "1",
+                            "2",
+                            "3",
+                            "4",
+                            "5",
+                            "6",
+                            "7",
+                            "8",
+                            "9",
+                            "10",
+                            "11",
+                            "12",
+                            "13",
+                            "14",
+                            "15",
+                            "16",
+                            "17",
+                            "18",
+                            "..",
+                            "0x8000.."
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "PrimaryStatus",
+                      "Value": null,
+                      "CimType": 4,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "ModelCorrespondence",
+                          "Value": [
+                            "CIM_ManagedSystemElement.DetailedStatus",
+                            "CIM_ManagedSystemElement.HealthState"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ValueMap",
+                          "Value": [
+                            "0",
+                            "1",
+                            "2",
+                            "3",
+                            "..",
+                            "0x8000.."
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "Status",
+                      "Value": null,
+                      "CimType": 14,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "Deprecated",
+                          "Value": [
+                            "CIM_ManagedSystemElement.OperationalStatus"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, Restricted"
+                        },
+                        {
+                          "Name": "MaxLen",
+                          "Value": 10,
+                          "CimType": 7,
+                          "Flags": "EnableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ValueMap",
+                          "Value": [
+                            "OK",
+                            "Error",
+                            "Degraded",
+                            "Unknown",
+                            "Pred Fail",
+                            "Starting",
+                            "Stopping",
+                            "Service",
+                            "Stressed",
+                            "NonRecover",
+                            "No Contact",
+                            "Lost Comm",
+                            "Stopped"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "StatusDescriptions",
+                      "Value": null,
+                      "CimType": 30,
+                      "Flags": "Property, NullValue",
+                      "Qualifiers": [
+                        {
+                          "Name": "ArrayType",
+                          "Value": "Indexed",
+                          "CimType": 14,
+                          "Flags": "DisableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ModelCorrespondence",
+                          "Value": [
+                            "CIM_ManagedSystemElement.OperationalStatus"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    }
+                  ],
+                  "CimClassQualifiers": [
+                    {
+                      "Name": "UMLPackagePath",
+                      "Value": "CIM::Core::CoreElements",
+                      "CimType": 14,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "Abstract",
+                      "Value": true,
+                      "CimType": 1,
+                      "Flags": "EnableOverride, Restricted"
+                    },
+                    {
+                      "Name": "locale",
+                      "Value": 1033,
+                      "CimType": 7,
+                      "Flags": "EnableOverride, Restricted"
+                    }
+                  ],
+                  "CimClassMethods": [],
+                  "CimSystemProperties": {
+                    "Namespace": "ROOT/StandardCimv2",
+                    "ServerName": "DESKTOP-OKJ727T",
+                    "ClassName": "CIM_ManagedSystemElement",
+                    "Path": null
+                  }
+                },
+                "CimClassProperties": [
+                  {
+                    "Name": "Caption",
+                    "Value": null,
+                    "CimType": 14,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "MaxLen",
+                        "Value": 64,
+                        "CimType": 7,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "Description",
+                    "Value": null,
+                    "CimType": 14,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "ElementName",
+                    "Value": null,
+                    "CimType": 14,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "InstanceID",
+                    "Value": null,
+                    "CimType": 14,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "CommunicationStatus",
+                    "Value": null,
+                    "CimType": 4,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "ValueMap",
+                        "Value": [
+                          "0",
+                          "1",
+                          "2",
+                          "3",
+                          "4",
+                          "..",
+                          "0x8000.."
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "DetailedStatus",
+                    "Value": null,
+                    "CimType": 4,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "ModelCorrespondence",
+                        "Value": [
+                          "CIM_EnabledLogicalElement.PrimaryStatus",
+                          "CIM_ManagedSystemElement.HealthState"
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ValueMap",
+                        "Value": [
+                          "0",
+                          "1",
+                          "2",
+                          "3",
+                          "4",
+                          "5",
+                          "..",
+                          "0x8000.."
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "HealthState",
+                    "Value": null,
+                    "CimType": 4,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "ValueMap",
+                        "Value": [
+                          "0",
+                          "5",
+                          "10",
+                          "15",
+                          "20",
+                          "25",
+                          "30",
+                          ".."
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "InstallDate",
+                    "Value": null,
+                    "CimType": 13,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "Name",
+                    "Value": null,
+                    "CimType": 14,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "MaxLen",
+                        "Value": 1024,
+                        "CimType": 7,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "OperatingStatus",
+                    "Value": null,
+                    "CimType": 4,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "ModelCorrespondence",
+                        "Value": [
+                          "CIM_EnabledLogicalElement.EnabledState"
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ValueMap",
+                        "Value": [
+                          "0",
+                          "1",
+                          "2",
+                          "3",
+                          "4",
+                          "5",
+                          "6",
+                          "7",
+                          "8",
+                          "9",
+                          "10",
+                          "11",
+                          "12",
+                          "13",
+                          "14",
+                          "15",
+                          "16",
+                          "..",
+                          "0x8000.."
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "OperationalStatus",
+                    "Value": null,
+                    "CimType": 20,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "ArrayType",
+                        "Value": "Indexed",
+                        "CimType": 14,
+                        "Flags": "DisableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ModelCorrespondence",
+                        "Value": [
+                          "CIM_ManagedSystemElement.StatusDescriptions"
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ValueMap",
+                        "Value": [
+                          "0",
+                          "1",
+                          "2",
+                          "3",
+                          "4",
+                          "5",
+                          "6",
+                          "7",
+                          "8",
+                          "9",
+                          "10",
+                          "11",
+                          "12",
+                          "13",
+                          "14",
+                          "15",
+                          "16",
+                          "17",
+                          "18",
+                          "..",
+                          "0x8000.."
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "PrimaryStatus",
+                    "Value": null,
+                    "CimType": 4,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "ModelCorrespondence",
+                        "Value": [
+                          "CIM_ManagedSystemElement.DetailedStatus",
+                          "CIM_ManagedSystemElement.HealthState"
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ValueMap",
+                        "Value": [
+                          "0",
+                          "1",
+                          "2",
+                          "3",
+                          "..",
+                          "0x8000.."
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "Status",
+                    "Value": null,
+                    "CimType": 14,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "MaxLen",
+                        "Value": 10,
+                        "CimType": 7,
+                        "Flags": "EnableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ValueMap",
+                        "Value": [
+                          "OK",
+                          "Error",
+                          "Degraded",
+                          "Unknown",
+                          "Pred Fail",
+                          "Starting",
+                          "Stopping",
+                          "Service",
+                          "Stressed",
+                          "NonRecover",
+                          "No Contact",
+                          "Lost Comm",
+                          "Stopped"
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "StatusDescriptions",
+                    "Value": null,
+                    "CimType": 30,
+                    "Flags": "Property, NullValue",
+                    "Qualifiers": [
+                      {
+                        "Name": "ArrayType",
+                        "Value": "Indexed",
+                        "CimType": 14,
+                        "Flags": "DisableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ModelCorrespondence",
+                        "Value": [
+                          "CIM_ManagedSystemElement.OperationalStatus"
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  }
+                ],
+                "CimClassQualifiers": [
+                  {
+                    "Name": "UMLPackagePath",
+                    "Value": "CIM::Core::CoreElements",
+                    "CimType": 14,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "Abstract",
+                    "Value": true,
+                    "CimType": 1,
+                    "Flags": "EnableOverride, Restricted"
+                  },
+                  {
+                    "Name": "locale",
+                    "Value": 1033,
+                    "CimType": 7,
+                    "Flags": "EnableOverride, Restricted"
+                  }
+                ],
+                "CimClassMethods": [],
+                "CimSystemProperties": {
+                  "Namespace": "ROOT/StandardCimv2",
+                  "ServerName": "DESKTOP-OKJ727T",
+                  "ClassName": "CIM_LogicalElement",
+                  "Path": null
+                }
+              },
+              "CimClassProperties": [
+                {
+                  "Name": "Caption",
+                  "Value": null,
+                  "CimType": 14,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "MaxLen",
+                      "Value": 64,
+                      "CimType": 7,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "Description",
+                  "Value": null,
+                  "CimType": 14,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "ElementName",
+                  "Value": null,
+                  "CimType": 14,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "InstanceID",
+                  "Value": null,
+                  "CimType": 14,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "CommunicationStatus",
+                  "Value": null,
+                  "CimType": 4,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "..",
+                        "0x8000.."
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "DetailedStatus",
+                  "Value": null,
+                  "CimType": 4,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.PrimaryStatus",
+                        "CIM_ManagedSystemElement.HealthState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "..",
+                        "0x8000.."
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "HealthState",
+                  "Value": null,
+                  "CimType": 4,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "5",
+                        "10",
+                        "15",
+                        "20",
+                        "25",
+                        "30",
+                        ".."
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "InstallDate",
+                  "Value": null,
+                  "CimType": 13,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "Name",
+                  "Value": null,
+                  "CimType": 14,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "MaxLen",
+                      "Value": 1024,
+                      "CimType": 7,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "OperatingStatus",
+                  "Value": null,
+                  "CimType": 4,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.EnabledState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16",
+                        "..",
+                        "0x8000.."
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "OperationalStatus",
+                  "Value": null,
+                  "CimType": 20,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ArrayType",
+                      "Value": "Indexed",
+                      "CimType": 14,
+                      "Flags": "DisableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_ManagedSystemElement.StatusDescriptions"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "13",
+                        "14",
+                        "15",
+                        "16",
+                        "17",
+                        "18",
+                        "..",
+                        "0x8000.."
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "PrimaryStatus",
+                  "Value": null,
+                  "CimType": 4,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_ManagedSystemElement.DetailedStatus",
+                        "CIM_ManagedSystemElement.HealthState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "..",
+                        "0x8000.."
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "Status",
+                  "Value": null,
+                  "CimType": 14,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "MaxLen",
+                      "Value": 10,
+                      "CimType": 7,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "OK",
+                        "Error",
+                        "Degraded",
+                        "Unknown",
+                        "Pred Fail",
+                        "Starting",
+                        "Stopping",
+                        "Service",
+                        "Stressed",
+                        "NonRecover",
+                        "No Contact",
+                        "Lost Comm",
+                        "Stopped"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "StatusDescriptions",
+                  "Value": null,
+                  "CimType": 30,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ArrayType",
+                      "Value": "Indexed",
+                      "CimType": 14,
+                      "Flags": "DisableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_ManagedSystemElement.OperationalStatus"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "AvailableRequestedStates",
+                  "Value": null,
+                  "CimType": 20,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.RequestStateChange",
+                        "CIM_EnabledLogicalElementCapabilities.RequestedStatesSupported"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "2",
+                        "3",
+                        "4",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        ".."
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "EnabledDefault",
+                  "Value": 2,
+                  "CimType": 4,
+                  "Flags": "Property",
+                  "Qualifiers": [
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "2",
+                        "3",
+                        "5",
+                        "6",
+                        "7",
+                        "9",
+                        "..",
+                        "32768..65535"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "write",
+                      "Value": true,
+                      "CimType": 1,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "EnabledState",
+                  "Value": 5,
+                  "CimType": 4,
+                  "Flags": "Property",
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.OtherEnabledState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11..32767",
+                        "32768..65535"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "OtherEnabledState",
+                  "Value": null,
+                  "CimType": 14,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.EnabledState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "RequestedState",
+                  "Value": 12,
+                  "CimType": 4,
+                  "Flags": "Property",
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.EnabledState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        "..",
+                        "32768..65535"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "TimeOfLastStateChange",
+                  "Value": null,
+                  "CimType": 13,
+                  "Flags": "Property, NullValue",
+                  "Qualifiers": [],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "TransitioningToState",
+                  "Value": 12,
+                  "CimType": 4,
+                  "Flags": "Property",
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.RequestStateChange",
+                        "CIM_EnabledLogicalElement.RequestedState",
+                        "CIM_EnabledLogicalElement.EnabledState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "12",
+                        ".."
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                }
+              ],
+              "CimClassQualifiers": [
+                {
+                  "Name": "UMLPackagePath",
+                  "Value": "CIM::Core::CoreElements",
+                  "CimType": 14,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "Abstract",
+                  "Value": true,
+                  "CimType": 1,
+                  "Flags": "EnableOverride, Restricted"
+                },
+                {
+                  "Name": "locale",
+                  "Value": 1033,
+                  "CimType": 7,
+                  "Flags": "EnableOverride, Restricted"
+                }
+              ],
+              "CimClassMethods": [
+                {
+                  "Name": "RequestStateChange",
+                  "ReturnType": 6,
+                  "Parameters": [
+                    {
+                      "Name": "RequestedState",
+                      "CimType": 4,
+                      "Qualifiers": [
+                        {
+                          "Name": "ID",
+                          "Value": 0,
+                          "CimType": 7,
+                          "Flags": "DisableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "In",
+                          "Value": true,
+                          "CimType": 1,
+                          "Flags": "DisableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ModelCorrespondence",
+                          "Value": [
+                            "CIM_EnabledLogicalElement.RequestedState"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "ValueMap",
+                          "Value": [
+                            "2",
+                            "3",
+                            "4",
+                            "6",
+                            "7",
+                            "8",
+                            "9",
+                            "10",
+                            "11",
+                            "..",
+                            "32768..65535"
+                          ],
+                          "CimType": 30,
+                          "Flags": "EnableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "TimeoutPeriod",
+                      "CimType": 13,
+                      "Qualifiers": [
+                        {
+                          "Name": "ID",
+                          "Value": 2,
+                          "CimType": 7,
+                          "Flags": "DisableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "In",
+                          "Value": true,
+                          "CimType": 1,
+                          "Flags": "DisableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": null
+                    },
+                    {
+                      "Name": "Job",
+                      "CimType": 15,
+                      "Qualifiers": [
+                        {
+                          "Name": "ID",
+                          "Value": 1,
+                          "CimType": 7,
+                          "Flags": "DisableOverride, ToSubclass"
+                        },
+                        {
+                          "Name": "Out",
+                          "Value": true,
+                          "CimType": 1,
+                          "Flags": "DisableOverride, ToSubclass"
+                        }
+                      ],
+                      "ReferenceClassName": "CIM_ConcreteJob"
+                    }
+                  ],
+                  "Qualifiers": [
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.RequestedState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "..",
+                        "4096",
+                        "4097",
+                        "4098",
+                        "4099",
+                        "4100..32767",
+                        "32768..65535"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ]
+                }
+              ],
+              "CimSystemProperties": {
+                "Namespace": "ROOT/StandardCimv2",
+                "ServerName": "DESKTOP-OKJ727T",
+                "ClassName": "CIM_EnabledLogicalElement",
+                "Path": null
+              }
+            },
+            "CimClassProperties": [
+              {
+                "Name": "Caption",
+                "Value": null,
+                "CimType": 14,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "MaxLen",
+                    "Value": 64,
+                    "CimType": 7,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "Description",
+                "Value": null,
+                "CimType": 14,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "ElementName",
+                "Value": null,
+                "CimType": 14,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "InstanceID",
+                "Value": null,
+                "CimType": 14,
+                "Flags": "Property, Key, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "key",
+                    "Value": true,
+                    "CimType": 1,
+                    "Flags": "DisableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "Override",
+                    "Value": "InstanceID",
+                    "CimType": 14,
+                    "Flags": "EnableOverride, Restricted"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "CommunicationStatus",
+                "Value": null,
+                "CimType": 4,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "..",
+                      "0x8000.."
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "DetailedStatus",
+                "Value": null,
+                "CimType": 4,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.PrimaryStatus",
+                      "CIM_ManagedSystemElement.HealthState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "..",
+                      "0x8000.."
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "HealthState",
+                "Value": null,
+                "CimType": 4,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "5",
+                      "10",
+                      "15",
+                      "20",
+                      "25",
+                      "30",
+                      ".."
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "InstallDate",
+                "Value": null,
+                "CimType": 13,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "Name",
+                "Value": null,
+                "CimType": 14,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "MaxLen",
+                    "Value": 1024,
+                    "CimType": 7,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "OperatingStatus",
+                "Value": null,
+                "CimType": 4,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.EnabledState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12",
+                      "13",
+                      "14",
+                      "15",
+                      "16",
+                      "..",
+                      "0x8000.."
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "OperationalStatus",
+                "Value": null,
+                "CimType": 20,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ArrayType",
+                    "Value": "Indexed",
+                    "CimType": 14,
+                    "Flags": "DisableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_ManagedSystemElement.StatusDescriptions"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12",
+                      "13",
+                      "14",
+                      "15",
+                      "16",
+                      "17",
+                      "18",
+                      "..",
+                      "0x8000.."
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "PrimaryStatus",
+                "Value": null,
+                "CimType": 4,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_ManagedSystemElement.DetailedStatus",
+                      "CIM_ManagedSystemElement.HealthState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "..",
+                      "0x8000.."
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "Status",
+                "Value": null,
+                "CimType": 14,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "MaxLen",
+                    "Value": 10,
+                    "CimType": 7,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "OK",
+                      "Error",
+                      "Degraded",
+                      "Unknown",
+                      "Pred Fail",
+                      "Starting",
+                      "Stopping",
+                      "Service",
+                      "Stressed",
+                      "NonRecover",
+                      "No Contact",
+                      "Lost Comm",
+                      "Stopped"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "StatusDescriptions",
+                "Value": null,
+                "CimType": 30,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ArrayType",
+                    "Value": "Indexed",
+                    "CimType": 14,
+                    "Flags": "DisableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_ManagedSystemElement.OperationalStatus"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "AvailableRequestedStates",
+                "Value": null,
+                "CimType": 20,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.RequestStateChange",
+                      "CIM_EnabledLogicalElementCapabilities.RequestedStatesSupported"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "2",
+                      "3",
+                      "4",
+                      "6",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      ".."
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "EnabledDefault",
+                "Value": 2,
+                "CimType": 4,
+                "Flags": "Property",
+                "Qualifiers": [
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "2",
+                      "3",
+                      "5",
+                      "6",
+                      "7",
+                      "9",
+                      "..",
+                      "32768..65535"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "write",
+                    "Value": true,
+                    "CimType": 1,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "EnabledState",
+                "Value": null,
+                "CimType": 4,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.OtherEnabledState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11..32767",
+                      "32768..65535"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "Override",
+                    "Value": "EnabledState",
+                    "CimType": 14,
+                    "Flags": "EnableOverride, Restricted"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "OtherEnabledState",
+                "Value": null,
+                "CimType": 14,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.EnabledState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "RequestedState",
+                "Value": 5,
+                "CimType": 4,
+                "Flags": "Property",
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.EnabledState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12",
+                      "..",
+                      "32768..65535"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "Override",
+                    "Value": "RequestedState",
+                    "CimType": 14,
+                    "Flags": "EnableOverride, Restricted"
+                  },
+                  {
+                    "Name": "write",
+                    "Value": true,
+                    "CimType": 1,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "TimeOfLastStateChange",
+                "Value": null,
+                "CimType": 13,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "TransitioningToState",
+                "Value": 12,
+                "CimType": 4,
+                "Flags": "Property",
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.RequestStateChange",
+                      "CIM_EnabledLogicalElement.RequestedState",
+                      "CIM_EnabledLogicalElement.EnabledState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12",
+                      ".."
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "AggregationBehavior",
+                "Value": null,
+                "CimType": 4,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "2",
+                      "3",
+                      "4"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "Directionality",
+                "Value": null,
+                "CimType": 4,
+                "Flags": "Property, NullValue",
+                "Qualifiers": [
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "2",
+                      "3"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              }
+            ],
+            "CimClassQualifiers": [
+              {
+                "Name": "UMLPackagePath",
+                "Value": "CIM::Network::Pipes",
+                "CimType": 14,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "locale",
+                "Value": 1033,
+                "CimType": 7,
+                "Flags": "EnableOverride, Restricted"
+              }
+            ],
+            "CimClassMethods": [
+              {
+                "Name": "RequestStateChange",
+                "ReturnType": 6,
+                "Parameters": [
+                  {
+                    "Name": "RequestedState",
+                    "CimType": 4,
+                    "Qualifiers": [
+                      {
+                        "Name": "ID",
+                        "Value": 0,
+                        "CimType": 7,
+                        "Flags": "DisableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "In",
+                        "Value": true,
+                        "CimType": 1,
+                        "Flags": "DisableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ModelCorrespondence",
+                        "Value": [
+                          "CIM_EnabledLogicalElement.RequestedState"
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "ValueMap",
+                        "Value": [
+                          "2",
+                          "3",
+                          "4",
+                          "6",
+                          "7",
+                          "8",
+                          "9",
+                          "10",
+                          "11",
+                          "..",
+                          "32768..65535"
+                        ],
+                        "CimType": 30,
+                        "Flags": "EnableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "TimeoutPeriod",
+                    "CimType": 13,
+                    "Qualifiers": [
+                      {
+                        "Name": "ID",
+                        "Value": 2,
+                        "CimType": 7,
+                        "Flags": "DisableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "In",
+                        "Value": true,
+                        "CimType": 1,
+                        "Flags": "DisableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": null
+                  },
+                  {
+                    "Name": "Job",
+                    "CimType": 15,
+                    "Qualifiers": [
+                      {
+                        "Name": "ID",
+                        "Value": 1,
+                        "CimType": 7,
+                        "Flags": "DisableOverride, ToSubclass"
+                      },
+                      {
+                        "Name": "Out",
+                        "Value": true,
+                        "CimType": 1,
+                        "Flags": "DisableOverride, ToSubclass"
+                      }
+                    ],
+                    "ReferenceClassName": "CIM_ConcreteJob"
+                  }
+                ],
+                "Qualifiers": [
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.RequestedState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "..",
+                      "4096",
+                      "4097",
+                      "4098",
+                      "4099",
+                      "4100..32767",
+                      "32768..65535"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ]
+              }
+            ],
+            "CimSystemProperties": {
+              "Namespace": "ROOT/StandardCimv2",
+              "ServerName": "DESKTOP-OKJ727T",
+              "ClassName": "CIM_NetworkPipe",
+              "Path": null
+            }
+          },
+          "CimClassProperties": [
+            {
+              "Name": "Caption",
+              "Value": null,
+              "CimType": 14,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "MaxLen",
+                  "Value": 64,
+                  "CimType": 7,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "Description",
+              "Value": null,
+              "CimType": 14,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "ElementName",
+              "Value": null,
+              "CimType": 14,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "InstanceID",
+              "Value": null,
+              "CimType": 14,
+              "Flags": "Property, Key, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "key",
+                  "Value": true,
+                  "CimType": 1,
+                  "Flags": "DisableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "CommunicationStatus",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "..",
+                    "0x8000.."
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "DetailedStatus",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_EnabledLogicalElement.PrimaryStatus",
+                    "CIM_ManagedSystemElement.HealthState"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "..",
+                    "0x8000.."
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "HealthState",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "5",
+                    "10",
+                    "15",
+                    "20",
+                    "25",
+                    "30",
+                    ".."
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "InstallDate",
+              "Value": null,
+              "CimType": 13,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "Name",
+              "Value": null,
+              "CimType": 14,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "MaxLen",
+                  "Value": 1024,
+                  "CimType": 7,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "OperatingStatus",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_EnabledLogicalElement.EnabledState"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12",
+                    "13",
+                    "14",
+                    "15",
+                    "16",
+                    "..",
+                    "0x8000.."
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "OperationalStatus",
+              "Value": null,
+              "CimType": 20,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ArrayType",
+                  "Value": "Indexed",
+                  "CimType": 14,
+                  "Flags": "DisableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_ManagedSystemElement.StatusDescriptions"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12",
+                    "13",
+                    "14",
+                    "15",
+                    "16",
+                    "17",
+                    "18",
+                    "..",
+                    "0x8000.."
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "PrimaryStatus",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_ManagedSystemElement.DetailedStatus",
+                    "CIM_ManagedSystemElement.HealthState"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "..",
+                    "0x8000.."
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "Status",
+              "Value": null,
+              "CimType": 14,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "MaxLen",
+                  "Value": 10,
+                  "CimType": 7,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "OK",
+                    "Error",
+                    "Degraded",
+                    "Unknown",
+                    "Pred Fail",
+                    "Starting",
+                    "Stopping",
+                    "Service",
+                    "Stressed",
+                    "NonRecover",
+                    "No Contact",
+                    "Lost Comm",
+                    "Stopped"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "StatusDescriptions",
+              "Value": null,
+              "CimType": 30,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ArrayType",
+                  "Value": "Indexed",
+                  "CimType": 14,
+                  "Flags": "DisableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_ManagedSystemElement.OperationalStatus"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "AvailableRequestedStates",
+              "Value": null,
+              "CimType": 20,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_EnabledLogicalElement.RequestStateChange",
+                    "CIM_EnabledLogicalElementCapabilities.RequestedStatesSupported"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "2",
+                    "3",
+                    "4",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    ".."
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "EnabledDefault",
+              "Value": 2,
+              "CimType": 4,
+              "Flags": "Property",
+              "Qualifiers": [
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "2",
+                    "3",
+                    "5",
+                    "6",
+                    "7",
+                    "9",
+                    "..",
+                    "32768..65535"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "write",
+                  "Value": true,
+                  "CimType": 1,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "EnabledState",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_EnabledLogicalElement.OtherEnabledState"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11..32767",
+                    "32768..65535"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "OtherEnabledState",
+              "Value": null,
+              "CimType": 14,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_EnabledLogicalElement.EnabledState"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "RequestedState",
+              "Value": 5,
+              "CimType": 4,
+              "Flags": "Property",
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_EnabledLogicalElement.EnabledState"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12",
+                    "..",
+                    "32768..65535"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "write",
+                  "Value": true,
+                  "CimType": 1,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "TimeOfLastStateChange",
+              "Value": null,
+              "CimType": 13,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "TransitioningToState",
+              "Value": 12,
+              "CimType": 4,
+              "Flags": "Property",
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_EnabledLogicalElement.RequestStateChange",
+                    "CIM_EnabledLogicalElement.RequestedState",
+                    "CIM_EnabledLogicalElement.EnabledState"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12",
+                    ".."
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "AggregationBehavior",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "2",
+                    "3",
+                    "4"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "Directionality",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "2",
+                    "3"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "CreationTime",
+              "Value": null,
+              "CimType": 13,
+              "Flags": "Property, ReadOnly, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "read",
+                  "Value": true,
+                  "CimType": 1,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "LocalAddress",
+              "Value": null,
+              "CimType": 14,
+              "Flags": "Property, ReadOnly, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "read",
+                  "Value": true,
+                  "CimType": 1,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "LocalPort",
+              "Value": null,
+              "CimType": 4,
+              "Flags": "Property, ReadOnly, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "read",
+                  "Value": true,
+                  "CimType": 1,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            },
+            {
+              "Name": "OwningProcess",
+              "Value": null,
+              "CimType": 6,
+              "Flags": "Property, ReadOnly, NullValue",
+              "Qualifiers": [
+                {
+                  "Name": "read",
+                  "Value": true,
+                  "CimType": 1,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ],
+              "ReferenceClassName": null
+            }
+          ],
+          "CimClassQualifiers": [
+            {
+              "Name": "UMLPackagePath",
+              "Value": "CIM::Network::Pipes",
+              "CimType": 14,
+              "Flags": "EnableOverride, ToSubclass"
+            },
+            {
+              "Name": "ClassVersion",
+              "Value": "1.0.0",
+              "CimType": 14,
+              "Flags": "EnableOverride, ToSubclass"
+            },
+            {
+              "Name": "dynamic",
+              "Value": true,
+              "CimType": 1,
+              "Flags": "EnableOverride, ToSubclass"
+            },
+            {
+              "Name": "locale",
+              "Value": 1033,
+              "CimType": 7,
+              "Flags": "EnableOverride, Restricted"
+            },
+            {
+              "Name": "provider",
+              "Value": "nettcpip",
+              "CimType": 14,
+              "Flags": "EnableOverride, ToSubclass"
+            }
+          ],
+          "CimClassMethods": [
+            {
+              "Name": "RequestStateChange",
+              "ReturnType": 6,
+              "Parameters": [
+                {
+                  "Name": "RequestedState",
+                  "CimType": 4,
+                  "Qualifiers": [
+                    {
+                      "Name": "ID",
+                      "Value": 0,
+                      "CimType": 7,
+                      "Flags": "DisableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "In",
+                      "Value": true,
+                      "CimType": 1,
+                      "Flags": "DisableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ModelCorrespondence",
+                      "Value": [
+                        "CIM_EnabledLogicalElement.RequestedState"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "ValueMap",
+                      "Value": [
+                        "2",
+                        "3",
+                        "4",
+                        "6",
+                        "7",
+                        "8",
+                        "9",
+                        "10",
+                        "11",
+                        "..",
+                        "32768..65535"
+                      ],
+                      "CimType": 30,
+                      "Flags": "EnableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "TimeoutPeriod",
+                  "CimType": 13,
+                  "Qualifiers": [
+                    {
+                      "Name": "ID",
+                      "Value": 2,
+                      "CimType": 7,
+                      "Flags": "DisableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "In",
+                      "Value": true,
+                      "CimType": 1,
+                      "Flags": "DisableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": null
+                },
+                {
+                  "Name": "Job",
+                  "CimType": 15,
+                  "Qualifiers": [
+                    {
+                      "Name": "ID",
+                      "Value": 1,
+                      "CimType": 7,
+                      "Flags": "DisableOverride, ToSubclass"
+                    },
+                    {
+                      "Name": "Out",
+                      "Value": true,
+                      "CimType": 1,
+                      "Flags": "DisableOverride, ToSubclass"
+                    }
+                  ],
+                  "ReferenceClassName": "CIM_ConcreteJob"
+                }
+              ],
+              "Qualifiers": [
+                {
+                  "Name": "ModelCorrespondence",
+                  "Value": [
+                    "CIM_EnabledLogicalElement.RequestedState"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                },
+                {
+                  "Name": "ValueMap",
+                  "Value": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "..",
+                    "4096",
+                    "4097",
+                    "4098",
+                    "4099",
+                    "4100..32767",
+                    "32768..65535"
+                  ],
+                  "CimType": 30,
+                  "Flags": "EnableOverride, ToSubclass"
+                }
+              ]
+            }
+          ],
+          "CimSystemProperties": {
+            "Namespace": "ROOT/StandardCimv2",
+            "ServerName": "DESKTOP-OKJ727T",
+            "ClassName": "MSFT_NetTransportConnection",
+            "Path": null
+          }
+        },
+        "CimClassProperties": [
+          {
+            "Name": "Caption",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "MaxLen",
+                "Value": 64,
+                "CimType": 7,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "Description",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "ElementName",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "InstanceID",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, Key, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "key",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "DisableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "CommunicationStatus",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "..",
+                  "0x8000.."
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "DetailedStatus",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_EnabledLogicalElement.PrimaryStatus",
+                  "CIM_ManagedSystemElement.HealthState"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "..",
+                  "0x8000.."
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "HealthState",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "5",
+                  "10",
+                  "15",
+                  "20",
+                  "25",
+                  "30",
+                  ".."
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "InstallDate",
+            "Value": null,
+            "CimType": 13,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "Name",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "MaxLen",
+                "Value": 1024,
+                "CimType": 7,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "OperatingStatus",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_EnabledLogicalElement.EnabledState"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "13",
+                  "14",
+                  "15",
+                  "16",
+                  "..",
+                  "0x8000.."
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "OperationalStatus",
+            "Value": null,
+            "CimType": 20,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ArrayType",
+                "Value": "Indexed",
+                "CimType": 14,
+                "Flags": "DisableOverride, ToSubclass"
+              },
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_ManagedSystemElement.StatusDescriptions"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "13",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "..",
+                  "0x8000.."
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "PrimaryStatus",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_ManagedSystemElement.DetailedStatus",
+                  "CIM_ManagedSystemElement.HealthState"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "..",
+                  "0x8000.."
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "Status",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "MaxLen",
+                "Value": 10,
+                "CimType": 7,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "OK",
+                  "Error",
+                  "Degraded",
+                  "Unknown",
+                  "Pred Fail",
+                  "Starting",
+                  "Stopping",
+                  "Service",
+                  "Stressed",
+                  "NonRecover",
+                  "No Contact",
+                  "Lost Comm",
+                  "Stopped"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "StatusDescriptions",
+            "Value": null,
+            "CimType": 30,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ArrayType",
+                "Value": "Indexed",
+                "CimType": 14,
+                "Flags": "DisableOverride, ToSubclass"
+              },
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_ManagedSystemElement.OperationalStatus"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "AvailableRequestedStates",
+            "Value": null,
+            "CimType": 20,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_EnabledLogicalElement.RequestStateChange",
+                  "CIM_EnabledLogicalElementCapabilities.RequestedStatesSupported"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "2",
+                  "3",
+                  "4",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  ".."
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "EnabledDefault",
+            "Value": 2,
+            "CimType": 4,
+            "Flags": "Property",
+            "Qualifiers": [
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "2",
+                  "3",
+                  "5",
+                  "6",
+                  "7",
+                  "9",
+                  "..",
+                  "32768..65535"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "write",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "EnabledState",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_EnabledLogicalElement.OtherEnabledState"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11..32767",
+                  "32768..65535"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "OtherEnabledState",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_EnabledLogicalElement.EnabledState"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "RequestedState",
+            "Value": 5,
+            "CimType": 4,
+            "Flags": "Property",
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_EnabledLogicalElement.EnabledState"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "..",
+                  "32768..65535"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "write",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "TimeOfLastStateChange",
+            "Value": null,
+            "CimType": 13,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "TransitioningToState",
+            "Value": 12,
+            "CimType": 4,
+            "Flags": "Property",
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_EnabledLogicalElement.RequestStateChange",
+                  "CIM_EnabledLogicalElement.RequestedState",
+                  "CIM_EnabledLogicalElement.EnabledState"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  ".."
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "AggregationBehavior",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "2",
+                  "3",
+                  "4"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "Directionality",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "CreationTime",
+            "Value": null,
+            "CimType": 13,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "LocalAddress",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "LocalPort",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "OwningProcess",
+            "Value": null,
+            "CimType": 6,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "AppliedSetting",
+            "Value": null,
+            "CimType": 2,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "OffloadState",
+            "Value": null,
+            "CimType": 2,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "RemoteAddress",
+            "Value": null,
+            "CimType": 14,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "RemotePort",
+            "Value": null,
+            "CimType": 4,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          },
+          {
+            "Name": "State",
+            "Value": null,
+            "CimType": 2,
+            "Flags": "Property, ReadOnly, NullValue",
+            "Qualifiers": [
+              {
+                "Name": "read",
+                "Value": true,
+                "CimType": 1,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ],
+            "ReferenceClassName": null
+          }
+        ],
+        "CimClassQualifiers": [
+          {
+            "Name": "UMLPackagePath",
+            "Value": "CIM::Network::Pipes",
+            "CimType": 14,
+            "Flags": "EnableOverride, ToSubclass"
+          },
+          {
+            "Name": "dynamic",
+            "Value": true,
+            "CimType": 1,
+            "Flags": "EnableOverride, ToSubclass"
+          },
+          {
+            "Name": "provider",
+            "Value": "nettcpip",
+            "CimType": 14,
+            "Flags": "EnableOverride, ToSubclass"
+          },
+          {
+            "Name": "ClassVersion",
+            "Value": "1.0.0",
+            "CimType": 14,
+            "Flags": "EnableOverride, ToSubclass"
+          },
+          {
+            "Name": "locale",
+            "Value": 1033,
+            "CimType": 7,
+            "Flags": "EnableOverride, Restricted"
+          }
+        ],
+        "CimClassMethods": [
+          {
+            "Name": "RequestStateChange",
+            "ReturnType": 6,
+            "Parameters": [
+              {
+                "Name": "RequestedState",
+                "CimType": 4,
+                "Qualifiers": [
+                  {
+                    "Name": "ID",
+                    "Value": 0,
+                    "CimType": 7,
+                    "Flags": "DisableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "In",
+                    "Value": true,
+                    "CimType": 1,
+                    "Flags": "DisableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ModelCorrespondence",
+                    "Value": [
+                      "CIM_EnabledLogicalElement.RequestedState"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "ValueMap",
+                    "Value": [
+                      "2",
+                      "3",
+                      "4",
+                      "6",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "..",
+                      "32768..65535"
+                    ],
+                    "CimType": 30,
+                    "Flags": "EnableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "TimeoutPeriod",
+                "CimType": 13,
+                "Qualifiers": [
+                  {
+                    "Name": "ID",
+                    "Value": 2,
+                    "CimType": 7,
+                    "Flags": "DisableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "In",
+                    "Value": true,
+                    "CimType": 1,
+                    "Flags": "DisableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": null
+              },
+              {
+                "Name": "Job",
+                "CimType": 15,
+                "Qualifiers": [
+                  {
+                    "Name": "ID",
+                    "Value": 1,
+                    "CimType": 7,
+                    "Flags": "DisableOverride, ToSubclass"
+                  },
+                  {
+                    "Name": "Out",
+                    "Value": true,
+                    "CimType": 1,
+                    "Flags": "DisableOverride, ToSubclass"
+                  }
+                ],
+                "ReferenceClassName": "CIM_ConcreteJob"
+              }
+            ],
+            "Qualifiers": [
+              {
+                "Name": "ModelCorrespondence",
+                "Value": [
+                  "CIM_EnabledLogicalElement.RequestedState"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              },
+              {
+                "Name": "ValueMap",
+                "Value": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "..",
+                  "4096",
+                  "4097",
+                  "4098",
+                  "4099",
+                  "4100..32767",
+                  "32768..65535"
+                ],
+                "CimType": 30,
+                "Flags": "EnableOverride, ToSubclass"
+              }
+            ]
+          }
+        ],
+        "CimSystemProperties": {
+          "Namespace": "ROOT/StandardCimv2",
+          "ServerName": "DESKTOP-OKJ727T",
+          "ClassName": "MSFT_NetTCPConnection",
+          "Path": null
+        }
+      },
+      "CimInstanceProperties": [
+        {
+          "Name": "Caption",
+          "Value": null,
+          "CimType": 14,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "Description",
+          "Value": null,
+          "CimType": 14,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "ElementName",
+          "Value": null,
+          "CimType": 14,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "InstanceID",
+          "Value": "127.0.0.1++51147++0.0.0.0++0",
+          "CimType": 14,
+          "Flags": "Property, Key, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "CommunicationStatus",
+          "Value": null,
+          "CimType": 4,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "DetailedStatus",
+          "Value": null,
+          "CimType": 4,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "HealthState",
+          "Value": null,
+          "CimType": 4,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "InstallDate",
+          "Value": null,
+          "CimType": 13,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "Name",
+          "Value": null,
+          "CimType": 14,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "OperatingStatus",
+          "Value": null,
+          "CimType": 4,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "OperationalStatus",
+          "Value": null,
+          "CimType": 20,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "PrimaryStatus",
+          "Value": null,
+          "CimType": 4,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "Status",
+          "Value": null,
+          "CimType": 14,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "StatusDescriptions",
+          "Value": null,
+          "CimType": 30,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "AvailableRequestedStates",
+          "Value": null,
+          "CimType": 20,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "EnabledDefault",
+          "Value": 2,
+          "CimType": 4,
+          "Flags": "Property, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "EnabledState",
+          "Value": null,
+          "CimType": 4,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "OtherEnabledState",
+          "Value": null,
+          "CimType": 14,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "RequestedState",
+          "Value": 5,
+          "CimType": 4,
+          "Flags": "Property, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "TimeOfLastStateChange",
+          "Value": null,
+          "CimType": 13,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "TransitioningToState",
+          "Value": 12,
+          "CimType": 4,
+          "Flags": "Property, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "AggregationBehavior",
+          "Value": null,
+          "CimType": 4,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "Directionality",
+          "Value": null,
+          "CimType": 4,
+          "Flags": "Property, NotModified, NullValue",
+          "IsValueModified": false
+        },
+        {
+          "Name": "CreationTime",
+          "Value": "2026-10-22T12:01:57+07:00",
+          "CimType": 13,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "LocalAddress",
+          "Value": "127.0.0.1",
+          "CimType": 14,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "LocalPort",
+          "Value": 51147,
+          "CimType": 4,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "OwningProcess",
+          "Value": 13676,
+          "CimType": 6,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "AppliedSetting",
+          "Value": 6,
+          "CimType": 2,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "OffloadState",
+          "Value": 0,
+          "CimType": 2,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "RemoteAddress",
+          "Value": "0.0.0.0",
+          "CimType": 14,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "RemotePort",
+          "Value": 0,
+          "CimType": 4,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        },
+        {
+          "Name": "State",
+          "Value": 2,
+          "CimType": 2,
+          "Flags": "Property, ReadOnly, NotModified",
+          "IsValueModified": false
+        }
+      ],
+      "CimSystemProperties": {
+        "Namespace": "ROOT/StandardCimv2",
+        "ServerName": "DESKTOP-OKJ727T",
+        "ClassName": "MSFT_NetTCPConnection",
+        "Path": null
+      },
+      "State": 2,
+      "AppliedSetting": null,
+      "OffloadState": 0,
+      "Caption": null,
+      "Description": null,
+      "ElementName": null,
+      "InstanceID": "127.0.0.1++51147++0.0.0.0++0",
+      "CommunicationStatus": null,
+      "DetailedStatus": null,
+      "HealthState": null,
+      "InstallDate": null,
+      "Name": null,
+      "OperatingStatus": null,
+      "OperationalStatus": null,
+      "PrimaryStatus": null,
+      "Status": null,
+      "StatusDescriptions": null,
+      "AvailableRequestedStates": null,
+      "EnabledDefault": 2,
+      "EnabledState": null,
+      "OtherEnabledState": null,
+      "RequestedState": 5,
+      "TimeOfLastStateChange": null,
+      "TransitioningToState": 12,
+      "AggregationBehavior": null,
+      "Directionality": null,
+      "CreationTime": "2026-10-22T12:01:57+07:00",
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 51147,
+      "OwningProcess": 13676,
+      "RemoteAddress": "0.0.0.0",
+      "RemotePort": 0,
+      "PSComputerName": null
+    }
+  ],
+  "launcher_pid": 31256,
+  "port": 51147
+}

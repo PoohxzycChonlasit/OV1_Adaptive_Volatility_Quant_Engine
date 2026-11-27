@@ -1,0 +1,195 @@
+{
+  "task_id": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003",
+  "terminal_decision": "FEASIBLE_FOR_FURTHER_QUALIFICATION",
+  "decision_basis": "The owner-defined threshold is nominal matured-window evidence. Both complete authorized responses are integrity-checked and deterministically replayed. All eight observed DVOL timestamps have exact, gap-free index samples across the closed nominal 30-calendar-day windows. This result does not admit either source for research.",
+  "request_accounting": {
+    "authorized_total": 2,
+    "actual_http_request_calls": 2,
+    "completed_responses": 2,
+    "per_endpoint_calls": {
+      "public/get_volatility_index_data": 1,
+      "public/get_index_chart_data": 1
+    },
+    "retries": 0,
+    "redirects": 0,
+    "continuations": 0,
+    "aggregate_raw_response_bytes": 42743,
+    "reconciliation": "The checkpoint aggregate counter was reconciled against the two immutable endpoint capture records. Each records one actual HTTP call; total is two. No third request occurred."
+  },
+  "captured_responses": [
+    {
+      "endpoint": "public/get_volatility_index_data",
+      "url": "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp=1785542400000&end_timestamp=1786147200000&resolution=1D",
+      "attempt_identity": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003:DVOL_GET#1",
+      "status": 200,
+      "response_complete": true,
+      "http_request_start_utc": "2026-10-10T14:38:16.311Z",
+      "request_completion_utc": "2026-10-10T14:38:16.583Z",
+      "http_date_utc": "2026-10-10T14:38:16Z",
+      "response_bytes": 454,
+      "raw_response_sha256": "4ad7dec06bd1671afb09f6ac2e625c40a82a20212d74305c182f1b785738c716",
+      "capture_file": "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_DVOL_CAPTURE.json",
+      "capture_file_sha256": "d3304a0b37def6a58fec15271a0b830bcc0a984cae057ae0a4bc41b447ec43d3",
+      "evidence_available_utc": "2026-10-10T14:38:16.591Z",
+      "checkpoint_pre_dispatch_marker_utc": "2026-10-10T14:37:27.452Z",
+      "timestamp_note": "HTTP start/completion are from the immutable capture. The checkpoint timestamp is a pre-dispatch marker, not the HTTP start. Availability comes from the checkpoint after atomic capture publication. The capture placeholder is null and remains unchanged."
+    },
+    {
+      "endpoint": "public/get_index_chart_data",
+      "url": "https://www.deribit.com/api/v2/public/get_index_chart_data?index_name=btc_usdc&range=1y",
+      "attempt_identity": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003:INDEX_GET#1",
+      "status": 200,
+      "response_complete": true,
+      "http_request_start_utc": "2026-10-10T14:39:06.628Z",
+      "request_completion_utc": "2026-10-10T14:39:06.976Z",
+      "http_date_utc": "2026-10-10T14:39:07Z",
+      "response_bytes": 42289,
+      "raw_response_sha256": "fb8c6d2b38cb80786a457320ea87434c1c4d79f1b0d0291a5bb7862e266df7bb",
+      "capture_file": "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_INDEX_CAPTURE.json",
+      "capture_file_sha256": "4c6e9a00a39e4b5568c53d2eab3bcf03a0167fb3af15d099240297c13bdf9a5a",
+      "evidence_available_utc": "2026-10-10T14:39:06.981Z",
+      "checkpoint_pre_dispatch_marker_utc": "2026-10-10T14:38:48.505Z",
+      "timestamp_note": "HTTP start/completion are from the immutable capture. The checkpoint timestamp is a pre-dispatch marker, not the HTTP start. Availability comes from the checkpoint after atomic capture publication. The capture placeholder is null and remains unchanged."
+    }
+  ],
+  "observed_coverage": {
+    "dvol": {
+      "row_count": 8,
+      "first_label_utc": "2026-08-01T00:00:00Z",
+      "last_label_utc": "2026-08-08T00:00:00Z",
+      "cadence": "Seven exact 24-hour intervals; no duplicate or irregular timestamps.",
+      "fields": ["open", "high", "low", "close"],
+      "publication_finalization_time": "UNKNOWN; candle labels are not availability times."
+    },
+    "index": {
+      "selector": "btc_usdc; range=1y",
+      "point_count": 1460,
+      "first_label_utc": "2025-10-11T00:00:00Z",
+      "last_label_utc": "2026-10-10T18:00:00Z",
+      "observed_extent_days": 364.75,
+      "interval_count": 1459,
+      "all_intervals_exactly_hours": 6,
+      "duplicates": 0,
+      "gap_candidates": 0,
+      "positive_finite_prices": true,
+      "exact_range_extent_or_cadence_guarantee": "UNKNOWN; response observations do not define the API contract.",
+      "latest_label_after_http_date_seconds": 12053.0,
+      "latest_label_after_retrieval_completion_seconds": 12053.024,
+      "latest_point_causal_status": "UNVERIFIED; cause and finalization are UNKNOWN.",
+      "anomalous_point_inside_candidate_windows": false
+    },
+    "matured_windows": {
+      "candidate_count": 8,
+      "nominal_horizon_calendar_days": 30,
+      "interval": "Closed [DVOL candle timestamp, timestamp + 30 calendar days].",
+      "complete_nominal_windows": 8,
+      "causal_windows_verified": 0,
+      "causal_windows_unverified": 8,
+      "per_window": "121 points, 120 six-hour intervals, exact endpoints, no gaps, no interpolation.",
+      "maturity_range_utc": ["2026-08-31T00:00:00Z", "2026-09-07T00:00:00Z"],
+      "all_matured_by_retrieval": true,
+      "independence_note": "Daily-starting 30-day windows overlap substantially and are not eight independent statistical observations."
+    }
+  },
+  "authority_matrix": [
+    {
+      "claim": "Published schema lists btc_usdc and range=1y.",
+      "status": "VERIFIED",
+      "evidence": "Official method documentation and retained source review."
+    },
+    {
+      "claim": "The literal 1y defines exact returned duration, cadence, aggregation, or finalization.",
+      "status": "UNKNOWN",
+      "evidence": "Official method description does not define those semantics."
+    },
+    {
+      "claim": "The response has 1,460 positive finite points over 364.75 days on an exact six-hour grid, without observed gap candidates or duplicates.",
+      "status": "VERIFIED",
+      "evidence": "Offline reconstruction from the retained response."
+    },
+    {
+      "claim": "No index timestamp is later than HTTP Date or retrieval completion.",
+      "status": "CONTRADICTED",
+      "evidence": "Final label is 2026-10-10T18:00:00Z, 12,053 seconds later than HTTP Date and 12,053.024 seconds later than retrieval completion."
+    },
+    {
+      "claim": "The future-labelled index point was available/final at its label or has a known boundary convention.",
+      "status": "UNKNOWN",
+      "evidence": "No such guarantee is documented; no cause is assigned."
+    },
+    {
+      "claim": "Eight daily DVOL OHLC candles are present without observed timestamp gaps or duplicates.",
+      "status": "VERIFIED",
+      "evidence": "Complete response and deterministic offline reconstruction."
+    },
+    {
+      "claim": "Each DVOL candle was published/finalized at its label, establishing causal issue time.",
+      "status": "UNKNOWN",
+      "evidence": "Neither retained response nor official review establishes publication/finalization time."
+    },
+    {
+      "claim": "All eight nominal 30-day windows have exact endpoints and gap-free six-hour index samples.",
+      "status": "VERIFIED",
+      "evidence": "121 points and 120 intervals per candidate; no interpolation."
+    },
+    {
+      "claim": "All eight forward windows are causally admissible for research.",
+      "status": "UNKNOWN",
+      "evidence": "DVOL availability, index finalization, and historical-vintage authority are unresolved."
+    },
+    {
+      "claim": "Six-hourly samples could support a separately specified coarse daily sampled target.",
+      "status": "INFERENCE",
+      "evidence": "Four observed intervals per day exist; this proves neither estimator adequacy nor causal availability."
+    },
+    {
+      "claim": "BTC DVOL and btc_usdc responses prove exact historical mapping to the BTC linear-USDC-options universe.",
+      "status": "UNKNOWN",
+      "evidence": "The methods document independent selectors but no exact historical cross-source/product mapping."
+    },
+    {
+      "claim": "Historical vintage/revision policy and DVOL methodology history are established.",
+      "status": "UNKNOWN",
+      "evidence": "No point-in-time archive, revision guarantee, or historical method-version guarantee was established."
+    },
+    {
+      "claim": "Research source admission has been achieved.",
+      "status": "UNKNOWN",
+      "current_disposition": "NOT_ADMITTED",
+      "evidence": "This mission assessed coverage only and did not authorize or qualify research admission."
+    }
+  ],
+  "sampling_boundary": {
+    "classification": "INFERENCE",
+    "observed_points_per_day": 4,
+    "possible_scope": "Only a separately frozen coarse six-hour-sampled daily target could be considered.",
+    "limits": [
+      "No metric was calculated.",
+      "No compatibility is claimed for targets requiring finer-than-six-hour samples or a continuous/instantaneous index path.",
+      "Sampling density alone does not qualify availability, aggregation semantics, or scientific validity."
+    ]
+  },
+  "retained_negative_evidence": {
+    "discovery_002": "A separate range=1m capture also had a timestamp beyond HTTP Date; repetition proves neither a shared boundary convention nor cause.",
+    "current_cutoff": "The later-labelled point is outside all selected windows but remains a source-cutoff uncertainty.",
+    "qualification_001": "OV1_PQ_HISTORICAL_SOURCE_QUALIFICATION_001 correctly records zero requests when range=1m semantics were unresolved; that result is not overwritten."
+  },
+  "research_and_gate_disposition": {
+    "source_admission": "NOT_ADMITTED",
+    "scientific_contract": "Not created or authorized.",
+    "s2": "Frozen under existing limitations; not reopened.",
+    "research_oos_paper_live_gates": "Unchanged and not promoted.",
+    "automatic_successor_mission": "Not started.",
+    "owner_action": "Decide whether to separately authorize scientific-contract work that resolves the estimand, causal availability, vintage/revision, methodology, source mapping, and inference design before research use."
+  },
+  "official_documentation": [
+    "https://docs.deribit.com/api-reference/market-data/public-get_index_chart_data",
+    "https://docs.deribit.com/api-reference/market-data/public-get_volatility_index_data",
+    "https://insights.deribit.com/exchange-updates/dvol-deribit-implied-volatility-index/"
+  ],
+  "additional_market_data_requests": 0,
+  "support_contact": false,
+  "strategy_trials_or_backtests": false,
+  "locked_oos_access": false,
+  "source_migration_or_gate_promotion": false
+}

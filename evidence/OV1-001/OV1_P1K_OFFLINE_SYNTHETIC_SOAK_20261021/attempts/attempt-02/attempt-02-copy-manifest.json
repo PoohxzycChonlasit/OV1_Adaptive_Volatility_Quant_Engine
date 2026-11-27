@@ -1,0 +1,857 @@
+{
+  "captured_at_utc": "2026-10-21T22:09:06Z",
+  "source": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2206_attempt02",
+  "destination": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-02",
+  "source_file_count": 141,
+  "verified_file_count": 141,
+  "source_bytes": 3881375.0,
+  "all_copied_hashes_verified": true,
+  "files": [
+    {
+      "path": "data\\adverse\\runtime-safety.sqlite3",
+      "bytes": 20480,
+      "sha256": "c08129bfff0919de111415c7801e61c695a538a7099d3a49bde52290ffb77a5d",
+      "verified": true
+    },
+    {
+      "path": "data\\adverse\\runtime-safety.sqlite3-shm",
+      "bytes": 32768,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "verified": true
+    },
+    {
+      "path": "data\\adverse\\runtime-safety.sqlite3-wal",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "data\\adverse\\sessions\\5ffb747f6936407d87ed98fe7f33cd93\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "2a9aba1eb285678e306dd58a9adfa5be1fce50f863609f8040cc21172c6ea10f",
+      "verified": true
+    },
+    {
+      "path": "data\\emergency-stop\\runtime-safety.sqlite3",
+      "bytes": 20480,
+      "sha256": "455c6073551821424c2f4e15b7ec77739b782c1486ea00d449fb42a55c6304c8",
+      "verified": true
+    },
+    {
+      "path": "data\\emergency-stop\\runtime-safety.sqlite3-shm",
+      "bytes": 32768,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "verified": true
+    },
+    {
+      "path": "data\\emergency-stop\\runtime-safety.sqlite3-wal",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "data\\emergency-stop\\sessions\\d71c4821456c419fa4578feac6d9682c\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "1c42cc5b0caf710d1c0a3b77c7e60667ebd1e6d3deafe83ac4367a9bb110ca54",
+      "verified": true
+    },
+    {
+      "path": "data\\emergency-stop\\sessions\\f7fb2662363042f79ccb2cabca6b360c\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "dbe6f01dad3b62202ee72cc505e8257c20540f3efc5f4956af9cc2b198b334a7",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\runtime-safety.sqlite3",
+      "bytes": 172032,
+      "sha256": "6fcab23b20c26f03e48cc1631128436c435c2e65452b51e1b110b24705e7cbb3",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\runtime-safety.sqlite3-shm",
+      "bytes": 32768,
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\runtime-safety.sqlite3-wal",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\07d1459184ab4d96a4fb4691f9446efe\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "9f5d2b77939be4d8b7ad3f5b1a7c74589965cda205d072141e4be766fa33f7dc",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\0bb0e24b7a9743e094adbdb12dc042a8\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "fb44ad5c262c5573bd608b872ca6fe5832b0d349845fd1fda2639fec6693e9fa",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\0c3c39a646f047b4925a4f9f789dff9f\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "351f9a744f4f23a0708cc6e50778c1fc1e88eb85475841a93d4f16a556688c66",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\0c9e908f26294786b907b6404f8b6ccf\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "064da53511ed14980e9e19dc2e78d0dfbc2321b0f25c7969e299984f10201c68",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\0cce110f664d4833a421dbcf8c05129f\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "21424a76b58f644542cdce0da3ff109c177ab1d856fe8a2f568935d2d8b14092",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\0d0f4bc0977d4b8fa906f2d0007ed145\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "4a02dbd060d05458f307068bf4d69b55df0858e63be1ec3d3adc431cc9effd4d",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\0e851778950c442baa3faad90ac0da82\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "81ae400da236bcd888489ea38d0c8868e9e1a8a32ac007eab3ff3b9ef973b800",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\0fb6506ae9a040ab9ff1869a7a2bc9d1\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "8e6f91dd7df06c219e04f0df59d208ab1735af385a25b00eec865caa84f04758",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\1224e0de9b10464496bd786192133eba\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "73fe36da6183cf79da0814f297100323019ae54012f11d6bf2ec8603ac333c03",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\1243b71b2bab477ab4bb1dd32df5fde8\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "01b662135b8dc2e6f14655e2d2cc18a1711d7c510478561ac577ba48258ad8b3",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\13914769c5a84e248c19dec6fbbe1731\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "b3aa2a9340a6b1a86258fed3ae51cf810b80b02807da308c0cec01a3e5526596",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\1405302b1f2c49028a5e123738463445\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "37991a3d9fc87372792fe16e4e7b38b59341dace10513d877b1919f6b6fc31df",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\152bb62da6b64547913eaee08d7515a4\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "7fc9c37e638dbbfccf639aa31c8df0fefe4d8e0ada5fd67966b8747e008e527b",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\192be2c1a3864d0b8f76fda46e4b0418\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "f378eade032c4c9505962b98b8a31eaa75ac4110b64b05e225bebcde3d684608",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\1c68e35f13fd44af876c6511cf1246a4\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "c8e131fa53f5fc3896059669d3d3290c67b85dbcd3b9c38c485c2a374404e18e",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\1ee36cd1da74401b8c96f5be48952a2f\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "fd8dc89eef7089e2fdb1fd41df8efe7c113eb99d4da84e0474da0fe2d9c85cc8",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\26883e08ae8c49c99841a07b9683df61\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "b8dbaca6981a6e3734649d00eee71d47cdceb00966eadc93bc5ee350814a2797",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\289d40811b8d4dfa8d029c92a97aaa7c\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "9d3186aa35eea5c10248df9f166833f0a88a72f99b97a6721dc6889054f5b5cf",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\2fcbcecb35d04a5784d76ebe5f53e77d\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "e7619c099ce1fe84fa9c6a0371ed1a2a8700cb1ce9f93f7eb80709c55e0e089b",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\305b5cbffb224be3852c0abbb999839d\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "99b2b228b95b6075c3d71fbe8fe85e85181c890c39ff4438503664748ae88bf3",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\36ba15596b764e809e904d8bbffa8be0\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "dce37e42361056807625bc1fb243c8534cf66e39ad30660f74d3989b68238c3b",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\3a4d092afa734b2993c8a697883a189b\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "f5a88336e381d95fe8ce5ed6067aa309cd4502289a718cd4dad480247e4b4939",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\44fa28d71c5b4a949dff9f894d30b961\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "6de7827e0e0dff9665ca0f30244fef8479232515e9c4a07fe7ac4c1cb0d9a3c7",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\48b8a5d8c7474597a563047e40639cb9\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "5760e0419c51300edfaf7cb548e5f025ceca68f5f250aded877b223dea9375c5",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\4afedb46ee214543a533bec2e00bcd30\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "2bc478298fe677942b32d52e05097727f0b9e224970b9ffd07b14ff4dc4678ee",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\4ddfa3839009460397e01ea423f867e9\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "a32c009f78714c5bed062ccd34a702557335f5ffbd627f74a4265343d54417ce",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\52229cf925f84f62954638d819f1e456\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "8b7ed6494b20d5ea01f5fb1731c9261f07489bee6900e15279153f5b78e217aa",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\525d2ab8589f442397bc015bcf535b81\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "afadb8029fb0731fe4de960ab4cb9076e4bbc6e0553cbe226a7c66f6ba20743a",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\53baee5018204e4a9eb0b517c7d25a19\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "90e49e59596f16aa21db5786005cb3d70ee70b233c5b655013b8a5f1f383ea46",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\5c0fe3209eff4e23ab70d89f144aa9bd\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "460c2e4a28a7a908e47197e22cb5330568642249ab6a955eff975dba37836528",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\671ea0c3d9874b5dbef2587f5f1f87d9\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "6c02a4daa44218c58384e6117005ee1b683067cbe70872f4c38328972825d508",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\69e46aa17bda49f68892d7b0a89cacee\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "a613b62ae74ae3df9458fde2b312fa4d9d223503025756ed1a88aea369c62fa2",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\6bc8fb0bd0074e0480dcacf83824831b\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "e5de0a54ee3aa37cb6210b12feea2321a2de212e4e095b0aa60749f5251d8345",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\6d2285e8d3f74466b283df35c0c0b650\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "61e704e0f6b178124db096ea7a59d4f8945f4e109fb3fc1259a62845168f539a",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\6d768294ea2d4723a7f32aba29490e3b\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "2c6e21be63b2bff0e1442254344ceac74cc46a5e6e9c34ccb10c3bfb836e47e1",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\6eb5db78ede94d9587df41534f472caa\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "4ba65d00fe315b2c453878e812bfaac9e710139e5666c86bdae878a2bb632772",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\7293951747e84c94b5129bbb2e8e2ab6\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "7b272ce955734ff554bd557a19ecc1813171f0ca838cbb442d343771f890fb64",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\72a42004c68048b9a6bc86f521d34bb5\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "97b907dd1d7609c2be89264e8c733124359fcc562b78716e2ee520e85dee0df5",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\76a4c0738fdf4834a88078927c6449af\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "1a57d35b4c8147f2a41e914d5b27332c961253606347cf0f122fe6691032f77b",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\7df52c0727d145148d70d8867c190ad5\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "ebb704f260a9cd1292c6ab8cb7557f4d09767d7893799591c231adff9378492e",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\806dc6d2ca284752b81c4fe16ae739fc\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "3ecbe9011737aabd1af319306feab102144e66470901336eab53df60122200bc",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\827adca5f3d84edb9ccb6650bf4b0795\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "994beb5751925c596ed6a611e620d2916835b7f37637fe1bc01f50aef154fe9d",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\82ad4ddb0f394d2e94deac35462238ff\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "afa20617d2be09701ce629fd7713f4e9cf2f3fb3c22bcb352497292290606eb3",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\840a95a09bda4eb9a060460c5f7f51f6\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "d039de1f13a80c492acf1004d5bf3430c5808acfa6b992a134d8c87098364731",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\84258d26149f465aab9ddaa0574d71bf\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "c6b37a34e2dff21ff082635cdcc6894e5de441f1130298b37672ca05be08b3c6",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\8436131b9af044a5902e942557843e28\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "22263bf2c4d3c7e1e11313e1e32c640be4d389008682b051a290eb5fa6cdf16b",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\848ad20053444875a56d3f9f870fe982\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "902df19004534fc76c392ef3e67e77c435b9b2abaf91ec42b807524d1dd7dd9c",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\870eab408f244c46aa1ad1b2acfb4cfd\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "e86636a15a695206a723d00988b9d71db03a6124ca69ca83c6e8499b468306b6",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\8ad893af280d4216b920497eead3ecbb\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "40525f133e6ab7265341f731bee0a8e7a5cb6ed929b275617c254946d211083d",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\90b8bb031363473ba06844130c50b872\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "cbf9f256a0c282db2c2d608361086bf432734ab786143405d0b88e707a5386d7",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\923a28a785a34f618a42549ac7dd28f1\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "69257819b9d328ea5f3c9298b73d01229c256b8a7256aaa4567bc890f6a5071a",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\9450c6759186445e8823069ba2a4caf6\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "517249909c40a01fbd4494aa6cd857357be2aba418dc41d98b5ba3930c822bcf",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\9473f4a94958420bab99124be88f76a4\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "3881fd211eb710360b6aaae9b7d665a7ae9cad447dbb4996a38adc7d1a32877e",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\9485764e05bc46348b674d4b0956ec29\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "2343b282e88374ac932fb86a8aaa6a34aba9444221bbb9b593e93f47182c1605",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\951aea30cacd42658d7f3f74681eb7e2\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "64f13f555386a0b7584f34ffa394d58443cad7135b79189d04355bb721ff569d",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\97aa13a9f62b40a2a8af23d2479b85d6\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "a087113e214a854a045c2766165435caa051ff2dd76a9a2ed98f0cf609f052ed",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\9b01ae2a973b4224a3856669ef811c6f\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "55b00ca29d7bcad31cdfeeefc1d2b160f5538edcabc75597e69bb7183a47b20e",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\9b3b6636075a4125b4519130fb9145d1\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "740adb4d04cdc233542b30ff572901ce52e83c17b2109596329fbb2eb39f3ab9",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\9e54e81481734afd8aebdfb2d9e08d72\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "db6a0cc78030fc6d6ebe3e469ae36d26405cfb9d5c98d9a385c6de4e5be38c4c",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\a12a9e3b1b4748fe8ab974cb6d613373\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "7e02a844b7eae086e96f786cdf34d0e04a3c92c5ef972d879f33d76c1ee13362",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\a1bc2f146d854dc38e54def4f6a5545e\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "1ac3d9556115c80c12f3a176132bec8ee40c612d94611d2a3b9d00e82067193a",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\a44b0943930d4088966085d195b86b95\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "884e9cc434c0f62045a5a125f41bf2cd285db921526e0c037d2832a12995579d",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\a4d269ca0e214a519d071b630da0b4ff\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "4c2ae111f003a74fbaec9d6c2a8b4e1846a7d1bd5b888d928a9a21cfc3d22206",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\ac9260af562440bd92037bce57ebce9b\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "4070185fa6bf61b33389f46319b594666b0f439ce314b2a8bcf34f3c8ef1ebbe",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\ad76955165bd48e4a5219952b61d7c14\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "9feaf85cbf305f70df6a7ff0535de4f0a6b60d7a4fff6a9ecdb86dd13864b71b",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\b1dfddd4d34a4ee79714acc6273dfc72\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "cb7db75ef88159b7769a18a0991e25d4932787949f3b1e177665a4611c562ec4",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\b6b3007c1855409691d739d13dc9278b\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "b8d12abbdbbc578286cd30dde57148def5fb9fe7816cfd7a675db6267cf63270",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\b7e36e8283194e8b9b448088dd35b664\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "94b6a10b1c516cfc4aa08ec0c22e73fa6c539d7dda073bb081ed7b21c115a1a7",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\bb623d4f99b1408795821027343ead1d\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "222914ee7fd26b25744398164193613a4eb8d03e57fec236d3cbf7501e424ff5",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\bd48e351020b404d8e90fe98e73af408\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "72852c1047a29b2d825c648cc3c58b928f2fa639cc7bb503257802b53d195b81",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\bde4944cc0b44f26964e235eff0f9c43\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "6004debe73fea7597649dbcacba41c03ebc6d3ab10401cde37f9f853291a9e74",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\c194b44ed1444433b81303d24bbf4dc9\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "c8030eba175e3d27f31170b3a3fe31f68cdb09ea53f9e58e67f71ae05f96c042",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\c23e5b592eb34047aed61a078cf4af68\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "11cd07e6ce18c765b7a1568fa1063db0f254833c149f5d427e95dd5c5f084a6d",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\c621d15013d04f35892e1d31525f30b6\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "21614db7e19e6dd83a964acb768e1278db7bbdda94a30d2ca69d2e7663e414b3",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\c985aaf54cfc4c9a9337e9c3e41dab45\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "d8c3371ab9c4185bbc3918585d852e1ca14b055271c8c00a161a11c57cd1cc73",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\ca6b3e9e297d4b2a9b8d08b3f533c3c9\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "b401be766724a441ad92f1cff72a57c56799c9daa79f7776f2c9816c40bf6983",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\cb9bed40084c47de8a8f7568e403a48a\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "e8756a5f4ed127a6a69d86e8079ad40592f6a49f4bb9b67dde56f3c6b8b07f20",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\cd06025689c34e108e8ab53eae031ba2\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "b3f757e19cafa8cfb9032490dc6ca8e095dcd8a606694c3450a849c5c0c06463",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\cfe044a721f0451a90360330ad3f17ed\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "ccdc253896a03f4fa6bec0d2f96d7bb2f42d209affe24d1f27e94d2ceefd039e",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\d50303af0a334e6096e1426bd5abf291\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "4e8c42f50262b43a0095f43f2b6f85e657e7b40fcc68a73162dbfa8d0d37bf5a",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\d62cc6342a7a4497ba5125d9ef9eb3b8\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "9e4ee2f56f9d3cbeb7d48d3807d67eaf717cafe34693178f39da24f5637eeb04",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\d97b566d67e14acc9f50dee91117b876\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "e4b9b6b570e4bc3df70996b447365bb7309546d097e1be49f86a96d611ddfa8a",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\dee237b9625c4e44bd3226ea66ccaa1c\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "c83443e4c58b340ee5a9428a9ca9d614c3ef305415cb2ace58a76cad5deabb33",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\e313767c85034400bc95b3233156f0df\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "1a524f15136f8392e679e8a5bf550a4603305afcbf9836af74cfcda3055387db",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\e3287926a1ed421a91f4cf2755370888\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "d1199145aa18a5a8fe4cc016770998a793054ab632ae8b6b3a692d03f1d12221",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\e3cabe696949447aa81997a3405f0b57\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "9d3ce42cb34fa7599d47da80f0440181d9a89532e2b7452920c362f0ba6e5d8c",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\e7fd08dfde294db482f8fb1bb99ff004\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "356f67ed1abd9e287c4508dd8fc2ffbd8f923068272c41644919d3c293a7cce6",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\e7ff5354e602466ca501b0bd47ca7fde\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "23ee36f5bbef75c475feaf84794000d8b460adf7315d96c84847e7c77179aba6",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\e842e8a6db8f4ceaabf056d61310e035\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "6243649786e601fa309d2895b6b2ef5e2dc7b17875d9cfa3e34aba59239d0b0d",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\ed3829224f2a45718dc8059a46e7098f\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "3a7009c57feb7c871d59d9f4c8aaab175f0e600bba455f825d46d21cf0200b6f",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\ef9fac9df4774d13a205a42be6d36622\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "c141c70260624553cdfe5829fd217bc0c85aa74e2953fc370d29e999b92e45a6",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\f14b1ef878e84944820475af883a003e\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "2ea6c7b5669d2788c7f9f325c2d429e9ce7bf42346888a6e5405863e331494ab",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\f3417bc8231b4eeaafb0f544f642f003\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "43e59c9ff0a728035813275f93138f9251c260f7bbf221ff88b4f1ab57441ed2",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\f854721de9944c7b988d5e4e4755d9ba\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "51d9c58c0d8bf2de244f2afae2946805b50a48accfd7e3523e7d514b5e12b4bb",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\f94da686e3d147e3aaa99c5919885b9a\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "218aafc1cc0cfe14b5274dc63bad865e35d2a8b7403c13eae936fc6dfd5099d8",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\f9883f045bbb4634b629af569f896275\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "6946eff74c52b2d5343331499836750097f4c06fcc651549f5d95e63a5929e5a",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\faa2f239d1314550a93331323e5e4376\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "581a85f1587a5cee6ca897176a51da30b258fbde34fab5f52560246bc91be9d1",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\fb593a06cfde401fb5a87f76350a9e33\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "8e0e66b516b0a35e9021ee5c5e7410c4c9bcfddb107e51e6e5b1dcbcbf8b15a4",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\fc0e9146e4a044fbadd2379a9ddf058a\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "1aff332293b140b73dd5f05c31ba33d67f659036468c9cad3175334d3bfb2b73",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\fd5f6eb0bfaf47678656104aa1ffe5e0\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "29a14bc1b0ee334ad6246fb2335390452899090d0fc2343018035dee63da5747",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\ffe26c0b6e0c47ed87e33cf411697b76\\paper.sqlite3",
+      "bytes": 16384,
+      "sha256": "ffc7d875e9fb77bcd521cbc33507a83bb9950be1e1b7a474e1089a9f805dbc5a",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-01-favorable-control.socket-audit.jsonl",
+      "bytes": 234,
+      "sha256": "e58172975980c7cb293aad8cc62c328065b46b2ab452a33b8db597ae9216ca88",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-01-favorable-control.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-01-favorable-control.stdout.log",
+      "bytes": 343,
+      "sha256": "2aa6a95e4a8b5e6d475f22472fd0c8088599ec412937560b3acdb46e473b840d",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-02-estop-active.socket-audit.jsonl",
+      "bytes": 234,
+      "sha256": "96e81d3d76df50a466cd433688bb7363ef1e855826ba0fc4a8386e525e4a95bc",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-02-estop-active.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-02-estop-active.stdout.log",
+      "bytes": 348,
+      "sha256": "cb2356ed4d2acf95e16b560487f5b245d59bfe9ffa18fb51900069c75971fd0f",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-03-estop-reopen.socket-audit.jsonl",
+      "bytes": 234,
+      "sha256": "08e2a0f4f99a8c24623e266932b35043abd1cd0caa87aff7223e43410c4c4079",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-03-estop-reopen.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-03-estop-reopen.stdout.log",
+      "bytes": 348,
+      "sha256": "63f5664ecef348701c555ad4d7b8bced905a9f755706884edb67d5abf76f19f1",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-04-favorable-batch-49.socket-audit.jsonl",
+      "bytes": 234,
+      "sha256": "81dd551db946443bb7dcd6426ad1336ab2ba5a0ff1bcd7df46bebf2fd1d1a3ea",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-04-favorable-batch-49.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-04-favorable-batch-49.stdout.log",
+      "bytes": 343,
+      "sha256": "022bfa53072e98d588124248b70c1d3871f2bac6742cf7b74579e3421fdf17df",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-05-favorable-batch-50.socket-audit.jsonl",
+      "bytes": 234,
+      "sha256": "a63c4f887fdd51e5bb3b501b72379e40b924a95e434e68819125ab6ffa0e0748",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-05-favorable-batch-50.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-05-favorable-batch-50.stdout.log",
+      "bytes": 343,
+      "sha256": "b86999b1d65396eafa7cbdcd12c3ed374af8ae52756416bd6a4a15cc443eab50",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-06-adverse-batch-50a.socket-audit.jsonl",
+      "bytes": 234,
+      "sha256": "386c3361a2cf7e2395d753f0f1f86db43b0b7e3afe79ef4c6cf1f1c8cc208903",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-06-adverse-batch-50a.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-06-adverse-batch-50a.stdout.log",
+      "bytes": 337,
+      "sha256": "8edf7e0ab7fed2da93b9f8ae766a7a5127fb6f88b8b0efce4a0462d0dc7fb2b1",
+      "verified": true
+    },
+    {
+      "path": "logs\\current-app-process.json",
+      "bytes": 51,
+      "sha256": "a64206f60f5ecabf9ad8d17e44f7fb352d3954c1d2cf8101769347d7d7cec7f4",
+      "verified": true
+    },
+    {
+      "path": "logs\\driver-socket-audit.jsonl",
+      "bytes": 331318,
+      "sha256": "3d55b0f73cc66db1496ac8758d75362b02ee8e4e62159f1e263bdfe74004ee77",
+      "verified": true
+    },
+    {
+      "path": "logs\\http-request-response.jsonl",
+      "bytes": 1307581,
+      "sha256": "9cc5487b250457e091e333788e08286255b70f3f8e84f7c65ec2c395c90ae4fa",
+      "verified": true
+    },
+    {
+      "path": "logs\\resource-monitor.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\resource-monitor.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\resource-samples.jsonl",
+      "bytes": 49163,
+      "sha256": "571be1701925ab2c79a657a7f621d181b6311c9afc539633b422c6ac16c6d1c2",
+      "verified": true
+    },
+    {
+      "path": "logs\\stop-resource-monitor.flag",
+      "bytes": 6,
+      "sha256": "a0b28cdf92e250a1a93294d91144a0f893d27197d56b39991cc421768794005f",
+      "verified": true
+    },
+    {
+      "path": "output\\completed-cycles.jsonl",
+      "bytes": 82600,
+      "sha256": "c889b499280959514f4dcd8c12a4612d8d52acc638ddc172642c5c1f165d7d0a",
+      "verified": true
+    },
+    {
+      "path": "output\\p1k-soak-summary.json",
+      "bytes": 91869,
+      "sha256": "4fc2d1ba575fa5fdb1ae873736809e5786b267fcb48d6ae49f35cf723ede0511",
+      "verified": true
+    },
+    {
+      "path": "output\\p1k-soak-summary.json.sha256",
+      "bytes": 89,
+      "sha256": "268785d24f6537d8fcbd13e2cea82d3d700b014dd40f5b3eda9e35add5343ef0",
+      "verified": true
+    }
+  ]
+}

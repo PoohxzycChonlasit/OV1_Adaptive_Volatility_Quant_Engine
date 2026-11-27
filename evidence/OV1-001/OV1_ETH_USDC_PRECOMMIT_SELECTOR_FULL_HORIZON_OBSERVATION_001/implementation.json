@@ -1,0 +1,22 @@
+{
+  "defect": "The existing recorder unconditionally rejected a production precommit schedule when source_validation_only=False, although the owner-approved mission requires that existing opt-in research path.",
+  "files_changed": {
+    "src/ov1/market/deribit/public_capture.py": "b56c7988ec10b9aad813ddbbfc674e34adc2866cdf1b1609a7a4b4cdc1ea02b8",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py": "3baa8e70ca27009bd12c695a3546a8595d19687bd90d96e487ca5d5dbf905b91"
+  },
+  "focused_test_added": "A pure mode-gate test accepts the exact production mission/T0, rejects another mission and shifted T0, confirms ordinary mode is ungated without a schedule, and confirms the prior source-validation mapping remains active.",
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_FULL_HORIZON_OBSERVATION_001",
+  "network_activity": {
+    "http_requests": 0,
+    "websocket_sessions": 0
+  },
+  "portfolio_effect": "NONE",
+  "recorded_at_utc": "2026-11-12T07:32:44Z",
+  "repair": {
+    "compatibility": "No schedule remains the existing recorder mode. source_validation_only retains the prior mission/T0 gate and 600s/32MiB/zero-reconnect behavior. Fixture transport keeps its existing route.",
+    "runtime_gate": "Production full-horizon opt-in now accepts only the named full-horizon mission and frozen T0=2026-11-14T08:00:00Z. The repository workflow remains responsible for grant hash/expiry validation.",
+    "unchanged": "T_SELECT, selection rules, quality/actionability, six channels, REST/reconnect/archive/RSS limits, strategies and accounting paths."
+  },
+  "schema": "ov1.full_horizon_observation_implementation.v1",
+  "test_status": "PENDING_OFFLINE_VERIFICATION"
+}

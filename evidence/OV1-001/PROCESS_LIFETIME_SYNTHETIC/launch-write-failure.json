@@ -1,0 +1,8 @@
+{
+  "synthetic_test_only": true,
+  "test": "test_launch_receipt_write_failure_fails_before_spawning",
+  "injected_failure": "OSError: injected durable write failure",
+  "child_spawned": false,
+  "wrapper_spawned": false,
+  "result": "PASS"
+}

@@ -1,0 +1,857 @@
+{
+  "changed_file_sha256": {
+    "HANDOFF.md": "2f7a2215d95f7daa8ac500d7868a58a77885dc6d2050e0e936e6c07e872e0509",
+    "MANIFEST_SHA256.json": "e1c3c70a13308969210c7b6e6bfb5fdd9e22821eb1e0ba1c1d711641c8f103d5",
+    "PROJECT_STATUS.md": "c2792c9eccac8e5bb4e95568ae1da3348065b86478e64d4120460442f55af743",
+    "src/ov1/execution/economics.py": "02ef457bdca54d724e27d01fb4a1dddcdcfcfddf2026397252702d30c3fcb934",
+    "tests/test_execution_economics.py": "6e011c46e9ae71fccd58e994409f77216aad16ab35e927be3c586f8e34830be1",
+    "tests/test_market_data_capture.py": "02914917ae8c79f897443bcf24748c37497842f926c94f4a5abc8612111a684b",
+    "tools/market_data/profile_r4a_throughput.py": "0da2fb6b6e687a214c485e835ea6b8198f714e6ffa13c84a3217e46826656e9d",
+    "tools/market_data/qualify_r4_replay.py": "7b56717e87a49dd23598b390f3dca4208b6e357fb4a0bae02848ab2913d8de80",
+    "tools/market_data/r4a_progress.py": "b0c12c2a44c4f450e88cde947e0643bfc12d19b54f531000fcf79772e9fcac5f",
+    "tools/market_data/run_r4a_profile.ps1": "cb7d14963ef6e2f551bb9141a2c6111bf43d88966a21fd6b56ba022ae9dd45c8"
+  },
+  "changed_files": [
+    "MANIFEST_SHA256.json",
+    "src/ov1/execution/economics.py",
+    "tests/test_execution_economics.py",
+    "tests/test_market_data_capture.py",
+    "tools/market_data/qualify_r4_replay.py",
+    "tools/market_data/profile_r4a_throughput.py",
+    "tools/market_data/r4a_progress.py",
+    "tools/market_data/run_r4a_profile.ps1",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-001/R4A_THROUGHPUT_DIAGNOSTIC/** (profile runs, samples, logs, preflight and receipt)"
+  ],
+  "conditional_diagnostics": {
+    "execution": "12 diagnostic option rows exercised; orders_sent=false. This is not a full qualification result.",
+    "materialization": "Not run; remains deferred to R5.",
+    "p_star": "INSUFFICIENT with zero qualifying pairs at 10k profile prefix; no full preserved-data P* result exists.",
+    "q": "Profile diagnostic produced two expiry slices; no full preserved-data Q distribution or qualification result exists."
+  },
+  "final_git_commit": "Recorded by Git history and final handoff; receipt intentionally does not contain its own commit hash.",
+  "preflight": {
+    "competing_ov1_processes_at_start": 0,
+    "evidence_file": "OV1-001_R4A_PREFLIGHT.json",
+    "max_heavy_concurrency": 1,
+    "profile_watchdog_seconds": 1500,
+    "rss_hard_cap_bytes": 603979776,
+    "sha256": "71b112a72b00f63d44cb258b91c9cae74365bf2babad20eedb431a2a95725485",
+    "starting_available_ram_bytes": 15146659840,
+    "starting_free_disk_bytes": 320415428608
+  },
+  "preserved_data_and_safety": {
+    "OV1_000A_to_000G_reopened": false,
+    "credentials_used": false,
+    "four_hour_rerun_ready": false,
+    "full_1800_second_qualification_repeated": false,
+    "launch_permitted": false,
+    "network_or_capture_used": false,
+    "orders_transfers_paper_shadow_live": false,
+    "owner_capture_authorization_present": false,
+    "private_or_account_api_used": false,
+    "promotion_or_tuning": false,
+    "source_and_spool_modified": false
+  },
+  "primary_bottleneck": "The R4 qualification diagnostic called resolve_option_quote separately for 12 option instruments. Each call rescanned the same authorized source-backed prefix; the repeated causal-prefix scan dominated the measured 10k diagnostic.",
+  "profile_evidence_artifacts": {
+    "OV1-001_R4A_PREFLIGHT.json": {
+      "bytes": 1790,
+      "sha256": "71b112a72b00f63d44cb258b91c9cae74365bf2babad20eedb431a2a95725485"
+    },
+    "after-001/profile.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after-001/profile.stdout.log": {
+      "bytes": 175,
+      "sha256": "2a7f63f092fa41fe721b9af6fcdb8090aa877535410890c3a13da538084aca09"
+    },
+    "after-001/profile/profile-report.json": {
+      "bytes": 69976,
+      "sha256": "281fd0eef972bebe9f8907f2544c903dc6f33672dc02b6605ae2c382d510d4bb"
+    },
+    "after-001/profile/progress.jsonl": {
+      "bytes": 277169,
+      "sha256": "bd2397fc9dae50e8f298bd44350de9f11a2ba5be33c937f60d276e930082c1a5"
+    },
+    "after-001/r4a-watchdog-samples.jsonl": {
+      "bytes": 289048,
+      "sha256": "7fc81ef6044389fb72034afb2037d3395c5b2ce7ae4ff4814c801cb43df74a84"
+    },
+    "after-001/r4a-watchdog-summary.json": {
+      "bytes": 2003,
+      "sha256": "3d09aae787c56d7457c8f9592c242ec3e7bba13ae042be988635a97730ffaf48"
+    },
+    "after-002/profile.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "after-002/profile.stdout.log": {
+      "bytes": 175,
+      "sha256": "28f2bfec6376cf1f4d56d9f3aed1d607b0bed8ba7b7f5ee63f402ba43ca5447d"
+    },
+    "after-002/profile/profile-report.json": {
+      "bytes": 69664,
+      "sha256": "acd2f4079b14b622682c4be53d0fe05c00cd9b290b4374909fb63d5e91e74c32"
+    },
+    "after-002/profile/progress.jsonl": {
+      "bytes": 277063,
+      "sha256": "13bdc20f0eed926db2334ab09fccc8d9bf17a522edbae3e9d0fceef80eb03fc4"
+    },
+    "after-002/r4a-watchdog-samples.jsonl": {
+      "bytes": 314142,
+      "sha256": "6d822cfd5a622dfd7850c6b77e98cbf59046509ed4f76d1b03165990067ed51b"
+    },
+    "after-002/r4a-watchdog-summary.json": {
+      "bytes": 2077,
+      "sha256": "a5366b754dd987c1ed5478bc359d34f4701dc6b9a0f05319cf8f49c8f91ed357"
+    },
+    "baseline-002/profile.stderr.log": {
+      "bytes": 1739,
+      "sha256": "7c29e2157aee5b64a84ccbaccbee712f28152937dac1dce77dd1a553e2f19498"
+    },
+    "baseline-002/profile.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "baseline-002/profile/profile-report.json": {
+      "bytes": 4512,
+      "sha256": "72679e05ed4e70246a051bfc7e66598ada5a49485f2a4577b78c3af0f1aa36da"
+    },
+    "baseline-002/profile/progress.jsonl": {
+      "bytes": 42624,
+      "sha256": "d8473900b677e68b933c500dc08b8fd21fafc1f377ecdbff35123143dbbf9f59"
+    },
+    "baseline-002/r4a-watchdog-samples.jsonl": {
+      "bytes": 179750,
+      "sha256": "00ed6550aa6cb2f73af5926a94a97c8f5085c23e4db6c1b0a5396e35305ca71b"
+    },
+    "baseline-002/r4a-watchdog-summary.json": {
+      "bytes": 1894,
+      "sha256": "87503233557227a98ae4f0003573c34ba82f0f22f05eebcf5649c4580240ee25"
+    },
+    "baseline-003/profile.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "baseline-003/profile.stdout.log": {
+      "bytes": 177,
+      "sha256": "aa3b7147b1c838fc7a77bcbe5bf356dd7685da6e029b2808c17c31afe5e450ce"
+    },
+    "baseline-003/profile/profile-report.json": {
+      "bytes": 59267,
+      "sha256": "702cc60d4342e6176339d61d7d1fe52f46196de143e6e9b3818006d14f793c7d"
+    },
+    "baseline-003/profile/progress.jsonl": {
+      "bytes": 162559,
+      "sha256": "47eb0a57c70592462183ca3c248b22432ab01feb895313bd73b6c78b1ccc0355"
+    },
+    "baseline-003/r4a-watchdog-samples.jsonl": {
+      "bytes": 235748,
+      "sha256": "c25da488e83454765fcadc8f07b171dc22023543c436c96102af47bfc22bb3a2"
+    },
+    "baseline-003/r4a-watchdog-summary.json": {
+      "bytes": 1899,
+      "sha256": "70d8d533219b13fd3e867886df05e0918ba9c17c93c475145fe14f2a8bb54057"
+    },
+    "baseline-004/profile.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "baseline-004/profile.stdout.log": {
+      "bytes": 177,
+      "sha256": "a09496a8875b1291bd1a0fe9d7b06842d4f9049f1eb69bc5b84d84f09b7f784c"
+    },
+    "baseline-004/profile/profile-report.json": {
+      "bytes": 69938,
+      "sha256": "bf8ef6c473fc1dab1ec05d03b0563a555469a85f4b12586e948a202189867e16"
+    },
+    "baseline-004/profile/progress.jsonl": {
+      "bytes": 276993,
+      "sha256": "f759ca83d373afad9cc576d17a757ce97a37d61394d9908dc66856385af84fc9"
+    },
+    "baseline-004/r4a-watchdog-samples.jsonl": {
+      "bytes": 331808,
+      "sha256": "f0dc82ff94f5c41494c2b4d8282b434c24a895871829572b325b987de2759cec"
+    },
+    "baseline-004/r4a-watchdog-summary.json": {
+      "bytes": 1935,
+      "sha256": "cc4327ee15d7c53d26c3a732bb9ac134c170e1b304e9264710d82a9bfa1f1f3b"
+    },
+    "baseline/profile.stderr.log": {
+      "bytes": 974,
+      "sha256": "a710c0a5ac8299fac2fc2b26047459c04749e7026cca39fd29e5cbd97b757e98"
+    },
+    "baseline/profile.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "baseline/profile/profile-report.json": {
+      "bytes": 969,
+      "sha256": "c227758f8ecc8cbc5c0fb3eeb014d85d7913172c1b323e1355e76f3abf7e2fd2"
+    },
+    "baseline/profile/progress.jsonl": {
+      "bytes": 447,
+      "sha256": "719c888d3702b83c71cc3773fc0386f1bffd3beafad87b26a4cbb5ab3eeed85b"
+    },
+    "baseline/r4a-watchdog-samples.jsonl": {
+      "bytes": 271,
+      "sha256": "1106ff41ee63a2f91b2595cb52cb88d3521873b45d90cd27585d4c0df8c6fad7"
+    },
+    "baseline/r4a-watchdog-summary.json": {
+      "bytes": 1873,
+      "sha256": "4c66e7404be1dd9110fa2ab2ca52ee76850c59841e014b837ccf15c4794246af"
+    }
+  },
+  "profiling": {
+    "accepted_after": {
+      "cpu_profiles": [
+        {
+          "exclusive_cpu_percent_by_category": {
+            "A authentication/hash": 0.0,
+            "A authentication/hash calls": 7.22,
+            "B index lookup/page/block cache": 3.33,
+            "C file seek/read": 1.67,
+            "D JSON decoding": 0.0,
+            "E Pydantic/model construction": 21.11,
+            "F raw record validation": 1.11,
+            "G normalized record reconstruction": 2.78,
+            "H source-backed detachment/copy": 0.0,
+            "I replay hidden-state/mint checks": 4.44,
+            "J lifecycle/gap/continuity checks": 0.0,
+            "K canonical serialization/digest": 5.0,
+            "L other": 53.33
+          },
+          "profile_pass": "cprofile-step-only",
+          "steps": 2048,
+          "top_functions": [
+            {
+              "calls": 10528,
+              "category": "L other",
+              "cumulative_cpu_seconds": 0.53125,
+              "exclusive_cpu_seconds": 0.53125,
+              "file": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\json\\encoder.py",
+              "function": "iterencode"
+            },
+            {
+              "calls": 6288,
+              "category": "E Pydantic/model construction",
+              "cumulative_cpu_seconds": 1.0625,
+              "exclusive_cpu_seconds": 0.390625,
+              "file": "~",
+              "function": "<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>"
+            },
+            {
+              "calls": 8412,
+              "category": "A authentication/hash calls",
+              "cumulative_cpu_seconds": 0.1875,
+              "exclusive_cpu_seconds": 0.1875,
+              "file": "~",
+              "function": "<built-in method _hashlib.openssl_sha256>"
+            },
+            {
+              "calls": 2048,
+              "category": "I replay hidden-state/mint checks",
+              "cumulative_cpu_seconds": 2.8125,
+              "exclusive_cpu_seconds": 0.125,
+              "file": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\src\\ov1\\market\\normalize.py",
+              "function": "step"
+            },
+            {
+              "calls": 8408,
+              "category": "E Pydantic/model construction",
+              "cumulative_cpu_seconds": 0.09375,
+              "exclusive_cpu_seconds": 0.09375,
+              "file": "~",
+              "function": "<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>"
+            }
+          ]
+        },
+        {
+          "exclusive_cpu_percent_by_category": {
+            "A authentication/hash": 0.0,
+            "A authentication/hash calls": 7.43,
+            "B index lookup/page/block cache": 3.47,
+            "C file seek/read": 1.49,
+            "D JSON decoding": 0.0,
+            "E Pydantic/model construction": 21.78,
+            "F raw record validation": 0.0,
+            "G normalized record reconstruction": 2.97,
+            "H source-backed detachment/copy": 0.0,
+            "I replay hidden-state/mint checks": 0.99,
+            "J lifecycle/gap/continuity checks": 0.0,
+            "K canonical serialization/digest": 1.98,
+            "L other": 59.9
+          },
+          "profile_pass": "cprofile-signature",
+          "steps": 2048,
+          "top_functions": [
+            {
+              "calls": 14697,
+              "category": "L other",
+              "cumulative_cpu_seconds": 0.5625,
+              "exclusive_cpu_seconds": 0.5625,
+              "file": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\json\\encoder.py",
+              "function": "iterencode"
+            },
+            {
+              "calls": 6288,
+              "category": "E Pydantic/model construction",
+              "cumulative_cpu_seconds": 1.265625,
+              "exclusive_cpu_seconds": 0.359375,
+              "file": "~",
+              "function": "<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>"
+            },
+            {
+              "calls": 24458,
+              "category": "L other",
+              "cumulative_cpu_seconds": 0.28125,
+              "exclusive_cpu_seconds": 0.1875,
+              "file": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\src\\ov1\\market\\data.py",
+              "function": "require_utc"
+            },
+            {
+              "calls": 8412,
+              "category": "A authentication/hash calls",
+              "cumulative_cpu_seconds": 0.1875,
+              "exclusive_cpu_seconds": 0.1875,
+              "file": "~",
+              "function": "<built-in method _hashlib.openssl_sha256>"
+            },
+            {
+              "calls": 12576,
+              "category": "E Pydantic/model construction",
+              "cumulative_cpu_seconds": 0.171875,
+              "exclusive_cpu_seconds": 0.171875,
+              "file": "~",
+              "function": "<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>"
+            }
+          ]
+        }
+      ],
+      "cpu_seconds": 494.328125,
+      "directory": "after-002",
+      "elapsed_seconds": 498.075,
+      "exit_code": 0,
+      "min_available_ram_bytes": 16308428800,
+      "min_free_disk_bytes": 320408346624,
+      "peak_process_tree_rss_bytes": 128118784,
+      "signed": [
+        {
+          "authenticated_blocks_opened": 6,
+          "authenticated_file_read_calls": 12,
+          "cpu_utilization_percent": 98.96,
+          "index_lookup_calls": 51389,
+          "logical_bytes_read": 51307935,
+          "normalized_records_per_second": 1978.176,
+          "raw_steps_per_second": 1890.639,
+          "target_raw_sequence": 10000,
+          "wall_seconds": 5.289
+        },
+        {
+          "authenticated_blocks_opened": 6,
+          "authenticated_file_read_calls": 14,
+          "cpu_utilization_percent": 99.09,
+          "index_lookup_calls": 76956,
+          "logical_bytes_read": 51637714,
+          "normalized_records_per_second": 2297.69,
+          "raw_steps_per_second": 2201.977,
+          "target_raw_sequence": 25000,
+          "wall_seconds": 6.812
+        },
+        {
+          "authenticated_blocks_opened": 11,
+          "authenticated_file_read_calls": 24,
+          "cpu_utilization_percent": 99.33,
+          "index_lookup_calls": 132872,
+          "logical_bytes_read": 94394306,
+          "normalized_records_per_second": 2341.397,
+          "raw_steps_per_second": 2118.988,
+          "target_raw_sequence": 50000,
+          "wall_seconds": 11.798
+        },
+        {
+          "authenticated_blocks_opened": 23,
+          "authenticated_file_read_calls": 49,
+          "cpu_utilization_percent": 99.43,
+          "index_lookup_calls": 277462,
+          "logical_bytes_read": 197174126,
+          "normalized_records_per_second": 2408.486,
+          "raw_steps_per_second": 2035.776,
+          "target_raw_sequence": 100000,
+          "wall_seconds": 24.561
+        }
+      ],
+      "step_only": [
+        {
+          "authenticated_blocks_opened": 6,
+          "authenticated_file_read_calls": 12,
+          "cpu_utilization_percent": 99.77,
+          "index_lookup_calls": 51389,
+          "logical_bytes_read": 51307935,
+          "normalized_records_per_second": 2360.675,
+          "raw_steps_per_second": 2256.212,
+          "target_raw_sequence": 10000,
+          "wall_seconds": 4.432
+        },
+        {
+          "authenticated_blocks_opened": 6,
+          "authenticated_file_read_calls": 14,
+          "cpu_utilization_percent": 99.28,
+          "index_lookup_calls": 76956,
+          "logical_bytes_read": 51637714,
+          "normalized_records_per_second": 2857.894,
+          "raw_steps_per_second": 2738.845,
+          "target_raw_sequence": 25000,
+          "wall_seconds": 5.477
+        },
+        {
+          "authenticated_blocks_opened": 11,
+          "authenticated_file_read_calls": 24,
+          "cpu_utilization_percent": 99.71,
+          "index_lookup_calls": 132872,
+          "logical_bytes_read": 94394306,
+          "normalized_records_per_second": 2861.723,
+          "raw_steps_per_second": 2589.889,
+          "target_raw_sequence": 50000,
+          "wall_seconds": 9.653
+        },
+        {
+          "authenticated_blocks_opened": 23,
+          "authenticated_file_read_calls": 49,
+          "cpu_utilization_percent": 99.2,
+          "index_lookup_calls": 277462,
+          "logical_bytes_read": 197174126,
+          "normalized_records_per_second": 2918.085,
+          "raw_steps_per_second": 2466.515,
+          "target_raw_sequence": 100000,
+          "wall_seconds": 20.272
+        }
+      ],
+      "watchdog_result": "PROCESS_PASS"
+    },
+    "accepted_baseline": {
+      "cpu_profiles": [
+        {
+          "exclusive_cpu_percent_by_category": {
+            "A authentication/hash": 0.0,
+            "A authentication/hash calls": 8.84,
+            "B index lookup/page/block cache": 4.42,
+            "C file seek/read": 0.55,
+            "D JSON decoding": 0.0,
+            "E Pydantic/model construction": 20.44,
+            "F raw record validation": 0.55,
+            "G normalized record reconstruction": 2.76,
+            "H source-backed detachment/copy": 0.0,
+            "I replay hidden-state/mint checks": 1.66,
+            "J lifecycle/gap/continuity checks": 0.0,
+            "K canonical serialization/digest": 3.87,
+            "L other": 56.91
+          },
+          "profile_pass": "cprofile-step-only",
+          "steps": 2048,
+          "top_functions": [
+            {
+              "calls": 10528,
+              "category": "L other",
+              "cumulative_cpu_seconds": 0.609375,
+              "exclusive_cpu_seconds": 0.609375,
+              "file": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\json\\encoder.py",
+              "function": "iterencode"
+            },
+            {
+              "calls": 6288,
+              "category": "E Pydantic/model construction",
+              "cumulative_cpu_seconds": 0.9687500000000001,
+              "exclusive_cpu_seconds": 0.328125,
+              "file": "~",
+              "function": "<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>"
+            },
+            {
+              "calls": 8412,
+              "category": "A authentication/hash calls",
+              "cumulative_cpu_seconds": 0.21875,
+              "exclusive_cpu_seconds": 0.21875,
+              "file": "~",
+              "function": "<built-in method _hashlib.openssl_sha256>"
+            },
+            {
+              "calls": 24458,
+              "category": "L other",
+              "cumulative_cpu_seconds": 0.21875,
+              "exclusive_cpu_seconds": 0.171875,
+              "file": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\src\\ov1\\market\\data.py",
+              "function": "require_utc"
+            },
+            {
+              "calls": 8408,
+              "category": "E Pydantic/model construction",
+              "cumulative_cpu_seconds": 0.15625,
+              "exclusive_cpu_seconds": 0.15625,
+              "file": "~",
+              "function": "<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>"
+            }
+          ]
+        },
+        {
+          "exclusive_cpu_percent_by_category": {
+            "A authentication/hash": 0.0,
+            "A authentication/hash calls": 9.55,
+            "B index lookup/page/block cache": 3.02,
+            "C file seek/read": 1.51,
+            "D JSON decoding": 0.0,
+            "E Pydantic/model construction": 17.59,
+            "F raw record validation": 0.5,
+            "G normalized record reconstruction": 2.51,
+            "H source-backed detachment/copy": 0.0,
+            "I replay hidden-state/mint checks": 2.01,
+            "J lifecycle/gap/continuity checks": 0.0,
+            "K canonical serialization/digest": 4.52,
+            "L other": 58.79
+          },
+          "profile_pass": "cprofile-signature",
+          "steps": 2048,
+          "top_functions": [
+            {
+              "calls": 14697,
+              "category": "L other",
+              "cumulative_cpu_seconds": 0.71875,
+              "exclusive_cpu_seconds": 0.71875,
+              "file": "C:\\Users\\POOHXYZ\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\json\\encoder.py",
+              "function": "iterencode"
+            },
+            {
+              "calls": 8412,
+              "category": "A authentication/hash calls",
+              "cumulative_cpu_seconds": 0.265625,
+              "exclusive_cpu_seconds": 0.265625,
+              "file": "~",
+              "function": "<built-in method _hashlib.openssl_sha256>"
+            },
+            {
+              "calls": 6288,
+              "category": "E Pydantic/model construction",
+              "cumulative_cpu_seconds": 1.0625,
+              "exclusive_cpu_seconds": 0.23437500000000003,
+              "file": "~",
+              "function": "<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>"
+            },
+            {
+              "calls": 12576,
+              "category": "E Pydantic/model construction",
+              "cumulative_cpu_seconds": 0.1875,
+              "exclusive_cpu_seconds": 0.1875,
+              "file": "~",
+              "function": "<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>"
+            },
+            {
+              "calls": 41044,
+              "category": "L other",
+              "cumulative_cpu_seconds": 0.109375,
+              "exclusive_cpu_seconds": 0.109375,
+              "file": "~",
+              "function": "<built-in method builtins.getattr>"
+            }
+          ]
+        }
+      ],
+      "cpu_seconds": 534.921875,
+      "directory": "baseline-004",
+      "elapsed_seconds": 538.764,
+      "exit_code": 0,
+      "min_available_ram_bytes": 15729590272,
+      "min_free_disk_bytes": 320413966336,
+      "peak_process_tree_rss_bytes": 110202880,
+      "signed": [
+        {
+          "authenticated_blocks_opened": 6,
+          "authenticated_file_read_calls": 12,
+          "cpu_utilization_percent": 99.51,
+          "index_lookup_calls": 51389,
+          "logical_bytes_read": 51307935,
+          "normalized_records_per_second": 1954.081,
+          "raw_steps_per_second": 1867.611,
+          "target_raw_sequence": 10000,
+          "wall_seconds": 5.354
+        },
+        {
+          "authenticated_blocks_opened": 6,
+          "authenticated_file_read_calls": 14,
+          "cpu_utilization_percent": 99.44,
+          "index_lookup_calls": 76956,
+          "logical_bytes_read": 51637714,
+          "normalized_records_per_second": 2284.606,
+          "raw_steps_per_second": 2189.438,
+          "target_raw_sequence": 25000,
+          "wall_seconds": 6.851
+        },
+        {
+          "authenticated_blocks_opened": 11,
+          "authenticated_file_read_calls": 24,
+          "cpu_utilization_percent": 99.42,
+          "index_lookup_calls": 132872,
+          "logical_bytes_read": 94394306,
+          "normalized_records_per_second": 2318.793,
+          "raw_steps_per_second": 2098.531,
+          "target_raw_sequence": 50000,
+          "wall_seconds": 11.913
+        },
+        {
+          "authenticated_blocks_opened": 23,
+          "authenticated_file_read_calls": 49,
+          "cpu_utilization_percent": 99.33,
+          "index_lookup_calls": 277462,
+          "logical_bytes_read": 197174126,
+          "normalized_records_per_second": 2384.679,
+          "raw_steps_per_second": 2015.653,
+          "target_raw_sequence": 100000,
+          "wall_seconds": 24.806
+        }
+      ],
+      "step_only": [
+        {
+          "authenticated_blocks_opened": 6,
+          "authenticated_file_read_calls": 12,
+          "cpu_utilization_percent": 99.54,
+          "index_lookup_calls": 51389,
+          "logical_bytes_read": 51307935,
+          "normalized_records_per_second": 2363.657,
+          "raw_steps_per_second": 2259.063,
+          "target_raw_sequence": 10000,
+          "wall_seconds": 4.427
+        },
+        {
+          "authenticated_blocks_opened": 6,
+          "authenticated_file_read_calls": 14,
+          "cpu_utilization_percent": 99.38,
+          "index_lookup_calls": 76956,
+          "logical_bytes_read": 51637714,
+          "normalized_records_per_second": 2812.088,
+          "raw_steps_per_second": 2694.948,
+          "target_raw_sequence": 25000,
+          "wall_seconds": 5.566
+        },
+        {
+          "authenticated_blocks_opened": 11,
+          "authenticated_file_read_calls": 24,
+          "cpu_utilization_percent": 98.99,
+          "index_lookup_calls": 132872,
+          "logical_bytes_read": 94394306,
+          "normalized_records_per_second": 2845.597,
+          "raw_steps_per_second": 2575.294,
+          "target_raw_sequence": 50000,
+          "wall_seconds": 9.708
+        },
+        {
+          "authenticated_blocks_opened": 23,
+          "authenticated_file_read_calls": 49,
+          "cpu_utilization_percent": 99.58,
+          "index_lookup_calls": 277462,
+          "logical_bytes_read": 197174126,
+          "normalized_records_per_second": 2911.105,
+          "raw_steps_per_second": 2460.615,
+          "target_raw_sequence": 100000,
+          "wall_seconds": 20.32
+        }
+      ],
+      "watchdog_result": "PROCESS_PASS"
+    },
+    "ladder_raw_cutoffs": [
+      10000,
+      25000,
+      50000,
+      100000
+    ],
+    "profile_attempts_preserved": [
+      "baseline and baseline-002 failed before a complete accepted profile (pinned-manifest typo and strict model-mapping issue); baseline-003 is a retained partial ladder; baseline-004 is the accepted full baseline; after-001 profile completed but wrapper exit was null and is excluded; after-002 is the accepted after profile."
+    ],
+    "scaling": "Bounded ladder is approximately linear/O(N) through 100,000; rates are stable across incremental windows. No repeated-prefix/O(N^2) work was found inside step().",
+    "signed_rate_change_by_target": [
+      {
+        "after_steps_per_second": 1890.639,
+        "baseline_steps_per_second": 1867.611,
+        "change_percent": 1.23,
+        "target_raw_sequence": 10000
+      },
+      {
+        "after_steps_per_second": 2201.977,
+        "baseline_steps_per_second": 2189.438,
+        "change_percent": 0.57,
+        "target_raw_sequence": 25000
+      },
+      {
+        "after_steps_per_second": 2118.988,
+        "baseline_steps_per_second": 2098.531,
+        "change_percent": 0.97,
+        "target_raw_sequence": 50000
+      },
+      {
+        "after_steps_per_second": 2035.776,
+        "baseline_steps_per_second": 2015.653,
+        "change_percent": 1.0,
+        "target_raw_sequence": 100000
+      }
+    ]
+  },
+  "progress_instrumentation": {
+    "append_only_jsonl": true,
+    "flush_and_fsync_each_checkpoint": true,
+    "interval": "1,024 raw steps or 5 seconds",
+    "module": "tools/market_data/r4a_progress.py",
+    "overhead_gate_pass": true,
+    "overhead_limit_fraction": 0.05,
+    "profiler_plus_progress_overhead_fraction": 0.02754227222609895,
+    "progress_only_overhead_fraction": 0.012944343505491895
+  },
+  "project_state": {
+    "exact_next_task": "OV1-001-R4A-SOL-HIGH-QUALIFICATION-CHECKPOINT-METHOD-REVIEW",
+    "four_hour_rerun_ready": "NO",
+    "launch_permitted": "NO",
+    "owner_capture_authorization_present": "NO",
+    "sol_6_1_checkpoint_recommended": "YES",
+    "status": "OV1-001_R4A_METHOD_CHANGE_REQUIRED"
+  },
+  "qualification_projection": {
+    "conservative_upper_estimate": "NOT ESTABLISHED; high-cutoff identity/diagnostic scaling was not measured.",
+    "content_identity_component_point_projection_seconds": 2874.441231676706,
+    "decision": "NOT_READY_FOR_R4_FULL_REQUALIFICATION; partial point projection already exceeds the 1,800-second gate, before the required downstream diagnostics. Do not run full qualification.",
+    "eight_prefix_digest_total_record_visits": 3794880,
+    "fixed_raw_cutoffs": [
+      167918,
+      335835,
+      503753,
+      671670
+    ],
+    "measured_content_identity_records_per_second": 2640.429700339629,
+    "measured_digest_records_per_second": 47163.305028036455,
+    "normalized_extent_sum_per_traversal": 1897440,
+    "normalized_extents": [
+      191944,
+      385159,
+      569252,
+      751085
+    ],
+    "partial_component_estimate_seconds_excluding_diagnostics": [
+      4081.9956762862967,
+      4191.217417146376
+    ],
+    "prefix_digest_component_point_projection_seconds": 80.46255447416408,
+    "required_content_identity_records_two_traversals_initial_and_old_view_reread": 7589760,
+    "source_verification_and_spool_publication_measured_seconds": 517.031,
+    "two_step_traversal_estimate_seconds_range_from_bounded_signed_rates": [
+      610.0608901354267,
+      719.2826309955059
+    ],
+    "watchdog_seconds": 1800
+  },
+  "repair": {
+    "files": [
+      "src/ov1/execution/economics.py",
+      "tests/test_execution_economics.py",
+      "tools/market_data/qualify_r4_replay.py"
+    ],
+    "implementation": "Added resolve_option_quotes() to select quotes/instruments for a fixed target set in one prefix scan; R4 diagnostics now call it once and retain per-instrument typed errors.",
+    "same_10k_raw_prefix": {
+      "after_authenticated_bytes": 615727608,
+      "after_execution_option_rows": 12,
+      "after_index_lookups": 376679,
+      "after_p_star_validity": "INSUFFICIENT",
+      "after_q_expiry_slices": 2,
+      "after_wall_seconds": 42.353019000031054,
+      "baseline_authenticated_bytes": 1180114893,
+      "baseline_execution_option_rows": 12,
+      "baseline_index_lookups": 721969,
+      "baseline_p_star_validity": "INSUFFICIENT",
+      "baseline_q_expiry_slices": 2,
+      "baseline_wall_seconds": 80.13757549994625,
+      "methodology_changed": false,
+      "orders_sent": false,
+      "speedup_ratio": 1.8921337225071841,
+      "wall_reduction_percent": 47.149612730597944
+    },
+    "security": "The exact replay/view causal validator and authorized prefix remain the source of records; the batched resolver cannot mint or extend replay authority."
+  },
+  "repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "main_changed": false,
+    "push": "not performed; no standing backup authorization",
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "starting_head": "1388ffa98f69403d79c34a862f8cf89e5fd0344e",
+    "starting_worktree": "clean",
+    "task_remote_relation_at_start": "0/0"
+  },
+  "result": "METHOD_CHANGE_REQUIRED",
+  "secondary_observations": "Step traversal remains CPU-bound near 99% utilization; Pydantic/model validation is 17.6-21.8% exclusive CPU and JSON encoder work is the largest individual Python function in cProfile. Authentication/hash is below 10%; index/page/cache below 4.5%; file reads below 1.6%. No generalized step-path repair was justified.",
+  "source_and_spool": {
+    "disposition": "NON_PROMOTABLE_DIAGNOSTIC_ONLY",
+    "manifest_and_spool_integrity_reverified_after_profiles": true,
+    "run_id": "20260930T120436Z-8d299d9396",
+    "session_id": "20260930T120436Z-adc7adb1b7",
+    "source_artifact_hash_count": 51,
+    "source_hashes_unchanged_before_and_after": true,
+    "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "spool_bytes": 2544727389,
+    "spool_file_count": 646,
+    "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "spool_rebuilt": false
+  },
+  "task_id": "OV1-001-R4A_CPU_BOUND_REPLAY_PROFILING_AND_BOUNDED_THROUGHPUT_REPAIR",
+  "verification": {
+    "data_contracts": {
+      "command": ".venv\\Scripts\\python.exe -m tools.market_data.validate_data_contracts",
+      "draft_2020_12_schemas": 5,
+      "result": "PASS",
+      "yaml_files_loaded_twice": 14
+    },
+    "git_diff_check": "PASS for staged and unstaged changes before commit",
+    "manifest": {
+      "entries": 542,
+      "generate": ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py generate",
+      "missing_unexpected_or_mismatched": 0,
+      "result": "PASS",
+      "verify": ".venv\\Scripts\\python.exe tools/ai_harness/manifest.py verify"
+    },
+    "powershell_wrapper_parse": "PASS",
+    "repository_preflight": {
+      "command": ".venv\\Scripts\\python.exe tools/ai_harness/preflight.py",
+      "result": "PASS"
+    },
+    "ruff_check": {
+      "command": ".venv\\Scripts\\ruff.exe check <6 changed Python files>",
+      "result": "PASS"
+    },
+    "ruff_format": {
+      "command": ".venv\\Scripts\\ruff.exe format --check <6 changed Python files>",
+      "files_already_formatted": 6,
+      "result": "PASS"
+    },
+    "strict_mypy": {
+      "command": "$env:MYPYPATH=src; .venv\\Scripts\\python.exe -m mypy --strict --explicit-package-bases src/ov1/execution/economics.py tools/market_data/qualify_r4_replay.py tools/market_data/profile_r4a_throughput.py tools/market_data/r4a_progress.py",
+      "result": "PASS",
+      "source_files": 4
+    },
+    "tests": {
+      "command": ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_execution_economics.py tests/test_bankroll_risk.py tests/test_market_data_capture.py",
+      "passed": 167,
+      "result": "PASS"
+    },
+    "wrapper_exit_code_smoke": "PASS for child codes 0 and 17 during task execution"
+  },
+  "view_digest_profile": {
+    "content_identity_records": 10463,
+    "content_identity_sha256": "c7e61f7c7cf0afde6eec17625deafc75fc0fb7c0519b544fd4c0b4a360f14f8d",
+    "content_identity_sha256_before_and_after_equal": true,
+    "content_identity_wall_seconds_after": 3.96261260000756,
+    "content_identity_wall_seconds_before": 3.9287266999599524,
+    "digest_wall_seconds_after": 0.2218462000018917,
+    "digest_wall_seconds_before": 0.2207648999756202,
+    "normalized_extent": 10463,
+    "prefix_sha256": "19a75f6ee9316d8d15d63c151fa7c80fc2418524fbe572cca705fd4c48fb69a8",
+    "prefix_sha256_before_and_after_equal": true,
+    "raw_cutoff": 10000,
+    "view_records_materialized": false
+  }
+}

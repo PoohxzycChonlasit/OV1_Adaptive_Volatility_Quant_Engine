@@ -1,0 +1,30 @@
+{
+  "decisions": [
+    {
+      "cycle_id": null,
+      "event_id": "no-op-0",
+      "event_time_utc": "2026-10-28T00:00:00+00:00",
+      "outcome": "NO_TRADE",
+      "reason": "NO_OPPORTUNITY",
+      "risk_decision_id": null,
+      "risk_decision_status": null
+    }
+  ],
+  "events": 3,
+  "fixture_id": "80h-multicycle-v1",
+  "fixture_sha256": "7ac1c6899e853e8cf34cf3fefe88ebc90299c058b75f840d6ca4001158ee3aa5",
+  "latest_account": {
+    "active_cycle_id": null,
+    "basis_cycle_id": null,
+    "basis_hash": null,
+    "basis_sequence": null,
+    "cash": "100.0000",
+    "known_nav": "100.0000",
+    "position_quantity_btc": "0",
+    "risk_reservation": "0"
+  },
+  "mode": "OFFLINE_CONTROLLED_FIXTURE_ONLY",
+  "network_attempts": 0,
+  "order_attempts": 0,
+  "run_id": "OV1-USDT-OFFLINE-6d0b4fb175cd099a"
+}

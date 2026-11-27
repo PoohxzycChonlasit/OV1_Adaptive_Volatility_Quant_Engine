@@ -1,0 +1,66 @@
+{
+  "mission": "OV1_ETH_USDC_S1_CAPITAL_AND_PROTOCOL_PRODUCT_GATE_001",
+  "decision": "PARK_S1_PENDING_EXTERNAL_EVIDENCE",
+  "reviewed_at_utc": "2026-11-10T07:32:58Z",
+  "scope": {
+    "http_requests": 0,
+    "websocket_sessions": 0,
+    "protected_or_quarantined_observations_opened": 0,
+    "source_code_changed": false,
+    "software_tests_run": 0
+  },
+  "source_evidence": [
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_S1_SYNCHRONIZED_PAIR_CAPITAL_RESCREEN_002/sha256_manifest.json",
+      "sha256": "c42a0f707a3cd7ef030ea6ca856bd1a6047cfb58b02f070efb05ca998a95caa9",
+      "verified_entries": 89,
+      "mismatches": 0
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_S1_SYNCHRONIZED_PAIR_CAPITAL_RESCREEN_002/preregistration.md",
+      "sha256": "f0655c29c143717c3d3c2a06965c743e279bad785eb04e5e7c388decc3b3f02d"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_S1_SYNCHRONIZED_PAIR_CAPITAL_RESCREEN_002/report.md",
+      "sha256": "937d5bca38e2d76d8a3447661fcc8e2d518f39f3ed2b746ea6d65dd7d3ee49bb"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_S1_SELECTIVE_LONG_GAMMA_NET_EV_FEASIBILITY_001/preregistration.md",
+      "sha256": "ed0163ee431121acbbd7865b24ba3fc69b1a53e14d9635f10b6f695e539d0fdd"
+    },
+    {
+      "path": "docs/canonical/VOLUME_I_CANONICAL_THESIS.md",
+      "sha256": "a1c5d3d2003c3b4de560e778a6e67413ae2ab481fcbdecd7f5566c16ab89a1e1"
+    },
+    {
+      "path": "docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md",
+      "sha256": "d137865f93d0fad0002d647b3e2be3773d19332fbc3ea8541c2aeee41ed74e9e"
+    }
+  ],
+  "independent_capital_recalculation": {
+    "checkpoints": 69,
+    "arithmetic_mismatches": 0,
+    "quantity_per_leg_eth": "0.1",
+    "premium_usdc_range": ["0.90", "0.98"],
+    "modeled_taker_fees_usdc_range": ["0.08592030", "0.09092030"],
+    "hypothetical_cash_debit_usdc_range": ["1.02592030", "1.10842030"],
+    "separate_reserve_usdc": "0.04",
+    "modeled_aggregate_risk_usdc_range": ["1.06592030", "1.14842030"],
+    "risk_cap_usdc": "5.00",
+    "within_cap_count": 69,
+    "calculation": "For each leg f=min(0.0003*2114.01*q,0.125*(ask*q+tick*q)); debit=sum(ask*q)+sum(tick*q)+sum(f); modeled risk=debit+sum(tick*q). Decimal arithmetic."
+  },
+  "strict_admission": {
+    "asof_checkpoints": 69,
+    "pass": 0,
+    "failed_event_skew_over_100ms": 63,
+    "of_which_also_local_receive_skew_over_2000ms": 24,
+    "not_established_clock_drift_bound_unknown": 6,
+    "absolute_freshness_qualification": "UNKNOWN"
+  },
+  "decision_basis": "Observed modeled risk is within cap for this pair only, but the preserved strict admission path had zero passes and changing expiry cannot establish the unavailable clock bound or supply the missing independent outcomes.",
+  "next_experiment": "OV1_ETH_USDC_S1_RIGHTS_CLEARED_DATA_ADMISSION_001",
+  "overall_mvp": "NOT_CLOSED",
+  "s1_windows": "0/100",
+  "alpha": "NOT_VALIDATED"
+}

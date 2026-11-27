@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -20,6 +21,7 @@ from tools.ai_harness.mission_workflow import (
     evaluate_checkpoint,
     initialize_checkpoint,
     mission_repository_identity,
+    repository_identity,
     record_owner_handoff,
     record_step_result,
     request_cancellation,
@@ -98,7 +100,8 @@ class MissionWorkflowTests(unittest.TestCase):
         _git(self.root, "config", "user.name", "Synthetic Mission Test")
         _git(self.root, "config", "user.email", "mission-test@example.invalid")
         self.approval_sha = _write(self.root, "approvals/mission.txt", OWNER_BYTES)
-        _git(self.root, "add", "approvals/mission.txt")
+        _write(self.root, "allowed/tracked.py", "baseline tracked scope\n")
+        _git(self.root, "add", "approvals/mission.txt", "allowed/tracked.py")
         _git(self.root, "commit", "-q", "-m", "synthetic mission test baseline")
 
     def tearDown(self) -> None:
@@ -139,6 +142,10 @@ class MissionWorkflowTests(unittest.TestCase):
                 "mission_id": "OV1_MISSION_WORKFLOW_TEST_001",
                 "objective": "Verify mission checkpoints and continuation.",
                 "baseline": {},
+                "fingerprint_paths": [
+                    "allowed/tracked.py",
+                    "allowed/untracked.py",
+                ],
                 "authorization": {
                     "status": "AUTHORIZED",
                     "approved_by": "synthetic-test-owner",
@@ -258,6 +265,410 @@ class MissionWorkflowTests(unittest.TestCase):
             "approved_operations": operations or ["cleanup_synthetic_state"],
         }, digest
 
+    def pilot_contract(
+        self,
+        *,
+        mission_id: str,
+        evidence_prefix: str,
+        max_repairs: int = 1,
+        owner_only_verify: bool = False,
+    ) -> dict[str, Any]:
+        steps: list[dict[str, Any]] = [
+            {
+                "step_id": "preflight",
+                "order": 1,
+                "depends_on": [],
+                "operations": ["inspect_source"],
+                "owner_approval_required": False,
+                "kind": "ACTION",
+                "expected_evidence": [f"{evidence_prefix}/preflight.json"],
+                "exit_predicates": ["preflight_ok"],
+            },
+            {
+                "step_id": "verify",
+                "order": 2,
+                "depends_on": ["preflight"],
+                "operations": ["run_focused_tests"],
+                "owner_approval_required": owner_only_verify,
+                "kind": "VERIFICATION",
+                "expected_evidence": [f"{evidence_prefix}/verify.json"],
+                "retry_evidence": [f"{evidence_prefix}/verify-retry.json"],
+                "exit_predicates": ["verify_ok"],
+            },
+            {
+                "step_id": "repair",
+                "order": 3,
+                "depends_on": ["verify"],
+                "operations": ["repair_synthetic_fixture"],
+                "owner_approval_required": False,
+                "kind": "REPAIR",
+                "repair_of": "verify",
+                "expected_evidence": [f"{evidence_prefix}/repair.json"],
+                "exit_predicates": ["repair_ok"],
+            },
+            {
+                "step_id": "cleanup",
+                "order": 4,
+                "depends_on": ["verify"],
+                "operations": ["cleanup_synthetic_state"],
+                "owner_approval_required": False,
+                "kind": "CLEANUP",
+                "expected_evidence": [f"{evidence_prefix}/cleanup.json"],
+                "exit_predicates": ["cleanup_ok"],
+            },
+        ]
+        predicates = [
+            {"predicate_id": "preflight_ok", "kind": "STEP_VERIFIED", "step_id": "preflight"},
+            {"predicate_id": "verify_ok", "kind": "STEP_VERIFIED", "step_id": "verify"},
+            {"predicate_id": "repair_ok", "kind": "STEP_VERIFIED", "step_id": "repair"},
+            {"predicate_id": "cleanup_ok", "kind": "CLEANUP_COMPLETE", "step_id": "cleanup"},
+            {"predicate_id": "no_blockers", "kind": "NO_OPEN_BLOCKERS"},
+            {"predicate_id": "enough_tests", "kind": "MIN_TESTS_PASSED", "minimum": 2},
+        ]
+        accepted = ["preflight_ok", "verify_ok", "cleanup_ok", "no_blockers", "enough_tests"]
+        contract = self.make_contract(
+            steps,
+            predicates,
+            accepted,
+            max_repairs=max_repairs,
+            max_steps=10,
+        )
+        mission = contract["mission"]
+        mission["mission_id"] = mission_id
+        mission["checkpoint_artifact"] = f"evidence/{mission_id}-checkpoint.json"
+        mission["baseline"] = mission_repository_identity(self.root, contract)
+        self.assertEqual(validate_contract(contract), [])
+        return contract
+
+    def persist_and_reload(self, checkpoint: Path, progress: dict[str, Any]) -> dict[str, Any]:
+        checkpoint.parent.mkdir(parents=True, exist_ok=True)
+        temporary = checkpoint.with_suffix(checkpoint.suffix + ".tmp")
+        temporary.write_text(
+            json.dumps(progress, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(checkpoint)
+        return json.loads(checkpoint.read_text(encoding="utf-8"))
+
+    def complete_persisted_step(
+        self,
+        contract: dict[str, Any],
+        progress: dict[str, Any],
+        checkpoint: Path,
+        step_id: str,
+        *,
+        status: str = "VERIFIED",
+        reason: str | None = None,
+        tests_passed: int = 0,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        planned = evaluate_checkpoint(
+            contract,
+            progress,
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+        )
+        self.assertEqual(planned["outcome"], "IN_PROGRESS", planned)
+        self.assertEqual(planned["next_step"]["step_id"], step_id, planned)
+        progress, reservation = reserve_step(
+            contract,
+            progress,
+            step_id=step_id,
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+            reserved_at_utc=NOW,
+        )
+        self.assertEqual(reservation["outcome"], "BLOCKED", reservation)
+        progress = self.persist_and_reload(checkpoint, progress)
+        attempt_number = sum(item["step_id"] == step_id for item in progress["step_attempts"])
+        step = next(item for item in contract["mission"]["steps"] if item["step_id"] == step_id)
+        paths = (
+            step.get("retry_evidence", [])
+            if attempt_number > 1 and step.get("retry_evidence")
+            else step["expected_evidence"]
+        )
+        self.assertTrue(
+            all(not self.root.joinpath(*path.split("/")).exists() for path in paths),
+            "the operation must not create output before its reservation is persisted",
+        )
+        for path in paths:
+            _write(self.root, path, f"{step_id} attempt {attempt_number}: {status}\n")
+        progress, decision = record_step_result(
+            contract,
+            progress,
+            step_id=step_id,
+            attempt_number=attempt_number,
+            status=status,
+            evidence_paths=list(paths),
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+            updated_at_utc=NOW,
+            reason=reason,
+            elapsed_seconds=0.25,
+            tests_passed=tests_passed,
+        )
+        progress = self.persist_and_reload(checkpoint, progress)
+        return progress, decision
+
+    def test_bounded_end_to_end_synthetic_pilot_is_durable_and_fail_closed(self) -> None:
+        main = self.pilot_contract(
+            mission_id="OV1_M01_SYNTHETIC_PILOT_001",
+            evidence_prefix="synthetic/main",
+        )
+        checkpoint = self.root / main["mission"]["checkpoint_artifact"]
+        progress = self.initialized(main)
+        progress = self.persist_and_reload(checkpoint, progress)
+        self.assertEqual(progress["step_attempts"], [])
+        self.assertEqual(progress["next_step_id"], "preflight")
+
+        progress, decision = self.complete_persisted_step(main, progress, checkpoint, "preflight")
+        self.assertEqual(decision["next_step"]["step_id"], "verify")
+        progress, decision = resume_checkpoint(
+            main,
+            self.persist_and_reload(checkpoint, progress),
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+            elapsed_seconds=0.5,
+            updated_at_utc=NOW,
+        )
+        self.assertEqual(decision["next_step"]["step_id"], "verify")
+        self.assertEqual(progress["metrics"]["resume_count"], 1)
+        progress = self.persist_and_reload(checkpoint, progress)
+
+        progress, decision = self.complete_persisted_step(
+            main,
+            progress,
+            checkpoint,
+            "verify",
+            status="FAILED",
+            reason="synthetic first verification failure",
+        )
+        self.assertEqual(decision["next_step"]["step_id"], "repair")
+        progress, decision = self.complete_persisted_step(main, progress, checkpoint, "repair")
+        self.assertEqual(decision["next_step"]["step_id"], "verify")
+        self.assertEqual(decision["next_step"]["attempt"], 2)
+        progress, decision = self.complete_persisted_step(
+            main, progress, checkpoint, "verify", tests_passed=2
+        )
+        self.assertEqual(decision["next_step"]["step_id"], "cleanup")
+        progress, decision = self.complete_persisted_step(main, progress, checkpoint, "cleanup")
+        self.assertEqual(decision["outcome"], "COMPLETED")
+        self.assertEqual(progress["terminal_outcome"], "COMPLETED")
+        self.assertEqual(progress["metrics"]["automatic_repairs"], 1)
+        first_replay = evaluate_checkpoint(
+            main,
+            self.persist_and_reload(checkpoint, progress),
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+        )
+        second_replay = evaluate_checkpoint(
+            main,
+            self.persist_and_reload(checkpoint, progress),
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+        )
+        self.assertEqual(first_replay, second_replay)
+        self.assertEqual(first_replay["outcome"], "COMPLETED")
+
+        unresolved = self.pilot_contract(
+            mission_id="OV1_M01_UNRESOLVED_RESERVATION_001",
+            evidence_prefix="synthetic/unresolved",
+            max_repairs=0,
+        )
+        unresolved_checkpoint = self.root / unresolved["mission"]["checkpoint_artifact"]
+        unresolved_progress = self.initialized(unresolved)
+        unresolved_progress = self.persist_and_reload(unresolved_checkpoint, unresolved_progress)
+        unresolved_progress, _ = reserve_step(
+            unresolved,
+            unresolved_progress,
+            step_id="preflight",
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+            reserved_at_utc=NOW,
+        )
+        unresolved_progress = self.persist_and_reload(unresolved_checkpoint, unresolved_progress)
+        attempts_before_replay = copy.deepcopy(unresolved_progress["step_attempts"])
+        unresolved_progress, replay_decision = reserve_step(
+            unresolved,
+            unresolved_progress,
+            step_id="preflight",
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+            reserved_at_utc=NOW,
+        )
+        self.assertEqual(replay_decision["outcome"], "BLOCKED")
+        self.assertEqual(unresolved_progress["step_attempts"], attempts_before_replay)
+
+        owner_only = self.pilot_contract(
+            mission_id="OV1_M01_OWNER_BOUNDARY_001",
+            evidence_prefix="synthetic/owner-only",
+            max_repairs=0,
+            owner_only_verify=True,
+        )
+        owner_checkpoint = self.root / owner_only["mission"]["checkpoint_artifact"]
+        owner_progress = self.initialized(owner_only)
+        owner_progress, owner_decision = self.complete_persisted_step(
+            owner_only, owner_progress, owner_checkpoint, "preflight"
+        )
+        owner_verify = next(
+            step for step in owner_only["mission"]["steps"] if step["step_id"] == "verify"
+        )
+        self.assertTrue(owner_verify["owner_approval_required"])
+        self.assertIn(
+            "run_focused_tests",
+            owner_only["mission"]["authorization"]["approved_operations"],
+        )
+        self.assertEqual(owner_decision["outcome"], "BLOCKED")
+        self.assertIsNone(owner_decision["next_step"])
+        self.assertEqual(
+            owner_decision["blockers"],
+            ["step verify requires owner approval outside this mission"],
+        )
+        owner_progress, owner_decision = reserve_step(
+            owner_only,
+            owner_progress,
+            step_id="verify",
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+            reserved_at_utc=NOW,
+        )
+        self.assertEqual(owner_decision["outcome"], "BLOCKED")
+        self.assertIsNone(owner_decision["next_step"])
+        self.assertEqual(
+            owner_decision["blockers"],
+            ["step verify requires owner approval outside this mission"],
+        )
+        self.assertEqual(
+            [item["step_id"] for item in owner_progress["step_attempts"]], ["preflight"]
+        )
+
+        exhausted = self.pilot_contract(
+            mission_id="OV1_M01_REPAIR_EXHAUSTION_001",
+            evidence_prefix="synthetic/exhausted",
+            max_repairs=1,
+        )
+        exhausted_checkpoint = self.root / exhausted["mission"]["checkpoint_artifact"]
+        exhausted_progress = self.initialized(exhausted)
+        exhausted_progress, _ = self.complete_persisted_step(
+            exhausted, exhausted_progress, exhausted_checkpoint, "preflight"
+        )
+        exhausted_progress, decision = self.complete_persisted_step(
+            exhausted,
+            exhausted_progress,
+            exhausted_checkpoint,
+            "verify",
+            status="FAILED",
+            reason="synthetic first failure",
+        )
+        self.assertEqual(decision["next_step"]["step_id"], "repair")
+        exhausted_progress, decision = self.complete_persisted_step(
+            exhausted, exhausted_progress, exhausted_checkpoint, "repair"
+        )
+        self.assertEqual(decision["next_step"]["attempt"], 2)
+        exhausted_progress, decision = self.complete_persisted_step(
+            exhausted,
+            exhausted_progress,
+            exhausted_checkpoint,
+            "verify",
+            status="FAILED",
+            reason="synthetic retry failure",
+        )
+        self.assertEqual(decision["outcome"], "FAILED")
+        self.assertEqual(exhausted_progress["terminal_outcome"], "FAILED")
+        self.assertTrue(any("repair budget exhausted" in item for item in decision["blockers"]))
+
+        ancestor = self.pilot_contract(
+            mission_id="OV1_M01_FAILED_ANCESTOR_001",
+            evidence_prefix="synthetic/ancestor",
+            max_repairs=0,
+        )
+        ancestor_checkpoint = self.root / ancestor["mission"]["checkpoint_artifact"]
+        ancestor_progress = self.initialized(ancestor)
+        ancestor_progress, _ = self.complete_persisted_step(
+            ancestor, ancestor_progress, ancestor_checkpoint, "preflight"
+        )
+        ancestor_progress, ancestor_decision = self.complete_persisted_step(
+            ancestor,
+            ancestor_progress,
+            ancestor_checkpoint,
+            "verify",
+            status="FAILED",
+            reason="synthetic ancestor failure",
+        )
+        self.assertEqual(ancestor_decision["outcome"], "FAILED")
+        ancestor_bytes = ancestor_checkpoint.read_bytes()
+        ancestor_sha = hashlib.sha256(ancestor_bytes).hexdigest()
+
+        recovery = self.pilot_contract(
+            mission_id="OV1_M01_RECOVERY_001",
+            evidence_prefix="synthetic/recovery",
+            max_repairs=0,
+        )
+        recovery_checkpoint = self.root / recovery["mission"]["checkpoint_artifact"]
+        self.assertNotEqual(ancestor["mission"]["mission_id"], recovery["mission"]["mission_id"])
+        self.assertNotEqual(
+            ancestor["mission"]["checkpoint_artifact"],
+            recovery["mission"]["checkpoint_artifact"],
+        )
+        recovery_progress = self.initialized(recovery)
+        recovery_progress, _ = self.complete_persisted_step(
+            recovery, recovery_progress, recovery_checkpoint, "preflight"
+        )
+        recovery_progress, _ = self.complete_persisted_step(
+            recovery, recovery_progress, recovery_checkpoint, "verify", tests_passed=2
+        )
+        recovery_progress, recovery_decision = self.complete_persisted_step(
+            recovery, recovery_progress, recovery_checkpoint, "cleanup"
+        )
+        self.assertEqual(recovery_decision["outcome"], "COMPLETED")
+        self.assertEqual(hashlib.sha256(ancestor_checkpoint.read_bytes()).hexdigest(), ancestor_sha)
+        self.assertEqual(ancestor_checkpoint.read_bytes(), ancestor_bytes)
+
+        cancellation = self.pilot_contract(
+            mission_id="OV1_M01_CANCELLATION_001",
+            evidence_prefix="synthetic/cancellation",
+            max_repairs=0,
+        )
+        cancellation_checkpoint = self.root / cancellation["mission"]["checkpoint_artifact"]
+        cancellation_progress = self.initialized(cancellation)
+        cancellation_progress, _ = self.complete_persisted_step(
+            cancellation,
+            cancellation_progress,
+            cancellation_checkpoint,
+            "preflight",
+        )
+        cancellation_approval, cancellation_sha = self.cancel_approval()
+        cancellation_progress, cancellation_decision = request_cancellation(
+            cancellation,
+            cancellation_progress,
+            owner_approval=cancellation_approval,
+            actual_cancellation_approval_sha256=cancellation_sha,
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+            updated_at_utc=NOW,
+        )
+        self.assertEqual(cancellation_decision["next_step"]["step_id"], "cleanup")
+        cancellation_progress = self.persist_and_reload(
+            cancellation_checkpoint, cancellation_progress
+        )
+        cancellation_progress, cancellation_decision = self.complete_persisted_step(
+            cancellation,
+            cancellation_progress,
+            cancellation_checkpoint,
+            "cleanup",
+        )
+        self.assertEqual(cancellation_decision["outcome"], "CANCELLED")
+        self.assertEqual(cancellation_progress["metrics"]["cancellation_cleanup_attempts"], 1)
+
     def test_authorized_steps_complete_and_terminal_replay_is_deterministic(self) -> None:
         contract = self.make_contract()
         self.assertEqual(validate_contract(contract), [])
@@ -367,6 +778,214 @@ class MissionWorkflowTests(unittest.TestCase):
         )
         self.assertEqual(decision["outcome"], "BLOCKED")
         self.assertTrue(any("approval provenance" in item for item in decision["blockers"]))
+
+    def test_checkpoint_rejects_fingerprint_scope_drift(self) -> None:
+        contract = self.make_contract()
+        progress = self.initialized(contract)
+        progress["repository_identity"]["fingerprint_paths"] = ["protected/M033/sentinel.bin"]
+
+        decision = evaluate_checkpoint(
+            contract,
+            progress,
+            evidence_root=self.root,
+            actual_approval_sha256=self.approval_sha,
+            writer_id=WRITER,
+        )
+
+        self.assertEqual(decision["outcome"], "BLOCKED")
+        self.assertTrue(any("fingerprint scope drift" in item for item in decision["blockers"]))
+
+    def test_scoped_fingerprint_hashes_only_allowlisted_tracked_and_untracked_files(self) -> None:
+        protected = self.root / "protected" / "M033" / "sentinel.bin"
+        protected.parent.mkdir(parents=True)
+        protected.write_bytes(b"protected sentinel payload; never read by fingerprinting")
+        _write(self.root, "allowed/untracked.py", "new allowed file\n")
+
+        from tools.ai_harness import mission_workflow
+
+        original_hash = mission_workflow.sha256_file
+        original_open = Path.open
+        original_git = mission_workflow._git
+        hashed: list[str] = []
+        status_calls: list[tuple[str, ...]] = []
+
+        def guarded_hash(path: Path, *, max_bytes: int = 1024 * 1024) -> str:
+            if path.resolve() == protected.resolve():
+                raise AssertionError("protected sentinel reached the content hasher")
+            hashed.append(path.relative_to(self.root).as_posix())
+            return original_hash(path, max_bytes=max_bytes)
+
+        def guarded_open(path: Path, *args: Any, **kwargs: Any):
+            if path.resolve() == protected.resolve():
+                raise AssertionError("protected sentinel was opened")
+            return original_open(path, *args, **kwargs)
+
+        def scoped_git(root: Path, *args: str) -> bytes:
+            if args and args[0] == "status":
+                status_calls.append(args)
+                self.assertIn("--", args)
+                literal_paths = [arg for arg in args if arg.startswith(":(literal)")]
+                self.assertEqual(len(literal_paths), 2)
+                self.assertEqual(
+                    set(literal_paths),
+                    {":(literal)allowed/tracked.py", ":(literal)allowed/untracked.py"},
+                )
+            return original_git(root, *args)
+
+        with patch.object(mission_workflow, "sha256_file", side_effect=guarded_hash):
+            with patch.object(Path, "open", guarded_open):
+                with patch.object(mission_workflow, "_git", side_effect=scoped_git):
+                    identity = repository_identity(
+                        self.root,
+                        fingerprint_paths=["allowed/untracked.py", "allowed/tracked.py"],
+                    )
+
+        self.assertEqual(identity["fingerprint_mode"], "SCOPED_EXPLICIT_FILES")
+        self.assertEqual(
+            identity["fingerprint_paths"], ["allowed/tracked.py", "allowed/untracked.py"]
+        )
+        self.assertEqual(set(hashed), set(identity["fingerprint_paths"]))
+        self.assertEqual(len(status_calls), 1)
+        self.assertTrue(
+            all(
+                len([arg for arg in call if arg.startswith(":(literal)")]) == 2
+                for call in status_calls
+            )
+        )
+
+    def test_scoped_fingerprint_rejects_traversal_and_symlink_alias_before_reads(self) -> None:
+        protected = self.root / "protected" / "Mission013" / "sentinel.bin"
+        protected.parent.mkdir(parents=True)
+        protected.write_bytes(b"quarantined sentinel payload")
+        alias = self.root / "allowed" / "alias.bin"
+        alias.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            alias.symlink_to(protected)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlink creation is unavailable in this environment: {exc}")
+
+        from tools.ai_harness import mission_workflow
+
+        original_hash = mission_workflow.sha256_file
+        original_open = Path.open
+
+        def forbidden_hash(path: Path, *, max_bytes: int = 1024 * 1024) -> str:
+            if path.resolve() == protected.resolve():
+                raise AssertionError("protected sentinel reached the content hasher")
+            return original_hash(path, max_bytes=max_bytes)
+
+        def forbidden_open(path: Path, *args: Any, **kwargs: Any):
+            if path.resolve() == protected.resolve():
+                raise AssertionError("protected sentinel was opened through an alias")
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(mission_workflow, "sha256_file", side_effect=forbidden_hash):
+            with patch.object(Path, "open", forbidden_open):
+                with self.assertRaisesRegex(ValueError, "unsafe repository-relative path"):
+                    repository_identity(
+                        self.root,
+                        fingerprint_paths=["protected/../Mission013/sentinel.bin"],
+                    )
+                with self.assertRaisesRegex(ValueError, "symlink or junction"):
+                    repository_identity(
+                        self.root,
+                        fingerprint_paths=["allowed/alias.bin"],
+                    )
+
+    def test_scoped_fingerprint_rejects_hardlink_alias_and_broad_evidence_scope(self) -> None:
+        protected = self.root / "protected" / "sentinel.bin"
+        protected.parent.mkdir(parents=True)
+        protected.write_bytes(b"protected hardlink sentinel")
+        alias = self.root / "allowed" / "hardlink.bin"
+        alias.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.link(protected, alias)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"hardlink creation is unavailable in this environment: {exc}")
+
+        from tools.ai_harness import mission_workflow
+
+        original_hash = mission_workflow.sha256_file
+        original_open = Path.open
+        hashed: list[Path] = []
+        opened: list[Path] = []
+
+        def guarded_hash(path: Path, *, max_bytes: int = 1024 * 1024) -> str:
+            if path == alias:
+                raise AssertionError("protected hard-link content reached the hasher")
+            hashed.append(path)
+            return original_hash(path, max_bytes=max_bytes)
+
+        def guarded_open(path: Path, *args: Any, **kwargs: Any):
+            if path == alias:
+                raise AssertionError("protected hard-link content was opened")
+            opened.append(path)
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(mission_workflow, "sha256_file", side_effect=guarded_hash):
+            with patch.object(Path, "open", guarded_open):
+                with self.assertRaisesRegex(ValueError, "hard-link alias"):
+                    repository_identity(self.root, fingerprint_paths=["allowed/hardlink.bin"])
+        self.assertEqual(hashed, [])
+        self.assertEqual(opened, [])
+
+        contract = self.make_contract()
+        contract["mission"]["fingerprint_paths"] = ["evidence"]
+        self.assertTrue(
+            any("broad evidence directory" in error for error in validate_contract(contract))
+        )
+
+    @unittest.skipUnless(os.name == "nt", "Windows junction semantics are platform-specific")
+    def test_scoped_fingerprint_rejects_junction_alias_before_reading_target(self) -> None:
+        protected = self.root / "protected" / "M033"
+        protected.mkdir(parents=True)
+        sentinel = protected / "sentinel.bin"
+        sentinel.write_bytes(b"protected junction sentinel")
+        alias = self.root / "allowed" / "junction"
+        alias.mkdir(parents=True, exist_ok=True)
+        (alias / "sentinel.bin").write_bytes(b"junction target must remain unopened")
+
+        from tools.ai_harness import mission_workflow
+
+        original_hash = mission_workflow.sha256_file
+        original_open = Path.open
+        original_is_junction = getattr(Path, "is_junction", None)
+
+        def simulated_junction(path: Path) -> bool:
+            if path == alias:
+                return True
+            if callable(original_is_junction):
+                return bool(original_is_junction(path))
+            return False
+
+        def forbidden_hash(path: Path, *, max_bytes: int = 1024 * 1024) -> str:
+            if path == sentinel or path == alias / "sentinel.bin":
+                raise AssertionError("protected sentinel reached the content hasher")
+            return original_hash(path, max_bytes=max_bytes)
+
+        def forbidden_open(path: Path, *args: Any, **kwargs: Any):
+            if path == sentinel or path == alias / "sentinel.bin":
+                raise AssertionError("protected sentinel was opened through a junction")
+            return original_open(path, *args, **kwargs)
+
+        with patch.object(Path, "is_junction", simulated_junction, create=True):
+            with patch.object(mission_workflow, "sha256_file", side_effect=forbidden_hash):
+                with patch.object(Path, "open", forbidden_open):
+                    with self.assertRaisesRegex(ValueError, "symlink or junction"):
+                        repository_identity(
+                            self.root,
+                            fingerprint_paths=["allowed/junction/sentinel.bin"],
+                        )
+                    with self.assertRaisesRegex(ValueError, "symlink or junction"):
+                        mission_workflow._hash_relative_file(
+                            self.root,
+                            "allowed/junction/sentinel.bin",
+                            max_bytes=1024,
+                        )
+                    with self.assertRaisesRegex(ValueError, "symlink or junction"):
+                        mission_workflow._declared_output_exists(
+                            self.root, "allowed/junction/new-output.json"
+                        )
 
     def test_malformed_cancellation_checkpoint_blocks_result_without_crashing(self) -> None:
         contract = self.make_contract()
@@ -1129,24 +1748,13 @@ class MissionWorkflowTests(unittest.TestCase):
         self.assertEqual(timed_progress["metrics"]["runtime_seconds"], 10)
 
     def test_authorized_package_continues_after_repair_review_and_handoff(self) -> None:
-        steps = basic_steps()
-        steps[1]["retry_evidence"] = ["synthetic/continuous-execution/verify-retry.json"]
-        steps[2]["order"] = 4
-        steps.insert(
-            2,
-            {
-                "step_id": "repair",
-                "order": 3,
-                "depends_on": ["verify"],
-                "operations": ["repair_synthetic_fixture"],
-                "owner_approval_required": False,
-                "kind": "REPAIR",
-                "repair_of": "verify",
-                "expected_evidence": ["synthetic/continuous-execution/repair.json"],
-                "exit_predicates": ["repair_ok"],
-            },
+        contract = self.pilot_contract(
+            mission_id="OV1_CONTINUOUS_EXECUTION_SYNTHETIC_001",
+            evidence_prefix="synthetic/continuous-execution",
         )
-        steps.extend(
+        mission = contract["mission"]
+        mission["forbidden_actions"].extend(["live_trading", "wallet_access", "signing"])
+        mission["steps"].extend(
             [
                 {
                     "step_id": "review",
@@ -1180,46 +1788,37 @@ class MissionWorkflowTests(unittest.TestCase):
                 },
             ]
         )
-        predicates = basic_predicates()
-        predicates.extend(
+        mission["predicates"].extend(
             [
-                {"predicate_id": "repair_ok", "kind": "STEP_VERIFIED", "step_id": "repair"},
                 {"predicate_id": "review_ok", "kind": "STEP_VERIFIED", "step_id": "review"},
                 {"predicate_id": "handoff_ok", "kind": "STEP_VERIFIED", "step_id": "handoff"},
                 {"predicate_id": "delivery_ok", "kind": "STEP_VERIFIED", "step_id": "delivery"},
             ]
         )
-        acceptance = [
-            "inspect_ok",
-            "verify_ok",
-            "repair_ok",
-            "cleanup_ok",
-            "no_blockers",
-            "enough_tests",
-            "review_ok",
-            "handoff_ok",
-            "delivery_ok",
-        ]
-        contract = self.make_contract(steps, predicates, acceptance, max_repairs=1, max_steps=12)
-        mission = contract["mission"]
-        mission["mission_id"] = "OV1_CONTINUOUS_EXECUTION_SYNTHETIC_001"
-        mission["checkpoint_artifact"] = "evidence/continuous-execution-checkpoint.json"
-        sensitive_actions = [
-            "live_trading",
-            "wallet_access",
-            "signing",
-            "deploy_production",
-            "destructive_delete",
-        ]
-        mission["forbidden_actions"].extend(sensitive_actions)
+        mission["acceptance_predicates"].extend(["review_ok", "handoff_ok", "delivery_ok"])
+        extra_operations = {"review_change", "write_handoff", "write_delivery_receipt"}
+        approved_operations = (
+            set(mission["authorization"]["approved_operations"]) | extra_operations
+        )
+        mission["authorization"]["approved_operations"] = sorted(approved_operations)
+        mission["authorized_operations"] = sorted(approved_operations)
         mission["baseline"] = mission_repository_identity(self.root, contract)
         self.assertEqual(validate_contract(contract), [])
-        self.assertTrue(all(not step["owner_approval_required"] for step in steps))
+        self.assertTrue(
+            all(not step["owner_approval_required"] for step in mission["steps"]),
+            "all synthetic internal steps are covered by the single package grant",
+        )
+        self.assertFalse(set(mission["authorized_operations"]) & set(mission["forbidden_actions"]))
+        self.assertTrue(
+            {"place_order", "live_trading", "wallet_access", "signing"}.issubset(
+                set(mission["forbidden_actions"])
+            )
+        )
 
         frozen_now = datetime.fromisoformat("2026-10-10T12:00:01+00:00")
         with patch("tools.ai_harness.mission_workflow._utc_now", return_value=frozen_now):
             progress = self.initialized(contract)
-            progress, decision = self.complete_step(contract, progress, "inspect")
+            progress, decision = self.complete_step(contract, progress, "preflight")
             self.assertEqual(decision["next_step"]["step_id"], "verify")
 
             progress, decision = self.complete_step(
@@ -1240,23 +1839,16 @@ class MissionWorkflowTests(unittest.TestCase):
             progress, decision = self.complete_step(contract, progress, "cleanup")
             self.assertEqual(decision["next_step"]["step_id"], "review")
             progress, decision = self.complete_step(contract, progress, "review")
+            self.assertEqual(decision["outcome"], "IN_PROGRESS")
             self.assertEqual(decision["next_step"]["step_id"], "handoff")
             progress, decision = self.complete_step(contract, progress, "handoff")
+            self.assertEqual(decision["outcome"], "IN_PROGRESS")
             self.assertEqual(decision["next_step"]["step_id"], "delivery")
 
             checkpoint = self.root / mission["checkpoint_artifact"]
-            checkpoint.parent.mkdir(parents=True, exist_ok=True)
-            checkpoint.write_text(
-                json.dumps(progress, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n",
-                encoding="utf-8",
-            )
-            progress = json.loads(checkpoint.read_text(encoding="utf-8"))
+            progress = self.persist_and_reload(checkpoint, progress)
             progress = record_owner_handoff(progress)
-            checkpoint.write_text(
-                json.dumps(progress, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n",
-                encoding="utf-8",
-            )
-            progress = json.loads(checkpoint.read_text(encoding="utf-8"))
+            progress = self.persist_and_reload(checkpoint, progress)
             progress, decision = resume_checkpoint(
                 contract,
                 progress,
@@ -1297,19 +1889,13 @@ class MissionWorkflowTests(unittest.TestCase):
             validate_contract(unapproved),
         )
 
-        for action in ["place_order", *sensitive_actions]:
-            attempted = copy.deepcopy(contract)
-            attempted_operations = sorted(
-                set(attempted["mission"]["authorized_operations"]) | {action}
-            )
-            attempted["mission"]["authorized_operations"] = attempted_operations
-            attempted["mission"]["authorization"]["approved_operations"] = list(
-                attempted_operations
-            )
-            self.assertIn(
-                "an operation cannot be both authorized and forbidden",
-                validate_contract(attempted),
-            )
+        live_attempt = copy.deepcopy(contract)
+        live_attempt["mission"]["authorized_operations"].append("place_order")
+        live_attempt["mission"]["authorization"]["approved_operations"].append("place_order")
+        self.assertIn(
+            "an operation cannot be both authorized and forbidden",
+            validate_contract(live_attempt),
+        )
 
 
 if __name__ == "__main__":

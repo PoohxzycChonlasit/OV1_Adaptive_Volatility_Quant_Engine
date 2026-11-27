@@ -1,0 +1,38 @@
+{
+  "mission_id": "OV1_100_USDC_PAPER_BANKROLL_001",
+  "step": "IMPLEMENT",
+  "status": "IMPLEMENTATION_COMPLETE_TESTS_PENDING",
+  "recorded_at_utc": "2026-10-22T05:36:20Z",
+  "objective": "Default owner-facing offline paper sessions to exact 100.00 USDC and reconcile configuration through journal, accounting, API and UI.",
+  "changes": [
+    "Validated exact positive cent-denominated Decimal USDC starting cash before filesystem mutation.",
+    "Set offline paper app and CLI default to 100.00 USDC; expose explicit --initial-cash-usdc override and run-paper.bat argument.",
+    "Persist configured opening cash in isolated paper journal; retain same original balance across restart.",
+    "Emit reason-coded NO_TRADE when fixture BUY plus fee exceeds available cash; do not change risk limits or allow negative cash.",
+    "Expose starting cash and canonical tier status in status/API/Control Room. Keep USD-denominated T04 mapping UNKNOWN without an approved USDC/USD conversion.",
+    "Updated owner run guide and focused tests for defaults, invalid values, affordability, restart, API/UI reconciliation, legacy 1000.00 fixture and no-trade safety."
+  ],
+  "changed_paths": [
+    "src/ov1/runtime/offline_paper_app.py",
+    "src/ov1/runtime/paper_session.py",
+    "src/ov1/cli.py",
+    "run-paper.bat",
+    "src/ov1/runtime/control_api.py",
+    "src/ov1/runtime/control_room_adapter.py",
+    "src/ov1/runtime/control_room.html",
+    "tests/test_offline_paper_app.py",
+    "tests/test_paper_journal_api.py",
+    "tests/test_control_room_adapter.py",
+    "docs/engineering/OFFLINE_PAPER_BOT.md"
+  ],
+  "out_of_scope_preserved": [
+    "Frozen S2",
+    "M033",
+    "canonical risk limits",
+    "live authority",
+    "unrelated dirty worktree paths",
+    "Git staging/commit/push/merge"
+  ],
+  "verification_status": "NOT_YET_RUN",
+  "notes": "This receipt resolves the existing IMPLEMENT attempt 1 only. No second reservation was created. Focused tests, isolated packaging, and a fresh offline run remain for VERIFY."
+}

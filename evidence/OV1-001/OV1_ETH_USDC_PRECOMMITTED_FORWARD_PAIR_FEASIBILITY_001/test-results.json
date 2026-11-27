@@ -1,0 +1,31 @@
+{
+  "mission_id": "OV1_ETH_USDC_PRECOMMITTED_FORWARD_PAIR_FEASIBILITY_001",
+  "network_http_requests": 0,
+  "network_websocket_sessions": 0,
+  "pytest": {
+    "command": "uv run pytest tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py tests/test_eth_usdc_forward_pair_selection_feasibility_001.py tests/test_eth_usdc_options_book_stream_008.py tests/test_eth_usdc_prospective_recorder_pilot.py -q",
+    "collected": 91,
+    "passed": 91,
+    "failed": 0,
+    "status": "PASS"
+  },
+  "ruff": {
+    "command": "uv run ruff check src/ov1/market/deribit/eth_usdc_precommit.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+    "status": "PASS"
+  },
+  "mypy": {
+    "command": "uv run mypy src/ov1/market/deribit/eth_usdc_precommit.py",
+    "status": "PASS"
+  },
+  "compilation": {
+    "command": "uv run python -m py_compile src/ov1/market/deribit/eth_usdc_precommit.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+    "status": "PASS"
+  },
+  "preserved_v1_contract_sha256": "4dc94bfa61963423cc6c3dc2ba83d82999fa811903d14bfd56c6543e8875e75a",
+  "strategy_evaluations": 0,
+  "paper_orders": 0,
+  "exchange_orders": 0,
+  "fills": 0,
+  "portfolio_mutations": 0,
+  "alpha_evaluation": false
+}

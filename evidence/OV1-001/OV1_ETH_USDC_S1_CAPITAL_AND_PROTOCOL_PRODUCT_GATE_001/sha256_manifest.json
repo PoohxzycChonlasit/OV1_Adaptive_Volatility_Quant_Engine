@@ -1,0 +1,15 @@
+{
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "report.md",
+      "bytes": 10341,
+      "sha256": "3b88678d05a5c723e45f2ea32ff791af4c25c6f0759b01b9493da811fe70d577"
+    },
+    {
+      "path": "verification_receipt.json",
+      "bytes": 2904,
+      "sha256": "a80545cc742fba22c53b530f6c93759244948a9368a8bca10221d2976c1d0439"
+    }
+  ]
+}

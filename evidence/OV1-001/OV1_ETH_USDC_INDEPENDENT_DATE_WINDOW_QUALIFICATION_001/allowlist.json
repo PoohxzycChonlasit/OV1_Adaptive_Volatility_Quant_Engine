@@ -1,0 +1,30 @@
+{
+  "mission_id": "OV1_ETH_USDC_INDEPENDENT_DATE_WINDOW_QUALIFICATION_001",
+  "created_utc": "2026-11-09T10:58:16Z",
+  "allowed_local_paths": [
+    "evidence/OV1-001/OV1_ETH_USDC_INDEPENDENT_STRADDLE_OBSERVATION_CAPTURE_001/SHA256SUMS.txt (single-line lookups for the prior report and reused incident-metadata receipt hashes only)",
+    "evidence/OV1-001/OV1_ETH_USDC_INDEPENDENT_DATE_WINDOW_QUALIFICATION_001/allowlist.json",
+    "evidence/OV1-001/OV1_ETH_USDC_INDEPENDENT_DATE_WINDOW_QUALIFICATION_001/boundary_receipt.md",
+    "evidence/OV1-001/OV1_ETH_USDC_INDEPENDENT_DATE_WINDOW_QUALIFICATION_001/verification.json",
+    "evidence/OV1-001/OV1_ETH_USDC_INDEPENDENT_DATE_WINDOW_QUALIFICATION_001/SHA256SUMS.txt"
+  ],
+  "reused_prior_non_sensitive_evidence": {
+    "path": "evidence/OV1-001/OV1_ETH_USDC_INDEPENDENT_STRADDLE_OBSERVATION_CAPTURE_001/report.md",
+    "result": "G1 INDEPENDENCE_NOT_ESTABLISHED; M033 and Mission013 date exclusions UNKNOWN",
+    "access_this_mission": "NOT_REREAD; reused from immediately preceding mission result to avoid repeating the insufficient inspection"
+  },
+  "prohibited_local_paths": [
+    "evidence/OV1-001/OV1_M033_PROSPECTIVE_MOMENTUM_OOS/**",
+    "F:/quant/reports/OV1_ETH_USDC_REAL_EXPIRY_PAIR_013_PREPARED_20261104/**",
+    "F:/quant/reports/OV1_ETH_USDC_REAL_EXPIRY_PAIR_013_20261106/**",
+    "any protected or quarantined observations or outcomes",
+    "unlisted recursive evidence searches"
+  ],
+  "network_access": {
+    "any_market_data_request_or_subscription": false,
+    "credentials_or_private_api": false,
+    "orders_or_capital": false,
+    "paid_acquisition": false
+  },
+  "access_rule": "Reuse the immediately preceding G1 receipt without re-inspecting the same metadata. Do not search for substitutes. If no authoritative metadata-only boundary attestation is already evidenced, return INDEPENDENCE_UNPROVEN and stop."
+}

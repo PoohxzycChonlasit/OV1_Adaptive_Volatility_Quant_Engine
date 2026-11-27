@@ -1,0 +1,51 @@
+{
+  "accounting": {
+    "aggregate_risk_usdc": "0",
+    "decision_quantity": "0",
+    "fills": 0,
+    "paper_cash_end_usdc": "100",
+    "paper_cash_start_usdc": "100",
+    "paper_orders": 0,
+    "strategy_evaluations": 0
+  },
+  "changes": [
+    {
+      "change": "Wait until monotonic time is at or after T_SELECT without requiring nanosecond equality; permit processing after cutoff only while the unchanged snapshot priming deadline remains available; record the actual processing UTC/monotonic timestamp and lateness in selection and lifecycle receipts.",
+      "path": "src/ov1/market/deribit/public_capture.py"
+    },
+    {
+      "change": "Separate immutable selection as-of UTC/monotonic cutoff from actual selection-start UTC/monotonic time; compute and retain lateness; enforce selection start at/after T_SELECT and no later than the existing snapshot deadline; preserve source timestamp, receive time, quality and hash gates.",
+      "path": "src/ov1/market/deribit/eth_usdc_precommit.py"
+    },
+    {
+      "change": "Deterministic exact, +1 ns, +1 ms and +1 s wakeup/processing tests; post-cutoff source event and receive rejection; missed priming deadline; unknown quality fail-closed; flat accounting and fixed pair assertions.",
+      "path": "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+    }
+  ],
+  "focused_test_command": "$env:PYTHONPATH='src'; pytest -q tests/test_eth_usdc_precommit_recorder_integration_001.py",
+  "focused_tests": {
+    "collected": 23,
+    "failed": 0,
+    "passed": 23
+  },
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001",
+  "network_activity": {
+    "http_requests": 0,
+    "transport": "offline synthetic fake transports",
+    "websocket_sessions": 0
+  },
+  "parent": "terminal BLOCKED checkpoint and original failed capture unchanged.",
+  "safety": {
+    "Alpha": "NOT_VALIDATED",
+    "S1_windows": "0/100",
+    "absolute_clock_bound": "UNKNOWN",
+    "hard_bound_actionability": "PARKED"
+  },
+  "source_hashes": {
+    "src/ov1/market/deribit/eth_usdc_precommit.py": "d3f396bf586be33af141f0d40d9bed6658f7f096e0a61d7bd0635bf7b523fb88",
+    "src/ov1/market/deribit/public_capture.py": "69bd70e94ab9d70e7b0e4d6c5f4ad6b0afcd3aff06c0732d4e5b2169f78b05aa",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py": "0dd5502ee35f36cf0b0d71a33fced66462205b8da98701d56a130c847cac38dd"
+  },
+  "step": "repair",
+  "workflow_attempt": 1
+}

@@ -1,0 +1,135 @@
+{
+  "approval_provenance_sha256": "e6f8a365c3fd8f153844874201262e2d5c9b55b2c6c2a7ba3408d26f8f6a7df6",
+  "cancellation": null,
+  "contract_sha256": "8c9e194e451fa9ac3965671a2ca556379cdb5ac3fc2f007a035dd473c5c35ddf",
+  "evidence_hashes": [
+    {
+      "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/final-report.json",
+      "sha256": "51780cf5b57f2edad735f10da27e9811fa9fd50b40dbe683db40463f9e081ab4"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/implementation.json",
+      "sha256": "ad3849360fc07231ef747da011ab9fa4235d9a5e9e7ea77c194a1e187ede36b4"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/mission-contract.json",
+      "sha256": "a43bbf8aa9373046c8bbc7ef36255ee92326c6041a5eb550d660518fcc9d3f70"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/preflight.json",
+      "sha256": "5b60fc722c4564577b66704049e5a13666b765613688ff11b6aa2320f39d9cf7"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/verification.json",
+      "sha256": "639bb9ccc4f8689f80932d6fa56fb9431e4ba73a1b30f8af67f0511cbae327d9"
+    }
+  ],
+  "metrics": {
+    "automatic_repairs": 0,
+    "cancellation_cleanup_attempts": 0,
+    "internal_steps_completed": 4,
+    "internal_steps_started": 4,
+    "owner_attention_seconds": "UNKNOWN",
+    "owner_handoffs": 0,
+    "resume_count": 0,
+    "resume_elapsed_seconds": 0.0,
+    "runtime_seconds": 1023.0764,
+    "tests_passed": 93,
+    "token_usage": "UNKNOWN",
+    "unexpected_handoffs": 0
+  },
+  "mission_id": "OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001",
+  "next_step_id": null,
+  "open_blockers": [],
+  "repository_identity": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "worktree_sha256": "dd1bce344da499bf1ba02ae96bce6008719cb7ba7e78946d3730b1337d88ccb4"
+  },
+  "single_writer_id": "codex-root-ov1-unified-paperjournal-expiry-lifecycle-001",
+  "step_attempts": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 1.0,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/mission-contract.json",
+          "sha256": "a43bbf8aa9373046c8bbc7ef36255ee92326c6041a5eb550d660518fcc9d3f70"
+        },
+        {
+          "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/preflight.json",
+          "sha256": "5b60fc722c4564577b66704049e5a13666b765613688ff11b6aa2320f39d9cf7"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "615c2b363a38d37ad09626bc3439493f795a52058087ae6dd0b53ef85c45ce43"
+      },
+      "status": "VERIFIED",
+      "step_id": "PREFLIGHT",
+      "tests_passed": 1
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 928.635186,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/implementation.json",
+          "sha256": "ad3849360fc07231ef747da011ab9fa4235d9a5e9e7ea77c194a1e187ede36b4"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "dd1bce344da499bf1ba02ae96bce6008719cb7ba7e78946d3730b1337d88ccb4"
+      },
+      "status": "VERIFIED",
+      "step_id": "IMPLEMENT",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 56.73,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/verification.json",
+          "sha256": "639bb9ccc4f8689f80932d6fa56fb9431e4ba73a1b30f8af67f0511cbae327d9"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "dd1bce344da499bf1ba02ae96bce6008719cb7ba7e78946d3730b1337d88ccb4"
+      },
+      "status": "VERIFIED",
+      "step_id": "VERIFY",
+      "tests_passed": 92
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 36.711214,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/final-report.json",
+          "sha256": "51780cf5b57f2edad735f10da27e9811fa9fd50b40dbe683db40463f9e081ab4"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "dd1bce344da499bf1ba02ae96bce6008719cb7ba7e78946d3730b1337d88ccb4"
+      },
+      "status": "VERIFIED",
+      "step_id": "FINALIZE",
+      "tests_passed": 0
+    }
+  ],
+  "terminal_outcome": "COMPLETED",
+  "updated_at_utc": "2026-10-22T16:54:23.788552Z"
+}

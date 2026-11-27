@@ -1,0 +1,161 @@
+{
+  "campaign_id": "OV1_OVERNIGHT_AUTONOMOUS_EVIDENCE_CAMPAIGN_20261010_001",
+  "claim_classification": [
+    {
+      "claim": "The official publication describes DVOL as a smoothed, approximately 30-day forward-looking annualized implied-volatility index based on Deribit BTC options. This is the publisher description, not a guarantee of realized-variance forecasting accuracy.",
+      "classification": "VERIFIED",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_OFFICIAL_SOURCE_REVIEW.json",
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFICIAL_SOURCE_REVIEW.json"
+      ]
+    },
+    {
+      "claim": "The retained 003 responses show eight daily OHLC DVOL candles and eight exact nominal closed 30-calendar-day BTC_USDC index windows, each with 121 points and 120 observed six-hour intervals; this is nominal coverage only.",
+      "classification": "VERIFIED",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFLINE_COVERAGE_RECONSTRUCTION.json"
+      ]
+    },
+    {
+      "claim": "None of the eight windows has verified causal forecast availability; candle labels do not establish selected OHLC field availability, publication/finalization, historical vintage, or revisions.",
+      "classification": "UNKNOWN",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFICIAL_SOURCE_REVIEW.json"
+      ]
+    },
+    {
+      "claim": "The historical DVOL values are proven to map exactly to the BTC linear-USDC options universe and BTC_USDC index for every date.",
+      "classification": "UNKNOWN",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+        "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_SOURCE_CLASSIFICATION.json"
+      ]
+    },
+    {
+      "claim": "The retained 003 index response contains a final label 12,053.024 seconds later than request completion; its cause, bucket boundary, and publication/finalization semantics remain unknown.",
+      "classification": "VERIFIED observation; UNKNOWN cause",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_INDEX_CAPTURE.json"
+      ]
+    },
+    {
+      "claim": "The future-labelled point is outside all eight selected August\u2013September windows, but it contradicts a blanket claim that every response label predates retrieval and does not establish those windows as causal.",
+      "classification": "VERIFIED observation; causal conclusion UNKNOWN",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json"
+      ]
+    },
+    {
+      "claim": "Daily-starting 30-day candidate windows overlap substantially and therefore are not eight independent research observations.",
+      "classification": "VERIFIED",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFLINE_COVERAGE_RECONSTRUCTION.json"
+      ]
+    },
+    {
+      "claim": "The observed six-hour grid could support a separately defined coarse sampled-volatility diagnostic if source identity, causal availability, estimator, and permissions were established.",
+      "classification": "INFERENCE only; not approved or measured",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFLINE_COVERAGE_RECONSTRUCTION.json",
+        "docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md#13"
+      ]
+    },
+    {
+      "claim": "A scalar DVOL/index comparison would establish the full physical-versus-risk-neutral distributions, the original short strategy horizon, or executable net EV.",
+      "classification": "CONTRADICTED",
+      "evidence": [
+        "docs/canonical/VOLUME_I_CANONICAL_THESIS.md#4.2-4.3",
+        "docs/canonical/VOLUME_II_QUANTITATIVE_MATHEMATICS.md#39",
+        "docs/research/OV1_PQ_EMPIRICAL_PATH_REDIRECT_001.md"
+      ]
+    },
+    {
+      "claim": "The exact source-admission conditions for a causal variance-calibration study are presently established by retained official documentation and the captured responses.",
+      "classification": "CONTRADICTED by explicit UNKNOWN/UNVERIFIED rows; source remains NOT_ADMITTED",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+        "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_SOURCE_CLASSIFICATION.json"
+      ]
+    },
+    {
+      "claim": "The specific KeyError rows cause is known from the historical failure record.",
+      "classification": "UNKNOWN; the exact script/stack was not retained. A parser-key assumption is an inference only.",
+      "evidence": [
+        ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_EVIDENCE_RECEIPT.json",
+        "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_PREFLIGHT.json",
+        "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_REPLAY_VERIFICATION.json"
+      ]
+    },
+    {
+      "claim": "No realized variance, returns, correlations, forecast score, strategy result, or executable EV was computed in this recovery.",
+      "classification": "VERIFIED execution boundary",
+      "evidence": [
+        "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_REPLAY_VERIFICATION.json"
+      ]
+    }
+  ],
+  "decision_created_at_utc": "2026-10-10T15:50:05.404Z",
+  "evidence_paths": [
+    "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_OFFICIAL_SOURCE_REVIEW.json",
+    "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_SOURCE_CLASSIFICATION.json",
+    "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_OFFLINE_VALIDATION.json",
+    "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_SOURCE_FEASIBILITY_ASSESSMENT.json",
+    "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFICIAL_SOURCE_REVIEW.json",
+    "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_OFFLINE_COVERAGE_RECONSTRUCTION.json",
+    "evidence/OV1-001/OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003_FINAL_VERIFICATION.json",
+    "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002_REPLAY_VERIFICATION.json"
+  ],
+  "forecast_identity_boundary": {
+    "mapping_to_linear_usdc_options": "UNKNOWN",
+    "published_description": "smoothed approximately 30-day annualized implied-volatility index based on Deribit BTC options",
+    "what_the_capture_provides": "daily OHLC candle values and labels; no authoritative issue time, selected field, publication/finalization timestamp, or vintage identity"
+  },
+  "historical_failure_reconciliation": {
+    "bounded_inference": "A parser or replay-map key assumption is plausible, but not established. The source response is not shown to have malformed or missing data.",
+    "directly_verified": "The exact failed checkpoint records KeyError: rows. Neither retained raw JSON-RPC response body contains a key named rows. DVOL responses expose result.data as an array; BTC_USDC index responses expose result as an array of two-element pairs.",
+    "exact_root_cause": "UNKNOWN; the failing inline script or stack trace was not preserved, so the code path that requested rows cannot be reconstructed."
+  },
+  "index_outcome_boundary": {
+    "cause_and_finalization": "UNKNOWN",
+    "interpretation": "six-hourly sampled prices do not by themselves establish continuous-path realized variance or the appropriate scientific estimand",
+    "observed_final_label_after_request_completion_seconds": 12053.024,
+    "published_description": "timestamped average BTC_USDC index-price pairs"
+  },
+  "inference_and_dependency": {
+    "candidate_scalar_question": "A DVOL proxy versus a predeclared future BTC_USDC sampled-volatility estimand is conceptually distinct and narrower than the core full P/Q/executable strategy objective.",
+    "executable_economics": "No option quotes, execution/fill, costs, or validated executable EV are established by this evidence.",
+    "overlap": "eight one-day-start 30-day windows are dependent, not eight independent samples.",
+    "separate_s2_dependency": "This diagnostic cannot satisfy or reopen the frozen complete-source S2 backtest path; the delivery-price page-set atomicity blocker remains an independent dependency."
+  },
+  "mission_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_002",
+  "nominal_coverage_summary": {
+    "causally_verified_windows": 0,
+    "closed_30_calendar_day_windows": 8,
+    "dvol_daily_candles": 8,
+    "index_points": 1460,
+    "intervals_per_window": 120,
+    "observed_index_cadence": "six hours",
+    "points_per_window": 121,
+    "substantive_note": "These are prior retained coverage counts, re-linked to evidence, not recalculated as a forecast or outcome statistic."
+  },
+  "not_authorized_by_this_disposition": [
+    "source admission",
+    "scientific contract execution",
+    "forecast scoring or statistical trial",
+    "backtest or strategy trial",
+    "S2 source change or reopening",
+    "locked OOS access",
+    "paper or live promotion",
+    "trading"
+  ],
+  "recommended_owner_decision": "Do not admit or score this source from the present bytes. If the owner wants to continue this separate diagnostic, the next useful authority must be a source with documented issue/availability times, immutable historical vintage/revisions, effective methodology, and exact index/product mapping; otherwise keep this path blocked. This is not a request to contact Support or obtain data under this campaign.",
+  "scientific_disposition": "PATH_BLOCKED_PRIMARY_EVIDENCE",
+  "scope": "Offline source-admissibility assessment of retained Deribit DVOL and BTC_USDC index evidence only.",
+  "source_admission": "NOT_ADMITTED",
+  "why_not_conditionally_viable": "The existing published documentation and returned historical captures establish only a volatility-index description and nominal overlap. No retained primary evidence establishes point-in-time forecast issue/availability, historical vintage or revision policy, effective historical methodology, exact historical mapping to the BTC linear-USDC options universe, or index chart finalization semantics. Those are required to interpret a causal forward comparison.",
+  "why_not_path_not_suitable": "No retained evidence demonstrates a fatal incompatibility; the result is blocked on absent authority, not proof that a properly sourced scalar diagnostic can never be defined."
+}

@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "captured_output": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/verification.json.test-output.log",
+  "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_offline_paper_app.py tests/test_paper_journal_api.py tests/test_control_room_adapter.py tests/test_paper_round_trip.py tests/test_paper_decision_loop.py",
+  "elapsed_seconds": 74.314702,
+  "exit_code": 1,
+  "failed_tests": 1,
+  "failure": "Control Room HTML assertion expected the runtime conversion caveat as a literal HTML string. The UI correctly renders the reason dynamically from canonical_capital_tier_reason; the test had not asserted that API field and its render binding. No application behavior failure is evidenced.",
+  "mission_id": "OV1_100_USDC_PAPER_BANKROLL_001",
+  "passed_tests_before_single_failure": 55,
+  "recorded_at_utc": "2026-10-22T05:38:18.687885Z",
+  "repair_budget_remaining": 1,
+  "status": "FAILED",
+  "step": "VERIFY"
+}

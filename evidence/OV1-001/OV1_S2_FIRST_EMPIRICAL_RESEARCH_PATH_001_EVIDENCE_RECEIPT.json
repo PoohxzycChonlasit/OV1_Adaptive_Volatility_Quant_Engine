@@ -1,0 +1,186 @@
+{
+  "task_id": "OV1_S2_FIRST_EMPIRICAL_RESEARCH_PATH_001",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "mission_recommendation": "REDIRECT_OR_STOP current complete-source S2 first-backtest path; preserve contracts and blocked gates",
+  "reviewed_at_utc": "2026-10-10T10:41:34Z",
+  "baseline": {
+    "repository_root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "8e1d6ee321f2e1dbd005cf692da6a3954365812a",
+    "worktree": "CLEAN",
+    "upstream_relation": "105 ahead; 0 behind"
+  },
+  "preflight": {
+    "repository_preflight": "PASS",
+    "research_ledger": "PASS_EMPTY",
+    "datasets": 0,
+    "hypotheses": 0,
+    "plans": 0,
+    "trials": 0,
+    "oos_accesses": 0,
+    "eligible_s2_pairs": 0,
+    "pstar_adequacy": "NOT_ASSESSED"
+  },
+  "offline_reducer_verification": {
+    "rebuild_or_tests_rerun": false,
+    "source_sha256": "eb44505c4405fea4347746e15e4e00240eb440b428f66d1a67b5ae1c85bc7530",
+    "test_sha256": "873a4ebebfdeddf49d8f9b2d79a9567e24efd4c33bfbc652726faa6363312e5f",
+    "receipt": "evidence/OV1-001/OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_EVIDENCE_RECEIPT.json",
+    "prior_receipt_tests": "24 focused and 238 combined; not rerun in this mission"
+  },
+  "official_documentation_review": {
+    "reviewed_date": "2026-10-10",
+    "method": "Read official published documentation pages only; no API method or venue-data endpoint request",
+    "sources": [
+      {
+        "title": "Linear USDC Options",
+        "url": "https://support.deribit.com/hc/en-us/articles/31424932728093-Linear-USDC-Options",
+        "verified_claims": ["BTC_USDC linear options are priced and settled in USDC", "BTC option contract multiplier is one BTC", "expiration outcome uses the delivery price / 30-minute index TWAP"]
+      },
+      {
+        "title": "Linear Futures",
+        "url": "https://support.deribit.com/hc/en-us/articles/31424954805405-Linear-Futures",
+        "verified_claims": ["linear futures are settled in USDC", "linear future order amount is denominated in underlying coin", "a matching linear future exists for each linear option expiry", "expiry uses a 30-minute relevant-index TWAP"]
+      },
+      {
+        "title": "Settlement",
+        "url": "https://support.deribit.com/hc/en-us/articles/29734325712413-Settlement",
+        "verified_claims": ["final delivery price on expiry is the 07:30-08:00 UTC 30-minute relevant-index TWAP"]
+      },
+      {
+        "title": "public/get_delivery_prices",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get_delivery_prices",
+        "verified_claims": ["btc_usdc index is supported", "offset/count pagination with count maximum 1000", "response has records_total and date/delivery_price rows"],
+        "not_documented": ["cross-page snapshot atomicity", "stable ordering", "revision policy", "publication time", "exact-date filter"]
+      },
+      {
+        "title": "public/get_last_settlements_by_instrument",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get_last_settlements_by_instrument",
+        "verified_claims": ["query can name an exact instrument and delivery type", "delivery event is described as one-time expiry close at delivery price", "index_price is defined as underlying index price at event time"],
+        "not_documented": ["index_price equals BTC_USDC delivery TWAP", "publication time", "revision policy", "multi-page atomicity", "historical availability semantics"]
+      },
+      {
+        "title": "public/ticker",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-ticker",
+        "verified_claims": ["delivery_price is defined as instrument settlement price when state is closed", "method is a current ticker for a specific instrument"],
+        "not_documented": ["retrieval for delivered/archived instruments", "historical retention", "publication or revision semantics"]
+      },
+      {
+        "title": "public/get_instrument",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get_instrument",
+        "verified_claims": ["instrument metadata lookup can include expired or archivized instruments"],
+        "not_documented": ["outcome price retrieval from expired metadata", "ticker availability for archived instruments"]
+      }
+    ]
+  },
+  "source_admission": {
+    "complete_s2": "BLOCKED",
+    "options_amount_unit": "VERIFIED product fact; BTC underlying amount and one BTC contract multiplier",
+    "ungrouped_stream_semantics": "INFERENCE / retained-review limitation; previous review page-body hashes are null",
+    "exact_future_required": "VERIFIED current project contract",
+    "linear_future_product_amount_unit": "VERIFIED BTC underlying coin",
+    "exact_ungrouped_future_amount_unit": "UNKNOWN; generic ungrouped wording conflicts in prior retained review; no conversion",
+    "future_price_only_consumer": "INFERENCE for a new versioned projection; current validation and normalizer still require amount and label it BTC",
+    "terminal_cutoff_completeness": "UNKNOWN",
+    "full_depth_resource_feasibility": "UNKNOWN; no benchmark or max payload claim",
+    "historic_delivery_rows": "1672 from prior retained evidence; not queried again",
+    "delivery_pageset_authority": "Single response conditionally admitted by existing rule; multi-page atomicity remains BLOCKED",
+    "instrument_settlement_index_price_equivalence": "UNKNOWN; not documented as expiry TWAP",
+    "ticker_delivery_price_historical_availability": "UNKNOWN; not admitted",
+    "options_only_complete_s2": "Not established"
+  },
+  "cutoff_policy": {
+    "as_observed_target": "Potentially coherent only as a separately owner-approved collector-conditioned descriptive estimand",
+    "claims_lost": ["venue book at cutoff", "source-complete opportunity population", "true venue ATM at cutoff", "guaranteed depth", "actual fill probability", "bounded execution error", "unconditional performance", "executable expected value"],
+    "adoption_or_implementation": false
+  },
+  "path_decision": {
+    "path_a_original_contract": "Preserve; stop current migration/backtest path until source evidence changes",
+    "path_b_as_observed": "Proposal only; not suitable for the stated executable-economics backtest claim",
+    "path_c_alternative_source": "No source currently admitted; settlement and ticker endpoint substitutions remain unproven",
+    "owner_decision_requested": "Approve REDIRECT_OR_STOP, or explicitly approve a revised collector-conditioned descriptive target"
+  },
+  "readiness": {
+    "grouped_d04": "BLOCKED / unchanged",
+    "capture_gates_d05_d07_d09_d12": "BLOCKED / unchanged",
+    "formal_gates_f01_f09": "BLOCKED / unchanged",
+    "data_accrual": "NOT STARTED",
+    "trial_ledger": "PASS_EMPTY",
+    "locked_oos": "UNTOUCHED",
+    "validated_alpha": "NO",
+    "validated_executable_ev": "NO",
+    "live": "BLOCKED"
+  },
+  "operational_boundaries": {
+    "support_contact": false,
+    "api_or_websocket_calls": 0,
+    "market_data_endpoint_calls": 0,
+    "market_capture_launches": 0,
+    "production_source_switches": 0,
+    "strategy_trials_or_backtests": 0,
+    "locked_oos_accesses": 0,
+    "orders_or_trading": 0,
+    "resource_benchmarks": 0,
+    "heavy_concurrency": 1
+  },
+  "verification": {
+    "preflight_command": ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py",
+    "preflight_result": "PASS",
+    "ledger_command": ".venv\\Scripts\\python.exe -m ov1 research verify-ledger",
+    "ledger_result": "PASS_EMPTY",
+    "reducer_test_suites_rerun": false,
+    "source_body_hash_limitation_preserved": true
+  },
+  "commands": [
+    "git status --short --branch; git rev-parse HEAD; git branch --show-current",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py -> PASS",
+    ".venv\\Scripts\\python.exe -m ov1 research verify-ledger -> PASS_EMPTY",
+    "Get-FileHash src/ov1/market/ungrouped_options_book.py -Algorithm SHA256 -> eb44505c4405fea4347746e15e4e00240eb440b428f66d1a67b5ae1c85bc7530",
+    "Get-FileHash tests/test_ungrouped_options_book.py -Algorithm SHA256 -> 873a4ebebfdeddf49d8f9b2d79a9567e24efd4c33bfbc652726faa6363312e5f",
+    "Read-only official documentation review of the seven source URLs listed above; no API method was invoked",
+    "git diff --check -> PASS; line-ending normalization warnings only",
+    "git diff --cached --check -> PASS after removing trailing whitespace",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py generate -> GENERATED, 2675 entries",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify -> PASS, no missing, unexpected, untracked, or hash-mismatched files",
+    "Evidence receipt JSON Schema validation -> PASS"
+  ],
+  "manifest_verification": {
+    "result": "PASS",
+    "entry_count": 2675,
+    "missing_entries": 0,
+    "unexpected_entries": 0,
+    "missing_files": 0,
+    "untracked_files": 0,
+    "hash_mismatches": 0,
+    "manifest_sha256": "d8630dc9e80f59d0d4640d6adaf3835e6bb7f0d3c57ebc33b61d60d04b9820af"
+  },
+  "artifacts": [
+    "docs/research/OV1_S2_FIRST_EMPIRICAL_RESEARCH_PATH_001.md",
+    "evidence/OV1-001/OV1_S2_FIRST_EMPIRICAL_RESEARCH_PATH_001_EVIDENCE_RECEIPT.json",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "MANIFEST_SHA256.json"
+  ],
+  "claims": [
+    {
+      "claim": "The current evidence does not support an eligible complete-S2 first backtest; the market cutoff, admitted outcome, and empirical/statistical prerequisites are independent blockers.",
+      "evidence": "Integrated decision dependency table; readiness matrix; source-admission decision; current project status; settlement/outcome contracts."
+    },
+    {
+      "claim": "The options reducer completion was verified without rebuilding by matching current source/test hashes to its prior receipt.",
+      "evidence": "OV1_S2_UNGROUPED_OPTIONS_OFFLINE_REDUCER_EVIDENCE_RECEIPT.json and the SHA-256 commands in this receipt."
+    },
+    {
+      "claim": "A collector-observed target could support only collector-conditioned descriptive claims and does not preserve venue-complete or executable-EV claims.",
+      "evidence": "Integrated cutoff analysis and read-only causal-cutoff critic counterexamples."
+    },
+    {
+      "claim": "The public instrument-specific settlement endpoint does not document index_price as the exact BTC_USDC delivery TWAP, and ticker delivery_price archived availability is unknown.",
+      "evidence": "Official API method pages listed in official_documentation_review; current repository outcome type and physical pair builder accept only OfficialDeliveryPriceOutcome."
+    },
+    {
+      "claim": "No migration path or gate was authorized or promoted by this mission.",
+      "evidence": "Source/code review, clean preflight, PASS_EMPTY ledger, and operational_boundaries."
+    }
+  ]
+}

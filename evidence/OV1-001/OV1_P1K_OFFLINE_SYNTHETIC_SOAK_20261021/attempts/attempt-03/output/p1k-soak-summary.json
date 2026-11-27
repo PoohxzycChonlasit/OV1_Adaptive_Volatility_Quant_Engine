@@ -1,0 +1,1250 @@
+{
+  "authority": "NO_TRADE",
+  "bounded_stop": "ACCEPTANCE_COMPLETE_BEFORE_BOUND",
+  "closed": false,
+  "completed_cycle_event_total": 225,
+  "completed_cycles": 75,
+  "completed_cycles_file": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\output\\completed-cycles.jsonl",
+  "control_transition_counts": {
+    "emergency-stop": 0,
+    "pause": 0,
+    "restart": 74,
+    "resume": 0,
+    "shutdown": 2,
+    "start": 2,
+    "stop": 75
+  },
+  "credential_and_proxy_environment_inherited": false,
+  "current_attempt_elapsed_seconds": 35.078,
+  "cycle_count_by_scenario": {
+    "ADVERSE": 75,
+    "FAVORABLE": 0
+  },
+  "driver_socket_audit": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\driver-socket-audit.jsonl",
+  "elapsed_seconds": 99.266,
+  "ended_at_utc": "2026-10-21T22:11:58.159710Z",
+  "environment_keys_in_child": [
+    "PATH",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHONIOENCODING",
+    "PYTHONNOUSERSITE",
+    "PYTHONPATH",
+    "PYTHONUTF8",
+    "SystemRoot",
+    "TEMP",
+    "TMP",
+    "WINDIR"
+  ],
+  "expected_completed_cycles": {
+    "ADVERSE": 100,
+    "FAVORABLE": 0
+  },
+  "failures": [
+    "RuntimeError: completed replay is not safely STOPPED"
+  ],
+  "http_request_count": 1022,
+  "http_request_log": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\http-request-response.jsonl",
+  "max_completed_replay_cycles": 200,
+  "max_elapsed_seconds": 1200.0,
+  "mission": "OV1_P1K_OFFLINE_SYNTHETIC_RELIABILITY_SOAK",
+  "mode": "OFFLINE_PAPER",
+  "network_blocked_attempts": 0,
+  "no_market_data": true,
+  "no_orders_credentials_wallet_signing": true,
+  "paper_journal_count": 76,
+  "paper_journals": [
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "f831941da69a402cab2207c0bbf836f13b9574e9bb0c9d2c25d5e2a6d504833b",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\0fffd70364344f6da77863686522f82e\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "4a206e0cb1ad281add0826dd28948260afd42ac5308c67ec3ce13d6c55a50f7a",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\13480cba2e0e4295b6719b5c6f42ae58\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "e93f2b0a4297335e3081374f3fab7c5af78073c6f127def6a1a64bd3c041525d",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\142bea5c141f4e4e986eb842ef9cec4e\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "1ec7de2db082b14c1558d6b379e8d536f97429293472f8b6450c962e7b138f70",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\147748707bab4b999922c83078ede87a\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "4a521f2c842d4cd60aa5a10aca4d1101ad13dec0f6e9effefa2e69185872e6a9",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\1831c7e63c134b65ac399e46f6869405\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "3d99abddda7c930ba6668e2840cc09dc3a217286b5612282144417c167db700c",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\1e9eba3e825044a89bae7b86399942cb\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "eaff2adeb5f48532da4e04d0b8d00f744f930fb6e50b97778780da025c1d433b",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\1f2b08ee942d471b9ab5bb93dfa533cc\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "1d1fc42402887543fac64d28683ea07c70699c8e059c5875f18483039ef6fca9",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\21b4bc0375dc415b83097eea525e44bf\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "924b1d9212942177cbf137e9f3772ccf0bf11abe9953cddfcf08225e1dcd42ca",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\246779aa7a394298906e6ffaf4d05569\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "1e48db033310456b3ce9f16d68ba56af952f6152aee1b01065503b85f2676aef",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\24c849aab9054aaa933500cbc9fce169\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "b203476f99a297b268af67174a2ceacc037b4cd63921393625a1fb9af041c879",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\24e09d788a8d4f93b21f46a6f42f4258\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "84b5ac2f1b71c803e99c893a5e7617ffcb20d41f14775050da304fa21c9161ed",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\2581052700ee47fb84c974e088905a58\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "a61b039b16aeed56741a499d80d00783a3d2208fcd547de368607d43f006f3d2",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\25a372d690fa42e882128cda0148623b\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "8a0bdb0b8935f9951155d989f64504ac56abab0f5341ee96439de4cec3b47779",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\2c584a4ee24f44949d7c306ab74fcc8a\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "0545219682f25ddbd167eea017ca0766577e76526a1e0eef68d5c16c468f8d8b",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\2cb3458cc83847fa8352d7cc9776ca72\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "44067f0d436929ef080cffb784b5da52ded7b5f9f4e8745e3c21b373e291daeb",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\33c97c779641476082c25b081ffc2739\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "dcf06c0612a71c155852bb48ebed7dbc021f505bd8188ebb6919508587a0ad5c",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\36eac24348d847b28cd27c74dcd99b0e\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "6b53360eb298db1b5914ac9c3ea29a9a10a5affdf023fa995478eccb6bdff9d2",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\376478fd4c424e5abe12765bfb259c1f\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "4e2ee2652a718dc5b864e911152789819041bec90113d9a5a491850665735709",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\37db44bc90364d29a569c88445452bc7\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "addadd537f4c95487456400bdc2274b7a70f8e8422ee8fd394c1df2e0222de25",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\3ab8a0339002432faecd53859bf0846b\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "daa602c1dbf96267e3a9add50f4a3758d52e48881930c747eaa25d733fb0275a",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\3c85e8c131b94bc4a5ce0d180c08be93\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "6b97d0e243599829cc9203d530ec4a57d2410d90c95dd7ef2f436bdd11335590",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\3d20254a99a9492196c434b43e9f5071\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "908321e0a4e094e2311cbaa596dabb91cbb93b9211ff46a9ba2bd633d61f04de",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\40718e0219f749d5aa0bf72be6d52221\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "04ab5c65afa36b9bbc0f573bca5c32b4513e5783a6e85769073da85082967a28",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\465b96d2e8a3486fade5d240c7dda8d3\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "d944e2e04697579b00a02477d75a254e081eeb352fb5bd8f9d2bbe03b9b0e304",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\4a253365722c4c378dae70d715c9bf52\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "a5a14bd181a3ec1af2ca1b4f0d17e91e4245868c57cb251b8f1c6cfd1541d463",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\4ab8ee46feea4b02b30a8b359bdc99bf\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "13a1bd4b4f9f6e77783bfde2d1315daaf1d894f38a06bc86820ec0168a088ebe",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\4ecf9f926e0847b391655e5cd91ba985\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "655069781e172428c609a5361f5d828acc0b0f1d5b0c9afbf6cf5b7c45e29693",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\560e57e6d1e94e749c042ed254676238\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "883224f49455c44abcfb240de2cecac86fab2d697454c5d6b1c49f4d34091616",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\5b761a5b2eab4960b2ca5323f24ee90d\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "2f3add78a825738debe6253082ae1b5e2efc6d394043e0f161e7bb36c488ee6c",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\5e2d49fad64541bc806f1ad918aae7f3\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "b6e18ac42805b378ba9cce96730440923217264bb1549a82519d6e0707441094",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\6170f366fb524a0e9234ed71231cd999\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "2311d3ced2887450a01a9b67a6e58ed7d14e8e5bbfdf2bfd924b729a3d2aff72",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\6248eb1d448b478ea633f6e74f6bba3a\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "c56b66945d58dc9f35cec6b664e02c06692673c91a86097ee1d702a1d38fb3ab",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\69e2bf28c2bc49f0981632789af1d2c6\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "04f8d94a5494ec4ce47a9bdd725dad83a708038ae63a68e73ab2fd657168ce09",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\6e819f1f21fd4fa79148065919745d2d\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "25de96c0c4da909f1f8e463b8fe44f6f3627816e07439c42180019cc200fac55",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\752b0eea788a44118188303841627b07\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "4f9a4a286e8c540e093f2d0a18ac37a99b6bc077c2602abf1455e0a4ca9b565c",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\7cac22c3140141c6a7e52a7962b8c060\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "6ad0bd9cff1db8a3c51ffe8eeae4b90fb5e1e96b5865d76021a0825ed2af2eee",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\7d9c5662649b4272a7ec886f43b8e4e4\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "625b28ff9233e6fe3b0d241074bcc7c69bf90b2a17e72f1c1445165747aa56d3",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\81c0a8df761d4eb79d8ac3ce4f65379d\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "94b5ae241e0ed0f733a9f95dcb754232264df810d3e4035bf2f4dd7b75b8cc4f",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\838add6395e44621968d9fd211ac9714\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "7d7f477a9e1b4d671284b38eee3e33bb1c2034bbd1589f0cf1bd16b235d1b9ee",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\86be070130e84679bebf0d3e9dd759e6\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "f7c7686fdb6151e6040128fb529dbcd10f7897edeb0ce39f308ff11ab0d10f46",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\8b1beb440cd949feb0b85ea154f0bd2e\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "2bf548da3dd2451cec994d5759553b2ec33948535f2b22ae5ad17b20ea8b6495",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\91d58d445cd9432cbc8eab09d40ecbcf\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "e7761d68b77dfacae5e7430d85338168687ad50449dae73b1cd59561a8ee2216",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\95edf9e6b93a4195b44d3286c2101a40\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "32f7424d861dbc1dcfc1b354d7dd8423ee775922a9498d75853d17a8d0a927dd",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\9a0a8eaf622a49478852b5cad8ad34c7\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "b637dec62361c376266ac8821934b65dee2db7c7eaadf732ace36963ef019a7e",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\a15e5daadd3d41a8aed8bdf8f8877684\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "8bc783eeee7d36aa78d3c98cb56e9efb8e1cd6edb5c48cdbee1b8351d6f6970f",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\a2b2e32481704beaae5c50d18c5d67fb\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "4ff978ffdbc504802d38469697a041278438ca5d68f86062f6de56fe40071fe7",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\a34121ced9094880b4ac32a50da07bd5\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "a06dfbf07e8adfc6d8c7ec28ca214d5411c8d9ad75f2e3022514f35a22b1d048",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\b3f52706213142f1b56a92948fdb9d77\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "719131e45348753e8b904d8b440795ba7e3f0dda4ada30b02d5e15bac75b6184",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\ba2bff3a43e24c2a87b22f5effc7bc5e\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "b3d3e6b43c89dced07e0338e07d5f13bf3ddce1605ee8022e121e10f158245ad",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\badb9fc16ec348c1b43b60b51db063c9\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "50104ee0c3fa8eb6e0e814283bf3c0490ff9adafbd537535b76fc7b77202fec2",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\bb166e2a255b4f3aa56a992bddb619c0\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "b81d463b75dced9c494b97529beff9d8bc2401b4c7cf92886906ba551af287d9",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\c0bc42d5379e4cce8409449abdf70315\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "dffb3823d14596036ee711806d6825900e2219e755f7f2fe92b6863fbfc655e2",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\c73e08d21f6b4db6813aa42988dfd013\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "16895f69bf16856d254a0e9da188e21d4c0017ce111fe87e1304e42ffd4f54f1",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\c8bb3996ba0444b4b00f833bf37468d7\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "4bd7a12305606aa93c82b5973cfe2356a8cc8b3de96792372e1b3ceab39624a8",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\cc22d27c56d8483abaad697c140b01b7\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "7a5e06abd506578110b1c3b7e7121145bc873ff2ba1f3b03fdc3bcca8ce353a7",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\cd96270879d54a69a7ed17eefca6ae98\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "54b0b64b7b28c0e5d7f8e5e357e2c2b0780a93aeb1cf5f7d5bf964d7be0e66cd",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\d410d177548a4bc392da02a9a8d76588\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "63bdff87d816d52e954e317c5c11cf633d5cfd8e3dd9fd57d94a21c2fd4b8358",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\dcc22c2e280b4984b6be479b42dd8eaa\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "a58944de3216857e7625872fca404bece298a90450dcd7bb2ef78542655529c6",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\de000dae14ed4c83adb036cdd6b58ec2\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "b587e42b48fe2ec84fc3ea50ad3e5284625d82561a4f22fdc383cb6da3ce5629",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\e0c7b2ba163648c596d74e3766219c26\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "1cede9737d6b60ecd9955f76ef3015a2da345d0ffc974d86753cd5a99211cbd2",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\e1534ab41aeb4cb1b845ceac952e38c4\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "def52ff8cf5de5d6fde4350d36d1d89ac1f5a31a982ece45e7908cb10f0b13a2",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\e4a92b86891e4a299ba6f3f1b8a47905\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "da6c99e62704ead37ac04536d81da5bf2b6f81fa52b021b9598898be356b5003",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\e53b17c2b1cd4961aea23382891e071e\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "401a41e385b6f0d83b3f2741f68aab6fa8ec89cad04b79374f22a74efd97ec61",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\e79fe29ffdf14824b1dd19eeb2120d90\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "ae62ef3596061448a1f193ffe97b95aa09ed704ae985974634860893626395ba",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\e7dda698fcca436a96d08a46e3db6a97\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "aa7a08a91cd13fdbb5eaf856226c216cdfa2bbac7abc6ba1f6ef3a587e7e155c",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\ea70b7234abd430fad59862c28ee0754\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "4024a2f9aba6d08ad7ba4c6115e49215f3e97c40f551a962819dd427ad2d7353",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\ef440374609041ae94e8ddbb38e3b997\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "40b229bd6250f5a11e6620ab0b0e215f85e54e492688f6b9e2dbb96a0a4f5ce0",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\f1001b62c5c848b3a6a16ef38df2e5cb\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "76265c436d1917590788dc51baf21395a0ecbd276f2947f8531a8230f1c18f18",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\f519d7ef07de4b10bd3873383ff59895\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "de7949e206d22288ccdf4e390f0fad77291020659b16a77f16458d55057cf682",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\f92c9fd9c09d441f987285fc825c40ab\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "edd99e9b8a0c01fbffb79215b1a667dd952fe2a9fbb93f73ac327ba2b8ed90b5",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\fa2901fabe6248a698b0987052d85608\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "d0658730f0c5bb86d5ee4d533897f02d23d5bc0c997b5d0ee107b5c9fc097836",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\fa4f04a0e2d740d0aa798acecceb5443\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "034b8a4bc6faf46302aff8e05fa6e4a24bd93316b11c979341b003d0b825a06b",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\fb54c34c457e4df3ae24279e90a1ffe7\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "93e358e87959df89d306fefc88afaaf022ddd5c03a306edc0783985ec1a3fa63",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\fb7a82b4f0f84cc290d078d36f8a8992\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "e758ab69b45bce41f30ac6ba43686b06903a90172f8e6e0f4da6b52155493a28",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\fde84bfaaeb4434b8ed3f543bb49af10\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    },
+    {
+      "cash": "998.55",
+      "event_count": 3,
+      "fees": "0.20",
+      "integrity_check": "ok",
+      "logical_sha256": "d24aefefd16af657fd215a6b2676bb7d75ffe11675a80b17094db308707d4af7",
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\fe7a0df9e71849288e29f2bad75ae616\\paper.sqlite3",
+      "pnl": "-1.45",
+      "position_quantity": "0"
+    }
+  ],
+  "prior_attempt_elapsed_seconds": 64.188,
+  "processes": [
+    {
+      "data_root": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse",
+      "initial_paper": {
+        "cash_balance": "1000.00",
+        "classification": "SYNTHETIC_FIXTURE",
+        "currency": "USDC",
+        "emergency_stop_latched": false,
+        "event_history": [
+          {
+            "command_id": "offline-adverse-5e2d49fad64541bc806f1ad918aae7f3:SESSION_OPENED",
+            "event_hash": "e703b6e05b03d5490ed2c2db06195fa3d7db5935ee5b891f025312f5a6d98932",
+            "event_type": "SESSION_OPENED",
+            "occurred_at_utc": "2026-10-21T22:11:23.815223Z",
+            "payload": {
+              "fixture_id": "offline-paper-v1-adverse",
+              "initial_cash": "1000.00",
+              "provenance": "SYNTHETIC_FIXTURE"
+            },
+            "sequence": 1,
+            "session_id": "offline-adverse-5e2d49fad64541bc806f1ad918aae7f3"
+          }
+        ],
+        "journal_status": "AVAILABLE",
+        "mode": "NO_TRADE",
+        "open_positions": [],
+        "realized_fixture_pnl": "0",
+        "synthetic_fees": "0"
+      },
+      "initial_status": {
+        "active_config_version": "sha256:ad20c968a0ac1c232edbd0f52a73879f8b85c798c45b498633e384658e4401b7",
+        "consecutive_poll_errors": 0,
+        "control_availability": {
+          "emergency-stop": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "pause": {
+            "enabled": false,
+            "reason": "Pause is available only while paper replay is running."
+          },
+          "restart": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "resume": {
+            "enabled": false,
+            "reason": "Resume is available only while paper replay is paused."
+          },
+          "start": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "stop": {
+            "enabled": false,
+            "reason": "Paper replay is already stopped. Use Ctrl+C in the launcher terminal to shut down the server."
+          }
+        },
+        "decision_trace": [],
+        "emergency_stop_latched": false,
+        "emergency_stop_state": "EMERGENCY_STOP_NOT_LATCHED",
+        "execution_validated": false,
+        "gap_count": 0,
+        "journal_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\5e2d49fad64541bc806f1ad918aae7f3\\paper.sqlite3",
+        "last_decision": "NOT_EVALUATED",
+        "last_error": null,
+        "last_heartbeat_utc": null,
+        "last_model_evaluation_source": null,
+        "last_model_evaluation_utc": null,
+        "last_session_uptime_seconds": 0.0,
+        "live_trading_enabled": false,
+        "market_data_age_seconds": null,
+        "market_data_freshness_limit_seconds": 60.0,
+        "market_data_index_price": null,
+        "market_data_received_at_utc": null,
+        "market_data_sample_count": 0,
+        "market_data_source": "SYNTHETIC_FIXTURE",
+        "market_data_source_identity": "ec37365fb6bfd8ba81f18d99c6af49b4c7b785c16d72216973ee899d20927043",
+        "market_data_source_time_utc": null,
+        "market_data_status": "SYNTHETIC_FIXTURE_REPLAY",
+        "mode": "OFFLINE_PAPER",
+        "model_evaluation": {
+          "decision": "NOT_EVALUATED",
+          "execution_validated": false,
+          "no_trade_reason": null,
+          "occurred_at_utc": null,
+          "research_only": true,
+          "source": "SYNTHETIC_FIXTURE"
+        },
+        "no_trade_reason": null,
+        "owner_live_authorized": false,
+        "paper_authority": "NO_TRADE",
+        "paper_replay": {
+          "active": false,
+          "complete": false,
+          "last_action": "NOT_STARTED",
+          "last_reason_code": "SYNTHETIC_FIXTURE_ONLY",
+          "processed_quotes": 0,
+          "provenance": "SYNTHETIC_FIXTURE",
+          "status": "REPLAY_STOPPED",
+          "total_quotes": 3
+        },
+        "paper_state": "PAPER_STOPPED",
+        "poll_error_count": 0,
+        "private_execution": "NOT_IMPLEMENTED",
+        "reconnect_count": null,
+        "reconnect_count_basis": "NOT_APPLICABLE_HTTP_POLLING_HAS_NO_PERSISTENT_CONNECTION",
+        "research_only": true,
+        "restart_count": 0,
+        "scenario": "ADVERSE",
+        "session_id": "offline-adverse-5e2d49fad64541bc806f1ad918aae7f3",
+        "started_at_utc": null,
+        "state": "STOPPED",
+        "stopped_at_utc": null,
+        "uptime_seconds": 0.0
+      },
+      "label": "adverse-batch-50a",
+      "origin": "http://127.0.0.1:49443",
+      "pace": 0.05,
+      "pid": 28144,
+      "port": 49443,
+      "process": "<Popen: returncode: 0 args: ['F:\\\\quant\\\\OV1_Adaptive_Volatility_Quant_Engin...>",
+      "scenario": "ADVERSE",
+      "shutdown_result": {
+        "exit_code": 0,
+        "forced_termination": false,
+        "label": "adverse-batch-50a",
+        "pid": 28144,
+        "port": 49443,
+        "port_released": true,
+        "scenario": "ADVERSE",
+        "shutdown_error": null,
+        "shutdown_http_response": {
+          "state": "STOPPED"
+        },
+        "socket_audit_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-01-adverse-batch-50a.socket-audit.jsonl",
+        "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-01-adverse-batch-50a.stderr.log",
+        "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-01-adverse-batch-50a.stdout.log"
+      },
+      "socket_audit_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-01-adverse-batch-50a.socket-audit.jsonl",
+      "stderr_handle": "<_io.BufferedWriter name='C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\\\logs\\\\app-01-adverse-batch-50a.stderr.log'>",
+      "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-01-adverse-batch-50a.stderr.log",
+      "stdout_handle": "<_io.BufferedWriter name='C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\\\logs\\\\app-01-adverse-batch-50a.stdout.log'>",
+      "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-01-adverse-batch-50a.stdout.log",
+      "url": "http://127.0.0.1:49443/"
+    },
+    {
+      "data_root": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse",
+      "initial_paper": {
+        "cash_balance": "1000.00",
+        "classification": "SYNTHETIC_FIXTURE",
+        "currency": "USDC",
+        "emergency_stop_latched": false,
+        "event_history": [
+          {
+            "command_id": "offline-adverse-246779aa7a394298906e6ffaf4d05569:SESSION_OPENED",
+            "event_hash": "888f44a3fc6c741c48a0f55de038b17dbbfe05817740198174cafe2d0775f1a0",
+            "event_type": "SESSION_OPENED",
+            "occurred_at_utc": "2026-10-21T22:11:46.615230Z",
+            "payload": {
+              "fixture_id": "offline-paper-v1-adverse",
+              "initial_cash": "1000.00",
+              "provenance": "SYNTHETIC_FIXTURE"
+            },
+            "sequence": 1,
+            "session_id": "offline-adverse-246779aa7a394298906e6ffaf4d05569"
+          }
+        ],
+        "journal_status": "AVAILABLE",
+        "mode": "NO_TRADE",
+        "open_positions": [],
+        "realized_fixture_pnl": "0",
+        "synthetic_fees": "0"
+      },
+      "initial_status": {
+        "active_config_version": "sha256:ad20c968a0ac1c232edbd0f52a73879f8b85c798c45b498633e384658e4401b7",
+        "consecutive_poll_errors": 0,
+        "control_availability": {
+          "emergency-stop": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "pause": {
+            "enabled": false,
+            "reason": "Pause is available only while paper replay is running."
+          },
+          "restart": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "resume": {
+            "enabled": false,
+            "reason": "Resume is available only while paper replay is paused."
+          },
+          "start": {
+            "enabled": true,
+            "reason": "Available for the current paper runtime state."
+          },
+          "stop": {
+            "enabled": false,
+            "reason": "Paper replay is already stopped. Use Ctrl+C in the launcher terminal to shut down the server."
+          }
+        },
+        "decision_trace": [],
+        "emergency_stop_latched": false,
+        "emergency_stop_state": "EMERGENCY_STOP_NOT_LATCHED",
+        "execution_validated": false,
+        "gap_count": 0,
+        "journal_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\sessions\\246779aa7a394298906e6ffaf4d05569\\paper.sqlite3",
+        "last_decision": "CLOSE",
+        "last_error": null,
+        "last_heartbeat_utc": "2026-10-21T22:11:45.001Z",
+        "last_model_evaluation_source": "SYNTHETIC_FIXTURE",
+        "last_model_evaluation_utc": "2030-01-01T09:10:00.000Z",
+        "last_session_uptime_seconds": 0.272681,
+        "live_trading_enabled": false,
+        "market_data_age_seconds": null,
+        "market_data_freshness_limit_seconds": 60.0,
+        "market_data_index_price": null,
+        "market_data_received_at_utc": null,
+        "market_data_sample_count": 0,
+        "market_data_source": "SYNTHETIC_FIXTURE",
+        "market_data_source_identity": "ec37365fb6bfd8ba81f18d99c6af49b4c7b785c16d72216973ee899d20927043",
+        "market_data_source_time_utc": null,
+        "market_data_status": "SYNTHETIC_FIXTURE_REPLAY",
+        "mode": "OFFLINE_PAPER",
+        "model_evaluation": {
+          "decision": "CLOSE",
+          "execution_validated": false,
+          "no_trade_reason": "EXIT_BID_AT_FIXTURE_RISK_LIMIT",
+          "occurred_at_utc": "2030-01-01T09:10:00.000Z",
+          "research_only": true,
+          "source": "SYNTHETIC_FIXTURE"
+        },
+        "no_trade_reason": "EXIT_BID_AT_FIXTURE_RISK_LIMIT",
+        "owner_live_authorized": false,
+        "paper_authority": "NO_TRADE",
+        "paper_replay": {
+          "active": false,
+          "complete": false,
+          "last_action": "NOT_STARTED",
+          "last_reason_code": "SYNTHETIC_FIXTURE_ONLY",
+          "processed_quotes": 0,
+          "provenance": "SYNTHETIC_FIXTURE",
+          "status": "REPLAY_STOPPED",
+          "total_quotes": 3
+        },
+        "paper_state": "PAPER_STOPPED",
+        "poll_error_count": 0,
+        "private_execution": "NOT_IMPLEMENTED",
+        "reconnect_count": null,
+        "reconnect_count_basis": "NOT_APPLICABLE_HTTP_POLLING_HAS_NO_PERSISTENT_CONNECTION",
+        "research_only": true,
+        "restart_count": 50,
+        "scenario": "ADVERSE",
+        "session_id": "offline-adverse-246779aa7a394298906e6ffaf4d05569",
+        "started_at_utc": "2026-10-21T22:11:44.748Z",
+        "state": "STOPPED",
+        "stopped_at_utc": "2026-10-21T22:11:45.020Z",
+        "uptime_seconds": 0.272681
+      },
+      "label": "adverse-batch-50b",
+      "origin": "http://127.0.0.1:53573",
+      "pace": 0.05,
+      "pid": 41872,
+      "port": 53573,
+      "process": "<Popen: returncode: 0 args: ['F:\\\\quant\\\\OV1_Adaptive_Volatility_Quant_Engin...>",
+      "scenario": "ADVERSE",
+      "shutdown_result": {
+        "exit_code": 0,
+        "forced_termination": false,
+        "label": "adverse-batch-50b",
+        "pid": 41872,
+        "port": 53573,
+        "port_released": true,
+        "scenario": "ADVERSE",
+        "shutdown_error": null,
+        "shutdown_http_response": {
+          "state": "STOPPED"
+        },
+        "socket_audit_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-02-adverse-batch-50b.socket-audit.jsonl",
+        "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-02-adverse-batch-50b.stderr.log",
+        "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-02-adverse-batch-50b.stdout.log"
+      },
+      "socket_audit_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-02-adverse-batch-50b.socket-audit.jsonl",
+      "stderr_handle": "<_io.BufferedWriter name='C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\\\logs\\\\app-02-adverse-batch-50b.stderr.log'>",
+      "stderr_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-02-adverse-batch-50b.stderr.log",
+      "stdout_handle": "<_io.BufferedWriter name='C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\\\logs\\\\app-02-adverse-batch-50b.stdout.log'>",
+      "stdout_path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\app-02-adverse-batch-50b.stdout.log",
+      "url": "http://127.0.0.1:53573/"
+    }
+  ],
+  "provenance": "SYNTHETIC_FIXTURE",
+  "remaining_elapsed_budget_seconds": 1135.812,
+  "resource_monitor_exit_code": 0,
+  "resource_monitor_pid": 2876,
+  "resource_observations": {
+    "cpu_window_spans_seconds": [
+      4.96,
+      4.927,
+      4.921,
+      4.915,
+      4.914,
+      4.906,
+      4.901,
+      4.883,
+      4.887,
+      4.883,
+      4.861,
+      4.849,
+      4.856,
+      4.846,
+      4.832,
+      4.821,
+      4.81,
+      4.816,
+      4.801,
+      4.799,
+      4.805,
+      4.823,
+      4.819,
+      4.811,
+      4.817,
+      4.84,
+      4.831,
+      4.833,
+      4.838,
+      4.835,
+      4.846,
+      4.855,
+      4.848,
+      4.854,
+      4.867,
+      4.87,
+      4.886,
+      4.905,
+      4.889,
+      4.884,
+      4.901,
+      4.922,
+      4.911,
+      4.899,
+      4.902,
+      4.902,
+      4.916,
+      4.917,
+      4.899,
+      4.9,
+      4.918,
+      4.908,
+      4.905,
+      4.897,
+      4.899,
+      4.884,
+      5.099,
+      4.827,
+      4.81,
+      4.779,
+      4.782,
+      4.777,
+      4.786,
+      4.792,
+      4.78,
+      4.884,
+      4.894,
+      4.906,
+      4.923,
+      4.918,
+      4.937,
+      4.932,
+      4.912,
+      4.923,
+      4.914,
+      4.901,
+      4.901,
+      4.897,
+      4.885,
+      4.881,
+      4.89,
+      4.886,
+      4.901,
+      4.895,
+      4.897,
+      4.899,
+      4.885,
+      4.899,
+      4.886,
+      4.878,
+      4.882
+    ],
+    "max_5_second_one_core_cpu_percent": 0.0,
+    "max_post_warmup_working_set_growth_bytes": 0,
+    "max_post_warmup_working_set_growth_mib": 0.0,
+    "passed": true,
+    "peak_private_bytes": 827392,
+    "peak_private_mib": 0.789,
+    "peak_working_set_bytes": 4902912,
+    "peak_working_set_mib": 4.676,
+    "process_count": 2,
+    "resource_bounds": {
+      "max_one_core_cpu_percent_averaged_over_5_seconds": 80,
+      "max_post_warmup_working_set_growth_mib": 128,
+      "peak_private_bytes_mib": 512,
+      "peak_working_set_mib": 512
+    },
+    "sample_count": 126
+  },
+  "resource_samples_file": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\logs\\resource-samples.jsonl",
+  "resume_mode": "ADVERSE_ONLY",
+  "run_root": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03",
+  "runtime_databases": [
+    {
+      "emergency_stop_events": 0,
+      "event_count": 607,
+      "failure_events": [],
+      "integrity_check": "ok",
+      "label": "ADVERSE",
+      "latch": false,
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2211_attempt03\\data\\adverse\\runtime-safety.sqlite3",
+      "restart_count": 75,
+      "state": "STOPPED"
+    }
+  ],
+  "socket_evidence": {
+    "all_events_loopback": true,
+    "application_events": 4,
+    "driver_events": 2048,
+    "non_loopback_events": []
+  },
+  "socket_guard": "Python audit hook in application and driver permits only loopback bind/connect/DNS/sendto and logs all such events.",
+  "started_at_utc": null,
+  "verdict": "FAIL"
+}

@@ -1,0 +1,87 @@
+{
+  "capture_attempt_consumed": true,
+  "capture_result": "DATA_RECORDER_PILOT_PARTIAL",
+  "exactly_one_next_product_experiment": "After fresh one-shot authorization, run a preregistered repaired-recorder ETH_USDC Call/Put observation with 61 causal one-minute index points and exact frozen T0/T0+60m snapshots, then compare executable ask-entry/bid-exit economics with no-trade under observed fees and depth; retain PARKED status until clock and cost gates qualify.",
+  "finalized_at_utc": "2026-11-14T11:45:17Z",
+  "frozen_schedule": {
+    "T0_utc": "2026-11-14T08:00:00Z",
+    "T_SELECT_utc": "2026-11-14T06:45:00Z",
+    "cutoffs_changed": false,
+    "fixed_exit_utc": "2026-11-14T09:00:00Z",
+    "planned_start_utc": "2026-11-14T06:40:00Z",
+    "priming_deadline_utc": "2026-11-14T06:59:00Z"
+  },
+  "hash_scope_note": "The manifest excludes itself, this receipt, and the workflow checkpoint; the workflow checkpoint binds both final artifact hashes.",
+  "limitations": [
+    "No required causal pre-roll or frozen T0/T0+60 outcome exists because capture stopped at 06:52:23Z.",
+    "The old capture did not preserve an exact count/payload of unpersisted inbound frames at stop.",
+    "Absolute clock error bound, fees, exit costs, and net economics remain UNKNOWN.",
+    "Three separate legacy replay test fixtures failed setup because BTC channels were outside the current public Deribit allowlist; these baseline failures are documented in capture-repair.json."
+  ],
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_FULL_HORIZON_OBSERVATION_001",
+  "mission_status": "CLOSED",
+  "offline_queue_repair": {
+    "design": "bounded FIFO receive pump; durable writes and resource samples off the event loop; cancellation waits for outstanding I/O; raw append remains before derived reduction; saturation remains fail-closed",
+    "live_endurance_claimed": false,
+    "queue_bound_remains": 32,
+    "repair_evidence": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_FULL_HORIZON_OBSERVATION_001/capture-repair.json",
+    "synthetic_stress_only": true
+  },
+  "safety_and_admission": {
+    "Alpha": "NOT VALIDATED",
+    "PAPER_ENGINE_READY": "NOT ESTABLISHED",
+    "S1": "PARKED / 0 of 100",
+    "S1_or_Alpha_admission": "PROHIBITED",
+    "actionability": "PARKED",
+    "overall_product": "NOT CLOSED"
+  },
+  "scheduler": {
+    "evidence": "Microsoft-Windows-TaskScheduler/Operational events 107,100,129,200,201,102,141; instance {1d3f3293-6c61-4f8e-acc1-afb0dcaff449}. Pre-run task registration LastTaskResult 267011 / 0x41303 is a pre-execution has-not-run value, not the actual completion result.",
+    "python_runner_exit_code": 0,
+    "task_completed": true,
+    "task_removed_after_one_shot": true,
+    "task_scheduler_action_return_code": 0
+  },
+  "schema_version": "ov1.full_horizon_observation_final_receipt.v1",
+  "session_id": "20261114T064008Z-000ade7758",
+  "sha256_manifest_file": "sha256-manifest.json",
+  "sha256_manifest_sha256": "9d584eac2dc34b2c98f04ce75b621d3bbd230b5fe847fc25b82c391cbbced5e8",
+  "stop_reason": "RESOURCE_SAFETY / WEBSOCKET_RECEIVE_QUEUE_LIMIT",
+  "verdict": "RESEARCH_OBSERVATION_INCOMPLETE",
+  "verification": {
+    "T0_assessed": false,
+    "T0_plus_60m_assessed": false,
+    "absolute_clock_confidence": "UNKNOWN",
+    "aggregate_risk_usdc": "0",
+    "call_deltas": 424,
+    "call_iv_and_full_greeks": 329,
+    "call_snapshots": 1,
+    "cash_usdc": "100",
+    "causal_index_pre_roll_points": 0,
+    "decision_quantity": "ZERO",
+    "fills": 0,
+    "focused_tests_passed": 32,
+    "index_observations": 382,
+    "matching_expiry_future_ticker_observations": 486,
+    "orders": 0,
+    "production_raw_replay_summaries_equal": true,
+    "production_raw_stream_replays": 2,
+    "put_deltas": 481,
+    "put_iv_and_full_greeks": 331,
+    "put_snapshots": 1,
+    "quality": "TEMPORALLY_UNQUALIFIED",
+    "required_causal_index_points": 61,
+    "session_manifest_entries_verified": 22,
+    "session_manifest_hash_failures": 0,
+    "sqlite_integrity_checks_passed": 4,
+    "strategy_evaluations": 0,
+    "targeted_compileall": "PASS"
+  },
+  "workflow": {
+    "capture_attempt_1": "VERIFIED_AS_ATTEMPT_RECORDED",
+    "capture_repair_attempt_1": "VERIFIED",
+    "capture_verification_attempt_1": "FAILED_AND_CONSUMED; preserved",
+    "capture_verification_attempt_2": "VERIFIED; raw/archive/accounting checks passed; does not imply research completion",
+    "finalize_attempt_1": "RESERVED; this receipt resolves it"
+  }
+}

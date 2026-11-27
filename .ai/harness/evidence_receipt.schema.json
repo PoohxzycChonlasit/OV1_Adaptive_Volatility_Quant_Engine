@@ -57,12 +57,23 @@
   "$defs": {
     "RepositoryIdentity": {
       "type": "object",
-      "required": ["repository_root", "branch", "head", "worktree_sha256"],
+      "required": [
+        "repository_root", "branch", "head", "worktree_sha256",
+        "fingerprint_mode", "fingerprint_paths"
+      ],
       "properties": {
         "repository_root": {"type": "string", "minLength": 1},
         "branch": {"type": "string", "minLength": 1},
         "head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-        "worktree_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        "worktree_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "fingerprint_mode": {"const": "SCOPED_EXPLICIT_FILES"},
+        "fingerprint_paths": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "minItems": 1,
+          "maxItems": 2048,
+          "uniqueItems": true
+        }
       },
       "additionalProperties": false
     },

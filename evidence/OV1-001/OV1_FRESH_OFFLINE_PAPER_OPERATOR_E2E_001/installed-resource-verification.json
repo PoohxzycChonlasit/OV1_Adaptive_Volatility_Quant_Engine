@@ -1,0 +1,26 @@
+{
+  "observed_at_utc": "2026-10-22T05:09:55.6847327Z",
+  "loopback_only": true,
+  "resources": [
+    {
+      "route": "/",
+      "status": 200,
+      "package_file": "control_center.html",
+      "served_sha256": "857f52705389eaf821470fd961c1ffaf623f534d9f74496e941fd07ce5f13556",
+      "installed_package_sha256": "857f52705389eaf821470fd961c1ffaf623f534d9f74496e941fd07ce5f13556",
+      "served_matches_installed_package": true,
+      "source_sha256": "857f52705389eaf821470fd961c1ffaf623f534d9f74496e941fd07ce5f13556",
+      "source_matches_installed": true
+    },
+    {
+      "route": "/control-room",
+      "status": 200,
+      "package_file": "control_room.html",
+      "served_sha256": "c0ff55755c23403a0f8a45bf9f1320a83913d1ac1371259e06975f5726767692",
+      "installed_package_sha256": "c0ff55755c23403a0f8a45bf9f1320a83913d1ac1371259e06975f5726767692",
+      "served_matches_installed_package": true,
+      "source_sha256": "c0ff55755c23403a0f8a45bf9f1320a83913d1ac1371259e06975f5726767692",
+      "source_matches_installed": true
+    }
+  ]
+}

@@ -179,6 +179,21 @@
       "title": "BaselineRequirement",
       "type": "object"
     },
+    "CanonicalProductFamily": {
+      "enum": [
+        "BTC_LINEAR_USDC_OPTIONS",
+        "BTC_LINEAR_USDC_DERIVATIVES"
+      ],
+      "title": "CanonicalProductFamily",
+      "type": "string"
+    },
+    "CanonicalVenue": {
+      "enum": [
+        "DERIBIT"
+      ],
+      "title": "CanonicalVenue",
+      "type": "string"
+    },
     "ComparisonOperator": {
       "enum": [
         ">",
@@ -406,7 +421,8 @@
             "btc usdc linear options",
             "BTC Options Linear USDC",
             "btc options linear usdc",
-            "synthetic-btc-options"
+            "synthetic-btc-options",
+            "BTC_LINEAR_USDC_DERIVATIVES"
           ],
           "minLength": 1,
           "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
@@ -1411,6 +1427,72 @@
           "title": "Artifact Hashes",
           "type": "array"
         },
+        "canonical_market_product_scope_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Market Product Scope Id"
+        },
+        "canonical_product_family": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CanonicalProductFamily"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "canonical_scope_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Scope Id"
+        },
+        "canonical_venue": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CanonicalVenue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "causal_timestamp_requirements": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "title": "Causal Timestamp Requirements",
+          "type": "array"
+        },
+        "constituent_sessions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MaterializedDatasetSession"
+          },
+          "title": "Constituent Sessions",
+          "type": "array"
+        },
         "created_at_utc": {
           "format": "date-time",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|\\+00:00)$",
@@ -1426,6 +1508,15 @@
           "minLength": 1,
           "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
           "title": "Dataset Spec Id",
+          "type": "string"
+        },
+        "materialization_version": {
+          "default": "ov1.research_dataset_materialization.v1",
+          "enum": [
+            "ov1.research_dataset_materialization.v1",
+            "ov1.research_dataset_materialization.v2"
+          ],
+          "title": "Materialization Version",
           "type": "string"
         },
         "normalization_version": {
@@ -1444,6 +1535,16 @@
           "title": "Partition Ids",
           "type": "array"
         },
+        "raw_source_classes": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "title": "Raw Source Classes",
+          "type": "array"
+        },
         "schema_version": {
           "minLength": 1,
           "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
@@ -1458,6 +1559,14 @@
           },
           "minItems": 1,
           "title": "Source Artifact Ids",
+          "type": "array"
+        },
+        "temporal_gaps": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MaterializedDatasetTemporalGap"
+          },
+          "title": "Temporal Gaps",
           "type": "array"
         },
         "time_range": {
@@ -1483,6 +1592,282 @@
         "created_at_utc"
       ],
       "title": "MaterializedDataset",
+      "type": "object"
+    },
+    "MaterializedDatasetSession": {
+      "additionalProperties": false,
+      "description": "One sealed source session; sequence and continuity remain session-local.",
+      "properties": {
+        "capture_config_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Capture Config Hash",
+          "type": "string"
+        },
+        "capture_manifest_file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Capture Manifest File Sha256",
+          "type": "string"
+        },
+        "capture_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Capture Manifest Sha256",
+          "type": "string"
+        },
+        "capture_session_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Capture Session Id",
+          "type": "string"
+        },
+        "disconnect_count": {
+          "minimum": 0,
+          "title": "Disconnect Count",
+          "type": "integer"
+        },
+        "gap_count": {
+          "minimum": 0,
+          "title": "Gap Count",
+          "type": "integer"
+        },
+        "instrument_ids": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "title": "Instrument Ids",
+          "type": "array"
+        },
+        "normalization_version": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Normalization Version",
+          "type": "string"
+        },
+        "normalized_artifact_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Normalized Artifact Id",
+          "type": "string"
+        },
+        "normalized_artifact_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Normalized Artifact Sha256",
+          "type": "string"
+        },
+        "normalized_record_count": {
+          "minimum": 1,
+          "title": "Normalized Record Count",
+          "type": "integer"
+        },
+        "normalized_schema_version": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Normalized Schema Version",
+          "type": "string"
+        },
+        "product_family": {
+          "$ref": "#/$defs/CanonicalProductFamily"
+        },
+        "raw_artifacts": {
+          "items": {
+            "$ref": "#/$defs/MaterializedRawArtifact"
+          },
+          "minItems": 1,
+          "title": "Raw Artifacts",
+          "type": "array"
+        },
+        "raw_record_count": {
+          "minimum": 1,
+          "title": "Raw Record Count",
+          "type": "integer"
+        },
+        "reconnect_count": {
+          "minimum": 0,
+          "title": "Reconnect Count",
+          "type": "integer"
+        },
+        "session_manifest_file_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Session Manifest File Sha256",
+          "type": "string"
+        },
+        "session_manifest_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Session Manifest Sha256",
+          "type": "string"
+        },
+        "source_channels": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "title": "Source Channels",
+          "type": "array"
+        },
+        "source_identity": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Identity",
+          "type": "string"
+        },
+        "source_methods": {
+          "items": {
+            "minLength": 1,
+            "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Methods",
+          "type": "array"
+        },
+        "time_bounds": {
+          "$ref": "#/$defs/MaterializedSessionTimeBounds"
+        },
+        "transformation_version": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Transformation Version",
+          "type": "string"
+        },
+        "unknown_gap_count": {
+          "minimum": 0,
+          "title": "Unknown Gap Count",
+          "type": "integer"
+        },
+        "venue": {
+          "$ref": "#/$defs/CanonicalVenue"
+        }
+      },
+      "required": [
+        "capture_session_id",
+        "source_identity",
+        "venue",
+        "product_family",
+        "capture_config_hash",
+        "capture_manifest_sha256",
+        "capture_manifest_file_sha256",
+        "session_manifest_sha256",
+        "session_manifest_file_sha256",
+        "raw_artifacts",
+        "raw_record_count",
+        "normalized_artifact_id",
+        "normalized_artifact_sha256",
+        "normalized_record_count",
+        "time_bounds",
+        "normalized_schema_version",
+        "normalization_version",
+        "transformation_version",
+        "source_methods",
+        "gap_count",
+        "unknown_gap_count",
+        "disconnect_count",
+        "reconnect_count"
+      ],
+      "title": "MaterializedDatasetSession",
+      "type": "object"
+    },
+    "MaterializedDatasetTemporalGap": {
+      "additionalProperties": false,
+      "description": "Uncovered interval between adjacent source-session coverage bounds.",
+      "properties": {
+        "after_session_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "After Session Id",
+          "type": "string"
+        },
+        "before_session_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Before Session Id",
+          "type": "string"
+        },
+        "end_utc": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|\\+00:00)$",
+          "title": "End Utc",
+          "type": "string"
+        },
+        "start_utc": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|\\+00:00)$",
+          "title": "Start Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "after_session_id",
+        "before_session_id",
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "MaterializedDatasetTemporalGap",
+      "type": "object"
+    },
+    "MaterializedRawArtifact": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "first_record_sequence": {
+          "minimum": 1,
+          "title": "First Record Sequence",
+          "type": "integer"
+        },
+        "last_record_sequence": {
+          "minimum": 1,
+          "title": "Last Record Sequence",
+          "type": "integer"
+        },
+        "record_count": {
+          "minimum": 1,
+          "title": "Record Count",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "sha256",
+        "first_record_sequence",
+        "last_record_sequence",
+        "record_count"
+      ],
+      "title": "MaterializedRawArtifact",
+      "type": "object"
+    },
+    "MaterializedSessionTimeBounds": {
+      "additionalProperties": false,
+      "properties": {
+        "end_utc": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|\\+00:00)$",
+          "title": "End Utc",
+          "type": "string"
+        },
+        "start_utc": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|\\+00:00)$",
+          "title": "Start Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "MaterializedSessionTimeBounds",
       "type": "object"
     },
     "MultiplicityControlState": {
@@ -2597,6 +2982,17 @@
           "title": "Purge Window Seconds",
           "type": "integer"
         },
+        "s2_quarantine_id": {
+          "minLength": 1,
+          "pattern": "[^\\\t\\\n\\\u000b\\\f\\\r\u001c\u001d\u001e\u001f\\                  　]",
+          "title": "S2 Quarantine Id",
+          "type": "string"
+        },
+        "s2_quarantine_record_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "S2 Quarantine Record Sha256",
+          "type": "string"
+        },
         "split_plan_id": {
           "pattern": "^sha256:[0-9a-f]{64}$",
           "title": "Split Plan Id",
@@ -2623,6 +3019,8 @@
       "required": [
         "split_plan_id",
         "frozen_at_utc",
+        "s2_quarantine_id",
+        "s2_quarantine_record_sha256",
         "development",
         "validation",
         "locked_oos",

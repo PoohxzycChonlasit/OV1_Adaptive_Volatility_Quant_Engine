@@ -1,0 +1,16 @@
+{
+  "attempt_disposition": "CONSUMED; do not rerun attempt 1. Repair the report assembly and use only the predeclared retry evidence path for a later verification attempt.",
+  "capture_evidence_mutated": false,
+  "checks_attested_by_this_attempt": "NOT_RECORDED",
+  "failure": "The verification script raised KeyError: 'timestamp_semantics' while assembling the report; the run stopped before capture-verification.json was emitted.",
+  "failure_class": "VERIFIER_REPORT_ASSEMBLY_ERROR",
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_FULL_HORIZON_OBSERVATION_001",
+  "network_or_capture_started_by_verifier": false,
+  "recorded_at_utc": "2026-11-14T10:37:39.483405Z",
+  "research_observation_outcome_from_existing_capture_record": "RESEARCH_OBSERVATION_INCOMPLETE",
+  "schema": "ov1.full_horizon_capture_verification.v1",
+  "session_id": "20261114T064008Z-000ade7758",
+  "source_of_partial_outcome": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_FULL_HORIZON_OBSERVATION_001/capture.json",
+  "verification_attempt": 1,
+  "verification_step_status": "FAILED"
+}

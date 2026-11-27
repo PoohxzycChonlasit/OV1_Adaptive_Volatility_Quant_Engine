@@ -1,0 +1,170 @@
+{
+  "task_id": "OV1_PQ_HISTORICAL_SOURCE_QUALIFICATION_001",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "mission_result": "INCONCLUSIVE_BLOCKED",
+  "recorded_at_utc": "2026-10-10T13:19:20Z",
+  "authorization": {
+    "source": "user-submitted mission attachment",
+    "sha256": "897e8c033037b6b514a2d826b5fe7b73e72dfdfd7feeba35efc02cd8fe05b3238",
+    "scope": "Two named unauthenticated read-only Deribit public methods only; maximum two HTTP requests, one per method, zero retries."
+  },
+  "repository_state": {
+    "repository_root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head_at_preflight": "1e5bed1c3772712c6aa71f13afb22b049704f805",
+    "worktree_clean_at_start": true,
+    "repository_preflight": "PASS"
+  },
+  "official_documentation_review": {
+    "reviewed_at_utc": "2026-10-10",
+    "sources": [
+      {
+        "title": "public/get_volatility_index_data",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get_volatility_index_data",
+        "established_from_documentation": [
+          "The request parameter table and examples specify currency, start_timestamp, end_timestamp, and resolution.",
+          "The documented resolution values include 1D.",
+          "The response example is candle-shaped and includes a continuation field."
+        ],
+        "contradiction": "A prose sentence names vix_resolution, while the request schema, parameter table, examples, and keyword list use resolution.",
+        "qualification": "The structured documented request selector is resolution=1D; no endpoint behavior was tested."
+      },
+      {
+        "title": "public/get_index_chart_data",
+        "url": "https://docs.deribit.com/api-reference/market-data/public-get_index_chart_data",
+        "established_from_documentation": [
+          "btc_usdc is a listed index_name.",
+          "1m is a listed range enum value.",
+          "The method describes range only as a time period/window and gives no unit or extent for 1m."
+        ],
+        "qualification": "The required request meaning for range=1m remains UNKNOWN; no substitution was made."
+      },
+      {
+        "title": "Deribit API Documentation Index",
+        "url": "https://docs.deribit.com/llms.txt",
+        "established_from_documentation": [
+          "The publisher distinguishes Production and Upcoming documentation indexes and publishes OpenAPI specifications."
+        ]
+      },
+      {
+        "title": "Deribit API Documentation home",
+        "url": "https://docs.deribit.com/index.html",
+        "established_from_documentation": [
+          "The documented production HTTP API base is https://www.deribit.com/api/v2."
+        ]
+      }
+    ],
+    "official_clarification_search": "No official Deribit documentation located that defines whether index-chart range=1m means one month, one minute, or a different extent."
+  },
+  "request_budget": {
+    "authorized_total_http_requests": 2,
+    "authorized_requests_per_method": 1,
+    "automatic_retries_authorized": 0,
+    "maximum_response_bytes": 2097152,
+    "maximum_retained_raw_bytes_total": 4194304,
+    "maximum_request_seconds": 20,
+    "attempted_requests": 0,
+    "completed_requests": 0,
+    "retries": 0,
+    "retained_raw_response_bytes": 0,
+    "stage_2_entered": false,
+    "stop_reason": "Stage 1 requires established semantics for the requested index range and directs stopping without API requests when required semantics remain unresolved."
+  },
+  "source_authority": [
+    {
+      "claim": "DVOL request schema documents the selector resolution and includes 1D.",
+      "status": "VERIFIED",
+      "evidence": "Official method query-parameter table and multiple request examples; one separate prose sentence contradicts the parameter name."
+    },
+    {
+      "claim": "The DVOL method page uses one consistent parameter name throughout.",
+      "status": "CONTRADICTED",
+      "evidence": "The prose sentence says vix_resolution, while the explicit request schema, query-parameter table, examples, and keyword list say resolution."
+    },
+    {
+      "claim": "The production endpoint has been observed to accept resolution=1D.",
+      "status": "UNKNOWN",
+      "evidence": "The parameter is documented, but the mission stopped before making any HTTP request."
+    },
+    {
+      "claim": "The current index-chart schema lists btc_usdc and range=1m.",
+      "status": "VERIFIED",
+      "evidence": "Official method query-parameter table and example."
+    },
+    {
+      "claim": "The time span represented by index-chart range=1m is defined.",
+      "status": "UNKNOWN",
+      "evidence": "Official method documentation provides an enum and calls it a time period, but gives no unit or extent; official-only clarification search found none."
+    },
+    {
+      "claim": "Historical DVOL observations map exactly to the BTC_USDC index and BTC linear-USDC-options universe for each historical date.",
+      "status": "UNKNOWN",
+      "evidence": "The two method pages independently identify selectors but do not establish historical cross-source/product mapping. No source response was requested."
+    },
+    {
+      "claim": "Historical point-in-time availability, vintages, revisions, methodology history, coverage, cadence, completeness, and sample adequacy are established.",
+      "status": "UNKNOWN",
+      "evidence": "No market-data response was requested; current method docs do not establish these source-wide guarantees."
+    },
+    {
+      "claim": "The two returned samples overlap and can be replayed deterministically.",
+      "status": "UNKNOWN",
+      "evidence": "No requests were made and no response bytes were retained."
+    }
+  ],
+  "observed_data": {
+    "response_count": 0,
+    "raw_response_hashes": [],
+    "coverage": "NOT_OBSERVED",
+    "timestamps_cadence_gaps_overlap": "NOT_ASSESSED",
+    "deterministic_replay": "NOT_ASSESSED"
+  },
+  "safety_and_gate_state": {
+    "support_contact": false,
+    "public_or_private_market_data_api_requests": 0,
+    "websocket_or_capture": false,
+    "source_migration": false,
+    "strategy_trials_or_backtests": false,
+    "locked_oos_access": false,
+    "trading_or_live_gate_change": false,
+    "s2_frozen_under_existing_limitations": true,
+    "existing_readiness_gates_changed": false
+  },
+  "verification": {
+    "repository_preflight": "PASS — python tools/ai_harness/preflight.py",
+    "focused_tests": "NOT_RUN — no code or parsing implementation changed and no response exists to parse.",
+    "receipt_schema": "PASS — JSON parsed and validated with Draft 2020-12 against .ai/harness/evidence_receipt.schema.json.",
+    "manifest": "PASS — generated and verified 2,678 indexed artifacts; receipt JSON is excluded by documented manifest policy.",
+    "git_diff_checks": "PASS — git diff --cached --check returned exit code 0 before commit."
+  },
+  "commands": [
+    "git status --short --branch",
+    "git rev-parse HEAD",
+    "git branch --show-current",
+    "python tools/ai_harness/preflight.py",
+    "python tools/ai_harness/manifest.py generate",
+    "python tools/ai_harness/manifest.py verify",
+    "python -c jsonschema Draft 2020-12 validation of the evidence receipt",
+    "git diff --cached --check",
+    "Official Deribit documentation reviewed through published method pages and documentation index; no API method was called."
+  ],
+  "artifacts": [
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_QUALIFICATION_001_EVIDENCE_RECEIPT.json"
+  ],
+  "claims": [
+    {
+      "claim": "The authorized source qualification stopped at Stage 1 with an inconclusive blocked result.",
+      "evidence": "Official method documentation leaves the extent of range=1m undefined; the mission explicitly forbids requests when required semantics are unresolved."
+    },
+    {
+      "claim": "No market-data API request was attempted and no source data was acquired.",
+      "evidence": "Stage 2 was not entered; request counters and retained-response count are zero."
+    },
+    {
+      "claim": "No source admission, research authorization, or existing S2/live gate was promoted.",
+      "evidence": "No observations were obtained; existing project contracts and gate states remain unchanged."
+    }
+  ]
+}

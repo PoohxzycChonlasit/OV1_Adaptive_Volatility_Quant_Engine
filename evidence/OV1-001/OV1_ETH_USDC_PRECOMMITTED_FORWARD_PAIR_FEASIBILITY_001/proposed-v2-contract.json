@@ -1,0 +1,123 @@
+{
+  "mission_id": "OV1_ETH_USDC_PRECOMMITTED_FORWARD_PAIR_FEASIBILITY_001",
+  "contract_id": "ov1.eth_usdc.precommitted_forward_pair.v2.offline",
+  "decision": "PRECOMMIT_SELECTOR_FEASIBLE_OFFLINE",
+  "purpose": "Test whether a pair selected 75 minutes before T0 can be frozen and primed using the existing six-channel ETH_USDC recorder plan.",
+  "execution_scope": {
+    "network_requests": 0,
+    "websocket_sessions": 0,
+    "historical_outcome_optimization": false,
+    "protected_data_access": false,
+    "strategy_evaluations": 0,
+    "orders": 0,
+    "fills": 0,
+    "paper_equity_reference_usdc": "100",
+    "aggregate_risk_cap_usdc": "5",
+    "decision_quantity": "ZERO"
+  },
+  "parent_v1": {
+    "path": "evidence/OV1-001/OV1_ETH_USDC_PROSPECTIVE_RESEARCH_OBSERVATION_CONTRACT_001/observation-contract.json",
+    "sha256": "4dc94bfa61963423cc6c3dc2ba83d82999fa811903d14bfd56c6543e8875e75a",
+    "modified": false,
+    "s1_or_alpha_admission": false
+  },
+  "schedule": {
+    "t0": "One preregistered UTC whole-hour cutoff, also anchored to the capture process monotonic clock.",
+    "selection_cutoff": "T_SELECT = T0 - 4500 seconds.",
+    "pair_subscription_deadline": "T0 - 3660 seconds.",
+    "selection_to_subscription_window_seconds": 840,
+    "index_preroll": "Start no later than T0 - 3660 seconds; require 61 causal minute-boundary points for 60 closed one-minute intervals by T0.",
+    "outcome_cutoff": "Exactly T0 + 3600 seconds; no slide or extension."
+  },
+  "selection": {
+    "universe": "Complete active ETH_USDC linear option metadata catalog; exact same-expiry and same-strike Call/Put pairs with matching contract units and tick schedule.",
+    "expiry_rule": "Earliest non-Friday expiry with a complete eligible pair and expiry >= T0 + 3660 seconds.",
+    "forward_identity": "Exact active dated ETH_USDC future with expiration identical to the selected option expiry.",
+    "reference_basis": "Midpoint of best bid and best ask from the exact matching-expiry future ticker; this is a selection reference only, not an executable price or fill.",
+    "causality": "Both metadata catalogs and the future ticker observation must be locally available by the frozen T_SELECT monotonic cutoff. A source event timestamp after T_SELECT is rejected. Absolute UTC error remains UNKNOWN.",
+    "strike_rule": "Minimize abs(ln(K / future_ticker_BBO_midpoint)); exact ties select the lower strike, then lexicographic Call/Put instrument identity.",
+    "freeze_rule": "Freeze the selected Call, Put, expiry, strike, future identity, source hashes and rule version at T_SELECT. Do not replace the pair after selection.",
+    "failure_rule": "Incomplete catalogs, missing exact-expiry future metadata or ticker, late inputs, invalid source quality, or no complete pair cause abstention. Do not fall forward to a later expiry or another strike."
+  },
+  "post_selection_observation": {
+    "book_subscription": "Subscribe once to the frozen Call/Put and their tickers, direct ETH_USDC index, and exact matching-expiry future ticker.",
+    "require_before_t0_minus_61m": [
+      "Both selected option book snapshots",
+      "One continuous per-instrument sequence chain in the same connection epoch",
+      "Index pre-roll capture already started"
+    ],
+    "t0": "Measure moneyness on the same frozen pair using the same exact-expiry future ticker BBO-midpoint basis. Report drift; never reselect.",
+    "t0_plus_60m": "Use the latest causal two-leg book state available by the fixed cutoff, from the same connection epoch. Do not use later updates or extend the horizon."
+  },
+  "channel_plan": {
+    "limit": 8,
+    "selected_pair_channels": 6,
+    "channels": [
+      "deribit_price_index.eth_usdc",
+      "book.{CALL}.100ms",
+      "book.{PUT}.100ms",
+      "ticker.{CALL}.100ms",
+      "ticker.{PUT}.100ms",
+      "ticker.{EXACT_MATCHING_EXPIRY_FUTURE}.100ms"
+    ],
+    "full_chain_streaming": false,
+    "candidate_book_subscriptions_before_selection": 0
+  },
+  "planned_public_request_budget": {
+    "existing_recorder_setup_calls": [
+      "public/get_index_price",
+      "public/get_instruments options",
+      "public/get_instruments futures",
+      "public/get_instrument selected Call",
+      "public/get_instrument selected Put"
+    ],
+    "additional_selection_input": "One exact-instrument public/ticker request for the matching-expiry future, captured by a bounded provenance-aware adapter before T_SELECT.",
+    "planned_total": 6,
+    "existing_maximum": 8,
+    "actual_requests_in_this_mission": 0,
+    "websocket_connections_in_this_mission": 0,
+    "subscription_requests_in_this_mission": 0
+  },
+  "quality_boundaries": {
+    "A_RAW_PRESERVED": "Not established by this pure selector component; a recorder integration must preserve original payloads and hashes.",
+    "B_RESEARCH_DIAGNOSTIC": "Synthetic causal replay exercised a diagnostic-only result; this is not real-market evidence.",
+    "C_STRICT_RESEARCH_ADMITTED": false,
+    "D_TRADING_ACTIONABLE": false,
+    "temporal_quality": "TEMPORALLY_UNQUALIFIED",
+    "absolute_clock_bound": "UNKNOWN",
+    "existing_event_skew_guard_ms": 100,
+    "existing_local_receive_skew_guard_ms": 2000,
+    "event_age_guard_ms": 2000,
+    "event_age_result": "UNVERIFIED; hard clock-error/drift bound remains unavailable",
+    "actionability": "ACTIONABILITY_BLOCKED"
+  },
+  "safety": {
+    "normal_strategy_mode": "NO_TRADE",
+    "paper_equity_reference_usdc": "100",
+    "maximum_aggregate_risk_usdc": "5",
+    "decision_quantity": "ZERO",
+    "portfolio_or_order_path_called": false
+  },
+  "synthetic_example": {
+    "t0_utc": "2026-11-12T12:00:00Z",
+    "t_select_utc": "2026-11-12T10:45:00Z",
+    "snapshot_and_preroll_start_deadline_utc": "2026-11-12T10:59:00Z",
+    "fixed_outcome_cutoff_utc": "2026-11-12T13:00:00Z",
+    "selection_future_bbo": ["2799", "2801"],
+    "selection_future_mid": "2800",
+    "disagreeing_synthetic_index": "2400",
+    "selected_call": "ETH_USDC-05JAN27-2800-C",
+    "selected_put": "ETH_USDC-05JAN27-2800-P",
+    "t0_future_bbo": ["2999", "3001"],
+    "t0_future_mid": "3000",
+    "same_pair_retained": true,
+    "t0_log_moneyness": "-0.06899287148695145147341970528",
+    "log_moneyness_change": "-0.06899287148695145147341970528",
+    "classification": "SYNTHETIC_FIXTURE_ONLY"
+  },
+  "remaining_dependencies": [
+    "The existing bounded recorder entrypoint is index-selected and does not include public/ticker in its own bounded request/source-method path; the selector has not been integrated into production capture behavior.",
+    "The proposed public/ticker future BBO field, timestamp semantics and recorder provenance mapping were not externally verified in this zero-network mission.",
+    "Absolute clock-error/drift bound and S1 independence/rights gates remain parked or unproven; this v2 diagnostic does not satisfy frozen v1 or S1."
+  ]
+}

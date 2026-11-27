@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>OV1 Offline Control Room</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c1119;
+        --panel: #151d29;
+        --panel-raised: #1b2634;
+        --line: #2b394a;
+        --text: #e7edf5;
+        --muted: #9baabd;
+        --accent: #69ddc2;
+        --accent-contrast: #08241f;
+        --warn: #ffce78;
+        --danger: #ff8b96;
+        --shadow: 0 18px 40px rgb(0 0 0 / 16%);
+        font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      html[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f2f5f8;
+        --panel: #fff;
+        --panel-raised: #f7f9fb;
+        --line: #d7e0e8;
+        --text: #17212d;
+        --muted: #5f6f80;
+        --accent: #087a69;
+        --accent-contrast: #fff;
+        --warn: #8c5700;
+        --danger: #a21c2a;
+        --shadow: 0 12px 28px rgb(23 33 45 / 8%);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); }
+      button, a { font: inherit; }
+      button { color: inherit; }
+      a { color: var(--accent); }
+      .shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+      aside { padding: 24px 16px; background: var(--panel); border-right: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 26px; }
+      .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--accent); color: var(--accent-contrast); font-weight: 900; letter-spacing: -.08em; }
+      .brand strong { display: block; letter-spacing: .13em; }
+      .brand small, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .brand small { color: var(--muted); font-size: 10px; letter-spacing: .1em; }
+      nav { display: grid; gap: 7px; }
+      .nav-button { width: 100%; text-align: left; display: flex; align-items: center; gap: 11px; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 10px; padding: 11px 12px; cursor: pointer; }
+      .nav-button:hover, .nav-button[aria-current="page"] { background: var(--panel-raised); color: var(--text); border-color: var(--line); }
+      .nav-button[aria-current="page"] { box-shadow: inset 3px 0 var(--accent); }
+      .nav-icon { width: 20px; text-align: center; color: var(--accent); }
+      .aside-note { margin: 28px 8px 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+      main { min-width: 0; padding: 26px clamp(16px, 3vw, 40px) 48px; }
+      .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 30px; }
+      .crumb { color: var(--muted); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+      .top-actions { display: flex; align-items: center; gap: 9px; }
+      .pill, .chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; color: var(--muted); font: 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .04em; overflow-wrap: anywhere; }
+      .pill.good, .chip.good { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+      .pill.warn, .chip.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+      .pill.bad, .chip.bad { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, var(--line)); }
+      .utility, .primary, .quiet { border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; background: var(--panel); cursor: pointer; }
+      .utility:hover, .quiet:hover { background: var(--panel-raised); }
+      .primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); font-weight: 700; }
+      .primary:hover { filter: brightness(1.08); }
+      .page { display: none; }
+      .page.active { display: block; }
+      .eyebrow { color: var(--accent); font: 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .13em; text-transform: uppercase; margin: 0 0 7px; }
+      h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -.04em; margin: 0; }
+      h2 { font-size: 19px; margin: 0 0 5px; letter-spacing: -.02em; }
+      h3 { font-size: 15px; margin: 20px 0 10px; }
+      p { margin: 8px 0 0; }
+      .subtitle { max-width: 780px; color: var(--muted); }
+      .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 22px; }
+      .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+      .card, .panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+      .card { padding: 16px; }
+      .card-label { color: var(--muted); font-size: 12px; }
+      .card-value { margin-top: 8px; display: block; font-size: 17px; font-weight: 750; overflow-wrap: anywhere; }
+      .panel { padding: 19px; margin-top: 15px; }
+      .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+      .panel-copy { color: var(--muted); font-size: 13px; }
+      .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+      .metric { min-width: 0; padding: 12px; border-radius: 10px; background: var(--panel-raised); }
+      .metric span { display: block; color: var(--muted); font-size: 11px; }
+      .metric strong { display: block; margin-top: 5px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .grid-two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 15px; }
+      .list { display: grid; gap: 8px; margin-top: 14px; }
+      .list-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(100px, .7fr)) auto; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-raised); }
+      .list-row > * { min-width: 0; overflow-wrap: anywhere; }
+      .list-row small { display: block; color: var(--muted); }
+      .text-button { border: 0; padding: 4px 0; background: transparent; color: var(--accent); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+      .text-button:hover { text-decoration: underline; }
+      .empty { color: var(--muted); padding: 18px 0; }
+      .notice { border-left: 3px solid var(--warn); padding: 10px 13px; background: var(--panel-raised); color: var(--muted); border-radius: 0 9px 9px 0; font-size: 13px; }
+      .gate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 15px; }
+      .gate { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 13px; background: var(--panel-raised); border: 1px solid var(--line); border-radius: 10px; }
+      .gate strong { display: block; font-size: 13px; text-transform: capitalize; }
+      .gate small { display: block; color: var(--muted); margin-top: 4px; }
+      .table-wrap { overflow-x: auto; margin-top: 14px; }
+      table { border-collapse: collapse; width: 100%; min-width: 680px; }
+      th, td { padding: 11px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+      td { font-size: 13px; overflow-wrap: anywhere; }
+      .hash { word-break: break-all; font-size: 11px; }
+      .event-list { display: grid; gap: 9px; padding: 0; list-style: none; margin: 12px 0 0; }
+      .event { padding: 12px; background: var(--panel-raised); border: 1px solid var(--line); border-radius: 10px; }
+      .event-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+      .event pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-size: 11px; margin: 8px 0 0; }
+      .section-hidden { display: none !important; }
+      .footer { color: var(--muted); font-size: 11px; margin-top: 24px; }
+      .screen-reader { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+      @media (max-width: 1050px) {
+        .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .list-row { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(90px, .7fr)); }
+        .list-row .row-extra { display: none; }
+      }
+      @media (max-width: 720px) {
+        .shell { display: block; }
+        aside { position: sticky; top: 0; z-index: 5; padding: 9px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .brand { display: none; }
+        nav { display: flex; gap: 6px; overflow-x: auto; }
+        .nav-button { width: auto; flex: 0 0 auto; padding: 9px 10px; font-size: 12px; }
+        .nav-icon { width: auto; }
+        .aside-note { display: none; }
+        main { padding: 18px 13px 32px; }
+        .topbar { margin-bottom: 23px; }
+        .top-actions .pill { display: none; }
+        .page-head { align-items: flex-start; flex-direction: column; }
+        .cards, .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-two, .gate-grid { grid-template-columns: minmax(0, 1fr); }
+        .panel { padding: 15px; }
+        .list-row { grid-template-columns: minmax(0, 1fr) minmax(80px, .7fr); }
+        .list-row .row-extra { display: block; }
+      }
+      @media (max-width: 390px) {
+        .cards, .metrics { grid-template-columns: minmax(0, 1fr); }
+        .nav-button { gap: 6px; }
+        .nav-icon { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside aria-label="OV1 Control Room navigation">
+        <div class="brand"><div class="brand-mark" aria-hidden="true">O1</div><div><strong>OV1</strong><small>OFFLINE CONTROL ROOM</small></div></div>
+        <nav aria-label="Screens">
+          <button class="nav-button" data-screen="control" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Control Room</button>
+          <button class="nav-button" data-screen="runs"><span class="nav-icon" aria-hidden="true">▤</span>Paper Runs</button>
+          <button class="nav-button" data-screen="evidence"><span class="nav-icon" aria-hidden="true">◇</span>Evidence Vault</button>
+          <button class="nav-button" data-screen="gates"><span class="nav-icon" aria-hidden="true">⊠</span>Data &amp; Safety Gates</button>
+        </nav>
+        <p class="aside-note">Read-only local view. Synthetic paper records are not market evidence, trading signals, or acceptance of profitable trading.</p>
+      </aside>
+      <main>
+        <div class="topbar">
+          <div class="crumb mono">OV1 / <span id="breadcrumb">CONTROL ROOM</span></div>
+          <div class="top-actions">
+            <span id="online-pill" class="pill warn">SERVER STATUS UNKNOWN</span>
+            <span class="pill">SYNTHETIC_FIXTURE / NO_TRADE</span>
+            <button id="refresh" class="utility" type="button">Refresh</button>
+            <button id="theme" class="utility" type="button" aria-label="Switch to light theme">Light</button>
+          </div>
+        </div>
+
+        <section id="screen-control" class="page active" aria-labelledby="control-title">
+          <div class="page-head">
+            <div><p class="eyebrow">Operator workspace / 01</p><h1 id="control-title">Control Room <span style="color:var(--accent)">/ Offline</span></h1><p class="subtitle">A read-only view of the local paper runtime, its recorded decisions, and persisted synthetic journal. This page sends GET requests only.</p></div>
+            <a href="/" aria-label="Open existing runtime controls">Open runtime controls ↗</a>
+          </div>
+          <div class="cards" aria-live="polite">
+            <article class="card"><span class="card-label">Local HTTP server</span><strong id="server-state" class="card-value">UNKNOWN</strong></article>
+            <article class="card"><span class="card-label">Paper runtime</span><strong id="runtime-state" class="card-value">UNKNOWN</strong></article>
+            <article class="card"><span class="card-label">Replay</span><strong id="replay-state" class="card-value">UNKNOWN</strong></article>
+            <article class="card"><span class="card-label">Emergency Stop</span><strong id="estop-state" class="card-value">UNKNOWN</strong></article>
+          </div>
+          <div class="grid-two">
+            <section class="panel">
+              <div class="panel-head"><div><h2>Current paper run</h2><p class="panel-copy">Current runtime values are read from its persisted journal and runtime event store.</p></div><span id="run-provenance" class="chip warn">UNKNOWN</span></div>
+              <div class="metrics">
+                <div class="metric"><span>Run / session</span><strong id="current-run">UNKNOWN</strong></div>
+                <div class="metric"><span>Scenario</span><strong id="scenario">UNKNOWN</strong></div>
+                <div class="metric"><span>Replay progress</span><strong id="progress">UNKNOWN</strong></div>
+                <div class="metric"><span>Latest decision</span><strong id="latest-decision">UNKNOWN</strong></div>
+                <div class="metric"><span>Starting cash · USDC</span><strong id="initial-cash">UNKNOWN</strong></div>
+                <div class="metric"><span>Synthetic cash · USDC</span><strong id="cash">UNKNOWN</strong></div>
+                <div class="metric"><span>Canonical capital tier</span><strong id="capital-tier">UNKNOWN</strong></div>
+                <div class="metric"><span>Realized fixture P&amp;L · USDC</span><strong id="pnl">UNKNOWN</strong></div>
+                <div class="metric"><span>Synthetic fees · USDC</span><strong id="fees">UNKNOWN</strong></div>
+                <div class="metric"><span>Open position quantity</span><strong id="position">UNKNOWN</strong></div>
+              </div>
+              <p id="capital-tier-note" class="notice">Canonical capital tier: UNKNOWN until a documented USDC/USD conversion is configured. No risk budget is inferred.</p>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><h2>Latest recorded decisions</h2><p class="panel-copy">Fixture-policy actions from the bounded persisted runtime event history.</p></div></div>
+              <ol id="decision-list" class="event-list"><li class="empty">UNKNOWN — waiting for local evidence.</li></ol>
+              <p id="decision-history-note" class="notice" role="status" aria-live="polite">UNKNOWN — decision-history completeness is unavailable.</p>
+              <p id="risk-note" class="notice">Risk-decision stream: UNKNOWN until a persisted source is available.</p>
+            </section>
+          </div>
+          <section class="panel">
+            <div class="panel-head"><div><h2>Latest retained runs</h2><p class="panel-copy">Ordered by validated journal event time; only local journals beneath this offline app's sessions directory are shown.</p></div><button class="quiet" data-go="runs" type="button">Open Paper Runs</button></div>
+            <div id="recent-runs" class="list"><p class="empty">UNKNOWN — no local run inventory loaded.</p></div>
+          </section>
+          <div id="control-error" class="notice section-hidden" role="status" aria-live="polite"></div>
+        </section>
+
+        <section id="screen-runs" class="page" aria-labelledby="runs-title">
+          <div class="page-head"><div><p class="eyebrow">Local paper evidence / 02</p><h1 id="runs-title">Paper Runs</h1><p class="subtitle">Inspect retained session journals, fixture-policy decisions, simulated fills, rejects, accounting, and provenance. No run is synthesized by this view.</p></div></div>
+          <section class="panel"><div class="panel-head"><div><h2>Retained runs</h2><p class="panel-copy">Latest validated journal event first; runs without a validated event time sort last. Maximum 50 run directories per response.</p></div><span id="run-count" class="chip">UNKNOWN</span></div><div id="run-list" class="list"><p class="empty">UNKNOWN — waiting for local evidence.</p></div></section>
+          <section class="panel"><div class="panel-head"><div><h2 id="selected-run-title">Selected run: UNKNOWN</h2><p id="selected-run-subtitle" class="panel-copy">Select a validated run to inspect its stored records.</p></div><span id="selected-run-provenance" class="chip warn">UNKNOWN</span></div><div id="selected-run-metrics" class="metrics"></div>
+            <p id="run-decision-history-note" class="notice" role="status" aria-live="polite">UNKNOWN — decision-history completeness is unavailable.</p>
+            <div class="grid-two"><div><h3>Fixture decisions</h3><ol id="run-decisions" class="event-list"><li class="empty">UNKNOWN.</li></ol></div><div><h3>Journal event timeline</h3><ol id="run-events" class="event-list"><li class="empty">UNKNOWN.</li></ol></div></div>
+            <p id="risk-history-note" class="notice">A separate risk-decision event stream is not established by the current paper runtime; status remains UNKNOWN.</p>
+          </section>
+        </section>
+
+        <section id="screen-evidence" class="page" aria-labelledby="evidence-title">
+          <div class="page-head"><div><p class="eyebrow">Retained artifacts / 03</p><h1 id="evidence-title">Evidence Vault</h1><p class="subtitle">A fixed allowlist of existing offline paper evidence receipts. Receipt claims remain reported unless independently verified; local hashes describe file integrity only.</p></div></div>
+          <section class="panel"><div class="panel-head"><div><h2>Paper-runtime evidence</h2><p class="panel-copy">No repository-wide search is performed. Protected OOS and unrelated research artifacts are excluded.</p></div><span id="evidence-count" class="chip">UNKNOWN</span></div><div class="table-wrap"><table><thead><tr><th>Artifact</th><th>Recorded result</th><th>Availability</th><th>Local SHA-256</th><th>Sidecar</th></tr></thead><tbody id="evidence-rows"><tr><td colspan="5" class="empty">UNKNOWN — waiting for evidence.</td></tr></tbody></table></div></section>
+        </section>
+
+        <section id="screen-gates" class="page" aria-labelledby="gates-title">
+          <div class="page-head"><div><p class="eyebrow">Read-only safety / 04</p><h1 id="gates-title">Data &amp; Safety Gates</h1><p class="subtitle">Runtime capability facts are shown separately from contractual source admission and research governance. The latter remain UNKNOWN in this runtime view.</p></div><span class="chip bad">NO LIVE CAPABILITY</span></div>
+          <section class="panel"><div class="panel-head"><div><h2>Current runtime gates</h2><p class="panel-copy">Values come from the current runtime status response; missing values fail closed to UNKNOWN.</p></div></div><div id="gate-list" class="gate-grid"><p class="empty">UNKNOWN — waiting for local evidence.</p></div></section>
+          <section class="panel"><h2>Interpretation boundary</h2><div class="notice">OFFLINE_PAPER, SYNTHETIC_FIXTURE and NO_TRADE describe a local engineering fixture. They do not establish admitted market data, source rights, forecast skill, executable fills, alpha, or net EV. This screen does not inspect Frozen S2 or protected OOS.</div></section>
+        </section>
+
+        <p class="footer">Read-only adapter · same-origin GET only · no external assets · no exchange orders · missing evidence is shown as UNKNOWN.</p>
+        <p id="refresh-state" class="footer" aria-live="polite">Not refreshed yet.</p>
+      </main>
+    </div>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        let model = null;
+        let selectedRunId = null;
+        let loading = false;
+        const unknown = (value) => value === null || value === undefined || value === "" ? "UNKNOWN" : String(value);
+        const node = (tag, text, className) => {
+          const item = document.createElement(tag);
+          if (text !== undefined && text !== null) item.textContent = String(text);
+          if (className) item.className = className;
+          return item;
+        };
+        const clear = (target) => target.replaceChildren();
+        const pillClass = (value) => {
+          const text = String(value || "").toUpperCase();
+          if (["AVAILABLE", "MATCH", "SYNTHETIC_FIXTURE", "NO_TRADE", "DISABLED", "LATCHED", "SERVER_ONLINE"].includes(text)) return "good";
+          if (text.includes("UNKNOWN") || text.includes("MISSING") || text.includes("UNAVAILABLE")) return "warn";
+          if (text.includes("CORRUPT") || text.includes("MISMATCH") || text.includes("ENABLED") || text.includes("ERROR")) return "bad";
+          return "";
+        };
+        function showScreen(name) {
+          const labels = { control: "CONTROL ROOM", runs: "PAPER RUNS", evidence: "EVIDENCE VAULT", gates: "DATA & SAFETY GATES" };
+          document.querySelectorAll(".page").forEach((section) => section.classList.toggle("active", section.id === "screen-" + name));
+          document.querySelectorAll(".nav-button").forEach((button) => {
+            if (button.dataset.screen === name) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+          });
+          $("breadcrumb").textContent = labels[name] || labels.control;
+        }
+        function renderEvents(target, events) {
+          clear(target);
+          if (!Array.isArray(events) || events.length === 0) {
+            target.append(node("li", "UNKNOWN — no retained events for this run.", "empty"));
+            return;
+          }
+          for (const event of events) {
+            const item = node("li", undefined, "event");
+            const head = node("div", undefined, "event-head");
+            head.append(node("strong", "#" + unknown(event.sequence) + " " + unknown(event.event_type)));
+            head.append(node("span", unknown(event.occurred_at_utc), "mono"));
+            item.append(head);
+            const body = node("pre", JSON.stringify(event.payload || {}, null, 2));
+            item.append(body);
+            if (event.provenance !== "SYNTHETIC_FIXTURE") item.append(node("span", "PROVENANCE UNKNOWN", "chip warn"));
+            else item.append(node("span", "SYNTHETIC_FIXTURE", "chip good"));
+            target.append(item);
+          }
+        }
+        function renderDecisions(target, run) {
+          clear(target);
+          if (!run || !Array.isArray(run.decisions) || run.decisions.length === 0) {
+            const state = run && run.decision_history_status;
+            const messages = {
+              NO_DECISIONS_RECORDED_YET: "NO_DECISIONS_RECORDED_YET — complete within the currently persisted runtime-event table for this run.",
+              NO_DECISIONS_RECORDED: "NO_DECISIONS_RECORDED — no decision exists for this run in the complete currently persisted runtime-event table.",
+              UNKNOWN_HISTORY_WINDOW_TRUNCATED: "UNKNOWN — no decision is visible in the newest event window; older events were omitted and may contain one.",
+              UNKNOWN_HISTORY_COMPLETENESS: "UNKNOWN — decision-history completeness is unavailable; an empty window does not establish that no decision occurred."
+            };
+            target.append(node("li", messages[state] || ("UNKNOWN — " + unknown(state)), "empty"));
+            return;
+          }
+          for (const decision of run.decisions) {
+            const item = node("li", undefined, "event");
+            const head = node("div", undefined, "event-head");
+            head.append(node("strong", unknown(decision.action) + " / " + unknown(decision.reason_code)));
+            head.append(node("span", unknown(decision.quote_time_utc), "mono"));
+            item.append(head);
+            item.append(node("small", "Quote " + unknown(decision.quote_id) + " · event " + unknown(decision.occurred_at_utc)));
+            item.append(node("span", unknown(decision.provenance), "chip " + pillClass(decision.provenance)));
+            target.append(item);
+          }
+        }
+        function decisionHistorySummary(history) {
+          if (history && history.availability === "UNAVAILABLE") {
+            return "UNAVAILABLE — persisted runtime-event history could not be read; a missing decision is UNKNOWN.";
+          }
+          if (!history || typeof history.history_truncated !== "boolean" ||
+              !Number.isInteger(history.event_window_limit) ||
+              !Number.isInteger(history.total_event_count)) {
+            return "UNKNOWN — event-history completeness or counts are unavailable; missing decisions must remain UNKNOWN.";
+          }
+          const countScope = "Count scope: persisted runtime_events rows in this runtime-safety database, not paper-journal events or per-run events.";
+          if (history.history_truncated) {
+            return "TRUNCATED — showing at most " + history.event_window_limit +
+              " newest runtime events out of " + history.total_event_count +
+              ". Older rows may contain decisions; an absent decision is UNKNOWN. " + countScope;
+          }
+          return "NOT TRUNCATED within the currently persisted runtime_events table: " +
+            history.total_event_count + " events (window limit " +
+            history.event_window_limit + "). This is not a claim about data no longer retained. " + countScope;
+        }
+        function metric(label, value) {
+          const wrapper = node("div", undefined, "metric");
+          wrapper.append(node("span", label));
+          wrapper.append(node("strong", unknown(value)));
+          return wrapper;
+        }
+        function renderRunRows(target, runs, compact) {
+          clear(target);
+          if (!Array.isArray(runs) || runs.length === 0) {
+            target.append(node("p", "UNKNOWN — no retained paper run is available.", "empty"));
+            return;
+          }
+          for (const run of runs) {
+            const row = node("div", undefined, "list-row");
+            const name = node("div");
+            const select = node("button", run.run_id, "text-button mono");
+            select.type = "button";
+            select.addEventListener("click", () => { selectedRunId = run.run_id; showScreen("runs"); renderRuns(); });
+            name.append(select);
+            name.append(node("small", unknown(run.session_id)));
+            const acc = run.accounting || {};
+            row.append(name);
+            row.append(node("div", unknown(run.journal_status)));
+            row.append(node("div", unknown(acc.cash_balance), "mono"));
+            row.append(node("div", unknown(acc.realized_fixture_pnl), "mono row-extra"));
+            if (!compact) row.append(node("div", unknown(run.provenance), "row-extra"));
+            target.append(row);
+          }
+        }
+        function selectedRun() {
+          if (!model || !Array.isArray(model.runs)) return null;
+          return model.runs.find((run) => run.run_id === selectedRunId) || model.current_run || model.runs[0] || null;
+        }
+        function renderRuns() {
+          if (!model) return;
+          $("run-count").textContent = String(model.runs.length) + (model.runs_truncated ? "+" : "");
+          renderRunRows($("run-list"), model.runs, false);
+          const run = selectedRun();
+          const acc = run && run.accounting || {};
+          $("selected-run-title").textContent = "Selected run: " + unknown(run && run.run_id);
+          $("selected-run-subtitle").textContent = run
+            ? "Session " + unknown(run.session_id) + " · " + unknown(run.scenario) + " · " + unknown(run.journal_status)
+            : "No validated local run is available.";
+          $("selected-run-provenance").textContent = unknown(run && run.provenance);
+          $("selected-run-provenance").className = "chip " + pillClass(run && run.provenance);
+          const metrics = $("selected-run-metrics"); clear(metrics);
+          for (const [label, value] of [
+            ["Starting cash · USDC", acc.initial_cash], ["Canonical capital tier", acc.canonical_capital_tier],
+            ["Cash · USDC", acc.cash_balance], ["Realized fixture P&L · USDC", acc.realized_fixture_pnl],
+            ["Fees · USDC", acc.synthetic_fees], ["Open quantity", acc.position_quantity],
+            ["Cost basis · USDC", acc.cost_basis], ["Round trips", acc.completed_round_trips],
+            ["Journal events", run && run.event_count], ["Simulated fill events", run && run.fill_event_count],
+            ["Recorded rejection events", run && run.reject_event_count],
+          ]) metrics.append(metric(label, value));
+          $("risk-history-note").textContent = run
+            ? "Canonical capital tier: " + unknown(acc.canonical_capital_tier) + " — " + unknown(acc.canonical_capital_tier_reason) + ". " + "Separate risk-decision stream: " + unknown(run.risk_decisions_status) + "."
+            : "Risk-decision stream: UNKNOWN.";
+          $("run-decision-history-note").textContent = decisionHistorySummary(model.runtime_event_history) +
+            (run ? " Selected run status: " + unknown(run.decision_history_status) + "." : "");
+          renderDecisions($("run-decisions"), run);
+          renderEvents($("run-events"), run && run.events);
+        }
+        function renderEvidence() {
+          const target = $("evidence-rows"); clear(target);
+          const entries = model && Array.isArray(model.evidence) ? model.evidence : [];
+          $("evidence-count").textContent = String(entries.length) + " fixed artifacts";
+          if (!entries.length) {
+            const tr = node("tr"); tr.append(node("td", "UNKNOWN — evidence inventory unavailable.", "empty")); tr.firstChild.colSpan = 5; target.append(tr); return;
+          }
+          for (const entry of entries) {
+            const tr = node("tr");
+            tr.append(node("td", entry.artifact_id + " · " + entry.relative_path));
+            tr.append(node("td", unknown(entry.recorded_result)));
+            tr.append(node("td", unknown(entry.availability), ""));
+            tr.append(node("td", unknown(entry.sha256), "mono hash"));
+            tr.append(node("td", unknown(entry.sidecar_status)));
+            target.append(tr);
+          }
+        }
+        function renderGates() {
+          const target = $("gate-list"); clear(target);
+          const gates = model && Array.isArray(model.gates) ? model.gates : [];
+          if (!gates.length) { target.append(node("p", "UNKNOWN — gate evidence unavailable.", "empty")); return; }
+          for (const gate of gates) {
+            const card = node("article", undefined, "gate");
+            const copy = node("div");
+            copy.append(node("strong", gate.gate_id.replaceAll("_", " ")));
+            copy.append(node("small", unknown(gate.basis)));
+            card.append(copy);
+            card.append(node("span", unknown(gate.state), "chip " + pillClass(gate.state)));
+            target.append(card);
+          }
+        }
+        function renderControl() {
+          if (!model) return;
+          const runtime = model.current_runtime || {};
+          const replay = runtime.replay || {};
+          const run = model.current_run;
+          const acc = run && run.accounting || {};
+          $("online-pill").textContent = unknown(model.server_state);
+          $("online-pill").className = "pill " + pillClass(model.server_state);
+          $("server-state").textContent = unknown(model.server_state);
+          $("runtime-state").textContent = unknown(runtime.paper_state);
+          $("replay-state").textContent = unknown(replay.status);
+          $("estop-state").textContent = runtime.emergency_stop_latched === true ? "EMERGENCY_STOP_LATCHED" : runtime.emergency_stop_latched === false ? "NOT_LATCHED" : "UNKNOWN";
+          $("run-provenance").textContent = unknown(run && run.provenance);
+          $("run-provenance").className = "chip " + pillClass(run && run.provenance);
+          $("current-run").textContent = unknown(model.current_run_id || runtime.session_id);
+          $("scenario").textContent = unknown(runtime.scenario);
+          $("progress").textContent = replay.processed_quotes === undefined || replay.total_quotes === undefined
+            ? "UNKNOWN" : String(replay.processed_quotes) + " / " + String(replay.total_quotes) + " fixture quotes";
+          const latest = runtime.latest_recorded_decision || {};
+          $("latest-decision").textContent = unknown(latest.decision) + " / " + unknown(latest.no_trade_reason);
+          $("initial-cash").textContent = unknown(acc.initial_cash);
+          $("cash").textContent = unknown(acc.cash_balance);
+          $("capital-tier").textContent = unknown(acc.canonical_capital_tier);
+          $("capital-tier-note").textContent = "Canonical capital tier: " + unknown(acc.canonical_capital_tier) + " — " + unknown(acc.canonical_capital_tier_reason) + ". No risk budget is inferred.";
+          $("pnl").textContent = unknown(acc.realized_fixture_pnl);
+          $("fees").textContent = unknown(acc.synthetic_fees);
+          $("position").textContent = unknown(acc.position_quantity);
+          $("decision-history-note").textContent = decisionHistorySummary(model.runtime_event_history);
+          renderDecisions($("decision-list"), run);
+          $("risk-note").textContent = "Risk-decision stream: " + unknown(run && run.risk_decisions_status) + ". Fixture actions/reasons are not a promoted strategy or risk authorization.";
+          renderRunRows($("recent-runs"), model.runs.slice(0, 5), true);
+          const error = $("control-error");
+          error.classList.toggle("section-hidden", true);
+        }
+        function render() {
+          renderControl(); renderRuns(); renderEvidence(); renderGates();
+        }
+        async function refresh() {
+          if (loading) return;
+          loading = true;
+          $("refresh").disabled = true;
+          try {
+            const response = await fetch("/api/control-room", {
+              method: "GET", cache: "no-store", credentials: "omit", redirect: "error",
+              headers: { "Accept": "application/json" }
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const next = await response.json();
+            if (!next || next.schema_version !== "ov1.control_room.v1") throw new Error("unsupported local response schema");
+            model = next;
+            if (!selectedRunId && model.current_run) selectedRunId = model.current_run.run_id;
+            render();
+            $("refresh-state").textContent = "Last refreshed at local time " + new Date().toLocaleTimeString() + ". Values are point-in-time local reads.";
+            const error = $("control-error"); error.classList.add("section-hidden");
+          } catch (error) {
+            $("online-pill").textContent = "SERVER STATUS UNAVAILABLE";
+            $("online-pill").className = "pill bad";
+            $("server-state").textContent = "UNKNOWN";
+            const message = $("control-error");
+            message.textContent = "Local read failed: " + String(error) + ". Displayed values are not current; no runtime state was changed.";
+            message.classList.remove("section-hidden");
+            $("refresh-state").textContent = "Refresh failed at local time " + new Date().toLocaleTimeString() + ".";
+          } finally {
+            loading = false;
+            $("refresh").disabled = false;
+          }
+        }
+        document.querySelectorAll(".nav-button").forEach((button) => button.addEventListener("click", () => showScreen(button.dataset.screen)));
+        document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => showScreen(button.dataset.go)));
+        $("refresh").addEventListener("click", refresh);
+        $("theme").addEventListener("click", () => {
+          const light = document.documentElement.dataset.theme !== "light";
+          document.documentElement.dataset.theme = light ? "light" : "dark";
+          $("theme").textContent = light ? "Dark" : "Light";
+          $("theme").setAttribute("aria-label", "Switch to " + (light ? "dark" : "light") + " theme");
+        });
+        showScreen("control");
+        refresh();
+        window.setInterval(refresh, 5000);
+      })();
+    </script>
+  </body>
+</html>

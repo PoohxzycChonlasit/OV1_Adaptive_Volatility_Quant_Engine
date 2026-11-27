@@ -1,0 +1,19 @@
+{
+  "task_id": "OV1-001-R4B1B_INCREMENTAL_NESTED_PREFIX_OBSERVATION_REUSE",
+  "attempt": 1,
+  "result": "FAIL_BEFORE_PROFILE",
+  "repository_head": "95571060c83b763759ddc9ce5e3d8373c3b217a6",
+  "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+  "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+  "failure_stage": "BOUNDED_BASELINE_TRAVERSAL_BEFORE_FIRST_PREFIX",
+  "exception": "RuntimeError: normalized emission lineage/order mismatch",
+  "stdout_exit_code": 1,
+  "profile_ladder_started": false,
+  "source_hashes_before_completed": true,
+  "existing_spool_authentication_completed": true,
+  "source_deterministic_normalization_completed": true,
+  "raw_or_spool_modified": false,
+  "diagnosis": "The existing traversal validator requires emitted record item_index to equal its zero-based ordinal. The normalizer assigns original source-array indices before filtering in public/get_instruments and trades, so retained emissions can have valid increasing but non-contiguous indices. The generic failure did not capture the first offending sequence/index; attempt 2 will record those values.",
+  "repair_scope": "Change only qualification emission validation to require exact raw/session lineage and strictly increasing original item_index within each completed step; preserve emitted record order and all normalized identities.",
+  "journal": "incremental-profile-attempt-1-progress.jsonl"
+}

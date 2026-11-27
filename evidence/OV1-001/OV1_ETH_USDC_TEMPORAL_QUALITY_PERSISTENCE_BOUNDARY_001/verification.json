@@ -1,0 +1,97 @@
+{
+  "commands": [
+    "uv run pytest -q tests/test_eth_usdc_timing_policy_001.py tests/test_eth_usdc_options_book_stream_008.py tests/test_eth_usdc_options_paper_003.py tests/test_eth_usdc_event_driven_paper_gate_009.py tests/test_eth_usdc_event_driven_public_acceptance_010.py",
+    "uv run python -m py_compile <10 scoped files>",
+    "uv run ruff check --select E4,E7,E9,F --ignore E402 <10 scoped files>",
+    "uv run mypy --follow-imports=silent src/ov1/runtime/eth_usdc_options_paper.py src/ov1/runtime/supervisor.py src/ov1/execution/eth_usdc_options_paper.py",
+    "uv run mypy src/ov1/market/deribit/eth_usdc_options.py src/ov1/market/deribit/eth_usdc_options_stream.py src/ov1/runtime/eth_usdc_options_paper.py src/ov1/execution/eth_usdc_options_paper.py src/ov1/runtime/supervisor.py",
+    "uv run ruff check --output-format json <10 scoped files> (all-rule inventory: 437 diagnostics)"
+  ],
+  "compile": "PASS: py_compile on five source, one tool, and four focused test files",
+  "focused_tests": {
+    "collected": 89,
+    "files": [
+      "tests/test_eth_usdc_timing_policy_001.py",
+      "tests/test_eth_usdc_options_book_stream_008.py",
+      "tests/test_eth_usdc_options_paper_003.py",
+      "tests/test_eth_usdc_event_driven_paper_gate_009.py",
+      "tests/test_eth_usdc_event_driven_public_acceptance_010.py"
+    ],
+    "passed": 88,
+    "skip_reason": "historical Mission 010 authorization expired; fixture correctly remains disabled",
+    "skipped": 1,
+    "skipped_test": "test_actual_mission_010_entrypoint_completes_offline_event_to_journal_path"
+  },
+  "market_observations_acquired": 0,
+  "mission_id": "OV1_ETH_USDC_TEMPORAL_QUALITY_PERSISTENCE_BOUNDARY_001",
+  "mypy": {
+    "five_file_focused_run": {
+      "diagnostics": 28,
+      "files_with_diagnostics": [
+        "src/ov1/market/deribit/eth_usdc_options.py",
+        "src/ov1/market/deribit/eth_usdc_options_stream.py"
+      ],
+      "note": "Diagnostics point to market parsing/diagnostic helpers outside the temporal quality boundary; no type diagnostics were reported in the changed supervisor/runtime admission paths.",
+      "status": "NOT_CLEAN"
+    },
+    "runtime_execution_boundary": "PASS: --follow-imports=silent checked runtime/eth_usdc_options_paper.py, runtime/supervisor.py, execution/eth_usdc_options_paper.py"
+  },
+  "network_requests": 0,
+  "next_product_experiment": "OV1_ETH_USDC_OFFLINE_RESEARCH_WINDOW_ADMISSION_FROM_PILOT003_001",
+  "offline_accounting": {
+    "aggregate_risk_usdc": "0",
+    "ending_cash_usdc": "100",
+    "fees_usdc": "0",
+    "fills": 0,
+    "open_orders": 0,
+    "order_evaluations_for_unqualified_events": 0,
+    "positions": 0,
+    "realized_pnl_usdc": "0",
+    "reserved_cash_usdc": "0",
+    "risk_cap_usdc": "5",
+    "starting_cash_usdc": "100",
+    "strategy_evaluations_for_unqualified_events": 0
+  },
+  "pilot003_archive_modified": false,
+  "product_state": {
+    "alpha": "NOT VALIDATED",
+    "decision_quantity": "ZERO",
+    "hard_bound_actionability": "PARKED",
+    "overall_mvp": "NOT CLOSED",
+    "paper_engine_ready": "NOT ESTABLISHED",
+    "s1_independent_windows": "0/100"
+  },
+  "protected_m033_oos_or_mission013_access": false,
+  "quality_invariants": {
+    "duplicate_replay_is_idempotent": true,
+    "fresh_snapshot_does_not_promote_actionability": true,
+    "initial_or_reconnect_epoch_requires_single_point_snapshot_or_explicit_unknown_initial_state": true,
+    "legacy_missing_quality_restores_as_unknown_and_blocked": true,
+    "normalizer_and_strategy_order_entrypoints_reject_unknown_or_unqualified": true,
+    "reconnect_gap_requires_new_connection_epoch_and_gap_unknown": true,
+    "research_observation_is_durable_and_actionability_blocked": true,
+    "strict_reducer_and_2000ms_guard_unchanged": true,
+    "timestamp_regression_remains_sticky_across_restart_and_descendants": true,
+    "unknown_enum_and_corrupt_metadata_fail_closed": true
+  },
+  "ruff": {
+    "all_rules_selected_dirty_modules": {
+      "codes": {
+        "E402": 9,
+        "E501": 416,
+        "I001": 8,
+        "UP034": 1,
+        "UP035": 1,
+        "UP041": 2
+      },
+      "diagnostics": 437,
+      "note": "Broad lint findings remain across the selected dirty large modules; no blanket cleanup was performed.",
+      "status": "NOT_CLEAN"
+    },
+    "focused_select": "PASS: E4,E7,E9,F with E402 ignored for the existing sys.path bootstrap in the tool",
+    "quality_path_e501": "PASS: zero E501 diagnostics in inspected temporal-quality code ranges"
+  },
+  "status": "CLOSED",
+  "verdict": "QUALITY_BOUNDARY_VERIFIED",
+  "websocket_sessions": 0
+}

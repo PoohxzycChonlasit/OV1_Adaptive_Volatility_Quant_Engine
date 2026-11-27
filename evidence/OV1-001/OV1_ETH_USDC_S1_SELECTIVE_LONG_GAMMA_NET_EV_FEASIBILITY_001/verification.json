@@ -1,0 +1,46 @@
+{
+  "mission_id": "OV1_ETH_USDC_S1_SELECTIVE_LONG_GAMMA_NET_EV_FEASIBILITY_001",
+  "verdict": "DATA_INSUFFICIENT",
+  "bounded_mission_status": "CLOSED_FOR_LOCAL_ADMISSIBLE_DATA_FEASIBILITY_ONLY",
+  "overall_mvp_status": "NOT_CLOSED",
+  "alpha_status": "NOT_VALIDATED",
+  "normal_strategy_mode": "NO_TRADE",
+  "hypothesis_evaluated": false,
+  "net_ev_calculated": false,
+  "source_observations_modified": false,
+  "strategy_code_modified": false,
+  "public_network_requests": 0,
+  "protected_holdout_observations_used": 0,
+  "mission013_diagnostic_values_used": 0,
+  "sample_counts": {
+    "admitted_call_put_pairs": 0,
+    "admitted_forward_iv_cutoffs": 0,
+    "admitted_realized_variance_outcomes": 0,
+    "admitted_completed_straddles": 0,
+    "admitted_maker_fills": 0,
+    "minimum_windows_required": 100,
+    "minimum_distinct_dates_required": 30,
+    "minimum_calendar_months_required": 3
+  },
+  "focused_tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest -v -o addopts= tests/test_eth_usdc_fee_rule_qualification_002.py tests/test_eth_usdc_options_paper_003.py tests/test_linear_usdc_settlement_ledger.py",
+    "result": "PASSED",
+    "passed": 48,
+    "duration_seconds": 17.41,
+    "scope": "Synthetic fee qualification, paper lifecycle, and settlement accounting regressions; not strategy or alpha evidence"
+  },
+  "incidents": {
+    "m033_scope": "CONTENT_TRAVERSAL_CONFIRMED; MODEL_VISIBLE_FILENAMES_AND_OUTCOME_VALUES_UNKNOWN; INDEPENDENCE_UNESTABLISHED; FULL_HOLDOUT_QUARANTINED",
+    "mission013_diagnostic": "NON_ADMITTED_REPORT_AND_RECEIPT_READ; DELIVERY_ROWS_PRESENT_BUT_NOT_COPIED_OR_USED; RAW_RESPONSE_NOT_OPENED; RESPONSE_AND_LINKED_QUOTE_QUARANTINED"
+  },
+  "remaining_blockers": [
+    "No admitted contiguous causal one-minute index return series and subsequent 60-minute realized-variance outcomes",
+    "No synchronized same-expiry forward and call/put implied-volatility cutoffs",
+    "No paired call/put bid/ask books with sufficient depth at entry and the fixed exit horizon",
+    "No independent sample meeting 100 windows, 30 dates, and three calendar months",
+    "No admissible liquidity, adverse-selection, and non-fill calibration",
+    "No validated Greek calculation path bound to the synchronized forward/IV observations",
+    "Independence of candidate outcomes from both quarantines is unestablished"
+  ],
+  "next_experiment": "OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001"
+}

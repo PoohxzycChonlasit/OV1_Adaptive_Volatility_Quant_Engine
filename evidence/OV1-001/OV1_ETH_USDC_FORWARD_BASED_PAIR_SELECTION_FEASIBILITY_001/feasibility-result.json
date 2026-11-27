@@ -1,0 +1,76 @@
+{
+  "mission_id": "OV1_ETH_USDC_FORWARD_BASED_PAIR_SELECTION_FEASIBILITY_001",
+  "decision": "CAUSAL_SELECTION_NOT_FEASIBLE",
+  "mission_status": "CLOSED",
+  "frozen_contract": {
+    "version": "ov1.eth_usdc.prospective_observation.v1",
+    "sha256": "4dc94bfa61963423cc6c3dc2ba83d82999fa811903d14bfd56c6543e8875e75a",
+    "modified": false
+  },
+  "current_selector": {
+    "select_eth_usdc_recorder_pair": {
+      "uses": ["option_rows", "index_result", "local_now_utc", "duration_seconds"],
+      "missing_inputs": [
+        "matching_expiry_forward_value",
+        "forward_event_timestamp",
+        "forward_local_availability_time",
+        "frozen_T0",
+        "candidate_book_states",
+        "candidate_snapshot_and_sequence_status"
+      ],
+      "strike_rule": "absolute strike minus ETH_USDC index price; not nearest log-moneyness to matching-expiry forward",
+      "selected_pair_streamed_before_selection": false
+    },
+    "matching_expiry_future_helper": "metadata identity only; no T0 quote or causal timestamp validation",
+    "missing_future_metadata": "current recorder can omit matching-future ticker and continue with index-selected pair"
+  },
+  "candidate_subscription_budget": {
+    "maximum_fully_observed_candidate_strikes": 1,
+    "formula": "4 * candidate_strike_count + 2",
+    "channels_per_candidate_pair": [
+      "call book",
+      "put book",
+      "call ticker for point-in-time IV/Greeks",
+      "put ticker for point-in-time IV/Greeks"
+    ],
+    "shared_channels": ["direct ETH_USDC index", "exact-expiry future ticker"],
+    "one_strike_channels": 6,
+    "two_strike_channels": 10,
+    "existing_reducer_channel_limit": 8,
+    "two_strike_coverage_fits": false,
+    "full_universe_channel_coverage_guaranteed": false
+  },
+  "capture_limits_verified_locally": {
+    "public_rest_requests": 8,
+    "maximum_duration_seconds": 14400,
+    "maximum_reconnect_attempts": 2,
+    "archive_cap_bytes": 268435456,
+    "process_rss_cap_bytes": 536870912,
+    "current_selection_rest_calls": 5
+  },
+  "verification": {
+    "network_http_requests": 0,
+    "websocket_sessions": 0,
+    "focused_pytest_passed": 10,
+    "focused_pytest_failed": 0,
+    "ruff": "PASS",
+    "py_compile": "PASS",
+    "production_source_modified": false,
+    "strategy_evaluations": 0,
+    "orders_or_fills": 0,
+    "portfolio_changes": 0
+  },
+  "unknowns": [
+    "Actual active candidate-strike count at a future T0; no market acquisition was performed.",
+    "Full-chain event rate, compressed archive use, and RSS; existing recorder evidence covers only a single selected pair.",
+    "Clock and source-rights blockers were not re-audited and remain unchanged."
+  ],
+  "product_state": {
+    "s1": "PARKED / 0 OF 100",
+    "alpha": "NOT VALIDATED",
+    "hard_bound_actionability": "PARKED",
+    "decision_quantity": "ZERO",
+    "paper_engine_ready": "NOT ESTABLISHED",
+    "overall_mvp": "NOT CLOSED"
+  }
+}

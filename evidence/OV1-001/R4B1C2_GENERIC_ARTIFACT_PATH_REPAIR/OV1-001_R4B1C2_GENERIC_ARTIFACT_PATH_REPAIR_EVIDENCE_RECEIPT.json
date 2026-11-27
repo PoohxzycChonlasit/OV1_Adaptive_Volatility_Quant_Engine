@@ -1,0 +1,87 @@
+{
+  "artifact_path_contract_id": "ov1.r4b1c2.owner-run-artifact-paths.v1",
+  "authorization_present": false,
+  "canonical_artifact_root": "evidence/OV1-001/owner_pilot_runs",
+  "consumption_marker_present": false,
+  "generated_at_utc": "2026-10-04T21:53:09.201221+00:00",
+  "heavy_workload_run": false,
+  "live": "BLOCKED",
+  "measurement_child_started": false,
+  "measurement_output_present": false,
+  "package012_reproduction": {
+    "artifact_map_ast_executed": true,
+    "artifact_validation_ast_executed": true,
+    "authorization_or_consumption_created": false,
+    "child_started": false,
+    "exact_prechange_error": "Package 010 artifact path differs: heartbeat",
+    "historical_root_cause_code": "PACKAGE012_PRELAUNCH_ARTIFACT_PATH_ROOT_MISMATCH",
+    "host_or_device_observation_invoked": false,
+    "measurement_output_created": false,
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-012",
+    "package_pinned_heartbeat_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-012\\owner-wrapper-heartbeat.json",
+    "package_selector_ast_executed": true,
+    "package_sha256": "142ace4d589a0e1fcb8e69c0e13b691f17ada265b61cf90a920cf7720505f7cf",
+    "prechange_wrapper_sha256": "2f42a04d56f19be1565d798052462df74ae90a09c0927703ebea00d3bad8b91d",
+    "production_wrapper_invoked": false,
+    "repair_failure_code": "PACKAGE_ARTIFACT_PATH_MISMATCH",
+    "reproduction_test_path": "tests/test_r4b1c2_package012_artifact_mismatch_reproduction.ps1",
+    "result": "PASS",
+    "starting_head": "7bc8f895b48bace371ad1ef9c65ba4e7cedefbf4",
+    "wrapper_expected_heartbeat_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-012\\owner-wrapper-heartbeat.json"
+  },
+  "r4b2_launched": false,
+  "repair_summary": {
+    "diagnostics_include_package_id_logical_name_expected_and_actual_paths": true,
+    "generation_specific_root_selection": false,
+    "logical_artifact_count": 18,
+    "package009_through_package012_immutable": true,
+    "package013_supported": true,
+    "path_derivation": "one typed helper derives output and all logical artifact paths from canonical evidence root and package identity",
+    "stale_generation_wording_removed": true
+  },
+  "resolved_synthetic_harness_issue": {
+    "cause": "shared fixture qualification-root allowlist omitted Package013",
+    "diagnostic": "synthetic child output escaped its qualification directory",
+    "failed_run_artifacts_preserved": true,
+    "first_run_result": "INCOMPLETE",
+    "first_scenario": "delayed-progress",
+    "repair_path": "tests/fixtures/r4b1c2_delayed_progress_child.py",
+    "subsequent_qualification_result": "PASS"
+  },
+  "result": "PASS",
+  "schema": "ov1.r4b1c2.generic-artifact-path-repair.v1",
+  "source_contract": {
+    "duplicate_paths": 0,
+    "selected_bytes": 2489906215,
+    "selected_files": 51,
+    "session_id": "20260930T120436Z-adc7adb1b7",
+    "session_manifest_sha256": "811287dab8089d8938759c2e0c0ba72bc0679ca958598df96fc5e5dd52c1c435",
+    "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5"
+  },
+  "starting_head": "7bc8f895b48bace371ad1ef9c65ba4e7cedefbf4",
+  "startup_qualification": {
+    "implementation_pin_count": 39,
+    "path": "evidence/OV1-001/R4B1C2_PACKAGE013_STARTUP_QUALIFICATION/PACKAGE013-STARTUP-25691004T214252Z-ffaf8ca5/OV1-001_R4B1C2_PACKAGE013_STARTUP_QUALIFICATION_RECEIPT.json",
+    "result": "PASS",
+    "scenario_count": 7,
+    "scenarios": [
+      "delayed-progress",
+      "immediate-progress",
+      "exit-zero-before-progress",
+      "exit-nonzero-before-progress",
+      "cancel-starting",
+      "watchdog-starting",
+      "wrapper-exception"
+    ],
+    "sha256": "d6fb31c38bfd30fc66cb515dc6d684d6f945610b299b11d1b0c0070c8c983fa3"
+  },
+  "supported_package_generations": [
+    "009",
+    "010",
+    "011",
+    "012",
+    "013"
+  ],
+  "task_id": "OV1-001-R4B1C2-GENERIC-ARTIFACT-PATH-REPAIR"
+}

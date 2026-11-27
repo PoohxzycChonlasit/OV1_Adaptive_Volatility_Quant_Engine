@@ -1,0 +1,116 @@
+{
+  "mission": "OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP",
+  "result": "IMPLEMENTED_AND_VERIFIED / CLOSED",
+  "scope": "Deterministic synthetic fixture-only paper decisions and fills; no strategy or trading promotion.",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "worktree_paths_before": 62,
+    "worktree_paths_after_code_and_test_implementation": 63,
+    "final_worktree_paths_after_receipt_and_handoff": 66,
+    "staged_paths_after": 0,
+    "git_mutations": false
+  },
+  "changed_paths": [
+    "src/ov1/runtime/paper_session.py",
+    "src/ov1/cli.py",
+    "tests/test_paper_decision_loop.py",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-001/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP/OV1_P1A_AUTONOMOUS_OFFLINE_PAPER_LOOP_EVIDENCE_RECEIPT.json.sha256"
+  ],
+  "code_sha256": {
+    "src/ov1/runtime/paper_session.py": "970cbc5d0a4742231e1c7f779ba0f13ee236d4d2d6b3343821706e5ee981990d",
+    "src/ov1/cli.py": "1abe06f5b1d8e89b6ce43a058ff4fbbab437ce157673f63f287bc34063f337ad",
+    "tests/test_paper_decision_loop.py": "4352ccb49a59e9c9b061cafa36a7bad69b29112ed353456a584630e0e91c3752"
+  },
+  "implementation": {
+    "fixture": "Time-ordered synthetic long-call bid/ask quotes, fixed UTC timestamps, one contract, 1000.00 synthetic USDC starting cash.",
+    "policy": {
+      "BUY": "Current ask <= 5.00 USDC per contract.",
+      "HOLD": "Current bid remains between the fixed exit bands.",
+      "CLOSE": "Current bid >= 6.00 or <= 3.75 USDC per contract.",
+      "NO_TRADE": "Entry ask exceeds 5.00 or persisted Emergency Stop is latched.",
+      "fee_per_side_usdc": "0.10",
+      "execution": "Buy at fixture ask; close at fixture bid; no price improvement; full synthetic fill only."
+    },
+    "cli": "ov1 paper-loop-demo --scenario {favorable|adverse|no-opportunity} --database <new absolute path outside repository>",
+    "scenario_results": {
+      "FAVORABLE": {
+        "decision_trace": [
+          "BUY / ENTRY_ASK_WITHIN_FIXTURE_LIMIT at ask 5.00",
+          "HOLD / BID_WITHIN_FIXTURE_EXIT_BANDS at bid 5.20",
+          "CLOSE / EXIT_BID_AT_FIXTURE_TARGET at bid 6.00"
+        ],
+        "journal_events_including_session_open": 3,
+        "final_cash_usdc": "1000.80",
+        "fees_usdc": "0.20",
+        "realized_net_pnl_usdc": "0.80",
+        "final_position_contracts": "0",
+        "round_trips": 1
+      },
+      "ADVERSE": {
+        "decision_trace": [
+          "BUY / ENTRY_ASK_WITHIN_FIXTURE_LIMIT at ask 5.00",
+          "HOLD / BID_WITHIN_FIXTURE_EXIT_BANDS at bid 4.50",
+          "CLOSE / EXIT_BID_AT_FIXTURE_RISK_LIMIT at bid 3.75"
+        ],
+        "journal_events_including_session_open": 3,
+        "final_cash_usdc": "998.55",
+        "fees_usdc": "0.20",
+        "realized_net_pnl_usdc": "-1.45",
+        "final_position_contracts": "0",
+        "round_trips": 1
+      },
+      "NO_OPPORTUNITY": {
+        "decision_trace": [
+          "NO_TRADE / ENTRY_ASK_ABOVE_FIXTURE_LIMIT at ask 5.21",
+          "NO_TRADE / ENTRY_ASK_ABOVE_FIXTURE_LIMIT at ask 5.30"
+        ],
+        "journal_events_including_session_open": 1,
+        "final_cash_usdc": "1000.00",
+        "fees_usdc": "0",
+        "realized_net_pnl_usdc": "0",
+        "final_position_contracts": "0",
+        "round_trips": 0
+      }
+    }
+  },
+  "verification": {
+    "focused_command": "$env:PYTHONPATH = 'src'; python -m pytest -o addopts='' -q tests/test_paper_decision_loop.py tests/test_paper_round_trip.py",
+    "focused_result": "19 passed in 3.14s",
+    "compileall": "PASS: python -m compileall -q src/ov1/runtime/paper_session.py src/ov1/cli.py tests/test_paper_decision_loop.py",
+    "diff_check": "PASS: git diff --check -- src/ov1/cli.py PROJECT_STATUS.md HANDOFF.md; manual line-length scan on the three Python paths found no lines over 100 characters.",
+    "ruff_check": "PASS: .venv\\Scripts\\ruff.exe check src/ov1/runtime/paper_session.py src/ov1/cli.py tests/test_paper_decision_loop.py",
+    "ruff_format": "PASS: .venv\\Scripts\\ruff.exe format --check src/ov1/runtime/paper_session.py src/ov1/cli.py tests/test_paper_decision_loop.py",
+    "verification_repairs": [
+      "Default pytest collection initially lacked PYTHONPATH=src; the scoped suite was rerun with that package path.",
+      "Two initial test assertions expected uppercase serialized side values; corrected the tests to match the existing lowercase domain serialization. Product code and ledger arithmetic were unchanged by this correction.",
+      "Ruff format initially requested formatting in the new test file; formatted that file only, then reran tests and both Ruff checks successfully.",
+      "Ruff was not on PATH; the existing repository-local executable was used. No dependency was installed."
+    ],
+    "restart": "PASS: partial BUY persisted, resumed fixture completed once, and repeated replay left journal event count at 3.",
+    "emergency_stop": "PASS: persisted latch yielded NO_TRADE for every favorable fixture quote and appended no paper fill.",
+    "cli_isolation": "PASS: focused test forbids Settings.from_env, DeribitPublicHTTP.call, socket.create_connection, and socket.socket.connect during CLI execution."
+  },
+  "safety": {
+    "market_data_reads": 0,
+    "external_network_requests": 0,
+    "exchange_orders": 0,
+    "credentials": "Empty fixture settings; environment and dotenv settings are not loaded.",
+    "wallet_signing": false,
+    "live_trading": false,
+    "frozen_s2_changed": false,
+    "alpha_or_executable_ev_claimed": false
+  },
+  "limitations": [
+    "Quotes, fees, fills, quantity, and prices are synthetic fixtures only.",
+    "The demonstration policy is engineering logic, not a promoted strategy.",
+    "Full fill, depth, latency, and real exchange fees are not modeled or asserted.",
+    "P0B browser acceptance remains blocked / not closed per the owner checkpoint.",
+    "Frozen S2 and the research stop gate remain unchanged; trading EV is not validated."
+  ],
+  "next_product_milestone": "Owner-operated walkthrough of the offline CLI scenarios using disposable SQLite files; not started."
+}

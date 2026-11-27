@@ -1,0 +1,52 @@
+{
+  "experiment_id": "OV1_ETH_USDC_CONTRACT_AND_EFFECTIVE_FEE_QUALIFICATION_001",
+  "verification_date_utc": "2026-11-09",
+  "source_changes": false,
+  "artifact_status": "created",
+  "lifecycle_regression": {
+    "command": [
+      "$env:PYTHONPATH = 'src'",
+      "python -m pytest -q -o addopts= --basetemp C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1_fee_qualification_lifecycle_9142157a71a44bfb90f33f524c6268fa tests/test_eth_usdc_options_paper_003.py tests/test_eth_usdc_public_cycle_003.py tests/test_paper_round_trip.py tests/test_paper_journal_api.py tests/test_paper_decision_loop.py tests/test_unified_paper_journal_expiry.py tests/test_domain_contracts.py tests/test_risk_numeric_contract.py tests/test_bankroll_risk.py"
+    ],
+    "result": "PASS",
+    "passed": 167,
+    "failed": 0,
+    "duration_seconds": 20.29,
+    "scope": "offline/local synthetic fixtures"
+  },
+  "independent_decimal_recalculation": {
+    "result": "PASS",
+    "checks": [
+      "0.1 ETH / 1 ETH per contract = 0.1 contracts",
+      "entry fee = 0.05000 USDC",
+      "exit fee = 0.02750 USDC",
+      "final cash = 99.74250 USDC",
+      "realized net P&L = -0.25750 USDC",
+      "terminal reserves and aggregate risk = 0"
+    ]
+  },
+  "prior_receipt_integrity": {
+    "artifact": "evidence/OV1-001/CALLBACK_DRIVEN_FULL_POSITION_EXIT_003/timeline.json",
+    "manifest": "evidence/OV1-001/CALLBACK_DRIVEN_FULL_POSITION_EXIT_003/SHA256SUMS.txt",
+    "expected_sha256": "e781201ce17eda5629fdd874d5b4a02002f8445b4c45534db863cd4021c4f2af",
+    "observed_sha256": "e781201ce17eda5629fdd874d5b4a02002f8445b4c45534db863cd4021c4f2af",
+    "result": "PASS"
+  },
+  "not_run": {
+    "mypy": "not run; no source code changed in this qualification",
+    "compilation": "not run; no source code changed in this qualification",
+    "lint": "not run; no source code changed in this qualification"
+  },
+  "safety_and_delivery": {
+    "public_network_requests": 0,
+    "private_api_requests": 0,
+    "exchange_orders": 0,
+    "real_capital": false,
+    "m033_or_oos_reads": 0,
+    "git_stage_commit_push_pr_merge_deployment": false,
+    "normal_strategy_mode": "NO_TRADE",
+    "all_fixture_fills_classified_synthetic_estimates": true,
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility"
+  }
+}

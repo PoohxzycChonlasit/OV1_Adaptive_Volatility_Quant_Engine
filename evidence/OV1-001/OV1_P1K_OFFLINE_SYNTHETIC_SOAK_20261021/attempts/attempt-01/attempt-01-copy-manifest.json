@@ -1,0 +1,130 @@
+{
+  "captured_at_utc": "2569-10-21T22:04:31Z",
+  "source": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\OV1_P1K_OFFLINE_SOAK_20261021_2202",
+  "destination": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\attempt-01",
+  "source_file_count": 17,
+  "copied_file_count": 17,
+  "source_bytes": 158832.0,
+  "all_copied_hashes_verified": true,
+  "files": [
+    {
+      "path": "data\\favorable\\runtime-safety.sqlite3",
+      "bytes": 20480,
+      "source_sha256": "446a1af0871163ea63f0e1535b06adb000dc062d4e90135dbd3f11d7724fc9ad",
+      "copied_sha256": "446a1af0871163ea63f0e1535b06adb000dc062d4e90135dbd3f11d7724fc9ad",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\runtime-safety.sqlite3-shm",
+      "bytes": 32768,
+      "source_sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "copied_sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\runtime-safety.sqlite3-wal",
+      "bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copied_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\20add841580d4bd9aceb29c1f1f5dc2e\\paper.sqlite3",
+      "bytes": 16384,
+      "source_sha256": "3a9dd143636c5790c48b061876d73de140432445c294084c8c68b1afb7e8ebca",
+      "copied_sha256": "3a9dd143636c5790c48b061876d73de140432445c294084c8c68b1afb7e8ebca",
+      "verified": true
+    },
+    {
+      "path": "data\\favorable\\sessions\\a7481b48e13d45128e35e7bd40f8aa51\\paper.sqlite3",
+      "bytes": 16384,
+      "source_sha256": "fb9965bc9241212df5763c8235290259aabe5878515ee52611fcc58235ed2819",
+      "copied_sha256": "fb9965bc9241212df5763c8235290259aabe5878515ee52611fcc58235ed2819",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-01-favorable-control.socket-audit.jsonl",
+      "bytes": 234,
+      "source_sha256": "7338c998ac7262e56ae79b60a0bea800f84dbc1c40acadb75c388fc108ab28ee",
+      "copied_sha256": "7338c998ac7262e56ae79b60a0bea800f84dbc1c40acadb75c388fc108ab28ee",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-01-favorable-control.stderr.log",
+      "bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copied_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\app-01-favorable-control.stdout.log",
+      "bytes": 333,
+      "source_sha256": "11cb62b1bbb2659ab9189967d448b14ad9777652a8ad57d479445c30fd8f08d4",
+      "copied_sha256": "11cb62b1bbb2659ab9189967d448b14ad9777652a8ad57d479445c30fd8f08d4",
+      "verified": true
+    },
+    {
+      "path": "logs\\current-app-process.json",
+      "bytes": 53,
+      "source_sha256": "d319bbe7d7aee0a47e2eab5232b29f37420954f93b3707436a678b2c25679558",
+      "copied_sha256": "d319bbe7d7aee0a47e2eab5232b29f37420954f93b3707436a678b2c25679558",
+      "verified": true
+    },
+    {
+      "path": "logs\\driver-socket-audit.jsonl",
+      "bytes": 11586,
+      "source_sha256": "5d8a1a6b250c26a754a871f33661042f712a9d8839857040740e2603b667fe4d",
+      "copied_sha256": "5d8a1a6b250c26a754a871f33661042f712a9d8839857040740e2603b667fe4d",
+      "verified": true
+    },
+    {
+      "path": "logs\\http-request-response.jsonl",
+      "bytes": 45099,
+      "source_sha256": "a3cc02156d47c46998a94bb1ae8893300a37dd06cb4dd2212ca9f9ca0b42e8cc",
+      "copied_sha256": "a3cc02156d47c46998a94bb1ae8893300a37dd06cb4dd2212ca9f9ca0b42e8cc",
+      "verified": true
+    },
+    {
+      "path": "logs\\resource-monitor.stderr.log",
+      "bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copied_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\resource-monitor.stdout.log",
+      "bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copied_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verified": true
+    },
+    {
+      "path": "logs\\resource-samples.jsonl",
+      "bytes": 3996,
+      "source_sha256": "f8001282381008d346528f9f0f9f28fab09f545d48dbe6fed97536d28f7083ae",
+      "copied_sha256": "f8001282381008d346528f9f0f9f28fab09f545d48dbe6fed97536d28f7083ae",
+      "verified": true
+    },
+    {
+      "path": "logs\\stop-resource-monitor.flag",
+      "bytes": 6,
+      "source_sha256": "a0b28cdf92e250a1a93294d91144a0f893d27197d56b39991cc421768794005f",
+      "copied_sha256": "a0b28cdf92e250a1a93294d91144a0f893d27197d56b39991cc421768794005f",
+      "verified": true
+    },
+    {
+      "path": "output\\p1k-soak-summary.json",
+      "bytes": 11420,
+      "source_sha256": "a99a6e88c4de70704d718388a6917e0f7745066cf1a1656ae06f16d00c194f99",
+      "copied_sha256": "a99a6e88c4de70704d718388a6917e0f7745066cf1a1656ae06f16d00c194f99",
+      "verified": true
+    },
+    {
+      "path": "output\\p1k-soak-summary.json.sha256",
+      "bytes": 89,
+      "source_sha256": "5d6e2ecbf319fe7edf7f4e134e8b7b149f3f10002a96673768ee8790251d8294",
+      "copied_sha256": "5d6e2ecbf319fe7edf7f4e134e8b7b149f3f10002a96673768ee8790251d8294",
+      "verified": true
+    }
+  ]
+}

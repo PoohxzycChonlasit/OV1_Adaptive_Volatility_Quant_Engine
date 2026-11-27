@@ -1,0 +1,54 @@
+{
+  "capture_status": "NOT_STARTED; capture workflow step is not reserved; scheduled start remains 2026-11-14T06:40:00Z",
+  "changed_file_sha256": {
+    "PROJECT_STATUS.md": "6f918d73833bcc2de712ed3dec6253f7fc20b32783321771efd846f526834f7f",
+    "src/ov1/market/deribit/public_capture.py": "1d721c8bce5304499e0b88aff251da6120ddb7accbf8c352a62ee563164c79a3",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py": "3baa8e70ca27009bd12c695a3546a8595d19687bd90d96e487ca5d5dbf905b91"
+  },
+  "compilation": {
+    "command": "python -m py_compile src/ov1/market/deribit/public_capture.py tests/test_eth_usdc_precommit_recorder_integration_001.py",
+    "result": "PASS"
+  },
+  "frozen_contract_changes": false,
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_FULL_HORIZON_OBSERVATION_001",
+  "mypy": {
+    "changed_line_filter": "No diagnostics in the new production gate or new test lines.",
+    "command": "mypy src/ov1/market/deribit/public_capture.py tests/test_eth_usdc_precommit_recorder_integration_001.py",
+    "findings": 27,
+    "result": "BASELINE_FINDINGS"
+  },
+  "network_activity": {
+    "http_requests": 0,
+    "websocket_sessions": 0
+  },
+  "ruff": {
+    "breakdown": {
+      "E501": 107,
+      "SIM102": 1
+    },
+    "changed_line_filter": "No diagnostics in the new production gate or new test lines.",
+    "command": "ruff check --statistics src/ov1/market/deribit/public_capture.py tests/test_eth_usdc_precommit_recorder_integration_001.py",
+    "findings": 108,
+    "result": "BASELINE_FINDINGS"
+  },
+  "schema": "ov1.full_horizon_observation_offline_verification.v1",
+  "strategy_order_and_portfolio_activity": {
+    "fills": 0,
+    "orders": 0,
+    "portfolio_changes": 0,
+    "strategy_evaluations": 0
+  },
+  "tests": {
+    "command": "pytest -q -o addopts= tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py with src/ on sys.path",
+    "coverage": "Existing full-horizon fake-transport path, six-channel subscription, selection/cutoff, fixed endpoint, sequence/quality failures, plus exact production mission/T0 gate positive and negative cases.",
+    "duration_seconds": 20.51,
+    "failed": 0,
+    "invocation_notes": [
+      "Initial invocation lacked src on Python path and stopped at collection; corrected invocation passed.",
+      "One intermediate filename typo was corrected before the successful test run."
+    ],
+    "passed": 55,
+    "result": "PASS"
+  },
+  "verified_at_utc": "2026-11-12T07:40:13Z"
+}

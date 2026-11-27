@@ -1,0 +1,93 @@
+{
+  "mission": "OV1_ETH_USDC_MINIMUM_SIZE_COST_BOUND_QUALIFICATION_001",
+  "mission_status": "CLOSED_CONDITIONAL_BOUND_VERIFIED_PRODUCT_BOUND_NOT_ESTABLISHED",
+  "primary_result": {
+    "conditional_long_option_loss_bound": "VERIFIED_UNDER_EXPLICIT_ASSUMPTIONS",
+    "published_eth_usdc_product_bound": "NOT_ESTABLISHED",
+    "account_cost_bound": "UNKNOWN",
+    "early_exit_economics": "UNKNOWN",
+    "market_affordability": "UNKNOWN",
+    "risk_accounting_defect": "NOT_FOUND",
+    "decision_quantity_eth": "0",
+    "decision_quantity_contracts": "0"
+  },
+  "scope": {
+    "http_requests": 0,
+    "websocket_sessions": 0,
+    "private_api_access": false,
+    "orders_or_wallets": false,
+    "capital_use": false,
+    "m033_oos_access": false,
+    "mission013_quarantine_access": false,
+    "alpha_evaluation": false,
+    "synthetic_scenarios_only": true
+  },
+  "reconciliation": {
+    "prior_grid_mission": "OV1_ETH_USDC_MINIMUM_SIZE_FEE_AND_RISK_SENSITIVITY_001",
+    "frozen_entry_cases_reproduced": 15,
+    "risk_cases_within_cap_under_modeled_scenario": 12,
+    "risk_cases_over_cap_under_modeled_scenario": 3,
+    "early_exit_nonfill_cases": 15,
+    "synthetic_early_exit_rows_reconciled": 45,
+    "worthless_expiry_cases": 15,
+    "positive_intrinsic_fee_rows_reconciled": 24,
+    "double_charged_settlement_rows": 0,
+    "initial_cash_usdc": "100",
+    "existing_aggregate_risk_usdc": "0",
+    "aggregate_risk_cap_usdc": "5",
+    "risk_reserve_in_cash_or_pnl": false,
+    "normal_strategy_mode": "NO_TRADE"
+  },
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m pytest -q -o addopts= tests/test_eth_usdc_minimum_size_fee_risk_sensitivity_001.py tests/test_eth_usdc_minimum_size_cost_bound_qualification_001.py",
+    "passed": 15,
+    "failed": 0,
+    "result": "PASS",
+    "log": "focused-regressions.log",
+    "initial_verifier_failure": "The first run referenced an absent aggregate-risk JSON key and failed collection; the supplement was corrected to validate the exact archived zero-risk evidence string and the suite then passed. No previous mission file was edited."
+  },
+  "targeted_checks": {
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "mypy": {
+      "command": ".venv/Scripts/python.exe -m mypy --explicit-package-bases --namespace-packages --follow-imports=silent tools/ov1_eth_usdc_minimum_size_cost_bound_qualification_001.py tests/test_eth_usdc_minimum_size_cost_bound_qualification_001.py",
+      "result": "PASS: no issues found in 2 source files"
+    },
+    "python_compileall": "PASS",
+    "supplement_generation": "PASS; 15 cases reproduced; prior grid unchanged"
+  },
+  "evidence_integrity": {
+    "pre_mission_project_status_snapshot": "project_status_before.md",
+    "pre_mission_project_status_sha256": "e2e60021c027c8da7352266bf7d7243e48ada6dc81c645110aaadc4c454955fb",
+    "post_mission_project_status_sha256": "3fe33fc2e004d6a673e870197a920c95a7ca451ddd73798449b616738ebe2cf5",
+    "latest_fee_risk_manifest": {
+      "verified_entries": 9,
+      "total_entries": 9,
+      "verification_basis": "Pre-mission status snapshot and unchanged prior mission inputs"
+    },
+    "older_primary_source_capture_manifest": {
+      "verified_current_worktree_entries": 30,
+      "total_entries": 34,
+      "mismatched_working_copies": [
+        "HANDOFF.md",
+        "PROJECT_STATUS.md",
+        "src/ov1/execution/eth_usdc_options_paper.py",
+        "src/ov1/market/deribit/eth_usdc_options.py"
+      ],
+      "historical_manifest_modified": false,
+      "raw_response_hashes": "All four raw response hashes match their existing capture receipt values."
+    },
+    "source_capture_403_attempts": 3,
+    "source_capture_exact_instrument_attempt": "HTTP 200; SHA-256 6d9cefe9099f04a5ce0c52f7fc7350ac144a1e56f4e72818ce3a9b9bdcc16d94",
+    "no_original_evidence_or_fixture_observation_modified": true
+  },
+  "limitations": [
+    "The conditional loss theorem does not establish that all ETH daily product, account, fee-minimum, rounding, liquidation, collateral or settlement conditions satisfy its assumptions.",
+    "The prior public Fees, Linear USDC Options, and API Guidance requests returned HTTP 403 challenge responses; this mission did not retry them.",
+    "No current market quote, exit depth, fill, affordability, S1 outcome or Alpha result was evaluated.",
+    "A process-level or mathematical conditional result is not a product-wide loss certificate."
+  ],
+  "overall_mvp": "NOT_CLOSED",
+  "paper_engine_ready": "NOT_ESTABLISHED",
+  "alpha": "NOT_VALIDATED"
+}

@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "captured_at_utc": "2026-10-23T15:06:19Z",
+  "command": "python -m pytest -q tests/test_offline_paper_app.py tests/test_paper_bankroll_projection.py tests/test_paper_journal_api.py tests/test_linear_usdc_settlement_ledger.py",
+  "exact_error": "ModuleNotFoundError: No module named 'ov1' during collection of all four target modules; PYTHONPATH was not set to the repository src directory.",
+  "exit_code": 1,
+  "failure_class": "TEST_ENVIRONMENT_CONFIGURATION",
+  "git_mutations": false,
+  "market_data_accessed": false,
+  "mission_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001",
+  "product_tests_executed": false,
+  "status": "FAILED",
+  "tests_collected": 0,
+  "tests_passed": 0
+}

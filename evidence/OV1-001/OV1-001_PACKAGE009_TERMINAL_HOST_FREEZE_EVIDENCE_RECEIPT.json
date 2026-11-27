@@ -1,0 +1,491 @@
+{
+  "task_id": "OV1-001-PACKAGE009-TERMINAL-ADJUDICATION-HOST-FREEZE-FORENSICS",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "objective": "Adjudicate the single consumed Package009 attempt and assess the reported host freeze from durable attempt artifacts and bounded Windows evidence.",
+  "why_it_matters": "The attempt is nonreusable, and another heavy run is unsafe until the whole-host storage and commit protection gaps are addressed.",
+  "scope": [
+    "Read the frozen Package009 attempt artifacts and the already-created external freeze receipt.",
+    "Summarize existing Package009 resource samples without starting a workload.",
+    "Inspect Windows System and Application events only from 2026-10-04 01:20 through 01:55 Asia/Bangkok.",
+    "Read current memory, pagefile, F: volume, disk, and health configuration.",
+    "Review the existing production wrapper's admission, runtime, process, cancellation, watchdog, and progress guards.",
+    "Record terminal evidence and update status and handoff only."
+  ],
+  "out_of_scope": [
+    "Any Package009, Package010, R4B2, Package006, or Package007 measurement or retry.",
+    "Full preserved-data traversal, replay, spool construction, broad payload hashing, benchmark, stress test, or test suite.",
+    "Runtime/code changes, source or spool mutation, network/private/account access, trading, or promotion."
+  ],
+  "risks_and_limitations": [
+    "The broad System-log listing was capped at 400 events; relevant storage, power, boot, WHEA, resource-exhaustion, and display providers or IDs were then queried separately within the same time window.",
+    "Windows commit and pagefile counters below are post-reboot snapshots, not historical counters from the freeze.",
+    "The child logical-I/O ledger is missing, so total logical I/O and cap closure remain unknown.",
+    "The existing spool manifest hash matched its pin, but no complete spool-payload posthash has durable completion evidence.",
+    "The source posthash result below was produced by the already-completed read-only reconciliation before this forensic continuation; it was not repeated here.",
+    "Windows process transfer counters are OS diagnostics and do not establish physical device throughput."
+  ],
+  "verification_plan": [
+    "Validate this receipt against .ai/harness/evidence_receipt.schema.json.",
+    "Verify MANIFEST_SHA256.json after staging this evidence-only update.",
+    "Check the staged diff contains only the receipt, PROJECT_STATUS.md, HANDOFF.md, and MANIFEST_SHA256.json.",
+    "Make one evidence-only commit and confirm final HEAD and clean worktree."
+  ],
+  "expected_artifacts": [
+    "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json",
+    "Updated PROJECT_STATUS.md and HANDOFF.md",
+    "Updated MANIFEST_SHA256.json"
+  ],
+  "success_criteria": [
+    "Package009 terminal state, one-use consumption, no-retry boundary, timeline, process/RSS/I/O evidence, source/spool status, and output completeness are explicit.",
+    "Bounded Windows events and the F: device mapping are recorded with causality limitations.",
+    "No measurement, broad data traversal, source/spool mutation, Package010 preparation, or R4B2 launch occurs.",
+    "R4B2_READY remains NO and LIVE remains BLOCKED.",
+    "Exactly one evidence-supported next action is recorded."
+  ],
+  "commands": [
+    "git status --porcelain=v1 and git rev-parse HEAD; starting checkout was clean at f127e7b23389a4246326dfca51072fab7197d5ad.",
+    "Read-only PowerShell process query for Python workers and OV1 wrapper/profile processes; none remained.",
+    "Read-only parsing of the 12-file Package009 output directory, progress, heartbeat history, resource samples, terminal receipt, I/O ledger, output manifest, and external freeze receipt.",
+    "Bounded Get-WinEvent queries for System and Application from 2026-10-04 01:20:00 to 01:55:00 Asia/Bangkok, with provider/ID-specific queries capped at 500 or fewer.",
+    "Read-only PowerShell CIM, Get-Counter, Get-Volume, Get-Partition, Get-Disk, Get-PhysicalDisk, and pagefile configuration queries.",
+    "Focused rg/Get-Content review of the Package009 wrapper, helper, and native Job Object process-accounting code.",
+    "Read-only Get-FileHash of the small frozen terminal, output-manifest, I/O-ledger, OS-peak, phase-timing, prelaunch, freeze-receipt, and spool-manifest files.",
+    "No tests or measurement commands were run during this forensic task."
+  ],
+  "artifacts": [
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/owner-resource-terminal-receipt.json (SHA-256 77ec65c79797c51b04da38c10179f43d6d6363096f844924625ed40c74d2fb74)",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/one-use-consumption.json (SHA-256 9826d0071f653b962ada4f8397eb690b61eee2c721eaf5f9ab7dfb59f0b1c587)",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-progress.json (SHA-256 f90b86ca66865289175ea4e6aac5ee120ecc60efb43dd4ce30219ff89f6b802d)",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/owner-wrapper-heartbeat-history.jsonl (SHA-256 e16598078bfcc8f3fe45bbdc7489a3aefee9d6a671b9e0d43c644385bb30a938)",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/process-tree-resource-samples.jsonl (SHA-256 4f42d7da31a7340f7cfa153f59662b1d6514129caab27a38dbeddd55a8e50144)",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-os-peak-process-tree.json (SHA-256 afdc6fc0e3d6897f65a2f7501c25e87f21f30fa271370e315128dfbb83ac8c61)",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-wrapper-phase-timing.json (SHA-256 ac1da9bd7ca03a5c143fdaa8e3ecc30405505c9fde41447c1de53d2317a00edc)",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-wrapper-io-ledger.json (SHA-256 34cca5632e82b40d8fe94aec920b25a09cc5a7c8cad57344ea2561fb72206f45)",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-output-manifest.json (SHA-256 6b40e8718db3a51d4b0b44ab69864b89463eff7c4318954b6a3546ab0d0f3c12)",
+    "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package009-ATTEMPT-FREEZE-4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa.json (SHA-256 a37a33a32cc3433873c8069a1ea9cadd8040c417a6bd079c32f7c7e2f3a50a96)",
+    "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package009-PRELAUNCH-f127e7b23389a4246326dfca51072fab7197d5ad.json (SHA-256 8649f37a23f907bc1ef82bad17cda32285bbac06a28de84b5d5ea97a652aded1)",
+    "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package009-authorization.json (SHA-256 797c9b49168a53fe38dccadb0fe005c1d125ae69c481c7cf8f85bd78299f3abc)",
+    "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package009-4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa.consumed.json (SHA-256 ddf3b54da784eb17fabd42cd913b212d8eab8879ed6688fbef75dfb7ae040857)",
+    "evidence/OV1-001/public_four_hour_rerun/.ov1-replay-spools/spool-b4fe5c1135284d7d94a708c587c1a044/spool-manifest.json (SHA-256 3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5)"
+  ],
+  "claims": [
+    {
+      "claim": "The production prelaunch record passed for the exact delivery HEAD and package SHA with CHILD_STARTED=NO. The one authorized Package009 attempt then crossed its single-use boundary, started a child, and is consumed permanently.",
+      "evidence": "External prelaunch record SHA-256 8649f37a23f907bc1ef82bad17cda32285bbac06a28de84b5d5ea97a652aded1; one-use marker SHA-256 ddf3b54da784eb17fabd42cd913b212d8eab8879ed6688fbef75dfb7ae040857; terminal receipt SHA-256 77ec65c79797c51b04da38c10179f43d6d6363096f844924625ed40c74d2fb74."
+    },
+    {
+      "claim": "Package009 ended INCOMPLETE / CHILD_PROGRESS_STALE; the stale-progress guard, not the administrative watchdog or RSS/free-space guard, ended the attempt.",
+      "evidence": "Terminal receipt records result INCOMPLETE, terminal_reason CHILD_PROGRESS_STALE, 15-second stale limit, 3,459-second administrative watchdog, resource guard PASS, no wrapper exception, and finalized_at_utc 2026-10-03T18:27:38.1124461Z."
+    },
+    {
+      "claim": "Both retained Job Object members exited with code 125 and complete identity/exit metrics; process accounting reconciled two tracked identities to Job Object TotalProcesses=2 and ActiveProcesses=0. The raw TotalTerminatedProcesses field was 0 and is preserved without treating it as an exit count.",
+      "evidence": "owner-resource-terminal-receipt.json and resource-gap-os-peak-process-tree.json; OS peak receipt says process_accounting_complete=true; final sample has job_active_processes=0; external freeze receipt records no relevant post-terminal process."
+    },
+    {
+      "claim": "The workload did not complete. Progress stopped at SOURCE_BUILD with sequence 4, raw and normalized cursors zero, traversal null; Traversals A and B did not start. No measurement report or child logical-I/O ledger exists.",
+      "evidence": "resource-gap-progress.json, owner-wrapper-heartbeat.json, heartbeat history, terminal child_success_contract.report_and_process_identity_present=false, run-directory inventory, and incomplete child_process classification in resource-gap-wrapper-io-ledger.json."
+    },
+    {
+      "claim": "Source prehash passed its byte/name gates, and the completed read-only source posthash matched the capture manifest for all 51 selected files totaling 2,489,906,215 bytes with zero duplicate paths. Full existing-spool content posthash remains unverified; only the pinned spool-manifest hash was checked.",
+      "evidence": "SOURCE_BUILD transition code path, existing source posthash result with source identity 6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367 and sorted file-map SHA-256 a527701c387d2f025b6c7f8f42ef3ef00608bc82ed3715ec264c6d5b8aea3007; current spool-manifest SHA-256 matches package pin 3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5; no fresh spool directory exists."
+    },
+    {
+      "claim": "Process accounting is closed. Sampled and conservative lifetime RSS stayed below the package cap, physical-memory and disk-free reserves stayed above their guards, and the sample recorded no child process growth beyond two Job Object members.",
+      "evidence": "82 resource samples; sampled RSS peak 309,972,992 bytes, conservative wrapper-plus-process lifetime envelope 333,242,368 bytes, cap 603,979,776 bytes; minimum available RAM 14,888,689,664 bytes versus reserve 1,140,850,688; minimum free disk 545,363,185,664 bytes versus runtime reserve 5,905,580,032; two retained Job members and wrapper PID 61912."
+    },
+    {
+      "claim": "Logical I/O accounting is not closed and must not be called PASS.",
+      "evidence": "The child ledger resource-gap-io-ledger.json is absent; child_process.classification_complete=false. Last valid child progress recorded 2,491,139,992 logical read bytes and 2,086 logical write bytes. Wrapper ledger recorded 1,786,708 read and 266,631 write bytes; complete_attempt reflects wrapper-only totals."
+    },
+    {
+      "claim": "The host experienced a supported storage/OS fault pattern on the external USB F: device after Package009 had terminated; whether Package009 contributed is plausible but not proven.",
+      "evidence": "Bounded System events: disk ID 153 count 36 for Disk 1 I/O retries at 01:36:54.636-01:49:51.694; disk ID 51 count 208 for Harddisk1 paging-operation errors at 01:44:13.348-01:51:00.750; UASPStor ID 129 count 10 device resets including before shutdown and after boot; Ntfs ID 140 at 01:48:17.513 and 01:49:07.549 reports F: WD My Passport USB transaction-log flush failures with Write Protect Error. The attempt terminalized at 01:27:38.112; first Disk 1 retry/reset was 9m16.523s later. WER ID 1001 recorded NTFS LiveKernelEvent 0x1cc at 01:54:12.178 with a dump named ResourceTimeout-20261004-0147.dmp."
+    },
+    {
+      "claim": "The restart and reboot sequence is corroborated by Windows events, while exact freeze onset and direct causal attribution remain unknown.",
+      "evidence": "User32 ID 1074 at 01:48:27.161 initiated restart on behalf of the owner; EventLog ID 6006 at 01:51:02.023; Kernel-General ID 12 reports OS start at 01:52:37.500; Kernel-Power ID 41 at 01:52:47.289; EventLog ID 6005 at 01:53:01.900."
+    },
+    {
+      "claim": "Current Windows status does not establish that memory pressure caused the freeze. No Resource Exhaustion Detector, WHEA, or display-reset event was found in the bounded interval; the F: device currently reports Healthy/OK despite prior errors.",
+      "evidence": "Bounded event queries returned no Resource-Exhaustion-Detector event, no WHEA-Logger event, and no System event ID 4101. Post-reboot snapshot: 34,275,516,416 physical bytes; 15,902,896,128 committed of 65,732,796,416 limit; 19,604.1 MiB free; F: NTFS, USB WD My Passport 264F, Disk 1, HealthStatus Healthy / OperationalStatus OK."
+    },
+    {
+      "claim": "Existing wrapper guards cover minimum available physical RAM, free space on the output volume, child-plus-wrapper RSS, competing OV1 heavy commands, owner cancellation, administrative watchdog, and stale progress, but do not protect whole-host commit/pagefile headroom or backing-device I/O pressure/health.",
+      "evidence": "tools/market_data/run_r4b1c2_resource_gap.ps1 checks Win32_OperatingSystem.FreePhysicalMemory and Get-PSDrive free bytes before launch and about once per second; samples wrapper plus Job Object RSS; checks OV1 command patterns; handles Ctrl-C/cancel marker, 3,459-second watchdog, and 15-second progress freshness. Native Job Object configuration sets KILL_ON_JOB_CLOSE without an active-process maximum. No commit/pagefile or disk latency/queue/reset guard is implemented."
+    },
+    {
+      "claim": "No additional measurement, test, traversal, Package010 preparation, R4B2 launch, source/spool mutation, network/private/account access, trading, or promotion occurred in this forensic task.",
+      "evidence": "Only bounded local event/CIM queries, small frozen-artifact reads, focused code review, and git preflight were performed; no active Python/OV1 worker remained."
+    }
+  ],
+  "report": {
+    "1_starting_head": "f127e7b23389a4246326dfca51072fab7197d5ad; initial worktree/index clean",
+    "2_package009_attempt_id": "97e77a4e-397d-4493-b5cc-da27e14e78ee",
+    "3_package009_terminal_state": "INCOMPLETE / CHILD_PROGRESS_STALE; terminal receipt finalized 2026-10-03T18:27:38.1124461Z",
+    "4_authorization_consumed": true,
+    "5_retry_allowed": false,
+    "6_measurement_completed": false,
+    "7_traversal_a_status": "NOT_STARTED",
+    "8_traversal_b_status": "NOT_STARTED",
+    "9_process_accounting_closed": "YES; two Job members match TotalProcesses=2, ActiveProcesses=0, complete retained metrics; raw TotalTerminatedProcesses=0 preserved",
+    "10_io_accounting_closed": "NO; child ledger missing and classification incomplete",
+    "11_peak_sampled_process_tree_rss_bytes": 309972992,
+    "12_lifetime_rss_result": "333242368-byte conservative envelope versus 603979776-byte cap; below cap",
+    "13_peak_process_count": "3 total observed: one wrapper plus two Job Object members; Job Object total was 2",
+    "14_cpu_evidence": "No workload CPU utilization or process CPU-time series was recorded; wrapper finalization sidecar reports 0 process_cpu_seconds only for its 0.0612982-second segment.",
+    "15_io_evidence": "Last valid child progress: 2491139992 logical read bytes and 2086 logical write bytes. Wrapper logical ledger: 1786708 reads and 266631 writes, wrapper-only because child ledger is absent. Retained child OS read_transfer_bytes=2529798717 and write_transfer_bytes=2815 are separate diagnostics, not physical throughput.",
+    "16_resource_guard_breaches": "None recorded. Resource guard PASS. Minimum available RAM 14888689664 bytes versus 1140850688 reserve; minimum free disk 545363185664 bytes versus 5905580032 runtime reserve. Stale-progress guard terminated the child.",
+    "17_last_heartbeat_and_progress": "Heartbeat 2026-10-03T18:27:37.4856154Z; last valid progress sequence 4 observed 2026-10-03T18:27:22.1681059Z; stale transition 2026-10-03T18:27:37.1690365Z; last sample 2026-10-03T18:27:37.9070131Z.",
+    "18_package009_terminal_time": "2026-10-03T18:27:38.1124461Z / 2026-10-04 01:27:38.1124461 +07:00",
+    "19_windows_restart_request": "2026-10-04 01:48:27.161 +07:00; User32 ID 1074",
+    "20_reboot_time": "OS start 2026-10-04 01:52:37.500 +07:00; Kernel-General ID 12; Kernel-Power ID 41 recorded 01:52:47.289",
+    "21_terminal_to_restart_gap": "20 minutes 49.0485539 seconds",
+    "22_relevant_windows_events": "Disk 153: 36 retries on Disk 1, 01:36:54.636-01:49:51.694. Disk 51: 208 paging-operation errors on Harddisk1/DR1, 01:44:13.348-01:51:00.750. UASPStor 129: 10 resets, 01:36:54.635-01:54:46.710. Ntfs 140: two F: transaction-log flush Write Protect errors, 01:48:17.513 and 01:49:07.549. Application Hang 1002: Explorer at 01:40:38.903; Taskmgr at 01:44:00.219 and 01:48:39.822. WER 1001: NTFS LKD 0x1F5 at 01:40:15.119 and 01:43:29.207; NTFS resource timeout LKD 0x1cc at 01:54:12.178 with dump named for 01:47. User32 1074 restart request 01:48:27.161; EventLog 6006 01:51:02.023; Kernel-General 12 OS start 01:52:37.500; Kernel-Power 41 01:52:47.289; EventLog 6005 01:53:01.900.",
+    "23_resource_exhaustion_evidence": "No Resource-Exhaustion-Detector event in the bounded interval; no historical commit counter proving or excluding a transient shortage.",
+    "24_pagefile_and_commit_evidence": "Automatic pagefile management false. Settings list C:, D:, and F: initial 30000 MB / maximum 60000 MB. Post-reboot Win32_PageFileUsage listed C: allocated 30000 MB, current/peak usage 0; no historical usage for freeze window. Post-reboot counters: committed 15902896128 bytes / limit 65732796416 bytes, available RAM 19587 MiB.",
+    "25_storage_and_f_drive": "F: is NTFS on Disk 1, USB WD My Passport 264F SSD, current Healthy/OK, size 1000169226240 bytes, free 545363107840 bytes. Disk1 retries, Harddisk1 paging errors, UASPStor resets, and Ntfs F: Write Protect transaction-log flush failures are supported. Owner's report that F: was briefly absent after boot is consistent with post-boot resets; no direct MountMgr/Kernel-PnP event established the exact drive-letter arrival time.",
+    "26_gpu_and_hardware_errors": "No System display-reset ID 4101 and no WHEA-Logger events in the bounded interval. Storage/controller errors are present.",
+    "27_ov1_contribution": "PLAUSIBLE_NOT_PROVEN; Package009 was terminal and all recorded child identities exited before the first Disk 1 retry/reset by 9m16.523s, but it had read about 2.49 GB from the same F: device shortly beforehand and no host-wide I/O-pressure trace can establish causality.",
+    "28_host_protection_gaps": "No whole-host commit/pagefile headroom gate; no backing-device latency/queue/reset/write-protect guard; Job Object process identities are reconciled but no active-process maximum is set. Existing free-space and process-tree RSS checks do not detect storage stalls.",
+    "29_another_heavy_attempt_safe_now": "NO",
+    "30_evidence_receipt_path_and_sha256": "This receipt path is evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json; its SHA-256 is reported after file creation and excluded here to avoid self-reference.",
+    "31_final_git_head": "Recorded in the final response after the evidence-only commit.",
+    "32_final_worktree_state": "Expected to be clean after the evidence-only commit; verified in the final response.",
+    "33_r4b2_ready": "NO",
+    "34_live_status": "BLOCKED",
+    "35_exactly_one_next_action": "Bounded local repair and synthetic qualification of a fail-closed whole-host guard for commit/pagefile headroom and backing-device I/O stalls/resets; no heavy workload or measurement."
+  },
+  "package009": {
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-009",
+    "package_sha256": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+    "delivery_head": "f127e7b23389a4246326dfca51072fab7197d5ad",
+    "code_parent": "af1294663fe4068843e63e688ab9fda1984483a4",
+    "attempt_id": "97e77a4e-397d-4493-b5cc-da27e14e78ee",
+    "authorization_receipt_id": "owner-auth-4a5a50a1-a4a0-4c28-88af-cb74fce08027",
+    "authorization_consumed_at_utc": "2026-10-03T18:27:08.8734605Z",
+    "attempt_consumed": true,
+    "child_started": true,
+    "child_pids": [
+      {
+        "pid": 51584,
+        "created_utc": "2026-10-03T18:27:09.0998226Z",
+        "exit_utc": "2026-10-03T18:27:37.1720242Z",
+        "exit_code": 125
+      },
+      {
+        "pid": 63400,
+        "created_utc": "2026-10-03T18:27:09.1155797Z",
+        "exit_utc": "2026-10-03T18:27:37.1733608Z",
+        "exit_code": 125
+      }
+    ],
+    "wrapper": {
+      "pid": 61912,
+      "created_utc": "2026-10-03T18:27:03.9328725Z",
+      "ended_utc": "2026-10-03T18:27:38.0362142Z",
+      "exception": false
+    },
+    "retry_allowed": false,
+    "prelaunch": {
+      "prelaunch_validation": "PASS",
+      "child_started": "NO",
+      "receipt_sha256": "8649f37a23f907bc1ef82bad17cda32285bbac06a28de84b5d5ea97a652aded1"
+    },
+    "result": "INCOMPLETE",
+    "terminal_reason": "CHILD_PROGRESS_STALE",
+    "wrapper_finalization_complete": true,
+    "measurement_report_present": false,
+    "child_io_ledger_present": false,
+    "child_phase_ledger_present": false,
+    "child_startup_timeout_seconds": 10,
+    "child_stale_timeout_seconds": 15,
+    "administrative_watchdog_seconds": 3459,
+    "watchdog_reached": false,
+    "child_progress": {
+      "sequence": 4,
+      "phase": "SOURCE_BUILD",
+      "elapsed_seconds": 12.016,
+      "raw_cursor": 0,
+      "normalized_cursor": 0,
+      "traversal": null,
+      "last_logical_read_bytes": 2491139992,
+      "last_logical_write_bytes": 2086
+    },
+    "source": {
+      "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+      "selected_file_count": 51,
+      "selected_bytes": 2489906215,
+      "raw_bytes": 1138396986,
+      "normalized_bytes": 1349330750,
+      "duplicate_selected_paths": 0,
+      "capture_manifest_occurrences": 1,
+      "prehash_status": "PASS_SOURCE_BUILD_TRANSITION_GATES",
+      "posthash_status": "PASS_POSTHASH_MATCHES_CAPTURE_MANIFEST",
+      "sorted_file_hash_map_sha256": "a527701c387d2f025b6c7f8f42ef3ef00608bc82ed3715ec264c6d5b8aea3007"
+    },
+    "spool": {
+      "path": "evidence/OV1-001/public_four_hour_rerun/.ov1-replay-spools/spool-b4fe5c1135284d7d94a708c587c1a044",
+      "manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+      "manifest_matches_package_pin": true,
+      "fresh_spool_created": false,
+      "full_payload_posthash_status": "NOT_CLOSED"
+    },
+    "output_manifest": {
+      "declared_entry_count": 10,
+      "frozen_run_directory_file_count": 12,
+      "run_directory_entries_matching_freeze_receipt": 9,
+      "external_consumption_marker_matches_freeze_receipt": true,
+      "terminal_receipt_and_complete_attempt_ledger_excluded_by_design": true,
+      "child_measurement_report_present": false,
+      "completeness": "FROZEN_WRAPPER_OUTPUT_INVENTORY_COMPLETE; MEASUREMENT_REPORT_AND_CHILD_LEDGER_ABSENT"
+    },
+    "process_accounting": {
+      "status": "CLOSED",
+      "job_total_processes": 2,
+      "job_active_processes_at_terminal": 0,
+      "job_total_terminated_processes_raw": 0,
+      "retained_identities": 2,
+      "retained_metrics_complete": true,
+      "sampled_peak_process_tree_rss_bytes": 309972992,
+      "conservative_lifetime_peak_process_tree_rss_bytes": 333242368,
+      "rss_cap_bytes": 603979776,
+      "sample_count": 82,
+      "minimum_sample_cadence_seconds": 0.2660169,
+      "maximum_sample_cadence_seconds": 0.7954088,
+      "wrapper_lifetime_peak_working_set_bytes": 260907008,
+      "child_lifetime_peak_working_set_bytes": [
+        {
+          "pid": 51584,
+          "bytes": 63868928
+        },
+        {
+          "pid": 63400,
+          "bytes": 8466432
+        }
+      ]
+    },
+    "logical_io": {
+      "status": "NOT_CLOSED",
+      "classification_complete": false,
+      "wrapper_read_bytes": 1786708,
+      "wrapper_write_bytes": 266631,
+      "child_last_progress_read_bytes": 2491139992,
+      "child_last_progress_write_bytes": 2086,
+      "child_process_os_read_transfer_bytes": 2529798717,
+      "child_process_os_write_transfer_bytes": 2815,
+      "logical_read_cap_bytes": 68719476736
+    }
+  },
+  "host": {
+    "timezone": "SE Asia Standard Time (+07:00, Asia/Bangkok)",
+    "event_window_local": "2026-10-04 01:20:00..01:55:00 +07:00",
+    "all_system_query_cap": 400,
+    "all_system_query_returned": 400,
+    "targeted_events": [
+      {
+        "provider": "disk",
+        "id": 153,
+        "count": 36,
+        "first_local": "2026-10-04T01:36:54.636+07:00",
+        "last_local": "2026-10-04T01:49:51.694+07:00",
+        "finding": "I/O retries for Disk 1."
+      },
+      {
+        "provider": "disk",
+        "id": 51,
+        "count": 208,
+        "first_local": "2026-10-04T01:44:13.348+07:00",
+        "last_local": "2026-10-04T01:51:00.750+07:00",
+        "finding": "Paging-operation errors on \\\\Device\\\\Harddisk1\\\\DR1."
+      },
+      {
+        "provider": "UASPStor",
+        "id": 129,
+        "count": 10,
+        "first_local": "2026-10-04T01:36:54.635+07:00",
+        "last_local": "2026-10-04T01:54:46.710+07:00",
+        "finding": "Reset to device \\\\Device\\\\RaidPort1; events include pre-shutdown and post-boot resets."
+      },
+      {
+        "provider": "Microsoft-Windows-Ntfs",
+        "id": 140,
+        "count": 2,
+        "times_local": [
+          "2026-10-04T01:48:17.513+07:00",
+          "2026-10-04T01:49:07.549+07:00"
+        ],
+        "finding": "Failed transaction-log flush on F:; Write Protect Error; device model WD My Passport 264F, USB."
+      },
+      {
+        "provider": "User32",
+        "id": 1074,
+        "count": 1,
+        "time_local": "2026-10-04T01:48:27.161+07:00",
+        "finding": "StartMenuExperienceHost initiated owner-requested restart; reason Other (Unplanned)."
+      },
+      {
+        "provider": "EventLog",
+        "id": 6006,
+        "count": 1,
+        "time_local": "2026-10-04T01:51:02.023+07:00",
+        "finding": "Event Log service stopped."
+      },
+      {
+        "provider": "Microsoft-Windows-Kernel-General",
+        "id": 12,
+        "count": 1,
+        "time_local": "2026-10-04T01:52:38.709+07:00",
+        "finding": "Payload reports OS start system time 2026-10-04T01:52:37.500+07:00."
+      },
+      {
+        "provider": "Microsoft-Windows-Kernel-Power",
+        "id": 41,
+        "count": 1,
+        "time_local": "2026-10-04T01:52:47.289+07:00",
+        "finding": "Rebooted without clean shutdown."
+      },
+      {
+        "provider": "EventLog",
+        "id": 6005,
+        "count": 1,
+        "time_local": "2026-10-04T01:53:01.900+07:00",
+        "finding": "Event Log service started."
+      },
+      {
+        "provider": "EventLog",
+        "id": 6013,
+        "count": 1,
+        "time_local": "2026-10-04T01:53:01.924+07:00",
+        "finding": "Uptime 24 seconds."
+      },
+      {
+        "provider": "Application Hang",
+        "id": 1002,
+        "count": 3,
+        "times_local": [
+          "2026-10-04T01:40:38.903+07:00",
+          "2026-10-04T01:44:00.219+07:00",
+          "2026-10-04T01:48:39.822+07:00"
+        ],
+        "finding": "Explorer hung; Task Manager hung twice."
+      },
+      {
+        "provider": "Windows Error Reporting",
+        "id": 1001,
+        "count": 2,
+        "times_local": [
+          "2026-10-04T01:40:15.119+07:00",
+          "2026-10-04T01:43:29.207+07:00"
+        ],
+        "finding": "NTFS LiveKernelEvent LKD 0x1F5 buckets NtfsCommonCleanup and NtfsAcquireFcbWithPaging."
+      },
+      {
+        "provider": "Windows Error Reporting",
+        "id": 1001,
+        "count": 1,
+        "time_local": "2026-10-04T01:54:12.178+07:00",
+        "finding": "LiveKernelEvent 0x1cc EXRESOURCE_TIMEOUT_OWNERTHREAD_Ntfs!LfsQueryLastLsn; dump filename indicates 01:47."
+      },
+      {
+        "provider": "Microsoft-Windows-Resource-Exhaustion-Detector",
+        "id": 2004,
+        "count": 0,
+        "finding": "No resource-exhaustion event returned."
+      },
+      {
+        "provider": "Microsoft-Windows-WHEA-Logger",
+        "id": null,
+        "count": 0,
+        "finding": "No WHEA event returned."
+      },
+      {
+        "provider": "System",
+        "id": 4101,
+        "count": 0,
+        "finding": "No display-reset event returned."
+      },
+      {
+        "provider": "Microsoft-Windows-MountMgr / Microsoft-Windows-Kernel-PnP",
+        "id": null,
+        "count": 0,
+        "finding": "No direct volume-letter arrival event returned; owner reports F: was initially unavailable after boot."
+      }
+    ],
+    "current_host_snapshot_local": "2026-10-04T02:12:58+07:00",
+    "physical_ram_bytes": 34275516416,
+    "current_free_physical_memory_mib": 19604.1,
+    "current_commit_bytes": 15902896128,
+    "current_commit_limit_bytes": 65732796416,
+    "current_available_memory_mib": 19587,
+    "automatic_pagefile_management": false,
+    "pagefile_settings": [
+      {
+        "drive": "C:",
+        "initial_size_mb": 30000,
+        "maximum_size_mb": 60000
+      },
+      {
+        "drive": "D:",
+        "initial_size_mb": 30000,
+        "maximum_size_mb": 60000
+      },
+      {
+        "drive": "F:",
+        "initial_size_mb": 30000,
+        "maximum_size_mb": 60000
+      }
+    ],
+    "active_pagefile_usage_snapshot": [
+      {
+        "drive": "C:",
+        "allocated_mb": 30000,
+        "current_usage_mb": 0,
+        "peak_usage_mb": 0
+      }
+    ],
+    "f_volume": {
+      "letter": "F:",
+      "filesystem": "NTFS",
+      "label": "My Passport",
+      "disk_number": 1,
+      "bus": "USB",
+      "model": "WD My Passport 264F",
+      "type": "SSD",
+      "windows_health": "Healthy",
+      "operational_status": "OK",
+      "size_bytes": 1000169226240,
+      "free_bytes": 545363107840,
+      "owner_reported_transient_startup_absence": true,
+      "exact_letter_mount_time_from_events": "UNRESOLVED"
+    },
+    "host_storage_fault_classification": "HOST_STORAGE_OR_OS_FAULT_SUPPORTED",
+    "ov1_contribution_classification": "PLAUSIBLE_NOT_PROVEN"
+  },
+  "wrapper_guard_review": {
+    "prelaunch_and_runtime_physical_ram_floor": "YES; Win32_OperatingSystem.FreePhysicalMemory at admission and about once per second.",
+    "disk_free_reserve": "YES; Get-PSDrive free bytes for the output volume at admission and about once per second.",
+    "windows_commit_or_pagefile_headroom": "NO",
+    "backing_disk_read_write_latency_or_queue_pressure": "NO",
+    "whole_host_storage_reset_or_write_protect_tripwire": "NO",
+    "process_tree_rss": "YES; wrapper plus Job Object members checked against pinned cap.",
+    "competing_ov1_heavy_processes": "YES; matching command-name/command-line checks before and during execution; this is not a whole-host concurrency ceiling.",
+    "active_process_count_maximum": "NO; Job Object tracks and reconciles counts but sets only KILL_ON_JOB_CLOSE.",
+    "owner_cancellation": "YES; Ctrl-C and owner-cancel marker, with bounded grace.",
+    "administrative_watchdog": "YES; 3459 seconds; not R4B2 T_limit.",
+    "heartbeat_progress_stall": "YES; 15-second runtime stale bound; it fired in this attempt.",
+    "concrete_gap": "The process can remain below its RSS and free-space thresholds while Windows commit/pagefile or the backing USB storage path stalls or retries and the rest of the machine becomes unresponsive."
+  },
+  "terminal_verdicts": {
+    "package009_terminal": "INCOMPLETE / CHILD_PROGRESS_STALE",
+    "process_resource_accounting": "CLOSED_WITH_RAW_JOB_TERMINATED_COUNTER_RECORDED_AS_ZERO",
+    "host_freeze_cause": "HOST_STORAGE_OR_OS_FAULT_SUPPORTED",
+    "ov1_contribution": "PLAUSIBLE_NOT_PROVEN",
+    "another_heavy_attempt_safe_now": "NO",
+    "package010_prepared": false,
+    "r4b2_ready": false,
+    "r4b2_launched": false,
+    "live": "BLOCKED",
+    "network_private_account_orders_trading_promotion": false
+  },
+  "next_action": "Bounded local repair and synthetic qualification of a fail-closed whole-host guard for commit/pagefile headroom and backing-device I/O stalls/resets; no heavy workload or measurement."
+}

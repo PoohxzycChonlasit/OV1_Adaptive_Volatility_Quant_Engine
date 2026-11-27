@@ -1,0 +1,509 @@
+{
+  "task_id": "OV1-001-WHOLE-HOST-RESOURCE-AND-BACKING-DEVICE-GUARD-REPAIR",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "schema": "ov1.r4b1c2.whole-host-resource-guard-repair.v1",
+  "completed_at_utc": "2026-10-03T21:40:05.7117911Z",
+  "starting_state": {
+    "head": "5b816b50d5bda1500435f5ebbe26e1d933f1a867",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree_clean": true,
+    "index_clean": true
+  },
+  "implementation_commit": {
+    "hash": "5154eaf32c5a9ee1e1ca3ccdb09f5d794428aef9",
+    "parent": "5b816b50d5bda1500435f5ebbe26e1d933f1a867",
+    "local_only": true,
+    "pushed": false
+  },
+  "package009": {
+    "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-009",
+    "package_sha256": "4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+    "attempt_id": "97e77a4e-397d-4493-b5cc-da27e14e78ee",
+    "state": "CONSUMED_INCOMPLETE_NONREUSABLE",
+    "terminal_state": "INCOMPLETE / CHILD_PROGRESS_STALE",
+    "retry_permitted": false,
+    "forensic_receipt_path": "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json",
+    "forensic_receipt_sha256": "615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0",
+    "consumption_marker_exists": true,
+    "frozen_artifact_count": 10,
+    "frozen_artifacts": [
+      {
+        "path": "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json",
+        "expected_sha256": "615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0",
+        "actual_sha256": "615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/owner-resource-terminal-receipt.json",
+        "expected_sha256": "77ec65c79797c51b04da38c10179f43d6d6363096f844924625ed40c74d2fb74",
+        "actual_sha256": "77ec65c79797c51b04da38c10179f43d6d6363096f844924625ed40c74d2fb74",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/one-use-consumption.json",
+        "expected_sha256": "9826d0071f653b962ada4f8397eb690b61eee2c721eaf5f9ab7dfb59f0b1c587",
+        "actual_sha256": "9826d0071f653b962ada4f8397eb690b61eee2c721eaf5f9ab7dfb59f0b1c587",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-progress.json",
+        "expected_sha256": "f90b86ca66865289175ea4e6aac5ee120ecc60efb43dd4ce30219ff89f6b802d",
+        "actual_sha256": "f90b86ca66865289175ea4e6aac5ee120ecc60efb43dd4ce30219ff89f6b802d",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/owner-wrapper-heartbeat-history.jsonl",
+        "expected_sha256": "e16598078bfcc8f3fe45bbdc7489a3aefee9d6a671b9e0d43c644385bb30a938",
+        "actual_sha256": "e16598078bfcc8f3fe45bbdc7489a3aefee9d6a671b9e0d43c644385bb30a938",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/process-tree-resource-samples.jsonl",
+        "expected_sha256": "4f42d7da31a7340f7cfa153f59662b1d6514129caab27a38dbeddd55a8e50144",
+        "actual_sha256": "4f42d7da31a7340f7cfa153f59662b1d6514129caab27a38dbeddd55a8e50144",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-os-peak-process-tree.json",
+        "expected_sha256": "afdc6fc0e3d6897f65a2f7501c25e87f21f30fa271370e315128dfbb83ac8c61",
+        "actual_sha256": "afdc6fc0e3d6897f65a2f7501c25e87f21f30fa271370e315128dfbb83ac8c61",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-wrapper-phase-timing.json",
+        "expected_sha256": "ac1da9bd7ca03a5c143fdaa8e3ecc30405505c9fde41447c1de53d2317a00edc",
+        "actual_sha256": "ac1da9bd7ca03a5c143fdaa8e3ecc30405505c9fde41447c1de53d2317a00edc",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-wrapper-io-ledger.json",
+        "expected_sha256": "34cca5632e82b40d8fe94aec920b25a09cc5a7c8cad57344ea2561fb72206f45",
+        "actual_sha256": "34cca5632e82b40d8fe94aec920b25a09cc5a7c8cad57344ea2561fb72206f45",
+        "matches": true
+      },
+      {
+        "path": "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-output-manifest.json",
+        "expected_sha256": "6b40e8718db3a51d4b0b44ab69864b89463eff7c4318954b6a3546ab0d0f3c12",
+        "actual_sha256": "6b40e8718db3a51d4b0b44ab69864b89463eff7c4318954b6a3546ab0d0f3c12",
+        "matches": true
+      }
+    ]
+  },
+  "architecture": {
+    "decision_owner": "Existing PowerShell owner wrapper/supervisor; measurement child does not decide host safety; no second supervisor, daemon, service, or network dependency added.",
+    "before": {
+      "prelaunch": "Physical available RAM and output-volume free-space gates; competing OV1 job and power checks.",
+      "runtime": "Existing 1-second RAM/disk system guard, RSS/process sampling, progress freshness, watchdog, owner cancellation, Job Object accounting.",
+      "terminal": "Existing process identity, lifetime RSS, I/O and success contract.",
+      "gap": "No whole-host commit/pagefile reserve and no run-scoped backing-device event or device-mapping guard."
+    },
+    "after": {
+      "prelaunch": "After existing package/source/spool metadata gates, observe physical/commit/pagefile state and dynamically map source/spool/output volumes; establish System event RecordId baseline and poll once before permitting child start.",
+      "preconsumption": "After owner authorization is validated and before the one-use marker, repeat host/device check; a failure blocks consumption and child start.",
+      "runtime": "On existing 1-second system-check cadence, poll whole-host memory and backing topology/event cursor. First failure is sticky, stops progress acceptance, records state and invokes existing Supervisor.Terminate(125) Job Object path.",
+      "terminal": "Recheck after child exit; retain baseline, latest observations, events, thresholds, progress/device classification, and require minimum sampled commit headroom plus no guard failure before success."
+    }
+  },
+  "memory_contract": {
+    "source": "Win32_OperatingSystem physical totals; Get-Counter Memory\\Committed Bytes and Memory\\Commit Limit; Win32_ComputerSystem AutomaticManagedPagefile; Win32_PageFileSetting and Win32_PageFileUsage.",
+    "units": {
+      "physical_total_available_committed_limit_headroom": "bytes",
+      "pagefile_initial_maximum_allocated_current_peak": "Win32 WMI MB fields",
+      "counter_sample_age": "seconds"
+    },
+    "metrics_distinct": "Process RSS, available physical RAM, committed system bytes, commit limit/headroom, configured pagefile sizes, and active pagefile usage are recorded separately.",
+    "physical_available_reserve_bytes": 1140850688,
+    "system_commit_headroom_reserve_bytes": 1140850688,
+    "reserve_derivation": "Reuses the pinned plan minimum_free_ram_bytes=1140850688 as an independent commit-headroom reserve; no percentage or T_limit is inferred.",
+    "commit_counter_freshness": {
+      "maximum_age_seconds": 5,
+      "maximum_timestamp_skew_seconds": 1,
+      "missing_future_dated_stale_or_invalid_counters": "HOST_MEMORY_OBSERVATION_UNAVAILABLE",
+      "synthetic_classifier_tested": true
+    },
+    "pagefile_observation": "Automatic management queried from Win32_ComputerSystem; configured initial/maximum WMI MB fields and active usage are captured without pagefile changes.",
+    "typed_states": [
+      "HOST_MEMORY_OK",
+      "HOST_MEMORY_INSUFFICIENT_HEADROOM",
+      "HOST_COMMIT_INSUFFICIENT_HEADROOM",
+      "HOST_MEMORY_OBSERVATION_UNAVAILABLE"
+    ],
+    "running_child_failure_policy": "No grace period: the wrapper observes on its existing 1-second system-check cadence, stops accepting further progress, and requests existing Job Object termination with exit 125.",
+    "resource_plan": {
+      "path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+      "sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+      "minimum_free_ram_bytes": 1140850688,
+      "minimum_free_disk_bytes": 5905580032,
+      "rss_cap_bytes": 603979776,
+      "logical_io_cap_bytes": 68719476736,
+      "t_limit_seconds": null
+    }
+  },
+  "backing_device_contract": {
+    "paths_roles": [
+      "preserved source",
+      "existing spool",
+      "attempt output/fresh spool location"
+    ],
+    "runtime_resolution": "Resolve each current local drive root through Get-Volume → Get-Partition → Get-Disk and Win32_DiskDrive; bind volume unique ID, partition disk number, disk unique ID, serial, PNP identity, bus, health/operational state, and SCSI port. No drive-letter pin is treated as physical identity.",
+    "signature": "Tracks target volumes/devices and full disk-number-to-SCSI-port map; any topology, identity, health, or availability change fails closed.",
+    "event_log": "Windows System log; baseline oldest/latest RecordId and UTC time; poll only RecordId > advancing cursor and <= latest captured ID; query capped at 257 and accept at most 256; log rollover/gap, query saturation/error, unparseable attribution, or missing mapping yields BACKING_DEVICE_OBSERVATION_UNAVAILABLE.",
+    "providers_and_ids": [
+      {
+        "provider": "Disk",
+        "ids": [
+          153,
+          51
+        ],
+        "attribution": "HarddiskN path to mapped disk number"
+      },
+      {
+        "provider": "Microsoft-Windows-Ntfs",
+        "ids": [
+          140
+        ],
+        "attribution": "VolumeId letter + DeviceSerialNumber + mapped partition/device"
+      },
+      {
+        "provider": "UASPStor / Microsoft-Windows-UASPStor / storport / Microsoft-Windows-StorPort / stornvme / Microsoft-Windows-stornvme",
+        "ids": [
+          129
+        ],
+        "attribution": "RaidPortN mapped to Win32_DiskDrive SCSIPort topology"
+      }
+    ],
+    "old_and_unrelated": "Events at/before baseline do not trip; Disk 51/153 on other disk numbers are ignored; reset on a non-target known port is ignored; unknown or ambiguous attribution fails closed.",
+    "typed_states": [
+      "BACKING_DEVICE_IO_FAILURE",
+      "BACKING_DEVICE_RESET",
+      "BACKING_VOLUME_UNAVAILABLE",
+      "BACKING_DEVICE_UNAVAILABLE",
+      "BACKING_DEVICE_CHANGED",
+      "BACKING_DEVICE_OBSERVATION_UNAVAILABLE"
+    ],
+    "current_observation": {
+      "baseline_state": "BACKING_DEVICE_OK",
+      "baseline_utc": "2026-10-03T21:40:05.2334009Z",
+      "oldest_record_id": 13405,
+      "baseline_cursor_record_id": 53944,
+      "poll_state": "BACKING_DEVICE_OK",
+      "poll_next_cursor": 53944,
+      "new_events": 0
+    }
+  },
+  "progress_classification": {
+    "stale_without_event": "PROGRESS_STALE_NO_DEVICE_ERROR",
+    "stale_with_device_failure": "PROGRESS_STALE_WITH_DEVICE_IO_ERROR",
+    "device_failure_before_stale": "DEVICE_IO_FAILURE_BEFORE_PROGRESS_STALE",
+    "stale_with_unavailable_observation": "PROGRESS_STALE_DEVICE_OBSERVATION_UNAVAILABLE",
+    "existing_progress_freshness_guard_retained": true
+  },
+  "process_bound": {
+    "decision": "UNRESOLVED_NOT_ENFORCED",
+    "reason": "Package009 and synthetic lifecycle evidence do not establish a stable intended process topology or proven maximum. No arbitrary Job Object active-process cap was added.",
+    "existing_accounting_equality_retained": true,
+    "native_lifecycle_regression": "PASS"
+  },
+  "shutdown": {
+    "existing_job_object_path_reused": true,
+    "resource_guard_action": "Supervisor.Terminate(125)",
+    "authorization_consumed_after_runtime_trip": true,
+    "preconsumption_failure_blocks_marker": true,
+    "retry_added": false
+  },
+  "verification": {
+    "host_guard_synthetic": {
+      "command": "& .\\tests\\test_r4b1c2_host_resource_guard.ps1",
+      "result": "PASS",
+      "cases": 42
+    },
+    "helper_regression": {
+      "command": "& .\\tests\\test_r4b1c2_resource_gap_helpers.ps1",
+      "result": "PASS",
+      "checks": 20
+    },
+    "production_wrapper_startup": {
+      "command": "& .\\tests\\test_r4b1c2_resource_gap_package009_startup.ps1",
+      "result": "PASS",
+      "scenarios": 7,
+      "receipt_path": "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691003T210909Z-24423937/OV1-001_R4B1C2_PACKAGE009_STARTUP_QUALIFICATION_RECEIPT.json",
+      "receipt_sha256": "728bf099f95ae08c1084acb5b5b5d99730a0a0ede2bf71ed31d5269840b5bd30",
+      "source_traversal": false,
+      "fresh_spool": false,
+      "network": false,
+      "measurements_launched": [
+        "Package006: NO",
+        "Package007: NO",
+        "Package008: NO",
+        "Package009: NO",
+        "R4B2: NO"
+      ]
+    },
+    "native_lifecycle": {
+      "command": "& .\\tests\\test_r4b1c2_resource_gap_native.ps1",
+      "result": "PASS",
+      "cases": [
+        "normal parent/descendant",
+        "ephemeral member retention",
+        "nonzero exit",
+        "owner stop",
+        "direct OS kill",
+        "wrapper/job close kill"
+      ],
+      "job_accounting_identity_and_exit_metrics": "PASS"
+    },
+    "powershell_ast": {
+      "files": [
+        "tools/market_data/r4b1c2_resource_gap_helpers.ps1",
+        "tools/market_data/run_r4b1c2_resource_gap.ps1",
+        "tests/test_r4b1c2_host_resource_guard.ps1",
+        "tests/test_r4b1c2_resource_gap_package009_startup.ps1"
+      ],
+      "result": "PASS"
+    },
+    "git_diff_check": "PASS",
+    "manifest_preimplementation_commit": {
+      "generate": "PASS",
+      "verify": "PASS",
+      "entry_count": 1774
+    },
+    "repository_preflight_after_implementation_commit": "PASS",
+    "no_python_source_changed": true
+  },
+  "current_host_observation": {
+    "read_only_only": true,
+    "not_evidence_that_another_heavy_attempt_is_safe": true,
+    "checked_at_utc": "2026-10-03T21:40:03.6148350Z",
+    "memory": {
+      "valid": true,
+      "commit_observation_current": true,
+      "physical_total_bytes": 34275516416,
+      "physical_available_bytes": 18391347200,
+      "committed_bytes": 18205073408,
+      "commit_limit_bytes": 65732796416,
+      "commit_headroom_bytes": 47527723008,
+      "physical_reserve_bytes": 1140850688,
+      "commit_reserve_bytes": 1140850688,
+      "counter_sample_age_seconds": 0.082835,
+      "counter_sample_max_age_seconds": 5.0,
+      "counter_sample_skew_seconds": 0.0,
+      "counter_timestamps_utc": [
+        "2026-10-03T21:40:03.5320000Z",
+        "2026-10-03T21:40:03.5320000Z"
+      ],
+      "decision": "HOST_MEMORY_OK"
+    },
+    "pagefile_configuration": {
+      "source": "Win32_ComputerSystem.AutomaticManagedPagefile and Win32_PageFileSetting",
+      "units": "initial_size_mb and maximum_size_mb use the Win32_PageFileSetting WMI MB fields",
+      "automatic_managed": false,
+      "configured_pagefiles": [
+        {
+          "path": "c:\\pagefile.sys",
+          "initial_size_mb": 30000,
+          "maximum_size_mb": 60000
+        },
+        {
+          "path": "d:\\pagefile.sys",
+          "initial_size_mb": 30000,
+          "maximum_size_mb": 60000
+        },
+        {
+          "path": "f:\\pagefile.sys",
+          "initial_size_mb": 30000,
+          "maximum_size_mb": 60000
+        }
+      ]
+    },
+    "pagefile_usage": {
+      "source": "Win32_PageFileUsage",
+      "units": "allocated_mb, current_usage_mb, and peak_usage_mb use the Win32_PageFileUsage WMI MB fields",
+      "active_pagefiles": [
+        {
+          "path": "C:\\pagefile.sys",
+          "allocated_mb": 30000,
+          "current_usage_mb": 54,
+          "peak_usage_mb": 63
+        }
+      ]
+    },
+    "F_volume": {
+      "health": "Healthy",
+      "operational": "OK",
+      "file_system": "NTFS",
+      "free_bytes": 545362464768,
+      "total_bytes": 1000169226240
+    },
+    "backing_device_mapping": {
+      "volumes": [
+        {
+          "role": "source",
+          "path_root": "F:\\",
+          "drive_letter": "F",
+          "volume_unique_id": "\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\",
+          "volume_path": "\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\",
+          "file_system": "NTFS",
+          "health_status": "Healthy",
+          "operational_status": [
+            "OK"
+          ],
+          "disk_numbers": [
+            1
+          ]
+        },
+        {
+          "role": "existing_spool",
+          "path_root": "F:\\",
+          "drive_letter": "F",
+          "volume_unique_id": "\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\",
+          "volume_path": "\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\",
+          "file_system": "NTFS",
+          "health_status": "Healthy",
+          "operational_status": [
+            "OK"
+          ],
+          "disk_numbers": [
+            1
+          ]
+        },
+        {
+          "role": "output",
+          "path_root": "F:\\",
+          "drive_letter": "F",
+          "volume_unique_id": "\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\",
+          "volume_path": "\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\",
+          "file_system": "NTFS",
+          "health_status": "Healthy",
+          "operational_status": [
+            "OK"
+          ],
+          "disk_numbers": [
+            1
+          ]
+        }
+      ],
+      "devices": [
+        {
+          "disk_number": 1,
+          "unique_id": "5057440000000001",
+          "serial_number": "24087K400149",
+          "pnp_device_id": "SCSI\\DISK&VEN_WD&PROD_MY_PASSPORT_264F\\6&32FC4B35&0&000000",
+          "bus_type": "USB",
+          "scsi_port": 1,
+          "health_status": "Healthy",
+          "operational_status": [
+            "Online"
+          ],
+          "model": "WD My Passport 264F",
+          "path_id": "\\\\?\\scsi#disk&ven_wd&prod_my_passport_264f#6&32fc4b35&0&000000#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}"
+        }
+      ],
+      "all_devices": [
+        {
+          "disk_number": 1,
+          "scsi_port": 1
+        },
+        {
+          "disk_number": 0,
+          "scsi_port": 0
+        }
+      ],
+      "observed_at_utc": "2026-10-03T21:40:05.1906458Z",
+      "signature": "existing_spool|F|\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\|1\noutput|F|\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\|1\nsource|F|\\\\?\\Volume{324e9277-1bbe-45dc-9e14-41ecd6645625}\\|1\n1|5057440000000001|24087K400149|SCSI\\DISK&VEN_WD&PROD_MY_PASSPORT_264F\\6&32FC4B35&0&000000|USB|1\n0|0\n1|1"
+    },
+    "event_baseline_and_poll": {
+      "baseline_state": "BACKING_DEVICE_OK",
+      "baseline_time_utc": "2026-10-03T21:40:05.2334009Z",
+      "oldest_record_id": 13405,
+      "baseline_cursor_record_id": 53944,
+      "poll_state": "BACKING_DEVICE_OK",
+      "next_cursor_record_id": 53944,
+      "new_event_count": 0
+    }
+  },
+  "immutability": {
+    "package009_frozen_artifacts_match": true,
+    "verified_artifact_count": 10,
+    "source_or_existing_spool_traversal": false,
+    "source_or_existing_spool_bytes_read_or_written": false,
+    "preserved_data_mutation": false,
+    "package009_retry": false
+  },
+  "safety_state": {
+    "package009_retry_permitted": false,
+    "package010_prepared": "NO",
+    "package010_measurement_output_exists": false,
+    "measurement_authorization_created": false,
+    "heavy_jobs_permitted": 0,
+    "heavy_workload_run": false,
+    "synthetic_wrapper_children_started": true,
+    "max_heavy_concurrency": "1",
+    "competing_heavy_process_count": 0,
+    "network_capture": false,
+    "private_api_access": false,
+    "account_access": false,
+    "orders": false,
+    "transfers": false,
+    "paper_trading": false,
+    "shadow_trading": false,
+    "live_trading": false,
+    "promotion": false,
+    "R4B2_READY": "NO",
+    "LIVE": "BLOCKED",
+    "another_heavy_attempt_safe_yet": false
+  },
+  "unresolved_items": [
+    "No deterministic active-process upper bound was supported by stable declared process topology; remains unimplemented and explicitly unresolved.",
+    "Current host snapshot is momentary only; it does not establish safety for another heavy attempt. Historical Package009 backing-storage instability remains relevant."
+  ],
+  "next_action": "Create a separate bounded Package010 preparation and production nonlaunch prelaunch task; do not authorize or launch a measurement in that task.",
+  "commands": [
+    "& .\\tests\\test_r4b1c2_host_resource_guard.ps1",
+    "& .\\tests\\test_r4b1c2_resource_gap_helpers.ps1",
+    "& .\\tests\\test_r4b1c2_resource_gap_package009_startup.ps1",
+    "& .\\tests\\test_r4b1c2_resource_gap_native.ps1",
+    "PowerShell Parser::ParseFile on the four modified PowerShell files",
+    "git diff --check",
+    "python tools/ai_harness/manifest.py generate",
+    "python tools/ai_harness/manifest.py verify",
+    "python tools/ai_harness/preflight.py"
+  ],
+  "artifacts": [
+    "tools/market_data/r4b1c2_resource_gap_helpers.ps1 SHA-256 cc57d3642f0016eb0f3787b34b1e5bdec5271413d4ee5bff3fc10e6e7db824c9",
+    "tools/market_data/run_r4b1c2_resource_gap.ps1 SHA-256 e16e2f00d5cb6cd0a0420955d2501a4521d836cdceeafe68021a5c6ced16e53f",
+    "tests/test_r4b1c2_host_resource_guard.ps1 SHA-256 f397c5ade861fb13eb60f467a0ca69561c24bbadff58d0cda4f1099f2b8667f5",
+    "tests/test_r4b1c2_resource_gap_package009_startup.ps1 SHA-256 34f567c80bef811593995135990f7a8fa20ed2dec8c74eda3770077fb5bc6cf3",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_009_PREP/owner-run-package.json SHA-256 4f8f3f477bf74b1d1bd3183b9dc1e56a9c930368e5e3ff48ea52f7c7ec228afa",
+    "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json SHA-256 615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0",
+    "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json SHA-256 f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+    "evidence/OV1-001/R4B1C2_PACKAGE009_STARTUP_QUALIFICATION/PACKAGE009-STARTUP-25691003T210909Z-24423937/OV1-001_R4B1C2_PACKAGE009_STARTUP_QUALIFICATION_RECEIPT.json SHA-256 728bf099f95ae08c1084acb5b5b5d99730a0a0ede2bf71ed31d5269840b5bd30",
+    "evidence/OV1-001/OV1-001_PACKAGE009_TERMINAL_HOST_FREEZE_EVIDENCE_RECEIPT.json SHA-256 615bc843e1665895fc5af5315f450d663e50a76965ce183c5e7adbfc33d421d0",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/owner-resource-terminal-receipt.json SHA-256 77ec65c79797c51b04da38c10179f43d6d6363096f844924625ed40c74d2fb74",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/one-use-consumption.json SHA-256 9826d0071f653b962ada4f8397eb690b61eee2c721eaf5f9ab7dfb59f0b1c587",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-progress.json SHA-256 f90b86ca66865289175ea4e6aac5ee120ecc60efb43dd4ce30219ff89f6b802d",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/owner-wrapper-heartbeat-history.jsonl SHA-256 e16598078bfcc8f3fe45bbdc7489a3aefee9d6a671b9e0d43c644385bb30a938",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/process-tree-resource-samples.jsonl SHA-256 4f42d7da31a7340f7cfa153f59662b1d6514129caab27a38dbeddd55a8e50144",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-os-peak-process-tree.json SHA-256 afdc6fc0e3d6897f65a2f7501c25e87f21f30fa271370e315128dfbb83ac8c61",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-wrapper-phase-timing.json SHA-256 ac1da9bd7ca03a5c143fdaa8e3ecc30405505c9fde41447c1de53d2317a00edc",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-wrapper-io-ledger.json SHA-256 34cca5632e82b40d8fe94aec920b25a09cc5a7c8cad57344ea2561fb72206f45",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-009/resource-gap-output-manifest.json SHA-256 6b40e8718db3a51d4b0b44ab69864b89463eff7c4318954b6a3546ab0d0f3c12"
+  ],
+  "claims": [
+    {
+      "claim": "Whole-host RAM and system commit headroom are separately observed and fail closed on invalid, stale, future-dated, or insufficient metrics.",
+      "evidence": "memory_contract; host_guard_synthetic 42 cases; observation helper artifact hash."
+    },
+    {
+      "claim": "Source, existing spool, and output backing-device identity is resolved dynamically; bounded post-baseline Disk/NTFS/reset events are attributed or fail closed.",
+      "evidence": "backing_device_contract; current_host_observation; synthetic Disk 153/51, NTFS 140, reset, history, unrelated-device, and topology tests."
+    },
+    {
+      "claim": "Existing stale-progress semantics and Job Object lifecycle/accounting remain intact; no process-count limit was invented.",
+      "evidence": "progress_classification; native_lifecycle 6 cases; process_bound unresolved rationale."
+    },
+    {
+      "claim": "Package009 remains consumed and unchanged; this task did not traverse or mutate preserved source/spool bytes or launch a heavy measurement.",
+      "evidence": "immutability 10/10 frozen hashes; startup qualification receipt; heavy_jobs_permitted=0 and current process scan."
+    }
+  ]
+}

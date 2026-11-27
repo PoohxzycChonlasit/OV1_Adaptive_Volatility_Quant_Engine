@@ -1,0 +1,20 @@
+{
+  "actual_completed_cycles_including_orphan": 200,
+  "all_journal_accounting_hash_and_sqlite_checks_passed": true,
+  "created_at_utc": "2026-10-21T22:18:51.929706Z",
+  "evidence_path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\OV1_P1K_OFFLINE_SYNTHETIC_SOAK_20261021\\attempts\\p1k-combined-cycle-audit.json",
+  "fully_traced_cycle_records": 199,
+  "independent_verifier": "runner/p1k_verify_cycles.py",
+  "mission": "OV1_P1K_OFFLINE_SYNTHETIC_RELIABILITY_SOAK",
+  "orphan_counted_toward_actual_cycle_cap": true,
+  "result": "PASS",
+  "scenario_counts": {
+    "ADVERSE": 99,
+    "FAVORABLE": 100
+  },
+  "separate_completed_orphan_session": "offline-adverse-f1001b62c5c848b3a6a16ef38df2e5cb",
+  "sha256": "8bd6d1246fa14b294fc75fd57575544f1b9867a85d06cb70ca830bcf5a4b2f0d",
+  "unique_fill_command_ids": 398,
+  "unique_journals": 199,
+  "unique_sessions": 199
+}

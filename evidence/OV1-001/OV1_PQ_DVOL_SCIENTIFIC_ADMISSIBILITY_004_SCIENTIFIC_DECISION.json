@@ -1,0 +1,14 @@
+{
+  "task_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004",
+  "artifact_type": "consumed_step_failure_record",
+  "recorded_at_utc": "2026-10-10T15:06:50.033Z",
+  "step_id": "EVIDENCE_RECONCILIATION",
+  "attempt": 1,
+  "status": "FAILED",
+  "scientific_verdict": null,
+  "decision_artifact_produced": false,
+  "failure_class": "internal_offline_script_error",
+  "error": "KeyError: 'rows'",
+  "detail": "The offline replay script removed the temporary rows member before it later reused that mapping for the matured-window check. The script exited before writing any scientific decision. The attempt had already been reserved and is not rerun. No source/data/authority conclusion is inferred from this execution error.",
+  "mission_rule": "The reserved attempt is resolved as FAILED through record_step_result; the contract declares zero repair attempts. No further mission steps are authorized by this checkpoint."
+}

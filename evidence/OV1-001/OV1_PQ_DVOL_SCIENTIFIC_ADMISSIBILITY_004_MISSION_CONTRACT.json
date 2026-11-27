@@ -1,0 +1,277 @@
+{
+  "task_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004",
+  "objective": "Make one offline scientific-admissibility decision for the retained scalar BTC DVOL versus forward BTC_USDC sampled-realized-volatility candidate, preserving UNKNOWN source claims and current research gates.",
+  "scope": [
+    "Verify the clean reported repository identity and preserve exact owner authorization provenance.",
+    "Reconcile only discovery-002 and matured-window-003 retained evidence, raw capture hashes, repository-local official-source reviews, and canonical scientific/research contracts.",
+    "Classify material claims VERIFIED, INFERENCE, CONTRADICTED, or UNKNOWN; decide exactly PATH_CONDITIONALLY_VIABLE, PATH_BLOCKED_PRIMARY_EVIDENCE, or PATH_NOT_SUITABLE.",
+    "Record a compact evidence-linked decision, update PROJECT_STATUS.md and HANDOFF.md only to reflect this decision, run bounded offline verification, and commit atomically if all checks pass."
+  ],
+  "out_of_scope": [
+    "Any web/network/API/HTTP request, Support contact, source capture, market-data retrieval, source admission, or new data acquisition.",
+    "Any realized return/variance computation, forecast score, statistical evaluation, formal estimator/trial registration, strategy trial, or backtest.",
+    "Locked OOS access, S2 reopening, gate promotion, source migration, trading, or live authority.",
+    "New source, data pipeline, architecture, dependency, or broad documentation review."
+  ],
+  "risks": [
+    "Daily DVOL candle labels do not prove field availability or candle finalization time.",
+    "Index-chart timestamps, six-hour sample support, finalization, vintage, and revision policy are not established by the retained responses.",
+    "The future-labelled final index sample contradicts a blanket cutoff claim; its cause remains unknown.",
+    "A scalar variance-calibration diagnostic cannot establish a full physical/risk-neutral distribution or executable strategy expected value.",
+    "The previous mission 003 nominal feasibility result must not be overstated as scientific source admission."
+  ],
+  "verification": [
+    "Confirm starting branch, HEAD, clean worktree, and repository preflight.",
+    "Verify embedded raw-response hashes against retained capture JSON and check the precise discovery-002/003 assessments and receipts.",
+    "Check conclusions against canonical Volume I, Volume II, and research protocol clauses.",
+    "Validate the task contract and mission checkpoint using tools/ai_harness/mission_workflow.py.",
+    "Validate the final evidence receipt against .ai/harness/evidence_receipt.schema.json and verify MANIFEST_SHA256.json.",
+    "Run repository preflight, git diff --check, bounded JSON/reference checks, and final clean-tree/HEAD verification."
+  ],
+  "deliverables": [
+    "Exact owner authorization copy and validated mission contract.",
+    "Compact claim/status/source-authority matrix and one scientific-admissibility verdict.",
+    "Evidence-linked final verification and receipt with negative/unknown findings preserved.",
+    "Justified current-status and handoff update, integrity manifest, and one atomic commit."
+  ],
+  "success_criteria": [
+    "Exactly one permitted verdict is recorded with evidence citations.",
+    "No unsupported claim is promoted from UNKNOWN, INFERENCE, or CONTRADICTED.",
+    "Source admission and all S2/research/OOS/paper/live gates remain unchanged.",
+    "All bounded offline verification passes and the final commit leaves a clean worktree."
+  ],
+  "mission": {
+    "mission_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004",
+    "objective": "Complete the approved local evidence assessment; a PATH_BLOCKED_PRIMARY_EVIDENCE decision is an acceptable terminal scientific finding, not a failed execution.",
+    "authorization": {
+      "status": "AUTHORIZED",
+      "approved_by": "owner",
+      "approval_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004",
+      "approved_at_utc": "2026-10-10T15:03:44.616Z",
+      "provenance_reference": "Owner-submitted authorization attachment; exact submission timestamp is unavailable in the attachment.",
+      "provenance_path": "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_OWNER_AUTHORIZATION.txt",
+      "provenance_sha256": "56c9062d47bc3be38a4a66515f5302f6f8135f0720414eebb0ee9f450fc2160a",
+      "approved_operations": [
+        "repository_verification",
+        "evidence_write",
+        "retained_evidence_review",
+        "source_authority_assessment",
+        "status_update",
+        "git_commit"
+      ]
+    },
+    "authorized_operations": [
+      "repository_verification",
+      "evidence_write",
+      "retained_evidence_review",
+      "source_authority_assessment",
+      "status_update",
+      "git_commit"
+    ],
+    "forbidden_actions": [
+      "web_or_network_request",
+      "market_data_api",
+      "http_request",
+      "websocket",
+      "support_contact",
+      "market_data_capture",
+      "new_source_data",
+      "source_admission",
+      "realized_return_calculation",
+      "realized_variance_calculation",
+      "forecast_scoring",
+      "correlation_or_statistical_evaluation",
+      "formal_trial_registration",
+      "strategy_trial",
+      "backtest",
+      "locked_oos_access",
+      "s2_reopening",
+      "source_migration",
+      "research_gate_promotion",
+      "paper_gate_promotion",
+      "live_gate_promotion",
+      "trading",
+      "order_placement",
+      "new_data_pipeline",
+      "new_dependency",
+      "destructive_git",
+      "push",
+      "merge",
+      "automatic_successor_mission"
+    ],
+    "baseline": {
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "76854ecec34900f5163d0eecd674f447ff5bb468",
+      "worktree_sha256": "a0c0e09a30a89f9e2bdce6946a362ac013f8ae38c99559c7e600b9774cea4c7f"
+    },
+    "budgets": {
+      "max_wall_clock_seconds": 2700,
+      "max_internal_steps": 5,
+      "max_repair_attempts": 0,
+      "max_cancellation_cleanup_attempts": 1,
+      "max_heavy_concurrency": 1
+    },
+    "single_writer_id": "primary-luna",
+    "checkpoint_artifact": ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_EVIDENCE_RECEIPT.json",
+    "cancel_cleanup_step_id": "CLEANUP",
+    "cancellation_cleanup_operations": [
+      "evidence_write"
+    ],
+    "resume_preconditions": [
+      "APPROVAL_PROVENANCE_HASH_MATCHES",
+      "CUMULATIVE_BUDGETS_REMAIN",
+      "EVIDENCE_HASHES_MATCH",
+      "MISSION_CONTRACT_HASH_MATCHES",
+      "SAME_BRANCH",
+      "SAME_HEAD",
+      "SAME_REPOSITORY",
+      "SINGLE_WRITER_CONFIRMED",
+      "WORKTREE_FINGERPRINT_MATCHES"
+    ],
+    "steps": [
+      {
+        "step_id": "PREFLIGHT",
+        "order": 1,
+        "kind": "ACTION",
+        "depends_on": [],
+        "operations": [
+          "repository_verification",
+          "evidence_write"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_MISSION_CONTRACT.json",
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_PREFLIGHT.json"
+        ],
+        "exit_predicates": [
+          "p_preflight"
+        ],
+        "owner_approval_required": false
+      },
+      {
+        "step_id": "EVIDENCE_RECONCILIATION",
+        "order": 2,
+        "kind": "ACTION",
+        "depends_on": [
+          "PREFLIGHT"
+        ],
+        "operations": [
+          "retained_evidence_review",
+          "source_authority_assessment",
+          "evidence_write",
+          "status_update"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_SCIENTIFIC_DECISION.json"
+        ],
+        "exit_predicates": [
+          "p_decision"
+        ],
+        "owner_approval_required": false
+      },
+      {
+        "step_id": "FINAL_VERIFY",
+        "order": 3,
+        "kind": "VERIFICATION",
+        "depends_on": [
+          "EVIDENCE_RECONCILIATION"
+        ],
+        "operations": [
+          "repository_verification",
+          "evidence_write"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_FINAL_VERIFICATION.json"
+        ],
+        "exit_predicates": [
+          "p_verify"
+        ],
+        "owner_approval_required": false
+      },
+      {
+        "step_id": "CLEANUP",
+        "order": 4,
+        "kind": "CLEANUP",
+        "depends_on": [
+          "FINAL_VERIFY"
+        ],
+        "operations": [
+          "evidence_write"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_CLEANUP.json"
+        ],
+        "exit_predicates": [
+          "p_cleanup"
+        ],
+        "owner_approval_required": false
+      },
+      {
+        "step_id": "COMMIT_EVIDENCE",
+        "order": 5,
+        "kind": "ACTION",
+        "depends_on": [
+          "CLEANUP"
+        ],
+        "operations": [
+          "git_commit",
+          "repository_verification",
+          "evidence_write"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_COMMIT.json"
+        ],
+        "exit_predicates": [
+          "p_commit"
+        ],
+        "owner_approval_required": false
+      }
+    ],
+    "predicates": [
+      {
+        "predicate_id": "p_preflight",
+        "kind": "STEP_VERIFIED",
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "predicate_id": "p_decision",
+        "kind": "STEP_VERIFIED",
+        "step_id": "EVIDENCE_RECONCILIATION"
+      },
+      {
+        "predicate_id": "p_verify",
+        "kind": "STEP_VERIFIED",
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "predicate_id": "p_cleanup",
+        "kind": "STEP_VERIFIED",
+        "step_id": "CLEANUP"
+      },
+      {
+        "predicate_id": "p_commit",
+        "kind": "STEP_VERIFIED",
+        "step_id": "COMMIT_EVIDENCE"
+      },
+      {
+        "predicate_id": "p_cleanup_complete",
+        "kind": "CLEANUP_COMPLETE",
+        "step_id": "CLEANUP"
+      }
+    ],
+    "acceptance_predicates": [
+      "p_preflight",
+      "p_decision",
+      "p_verify",
+      "p_cleanup",
+      "p_commit",
+      "p_cleanup_complete"
+    ],
+    "stop_conditions": [
+      "Repository identity, reported HEAD, branch, provenance hash, or worktree is unexpected; preserve evidence and stop.",
+      "Any claim would require unretained primary authority or prohibited external/data access; record UNKNOWN/BLOCKED and stop scientific escalation.",
+      "Any budget, integrity, or authorization invariant fails; do not bypass it.",
+      "No more than one bounded repair attempt is permitted for a correctable documentation/evidence validation issue; no automatic budget extension."
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "action": "Reran the two focused modules with PYTHONPATH=src and pytest output summary enabled. No source files or tests were weakened or changed for this correction.",
+  "command": "$env:PYTHONPATH='src'; python -m pytest -q -o addopts='' tests/test_eth_usdc_precommit_recorder_integration_001.py tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002",
+  "network_activity": {
+    "http_requests": 0,
+    "websocket_sessions": 0
+  },
+  "recorded_at_utc": "2026-11-12T06:18:00.936929Z",
+  "repair_kind": "TEST_RUNNER_ENVIRONMENT_ONLY",
+  "result": "PASS",
+  "root_cause": "The initial test command lacked PYTHONPATH=src, so Python could not import the repository package.",
+  "schema": "ov1.precommit_public_source_validation_repair.v1",
+  "tests_passed": 54
+}

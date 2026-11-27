@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\POOHXYZ\AppData\Local\Temp\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\venv\Scripts\ov1.exe\__main__.py", line 4, in <module>
+  File "C:\Users\POOHXYZ\AppData\Local\Temp\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\venv\Lib\site-packages\ov1\cli.py", line 7, in <module>
+    from ov1.quant.pricing.black76 import Black76Inputs, greeks, price
+  File "C:\Users\POOHXYZ\AppData\Local\Temp\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\venv\Lib\site-packages\ov1\quant\pricing\black76.py", line 9, in <module>
+    from ov1.quant.contracts import QUANT_TOLERANCES
+  File "C:\Users\POOHXYZ\AppData\Local\Temp\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\venv\Lib\site-packages\ov1\quant\contracts.py", line 10, in <module>
+    from ov1.market.data import NormalizedMarketRecord
+  File "C:\Users\POOHXYZ\AppData\Local\Temp\ov1-installed-control-room-acceptance-20261022-1792643979814-411086730\venv\Lib\site-packages\ov1\market\data.py", line 10, in <module>
+    from pydantic import (
+ModuleNotFoundError: No module named 'pydantic'

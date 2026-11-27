@@ -18,6 +18,8 @@ Before modifying code or canonical decisions:
 6. relevant `.ai/skills/*/SKILL.md`
 7. relevant ADR/runbook/task contract
 
+- Before proposing a new mission, resuming work, or changing product scope, read `OV1_AI_PRODUCT_ALIGNMENT_CONTRACT.md`; apply it as a decision-selection supplement without overriding safety, canonical mathematics, or explicit authorizations.
+
 ## 3. Non-negotiable invariants
 
 - Live trading is OFF by default.

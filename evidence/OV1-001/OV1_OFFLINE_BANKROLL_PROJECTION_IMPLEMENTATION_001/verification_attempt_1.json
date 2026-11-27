@@ -1,0 +1,54 @@
+{
+  "mission_id": "OV1_OFFLINE_BANKROLL_PROJECTION_IMPLEMENTATION_001",
+  "attempt": 1,
+  "recorded_at_utc": "2026-10-23T14:47:10Z",
+  "authorization_expires_at_utc": "2026-10-26T12:00:00Z",
+  "overall_result": "PASS",
+  "test_commands": [
+    {
+      "command": "$env:PYTHONPATH = 'src'; python -m pytest -q tests/test_paper_bankroll_projection.py tests/test_options_paper_adapter.py tests/test_unified_paper_journal_expiry.py tests/test_bankroll_risk.py tests/test_paper_journal_api.py tests/test_paper_round_trip.py tests/test_paper_decision_loop.py tests/test_offline_paper_app.py tests/test_runtime_supervisor.py",
+      "exit_code": 0,
+      "result": "All 184 test-item progress dots were successful; output reached 100%. The initial full regression completed successfully."
+    },
+    {
+      "command": "$env:PYTHONPATH = 'src'; python -m pytest -q tests/test_paper_bankroll_projection.py",
+      "exit_code": 0,
+      "result": "6/6 projection tests passed after adding a separate-interpreter journal projection readback and strengthening boundary assertions."
+    }
+  ],
+  "coverage": [
+    "OPEN -> BUY decision -> fill -> CLOSE decision -> fill: per-event exact Decimal cash, fees, position, realized PnL, event sequence/hash, source identity and transition status.",
+    "Separate fresh Python OS process reopened the same SQLite journal and reconstructed the identical run, cash 100.250 USDC, flat position, fees 0.250 USDC, realized PnL +0.250 USDC, final sequence/hash and all projected event identities.",
+    "ITM expiry: conversion event is PENDING/non-actionable; future cash settlement closes the transition; final call-case cash 348.6875 USDC, fees 0.3125 USDC, realized PnL +248.6875 USDC. Incomplete conversion tail remains PENDING and strict snapshot refuses it.",
+    "BUY request without quantitative risk policy returns NO_TRADE with zero quantity and leaves 100.00 USDC/flat positions unchanged; unbound/stale journal hash also returns NO_TRADE.",
+    "Unknown reserve/collateral/open-risk inputs remain listed as missing; existing risk primitives produce incomplete states and zero entry quantity. Valid full CLOSE remains available without entry-sizing inputs.",
+    "Read-only projection left SQLite file fingerprints unchanged. Corrupted hash link is rejected. Existing terminal, adapter, PaperJournal, expiry, bankroll and runtime tests passed."
+  ],
+  "static_checks": {
+    "ruff": "NOT_AVAILABLE; module and executable absent; not installed.",
+    "mypy": "NOT_AVAILABLE; module and executable absent; not installed.",
+    "syntax": "Covered by successful pytest import/collection and execution; no separate compileall run."
+  },
+  "safety": {
+    "market_data": "No market-data/API acquisition executed.",
+    "exchange_orders": "None.",
+    "wallet_or_signing": "None.",
+    "live_authority": "None added; gate outputs production_eligible=False.",
+    "currency": "Journal cash remains exact Decimal USDC; no USD conversion.",
+    "risk_policy": "No risk fractions, tier thresholds, reserves, collateral, or capital conversions invented."
+  },
+  "repository_preservation": {
+    "baseline_entries": 769,
+    "current_entries_before_this_receipt_update": 775,
+    "baseline_missing": [],
+    "status_mode_changes": {},
+    "staged_paths": [],
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d"
+  },
+  "known_limits": [
+    "The existing risk snapshots and policy inputs are uncalibrated synthetic research references, not approved account risk authority. Entry sizing remains NO_TRADE when those inputs are absent or incomplete.",
+    "No bank, wallet, broker, exchange, market-data, FX, reserve, collateral, USD NAV, or capital-tier state was added.",
+    "Terminal projection/recovery code is covered by existing regressions but no external real-data PAPER path is enabled."
+  ]
+}

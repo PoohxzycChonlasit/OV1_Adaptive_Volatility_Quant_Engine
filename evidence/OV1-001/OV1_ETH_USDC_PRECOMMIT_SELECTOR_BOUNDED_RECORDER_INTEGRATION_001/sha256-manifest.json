@@ -1,0 +1,313 @@
+{
+  "algorithm": "SHA-256",
+  "created_at_utc": "2026-11-11T17:00:21Z",
+  "files": [
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/capture-manifest.json",
+      "sha256": "ff1362309e6e4ebaf60bfe0e519113f921b1c3bfba5d4fb391da581596a6adab",
+      "size_bytes": 1776
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/chunk-00001.jsonl.gz",
+      "sha256": "92820892de055dd2e25796fad0ce9f54eefb51eaed0e0c417e8a93bcdd39325f",
+      "size_bytes": 27473
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/diagnostics-report.json",
+      "sha256": "91807944066174383b2c869c193b4a17e4c801298dd101f078ae70167c926b6a",
+      "size_bytes": 7549
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/final-receipt.json",
+      "sha256": "00335b9338d1397e09139b10fa4773a5dcc157e48b8cf3c6a4ff45ff04ced267",
+      "size_bytes": 1029
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/http-response-01.raw",
+      "sha256": "e6077b4f4cbc3fe30b2ef4ae638e70aeae56030ed0238c1677bd8a4f0d7caddd",
+      "size_bytes": 114
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/http-response-02.raw",
+      "sha256": "8be2713ba1049f9283f4374ec90a588b98ed36b7dc06ca9953754c733c775baa",
+      "size_bytes": 2738
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/http-response-03.raw",
+      "sha256": "10ca07f48231abf30d5ba309bb5c996f4a68cbf5539f26ef0fce5f5081df8d55",
+      "size_bytes": 305
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/http-response-04.raw",
+      "sha256": "6bae0cd8aa7edce78ba37a413bb367fbc3f5c6fda840dd7c83e6b1dec9df7917",
+      "size_bytes": 146
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/http-response-05.raw",
+      "sha256": "ce13392d11083747067c47fb50829c3c0beee4349a939814bcd3ee66ad8c6019",
+      "size_bytes": 484
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/http-response-06.raw",
+      "sha256": "6032cabdaf57e4c645775343c5d4f38d60c5f418b3f8b199db1dba4977832a8b",
+      "size_bytes": 483
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/owner-authorization.json",
+      "sha256": "476749bc537b3a4dba0e7f267029cc7c6a1fa44f85d2627074f42522493de898",
+      "size_bytes": 526
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/paper-journal-snapshot.sqlite",
+      "sha256": "8bb70b372ad16cc9522a0326215cb8663ed81c831712dcb0395cc493523fa9e2",
+      "size_bytes": 16384
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/paper-journal.sqlite",
+      "sha256": "6562e25edf039b9ed7509c999da685276d5017afeaf74d3332b757d6578ab35a",
+      "size_bytes": 16384
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/pilot-preregistration.json",
+      "sha256": "a323259d20e823fe3e0fb840712f6d2f0a8f576012b70b94ade4acb207866ee4",
+      "size_bytes": 1326
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/precommit-assessments.jsonl",
+      "sha256": "c57bfce1e2e9e72cd67b6a5a2c565ba7aa0f2f7fe63c72e4b4d7534193604431",
+      "size_bytes": 10833
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/precommit-source-rejections.jsonl",
+      "sha256": "574567f512dbbc1218965ec759aa8541e5b269033ca871a2adae1f1e9558aeb8",
+      "size_bytes": 247
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/public-request-receipts.jsonl",
+      "sha256": "892c9f747b181e08fd59521514a7b4b50911adf483f0793ba5f1660f3c9561ca",
+      "size_bytes": 8102
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/resource-observations.jsonl",
+      "sha256": "01d631d23d5fc24c47439857cf287fd50f9f75370cee7f8b3ff61f92e6b12d17",
+      "size_bytes": 27923
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/runtime-safety-snapshot.sqlite",
+      "sha256": "22e07c6a136827a435de874158b6088fe949be738d9e325fdb309b657f0b2934",
+      "size_bytes": 20480
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/runtime-safety-snapshot.sqlite-shm",
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "size_bytes": 32768
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/runtime-safety-snapshot.sqlite-wal",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/runtime-safety.sqlite",
+      "sha256": "ce7dc6e6b97c51772f31431a32dc4e7e11e8f2c6a0b03f7fde581ac90d59c7bf",
+      "size_bytes": 20480
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/runtime-safety.sqlite-shm",
+      "sha256": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+      "size_bytes": 32768
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/runtime-safety.sqlite-wal",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/selected-instruments.json",
+      "sha256": "b88d75dfe5eaf04278ccca7df6c7cf5743685d66f1d16740c036118c9cd5a342",
+      "size_bytes": 4789
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/sha256-manifest.json",
+      "sha256": "3a6b2bffdbd7b7734374f1737fb1dc42b0a7656dfe7743d24491c7a764734da6",
+      "size_bytes": 2931
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/20261111T164548Z-5ca23e3e1a/websocket-control-frames.jsonl",
+      "sha256": "77aea17374c6bfcf0eb9a9ae0740122c96890b19831143e5257de9eeb9e2c993",
+      "size_bytes": 613
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/authorization-provenance.json",
+      "sha256": "0c93db7f2bd6ea726f8a5ffff8f2dcbe266bff07358303e75620c28aff96cb84",
+      "size_bytes": 1028
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/capture-manifest.json",
+      "sha256": "a5f0ff8b0525693e2d43e05d08ddc5998e6f1f324ab646fd7922a6de35595f14",
+      "size_bytes": 1776
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/chunk-00001.jsonl.gz",
+      "sha256": "5519256655c52231eddc95c6fc530cea2572711f4904cc8cb5badc779001ddc2",
+      "size_bytes": 27611
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/diagnostics-report.json",
+      "sha256": "0a9b0eecacf4a049c26a3bd4c4294ff1092f5b1349666d3cc061061ac2b8cfc1",
+      "size_bytes": 7549
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/final-receipt.json",
+      "sha256": "42eb83e537b1a8eec42392d3dde88b8bfb65840ac167b4aa4512f52750266fcc",
+      "size_bytes": 1029
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/http-response-01.raw",
+      "sha256": "e6077b4f4cbc3fe30b2ef4ae638e70aeae56030ed0238c1677bd8a4f0d7caddd",
+      "size_bytes": 114
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/http-response-02.raw",
+      "sha256": "8be2713ba1049f9283f4374ec90a588b98ed36b7dc06ca9953754c733c775baa",
+      "size_bytes": 2738
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/http-response-03.raw",
+      "sha256": "10ca07f48231abf30d5ba309bb5c996f4a68cbf5539f26ef0fce5f5081df8d55",
+      "size_bytes": 305
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/http-response-04.raw",
+      "sha256": "6bae0cd8aa7edce78ba37a413bb367fbc3f5c6fda840dd7c83e6b1dec9df7917",
+      "size_bytes": 146
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/http-response-05.raw",
+      "sha256": "ce13392d11083747067c47fb50829c3c0beee4349a939814bcd3ee66ad8c6019",
+      "size_bytes": 484
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/http-response-06.raw",
+      "sha256": "6032cabdaf57e4c645775343c5d4f38d60c5f418b3f8b199db1dba4977832a8b",
+      "size_bytes": 483
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/owner-authorization.json",
+      "sha256": "03c391168cb21da4cba165803e70c2dec90259b419a67ebb35daa57ddf8b0b2a",
+      "size_bytes": 526
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/paper-journal-snapshot.sqlite",
+      "sha256": "d6dbdebd250421feb1ce107a5b847bab591365ef403ffc1878328b775f25eedf",
+      "size_bytes": 16384
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/paper-journal.sqlite",
+      "sha256": "1ecb4ea941dd8f275ecd98460cac66465d52a234307e257bd6da82e3cbd6a91c",
+      "size_bytes": 16384
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/pilot-preregistration.json",
+      "sha256": "a323259d20e823fe3e0fb840712f6d2f0a8f576012b70b94ade4acb207866ee4",
+      "size_bytes": 1326
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/precommit-assessments.jsonl",
+      "sha256": "1753cffe876d0547b249219aeed3ecea85dbe5cec2799e36f210984f11395e92",
+      "size_bytes": 10749
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/precommit-source-rejections.jsonl",
+      "sha256": "4918c746dd86d65f406a1000c694d677ddf620ad45d174c8f2e5442e88e8c07e",
+      "size_bytes": 247
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/public-request-receipts.jsonl",
+      "sha256": "80067734843593775b61d96211a620c026d46570fc744747c8dc1bd67240a6b4",
+      "size_bytes": 8102
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/resource-observations.jsonl",
+      "sha256": "26216def28433ba9db54e60438efb13dd02c5c51271a7e84e5403b5f44fb7ce5",
+      "size_bytes": 27923
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/runtime-safety-snapshot.sqlite",
+      "sha256": "20593b6d6d2256e5f70936bac46f6650d400152a43ddca6c394ff0de46b6948a",
+      "size_bytes": 20480
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/runtime-safety.sqlite",
+      "sha256": "8e2588a1475901de2839d2a971feb6c05dd513a79e034a486834128b3760a047",
+      "size_bytes": 20480
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/selected-instruments.json",
+      "sha256": "f39eb3f5c84ebe7d9c716ab58e54e956bb224fb7467d1913d7048fb1bf93802f",
+      "size_bytes": 4789
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/sha256-manifest.json",
+      "sha256": "2922f271942895564f454c5fb398d7687bac9b43d2d712165228cc4afffd3c26",
+      "size_bytes": 2931
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/failed-attempts/precommit-preroll-start-not-persisted/websocket-control-frames.jsonl",
+      "sha256": "cd044696cd36042a6b3d8ef5a106bad9a94fc7b627a6514e666d5862f03e125e",
+      "size_bytes": 613
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/implementation.json",
+      "sha256": "3854a5633fcc0eaf647a6550c88350eb93b6a8015e127223fc308e195b5d1d5e",
+      "size_bytes": 4253
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/mission-contract.json",
+      "sha256": "a000aa14e1d9db35768f3ab2a8e488033fd7814f23ec58204c615133aaa6841f",
+      "size_bytes": 10031
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/preflight.json",
+      "sha256": "575872b930ae4751b4ca9a6a34c66387bd9147f5ff3b4fd508223ae45c55ea5a",
+      "size_bytes": 2565
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001/verification.json",
+      "sha256": "d7457b4b708c7728df78c119a45b91012251141f24485402c1bea1d191d36298",
+      "size_bytes": 4182
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "sha256": "c6596ed5638341d38933890f9ba42b2527dac3ed4f6eadf975798b9cad82d8cf",
+      "size_bytes": 236375
+    },
+    {
+      "path": "src/ov1/market/data.py",
+      "sha256": "c10153ef14c376cf01357896563975cfa4dd82e1a917f8cfc50be447ec092280",
+      "size_bytes": 56389
+    },
+    {
+      "path": "src/ov1/market/deribit/eth_usdc_options.py",
+      "sha256": "25c16edfaff4ba1422dd96cce48e669afdc86cb7797118fb3716d93cf44fd677",
+      "size_bytes": 87259
+    },
+    {
+      "path": "src/ov1/market/deribit/eth_usdc_precommit.py",
+      "sha256": "bce1bf15bbb692499ccaed25ed22ae1049c1a53fa7f65397e97f96aba9fad0f0",
+      "size_bytes": 38236
+    },
+    {
+      "path": "src/ov1/market/deribit/public_capture.py",
+      "sha256": "21f1ecc6957e3f32c54811ad717d8d9fb4eb2b747e9411b8ab545acac26da978",
+      "size_bytes": 221702
+    },
+    {
+      "path": "tests/test_eth_usdc_precommit_recorder_integration_001.py",
+      "sha256": "7afbf30145fa3f91cf414c0ee65b9f36c096912616836f98e83418715a5db814",
+      "size_bytes": 29666
+    }
+  ],
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_BOUNDED_RECORDER_INTEGRATION_001",
+  "scope": "Explicit implementation/test/status files and mission-local evidence; checkpoint, final receipt, and this manifest are excluded to avoid circular hashes."
+}

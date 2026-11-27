@@ -1,0 +1,99 @@
+{
+  "mission": "OV1_ETH_USDC_MINIMUM_SIZE_FEE_AND_RISK_SENSITIVITY_001",
+  "phase": "PREREGISTERED_BEFORE_CALCULATION",
+  "classification": "OFFLINE_SYNTHETIC_ECONOMIC_FEASIBILITY_ONLY",
+  "hypothesis": "At least one minimum-size long Call, long Put, or same-strike/same-expiry long Straddle can fit the 5 USDC aggregate risk ceiling and 100 USDC cash balance under the frozen known-cost scenario grid. This is an affordability diagnostic only, not a strategy or Alpha test.",
+  "decision_rule": {
+    "scenario_feasible": "A tested structure's modeled maximum loss plus the existing adapter's separate one-tick risk reserve does not exceed 5 USDC, and entry cash debit does not exceed available cash.",
+    "final_structurally_feasible": "Only if contract applicability, relevant charges, and maximum execution/exit-cost exposure are sufficiently bounded by admissible evidence.",
+    "final_structurally_infeasible": "Only if admissible lower-bound costs show all tested minimum-size structures exceed the 5 USDC ceiling or 100 USDC available cash.",
+    "final_cost_bound_insufficient": "Required fee, settlement, instrument-pair, or execution-cost bounds remain unknown; decision quantity is zero even if scenario rows fit.",
+    "unmodeled_costs": "Never set to zero for the final decision. Scenario rows may set them to zero only when explicitly labeled as a sensitivity case."
+  },
+  "account": {
+    "initial_cash_usdc": "100",
+    "aggregate_risk_cap_usdc": "5",
+    "existing_positions_orders_reserves_and_risk": "0 per latest PROJECT_STATUS checkpoint; no historical pending order is reactivated",
+    "normal_strategy_mode": "NO_TRADE"
+  },
+  "contract_inputs": {
+    "exact_admitted_instrument": "ETH_USDC-11NOV26-2420-C",
+    "contract_size_eth_per_contract": "1",
+    "minimum_trade_amount_eth": "0.1",
+    "minimum_quantity_increment_eth": "0.1",
+    "minimum_quantity_contracts": "0.1",
+    "premium_quote_currency": "USDC per ETH",
+    "settlement_currency": "USDC",
+    "tick_grid": "0.2 USDC per ETH through price 50 inclusive; 1.0 above 50",
+    "call_and_put_pair_status": "Call metadata is captured; matching Put metadata is not present in the admissible exact-instrument receipt. Put and Straddle calculations use the same contract assumptions as synthetic sensitivities only."
+  },
+  "frozen_synthetic_grid": {
+    "strike_usdc_per_eth": "2420",
+    "entry_index_price_usdc_per_eth": "2420",
+    "entry_ask_premium_usdc_per_eth_per_leg": ["5", "20", "40"],
+    "entry_tick_adverse_execution_buffer": "1 effective tick above displayed ask; modeled as execution at ask plus 0.2 USDC per ETH for all frozen ask premiums",
+    "separate_risk_reserve": "1 effective tick times quantity, matching the existing ETH_USDC paper adapter; this is a risk reserve and not an additional cash debit",
+    "exit_displayed_bid_premium_usdc_per_eth": "max(entry scenario ask - 0.2, 0); the bid/ask spread is represented by buying at ask and selling at bid and is not added a second time",
+    "exit_cost_only_underlying_index_usdc_per_eth": "2420",
+    "exit_market_impact_stress_ticks_below_bid": [0, 1, 2],
+    "hypothetical_terminal_underlying_prices_usdc_per_eth": ["1920", "2420", "2920"],
+    "structures": [
+      "A: one minimum-size long Call",
+      "B: one minimum-size long Put, hypothetical same strike and expiry",
+      "C: same-strike, same-expiry minimum-size long Call plus long Put"
+    ],
+    "synthetic_label": "Every grid price and modeled execution is SYNTHETIC_ESTIMATE; no market fill, depth, signal, probability, or profitability is inferred."
+  },
+  "fee_assumptions": {
+    "published_standard_taker_rate": "0.0003 (3 bps), REPORTED from existing local evidence and corroborated by exact instrument taker_commission field",
+    "option_premium_cap_fraction": "0.125, REPORTED from existing local fee truth/evidence; not account-effective",
+    "trading_fee_formula_usdc": "min(0.0003 * underlying_index_usdc_per_eth, 0.125 * execution_premium_usdc_per_eth) * quantity_contracts * contract_size_eth_per_contract",
+    "maker_promotion": "Excluded from decision calculation; no maker fill is assumed",
+    "account_effective_fees": "UNKNOWN",
+    "fee_minimum_rounding_and_lot_fee_counting": "UNKNOWN",
+    "published_delivery_row_sensitivity": {
+      "rate": "0.00015",
+      "cap_fraction": "0.125 of intrinsic value per option leg",
+      "formula_usdc": "min(0.00015 * terminal_underlying_usdc_per_eth * quantity_eth, 0.125 * intrinsic_usdc_per_leg)",
+      "daily_ETH_applicability": "UNKNOWN; show a zero-fee exemption case and a formula-applies sensitivity separately"
+    }
+  },
+  "accounting_rules": {
+    "entry_cash_debit": "quantity_eth * (displayed_ask + one_tick_adverse_entry_buffer) + entry_taker_fee",
+    "maximum_loss_if_option_expires_worthless": "entry_cash_debit; no exit fee applies to zero proceeds",
+    "risk_load": "maximum_loss + one separate one-tick risk reserve; compare current aggregate risk plus this value with the 5 USDC ceiling",
+    "cash_after_entry": "starting cash - entry_cash_debit; the separate risk reserve is not a fee or cash deduction",
+    "exit_fee": "deduct from positive synthetic exit proceeds only; do not add it again to entry capital or maximum loss; use the fixed 2420 USDC/ETH synthetic index for this exit-cost-only screen, separate from terminal-payoff cases",
+    "spread_and_impact": "buy at ask, sell at bid, then stress additional 0/1/2 ticks below that bid; do not add a second spread charge",
+    "delivery_fee": "when the reported linear-USDC settlement mechanism is assumed, subtract the conditional delivery-fee sensitivity from intrinsic proceeds; do not model it as a separate liability beyond the proceeds unless evidence establishes such a liability",
+    "expiry_payoff": "Call=max(S_T-K,0)*quantity_eth; Put=max(K-S_T,0)*quantity_eth; Straddle=sum of leg payoffs"
+  },
+  "scenarios_and_trial_count": {
+    "single_leg_entry_cases": 6,
+    "straddle_entry_price_pairs": 9,
+    "terminal_underlying_levels_per_structure_case": 3,
+    "exit_impact_levels_per_leg": 3,
+    "scenario_rows": "Fixed Cartesian grid; no parameter search, optimization, or outcome-based selection"
+  },
+  "threshold_analysis": {
+    "method": "Deterministic algebraic scan over valid 0.2-tick asks below 50 USDC per ETH, using the same published 3 bps taker scenario, premium cap, one adverse entry tick, and separate one-tick reserve. This is a cost threshold calculation, not quote selection or strategy optimization.",
+    "single_leg": "Report the highest single-leg ask whose modeled risk load is at most 5 USDC and the next valid tick that fails.",
+    "equal_premium_straddle": "Report the highest per-leg ask for an equal-premium two-leg straddle whose modeled combined risk load is at most 5 USDC and the next valid tick that fails.",
+    "scope": "Thresholds are conditional on the frozen scenario fee/cost assumptions and do not establish a market quote, executable pair, or final decision quantity."
+  },
+  "scientific_boundaries": {
+    "market_observations": 0,
+    "alpha_evaluation": false,
+    "S1_samples_added": 0,
+    "M033_OOS_or_Mission013_access": false,
+    "network_requests": 0,
+    "websocket_sessions": 0
+  },
+  "preregistered_unknowns_that_can_force_zero_quantity": [
+    "Account-effective fees and any account-specific minimum charge",
+    "Fee rounding and exact fee-lot counting",
+    "ETH daily delivery-fee applicability and exact ETH-specific settlement/fee scope",
+    "Matching Put instrument metadata and its active/minimum/tick rules",
+    "Maximum exit impact and executable depth for the proposed size"
+  ]
+}

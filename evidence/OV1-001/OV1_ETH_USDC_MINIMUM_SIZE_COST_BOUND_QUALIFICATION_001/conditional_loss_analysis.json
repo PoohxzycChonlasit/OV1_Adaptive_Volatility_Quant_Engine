@@ -1,0 +1,792 @@
+{
+  "mission": "OV1_ETH_USDC_MINIMUM_SIZE_COST_BOUND_QUALIFICATION_001",
+  "status": "CLOSED_CONDITIONAL_BOUND_VERIFIED_PRODUCT_BOUND_NOT_ESTABLISHED",
+  "input_grid": "evidence/OV1-001/OV1_ETH_USDC_MINIMUM_SIZE_FEE_AND_RISK_SENSITIVITY_001/calculation_results.json",
+  "input_grid_reproduced": true,
+  "entry_case_count": 15,
+  "risk_screen_counts_under_frozen_cost_scenario": {
+    "within_cap": 12,
+    "over_cap": 3,
+    "decision_quantity_eth": "0",
+    "decision_quantity_contracts": "0"
+  },
+  "conditional_loss_proof": {
+    "assumptions": [
+      "Option premium is fully paid at entry.",
+      "Option payoff is nonnegative.",
+      "No external liability exists beyond entry costs and fees deducted from nonnegative proceeds.",
+      "Modeled entry execution and fee assumptions equal the amounts actually paid in the scenario."
+    ],
+    "equation": "cash_T = cash_0 - entry_debit + payoff - proceeds_deducted_fees",
+    "bound": "If 0 <= fees <= payoff and no external liability, loss <= entry_debit",
+    "worthless_expiry_worst_case": "Loss equals entry debit; policy reserve is not cash or P&L.",
+    "early_exit_nonfill_result": "Zero proceeds and zero exit fee; position stays open; the failed close adds no loss.",
+    "mathematical_result": "VERIFIED_CONDITIONAL_ON_ASSUMPTIONS",
+    "product_scope_result": "NOT_ESTABLISHED"
+  },
+  "cash_and_risk_baseline_usdc": {
+    "initial_paper_cash": "100",
+    "existing_aggregate_risk": "0",
+    "aggregate_risk_cap": "5",
+    "normal_strategy_mode": "NO_TRADE"
+  },
+  "settlement_fee_sensitivity": {
+    "positive_intrinsic_expiry_rows": 24,
+    "rows_reconciled_as_fee_deducted_from_proceeds": 24,
+    "double_charged_rows": 0,
+    "delivery_fee_scope": "REPORTED_FORMULA_SENSITIVITY_ONLY; ETH daily scope UNKNOWN",
+    "generated_future_fee": "REPORTED no additional fee in local truth; exact ETH scope is not re-established here"
+  },
+  "classification": {
+    "conditional_loss_bound": "VERIFIED_UNDER_EXPLICIT_ASSUMPTIONS",
+    "published_eth_usdc_long_loss_bound_qualified": "NOT_ESTABLISHED",
+    "account_cost_bound_unknown": true,
+    "early_exit_economics_unknown": true,
+    "market_affordability_unknown": true,
+    "risk_accounting_defect": "NOT_FOUND",
+    "account_effective_fees": "UNKNOWN",
+    "minimum_fee_rounding_and_lot_counting": "UNKNOWN",
+    "eth_daily_delivery_fee_applicability": "UNKNOWN",
+    "standalone_settlement_liabilities": "UNKNOWN",
+    "matching_put_metadata": "UNKNOWN_NOT_CAPTURED",
+    "maximum_exit_impact_and_executable_depth": "UNKNOWN",
+    "maker_fill_assumed": false,
+    "current_market_prices_or_profitability_inferred": false
+  },
+  "cases": [
+    {
+      "scenario_id": "CALL_5",
+      "structure": "CALL",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "0.5",
+        "one_tick_adverse_entry_cost": "0.02",
+        "published_standard_taker_fee_scenario": "0.065000",
+        "cash_debit_and_conditional_worst_case_loss": "0.585000",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.02",
+        "aggregate_risk_load_including_existing_risk": "0.605000",
+        "risk_headroom_under_5_usdc_cap": "4.395000",
+        "cash_after_entry": "99.415000"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "99.415000",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "0.605000",
+        "conditional_maximum_loss_after_nonfill_usdc": "0.585000",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "99.415000",
+        "net_pnl_usdc": "-0.585000",
+        "conditional_maximum_loss_usdc": "0.585000",
+        "policy_risk_reserve_released_on_close_usdc": "0.02",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "CALL_20",
+      "structure": "CALL",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "2.0",
+        "one_tick_adverse_entry_cost": "0.02",
+        "published_standard_taker_fee_scenario": "0.072600",
+        "cash_debit_and_conditional_worst_case_loss": "2.092600",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.02",
+        "aggregate_risk_load_including_existing_risk": "2.112600",
+        "risk_headroom_under_5_usdc_cap": "2.887400",
+        "cash_after_entry": "97.907400"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "97.907400",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "2.112600",
+        "conditional_maximum_loss_after_nonfill_usdc": "2.092600",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "97.907400",
+        "net_pnl_usdc": "-2.092600",
+        "conditional_maximum_loss_usdc": "2.092600",
+        "policy_risk_reserve_released_on_close_usdc": "0.02",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "CALL_40",
+      "structure": "CALL",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "4.0",
+        "one_tick_adverse_entry_cost": "0.02",
+        "published_standard_taker_fee_scenario": "0.072600",
+        "cash_debit_and_conditional_worst_case_loss": "4.092600",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.02",
+        "aggregate_risk_load_including_existing_risk": "4.112600",
+        "risk_headroom_under_5_usdc_cap": "0.887400",
+        "cash_after_entry": "95.907400"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "95.907400",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "4.112600",
+        "conditional_maximum_loss_after_nonfill_usdc": "4.092600",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "95.907400",
+        "net_pnl_usdc": "-4.092600",
+        "conditional_maximum_loss_usdc": "4.092600",
+        "policy_risk_reserve_released_on_close_usdc": "0.02",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "PUT_5",
+      "structure": "PUT",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "0.5",
+        "one_tick_adverse_entry_cost": "0.02",
+        "published_standard_taker_fee_scenario": "0.065000",
+        "cash_debit_and_conditional_worst_case_loss": "0.585000",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.02",
+        "aggregate_risk_load_including_existing_risk": "0.605000",
+        "risk_headroom_under_5_usdc_cap": "4.395000",
+        "cash_after_entry": "99.415000"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "99.415000",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "0.605000",
+        "conditional_maximum_loss_after_nonfill_usdc": "0.585000",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "99.415000",
+        "net_pnl_usdc": "-0.585000",
+        "conditional_maximum_loss_usdc": "0.585000",
+        "policy_risk_reserve_released_on_close_usdc": "0.02",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "PUT_20",
+      "structure": "PUT",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "2.0",
+        "one_tick_adverse_entry_cost": "0.02",
+        "published_standard_taker_fee_scenario": "0.072600",
+        "cash_debit_and_conditional_worst_case_loss": "2.092600",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.02",
+        "aggregate_risk_load_including_existing_risk": "2.112600",
+        "risk_headroom_under_5_usdc_cap": "2.887400",
+        "cash_after_entry": "97.907400"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "97.907400",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "2.112600",
+        "conditional_maximum_loss_after_nonfill_usdc": "2.092600",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "97.907400",
+        "net_pnl_usdc": "-2.092600",
+        "conditional_maximum_loss_usdc": "2.092600",
+        "policy_risk_reserve_released_on_close_usdc": "0.02",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "PUT_40",
+      "structure": "PUT",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "4.0",
+        "one_tick_adverse_entry_cost": "0.02",
+        "published_standard_taker_fee_scenario": "0.072600",
+        "cash_debit_and_conditional_worst_case_loss": "4.092600",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.02",
+        "aggregate_risk_load_including_existing_risk": "4.112600",
+        "risk_headroom_under_5_usdc_cap": "0.887400",
+        "cash_after_entry": "95.907400"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "95.907400",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "4.112600",
+        "conditional_maximum_loss_after_nonfill_usdc": "4.092600",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "95.907400",
+        "net_pnl_usdc": "-4.092600",
+        "conditional_maximum_loss_usdc": "4.092600",
+        "policy_risk_reserve_released_on_close_usdc": "0.02",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C5_P5",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "1.0",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.130000",
+        "cash_debit_and_conditional_worst_case_loss": "1.170000",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "1.210000",
+        "risk_headroom_under_5_usdc_cap": "3.790000",
+        "cash_after_entry": "98.830000"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "98.830000",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "1.210000",
+        "conditional_maximum_loss_after_nonfill_usdc": "1.170000",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "98.830000",
+        "net_pnl_usdc": "-1.170000",
+        "conditional_maximum_loss_usdc": "1.170000",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C5_P20",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "2.5",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.137600",
+        "cash_debit_and_conditional_worst_case_loss": "2.677600",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "2.717600",
+        "risk_headroom_under_5_usdc_cap": "2.282400",
+        "cash_after_entry": "97.322400"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "97.322400",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "2.717600",
+        "conditional_maximum_loss_after_nonfill_usdc": "2.677600",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "97.322400",
+        "net_pnl_usdc": "-2.677600",
+        "conditional_maximum_loss_usdc": "2.677600",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C5_P40",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "4.5",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.137600",
+        "cash_debit_and_conditional_worst_case_loss": "4.677600",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "4.717600",
+        "risk_headroom_under_5_usdc_cap": "0.282400",
+        "cash_after_entry": "95.322400"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "95.322400",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "4.717600",
+        "conditional_maximum_loss_after_nonfill_usdc": "4.677600",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "95.322400",
+        "net_pnl_usdc": "-4.677600",
+        "conditional_maximum_loss_usdc": "4.677600",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C20_P5",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "2.5",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.137600",
+        "cash_debit_and_conditional_worst_case_loss": "2.677600",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "2.717600",
+        "risk_headroom_under_5_usdc_cap": "2.282400",
+        "cash_after_entry": "97.322400"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "97.322400",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "2.717600",
+        "conditional_maximum_loss_after_nonfill_usdc": "2.677600",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "97.322400",
+        "net_pnl_usdc": "-2.677600",
+        "conditional_maximum_loss_usdc": "2.677600",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C20_P20",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "4.0",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.145200",
+        "cash_debit_and_conditional_worst_case_loss": "4.185200",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "4.225200",
+        "risk_headroom_under_5_usdc_cap": "0.774800",
+        "cash_after_entry": "95.814800"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "95.814800",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "4.225200",
+        "conditional_maximum_loss_after_nonfill_usdc": "4.185200",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "95.814800",
+        "net_pnl_usdc": "-4.185200",
+        "conditional_maximum_loss_usdc": "4.185200",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C20_P40",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "6.0",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.145200",
+        "cash_debit_and_conditional_worst_case_loss": "6.185200",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "6.225200",
+        "risk_headroom_under_5_usdc_cap": "-1.225200",
+        "cash_after_entry": "93.814800"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "93.814800",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "6.225200",
+        "conditional_maximum_loss_after_nonfill_usdc": "6.185200",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "93.814800",
+        "net_pnl_usdc": "-6.185200",
+        "conditional_maximum_loss_usdc": "6.185200",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C40_P5",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "4.5",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.137600",
+        "cash_debit_and_conditional_worst_case_loss": "4.677600",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "4.717600",
+        "risk_headroom_under_5_usdc_cap": "0.282400",
+        "cash_after_entry": "95.322400"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "95.322400",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "4.717600",
+        "conditional_maximum_loss_after_nonfill_usdc": "4.677600",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "95.322400",
+        "net_pnl_usdc": "-4.677600",
+        "conditional_maximum_loss_usdc": "4.677600",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C40_P20",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "6.0",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.145200",
+        "cash_debit_and_conditional_worst_case_loss": "6.185200",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "6.225200",
+        "risk_headroom_under_5_usdc_cap": "-1.225200",
+        "cash_after_entry": "93.814800"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "93.814800",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "6.225200",
+        "conditional_maximum_loss_after_nonfill_usdc": "6.185200",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "93.814800",
+        "net_pnl_usdc": "-6.185200",
+        "conditional_maximum_loss_usdc": "6.185200",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    },
+    {
+      "scenario_id": "STRADDLE_C40_P40",
+      "structure": "STRADDLE",
+      "classification": "SYNTHETIC_ESTIMATE_ONLY",
+      "leg_quantity_units": [
+        {
+          "option_type": "CALL",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        },
+        {
+          "option_type": "PUT",
+          "quantity_eth": "0.1",
+          "quantity_contracts": "0.1"
+        }
+      ],
+      "entry_decomposition_usdc": {
+        "displayed_ask_debit": "8.0",
+        "one_tick_adverse_entry_cost": "0.04",
+        "published_standard_taker_fee_scenario": "0.145200",
+        "cash_debit_and_conditional_worst_case_loss": "8.185200",
+        "separate_policy_risk_reserve_not_cash_or_pnl": "0.04",
+        "aggregate_risk_load_including_existing_risk": "8.225200",
+        "risk_headroom_under_5_usdc_cap": "-3.225200",
+        "cash_after_entry": "91.814800"
+      },
+      "early_exit_nonfill": {
+        "exit_fill_quantity_eth": "0",
+        "exit_proceeds_usdc": "0",
+        "exit_fee_usdc": "0",
+        "cash_after_nonfill": "91.814800",
+        "position_state": "REMAINS_OPEN; no close or fill is inferred",
+        "risk_load_remains_usdc": "8.225200",
+        "conditional_maximum_loss_after_nonfill_usdc": "8.185200",
+        "incremental_loss_created_by_nonfill_usdc": "0",
+        "classification": "SYNTHETIC_ESTIMATE; algebraic non-fill control, not an observed execution"
+      },
+      "worthless_expiry": {
+        "terminal_underlying_usdc_per_eth": "2420",
+        "gross_intrinsic_usdc": "0",
+        "delivery_fee_sensitivity_usdc": "0",
+        "cash_after_expiry_usdc": "91.814800",
+        "net_pnl_usdc": "-8.185200",
+        "conditional_maximum_loss_usdc": "8.185200",
+        "policy_risk_reserve_released_on_close_usdc": "0.04",
+        "post_close_open_risk_usdc": "0",
+        "additional_standalone_liabilities": "UNKNOWN; not set to zero",
+        "classification": "SYNTHETIC_ESTIMATE; ETH daily settlement applicability and standalone liabilities remain unresolved"
+      }
+    }
+  ],
+  "source_grid_identity": {
+    "preregistration_sha256_at_calculation": "7e67fde9eed6a8782d6b810de154a2c663bb29e53ac441c47a12714cb6a3d377",
+    "source_exact_call_raw_sha256": "6d9cefe9099f04a5ce0c52f7fc7350ac144a1e56f4e72818ce3a9b9bdcc16d94",
+    "source_manifest_expected_hash": "6d9cefe9099f04a5ce0c52f7fc7350ac144a1e56f4e72818ce3a9b9bdcc16d94"
+  },
+  "safety": {
+    "network_http_requests": 0,
+    "websocket_sessions": 0,
+    "protected_data_access": false,
+    "alpha_evaluation": false,
+    "strategy_mode": "NO_TRADE",
+    "paper_equity_usdc": "100",
+    "aggregate_risk_cap_usdc": "5"
+  }
+}

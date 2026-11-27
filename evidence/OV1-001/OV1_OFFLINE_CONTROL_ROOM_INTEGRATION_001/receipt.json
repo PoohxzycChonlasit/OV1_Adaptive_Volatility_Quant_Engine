@@ -1,0 +1,102 @@
+{
+  "mission": "OV1_OFFLINE_CONTROL_ROOM_INTEGRATION_001",
+  "recorded_at_utc": "2026-10-22T04:24:09Z",
+  "result": "IMPLEMENTED_TESTED_CLOSED_FOR_SCOPED_READ_ONLY_INTEGRATION",
+  "repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "head_unchanged": true,
+    "status_at_task_start": {
+      "total": 662,
+      "modified": 29,
+      "untracked": 633,
+      "staged": 0
+    },
+    "status_before_receipt": {
+      "total": 666,
+      "modified": 30,
+      "untracked": 636,
+      "staged": 0
+    },
+    "preservation": "No reset, clean, restore, stash, stage, commit, push, or merge was performed."
+  },
+  "task_touched_paths": [
+    "pyproject.toml",
+    "src/ov1/runtime/control_api.py",
+    "src/ov1/runtime/offline_paper_app.py",
+    "src/ov1/runtime/control_room_adapter.py",
+    "src/ov1/runtime/control_room.html",
+    "tests/test_control_room_adapter.py",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md"
+  ],
+  "sha256": {
+    "pyproject.toml": "44b43f63b2658f342252d6ba5c96a91f53b01d8541164d5b91f96924db58e825",
+    "src/ov1/runtime/control_api.py": "97f75c6b8ca9095f8a9712b741efbc0d665ed38f8652ef10293c0860f7b720cd",
+    "src/ov1/runtime/offline_paper_app.py": "4c1eaed105de85af2dc943cad8c9c63d283fd4e6817cf14121faadcc27245a59",
+    "src/ov1/runtime/control_room_adapter.py": "6670c9dc221021daf195ec49ab21ccaca00bc3894ba4d6b89a440af0649f5c6f",
+    "src/ov1/runtime/control_room.html": "c0ff55755c23403a0f8a45bf9f1320a83913d1ac1371259e06975f5726767692",
+    "tests/test_control_room_adapter.py": "261d0a79ddcd72d369fa47218e4f0b1e02ddaaf8fb6ea6cf4a8628e7726894e9",
+    "PROJECT_STATUS.md": "b62d8be065a2de678e01ab38d43d5cc9f3d1c9a441c7d8f5fe8bd1dd044f5c1f",
+    "HANDOFF.md": "299c0428512dc9cc658a726022a3d3f23a1f3ccb532fcc050bd35332b7e2a787"
+  },
+  "tests": {
+    "command": "$env:PYTHONPATH='src'; .venv\\Scripts\\python.exe -m pytest -o addopts='' -q tests/test_control_room_adapter.py tests/test_paper_journal_api.py tests/test_offline_paper_app.py tests/test_runtime_control_api.py",
+    "result": "27 passed",
+    "ruff": "PASS",
+    "mypy_strict": "PASS (3 source files)",
+    "py_compile": "PASS",
+    "inline_javascript_node_check": "PASS",
+    "ruff_format": "PASS (2 new files already formatted)"
+  },
+  "browser_smoke": {
+    "browser": "Codex in-app browser",
+    "base_url": "http://127.0.0.1:57645/control-room",
+    "binding": "127.0.0.1",
+    "page_get_status": 200,
+    "api_get_status": 200,
+    "api_schema": "ov1.control_room.v1",
+    "screens_observed": [
+      "Control Room",
+      "Paper Runs",
+      "Evidence Vault",
+      "Data & Safety Gates"
+    ],
+    "themes_observed": [
+      "dark",
+      "light"
+    ],
+    "fixture": "NO_OPPORTUNITY, fresh temporary state, idle and read-only",
+    "journal_observed": "One SESSION_OPENED event, no decisions yet, cash 1000.00 USDC, zero fees and zero open quantity",
+    "evidence_rows_observed": 4,
+    "controls_posted": 0,
+    "narrow_viewport": "NOT_OBSERVED",
+    "browser_console": "NOT_OBSERVED",
+    "screenshot": "Rendered screenshots were inspected in the tool transcript; no screenshot file was persisted."
+  },
+  "safety": {
+    "market_data_requests": 0,
+    "external_requests_initiated": 0,
+    "exchange_orders": 0,
+    "private_api_or_credentials": 0,
+    "wallet_or_signing": 0,
+    "frozen_s2_or_m033_content_access": 0,
+    "control_api_post_requests": 0,
+    "read_only_get_only_page": true,
+    "untrusted_prototype_demo_payload_imported": false
+  },
+  "cleanup": {
+    "test_process_session": "Exited; terminal session ID 44237 subsequently returned Unknown process id",
+    "listener_on_port_57645": 0,
+    "temporary_state_root": "C:\\Users\\POOHXYZ\\AppData\\Local\\Temp\\ov1-control-room-browser-3__s2v7l",
+    "temporary_state_root_removed": false
+  },
+  "limitations": [
+    "The page shows local synthetic paper records and fixed local receipts; it does not establish market data rights, strategy quality, alpha, or executable net EV.",
+    "Separate persisted quantitative risk-decision history is absent and shown UNKNOWN.",
+    "The browser smoke did not test narrow viewport or inspect browser console logs.",
+    "P0B Browser Acceptance remains NOT_CLOSED.",
+    "No package wheel/install smoke was performed."
+  ],
+  "next_product_experiment": "Build and install an isolated local wheel, then verify the packaged /control-room resource and GET-only adapter under the installed launcher; not started."
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "ov1.r4b1c2.startup-qualification-terminal.v1",
+  "task_id": "OV1-001-R4B1C2-STARTUP-QUALIFICATION",
+  "scenario": "delayed-progress",
+  "result": "INCOMPLETE",
+  "expected_outcome_met": false,
+  "terminal_reason": "CHILD_PROGRESS_IDENTITY_MISMATCH",
+  "wrapper_exception_occurred": false,
+  "wrapper_exception": null,
+  "expected_head": "e7c88971a22dd5ada510d818148b42e5f729ead3",
+  "synthetic_package_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "attempt_id": "ed490485-fc1d-44c4-afb5-2d6b77d0da0d",
+  "wrapper_pid": 67632,
+  "child_pid": 48620,
+  "child_creation_filetime": 134354405631100618,
+  "child_exit_code": 125,
+  "startup_heartbeat_count": 2,
+  "active_heartbeat_count": 0,
+  "progress_state_when_stopped": null,
+  "starting_to_active_observed": false,
+  "progress_transitions": [],
+  "process_sample_count": 26,
+  "child_process_ids": [
+    48620,
+    56728,
+    59948
+  ],
+  "child_stdout_stderr_sha256": {
+    "synthetic-child.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "synthetic-child.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "synthetic_child_started": true,
+  "network_activity": false,
+  "private_api_or_credentials": false,
+  "orders_or_transfers": false,
+  "preserved_source_read": false,
+  "fresh_production_spool_created": false,
+  "package_006_launched": false,
+  "r4b2_launched": false,
+  "completed_at_utc": "2026-10-02T18:49:30.5014587Z"
+}

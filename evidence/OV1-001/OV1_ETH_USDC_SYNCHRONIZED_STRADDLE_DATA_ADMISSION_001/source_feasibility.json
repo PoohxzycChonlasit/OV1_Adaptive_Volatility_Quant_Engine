@@ -1,0 +1,75 @@
+{
+  "mission_id": "OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001",
+  "assessed_utc": "2026-11-09T07:29:34Z",
+  "verdict": "DATA_INSUFFICIENT",
+  "observation_acquisition": "NOT_ATTEMPTED",
+  "market_data_requests_made": 0,
+  "paid_acquisition": "NOT_ATTEMPTED",
+  "sources": [
+    {
+      "source": "Official Deribit public REST order book",
+      "url": "https://docs.deribit.com/api-reference/market-data/public-get_order_book",
+      "capability": "A request returns a current book snapshot with event timestamp and change_id.",
+      "historical_l2": "NOT_DOCUMENTED; a snapshot does not provide historical sequence continuity or later outcomes.",
+      "status": "INSUFFICIENT_ALONE"
+    },
+    {
+      "source": "Official Deribit public order-book WebSocket",
+      "url": "https://docs.deribit.com/subscriptions/orderbook/bookinstrument_nameinterval",
+      "capability": "A subscription starts with a snapshot and then emits incremental updates with change_id and prev_change_id for sequence-gap checks; option amount is in underlying units.",
+      "historical_l2": "No backfill is documented; the subscription supplies observations only after it begins.",
+      "status": "PUBLIC_REAL_TIME_SOURCE_DOCUMENTED; NOT_A_COMPLETE_LOCAL_CAPTURE_PATH"
+    },
+    {
+      "source": "Official Deribit options ticker WebSocket",
+      "url": "https://docs.deribit.com/subscriptions/market-data/tickerinstrument_nameinterval",
+      "capability": "Ticker fields document bid_iv, ask_iv, mark_iv, Greeks, underlying_price, underlying_index, and index_price.",
+      "forward_limit": "The underlying_price/underlying_index fields do not by themselves prove a same-expiry forward matching the selected call/put; that input must be validated and cannot be silently replaced with the index.",
+      "status": "PUBLIC_REAL_TIME_SOURCE_DOCUMENTED; NOT_SUPPORTED_BY_INSPECTED_LOCAL_COLLECTOR"
+    },
+    {
+      "source": "Deribit market-data collection guidance",
+      "url": "https://docs.deribit.com/articles/market-data-collection-best-practices",
+      "capability": "Documents real-time order-book collection and lists historical products such as OHLC, trades, mark-price history, and settlement data.",
+      "historical_l2": "Historical order-book L2/backfill is not listed among the documented historical products.",
+      "status": "HISTORICAL_EXECUTABLE_BOOK_AVAILABILITY_UNKNOWN"
+    },
+    {
+      "source": "Tardis historical Deribit data documentation and Deribit partner listing",
+      "urls": [
+        "https://docs.tardis.dev/historical-data-details/deribit",
+        "https://insights.deribit.com/partners/"
+      ],
+      "capability": "A licensed historical tick/order-book provider is a plausible source path.",
+      "unknowns": [
+        "Current price and license terms",
+        "Whether exact ETH_USDC daily option instruments and the required dates are covered",
+        "Whether paired books, ticker IV/Greeks, a justified same-expiry forward, and local availability timestamps are available at the needed synchronized grain",
+        "Whether sequence and raw provenance fields satisfy the S1 contract"
+      ],
+      "status": "CANDIDATE_ONLY; NO_PURCHASE_OR_ACCESS"
+    },
+    {
+      "source": "Inspected local ETH_USDC public stream adapter",
+      "local_path": "src/ov1/market/deribit/eth_usdc_options_stream.py",
+      "capability": "One option book stream with an optional ETH_USDC index stream; snapshot/update sequence validation and freshness fields are implemented.",
+      "limits": {
+        "maximum_session_seconds": 120,
+        "maximum_received_messages": 500,
+        "maximum_total_payload_bytes": 4194304,
+        "no_call_put_pair_subscriptions": true,
+        "no_option_ticker_iv_or_greeks_subscription": true,
+        "no_matching_expiry_forward_subscription": true,
+        "cannot_cover_preregistered_60_minute_horizon": true
+      },
+      "status": "INSUFFICIENT_FOR_ONE_COMPLETE_S1_OBSERVATION"
+    }
+  ],
+  "documentation_capture": {
+    "method": "Official public documentation was inspected through web retrieval for feasibility only.",
+    "raw_http_bodies_saved": false,
+    "sha256": "NOT_AVAILABLE; raw documentation bytes were not retained",
+    "market_data_endpoint_or_websocket_used": false
+  },
+  "decision": "No admitted observation can be produced from the inspected local collector or an existing local historical book dataset. A licensed provider remains unqualified. Market-data acquisition was not attempted because the existing incident metadata cannot establish an independent date and the local collector cannot meet the observation contract."
+}

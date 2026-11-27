@@ -1,0 +1,36 @@
+{
+  "observed_at_utc": "2026-10-22T05:08:23.7934970Z",
+  "host": "127.0.0.1",
+  "method": "GET",
+  "redirects": "not followed by HttpClient default",
+  "responses": [
+    {
+      "path": "/api/status",
+      "status": 200,
+      "bytes": 3337,
+      "sha256": "a7f51133c370f15dbdfe6b13f990bc2ab893f58cb2b348cbc3aaeb0e0ba41e3c",
+      "body_file": "final-api-status.json"
+    },
+    {
+      "path": "/api/paper",
+      "status": 200,
+      "bytes": 2251,
+      "sha256": "167f6771442c99e966b60781c831cd107d2beb69c02c4dc895abacd7b6d025fc",
+      "body_file": "final-api-paper.json"
+    },
+    {
+      "path": "/api/errors",
+      "status": 200,
+      "bytes": 26,
+      "sha256": "fdc2492ac45b469417c457cb53e65483a239460a54505c612a4bb4d861f8b309",
+      "body_file": "final-api-errors.json"
+    },
+    {
+      "path": "/api/control-room",
+      "status": 200,
+      "bytes": 11272,
+      "sha256": "9d61d19618d0bb4340d121679c11df08d658d38ce8bbca6236a5039170590c65",
+      "body_file": "final-api-control-room.json"
+    }
+  ]
+}

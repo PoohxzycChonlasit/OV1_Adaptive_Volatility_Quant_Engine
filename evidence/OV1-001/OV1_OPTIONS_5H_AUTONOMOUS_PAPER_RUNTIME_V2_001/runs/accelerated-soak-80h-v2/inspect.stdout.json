@@ -1,0 +1,84 @@
+{
+  "decisions": [
+    {
+      "cycle_id": null,
+      "event_id": "no-op-0",
+      "event_time_utc": "2026-10-28T00:00:00+00:00",
+      "outcome": "NO_TRADE",
+      "reason": "NO_OPPORTUNITY",
+      "risk_decision_id": null,
+      "risk_decision_status": null
+    },
+    {
+      "cycle_id": "cycle-stale",
+      "event_id": "stale-reject",
+      "event_time_utc": "2026-10-28T01:00:00+00:00",
+      "outcome": "RISK_REJECTED",
+      "reason": "STALE_QUOTE_FIXTURE",
+      "risk_decision_id": "110adf49e64e1bbcfdac7344371f4ebe8daa41d80f772b2bff55442598411520",
+      "risk_decision_status": "REJECTED"
+    },
+    {
+      "cycle_id": "cycle-001",
+      "event_id": "entry-1",
+      "event_time_utc": "2026-10-28T02:00:00+00:00",
+      "outcome": "RISK_APPROVED",
+      "reason": null,
+      "risk_decision_id": "81e94ca34bc27c6055a2e9bb778b7084e52b005337641feef9fbc356e8fc2ddb",
+      "risk_decision_status": "APPROVED"
+    },
+    {
+      "cycle_id": null,
+      "event_id": "blocked-open-nav",
+      "event_time_utc": "2026-10-28T03:00:00+00:00",
+      "outcome": "NO_TRADE",
+      "reason": "CURRENT_NAV_UNKNOWN",
+      "risk_decision_id": "33a90f9c52691ab3150318c4ff3f84a1bb03d267cdfe6bd9e1dbf49a7fa21a1f",
+      "risk_decision_status": "REJECTED"
+    },
+    {
+      "cycle_id": "cycle-low-nav",
+      "event_id": "lower-nav-risk-reject",
+      "event_time_utc": "2026-10-29T04:00:00+00:00",
+      "outcome": "RISK_REJECTED",
+      "reason": "RISK_CAP_EXCEEDED",
+      "risk_decision_id": "5c84c320f2d5f7bf1fb8dd9f2858ae377fe119f5d1d8d7c9ee46a6056765c76c",
+      "risk_decision_status": "REJECTED"
+    },
+    {
+      "cycle_id": "cycle-002",
+      "event_id": "entry-2",
+      "event_time_utc": "2026-10-29T05:00:00+00:00",
+      "outcome": "RISK_APPROVED",
+      "reason": null,
+      "risk_decision_id": "58e79b68b0f5b32c8877e3a5c14d80bc3e20135151c0a28d226a63009f7355ed",
+      "risk_decision_status": "APPROVED"
+    },
+    {
+      "cycle_id": "cycle-003",
+      "event_id": "entry-3",
+      "event_time_utc": "2026-10-30T07:00:00+00:00",
+      "outcome": "RISK_APPROVED",
+      "reason": null,
+      "risk_decision_id": "cf021a09fae5fe10a6f33736945e5be31144d795dba5e684889a250f1cd14a7b",
+      "risk_decision_status": "APPROVED"
+    }
+  ],
+  "events": 21,
+  "fixture_id": "80h-multicycle-v1",
+  "fixture_sha256": "7ac1c6899e853e8cf34cf3fefe88ebc90299c058b75f840d6ca4001158ee3aa5",
+  "latest_account": {
+    "active_cycle_id": null,
+    "basis_cycle_id": "cycle-003",
+    "basis_hash": "b9efd8703f146ea2ad22d003ab89a16e44e53dc23f302e223fddf05aebf49853",
+    "basis_sequence": 6,
+    "cash": "104.996000",
+    "known_nav": "104.996000",
+    "position_quantity_btc": "0",
+    "risk_reservation": "0"
+  },
+  "mode": "OFFLINE_CONTROLLED_FIXTURE_ONLY",
+  "network_attempts": 0,
+  "order_attempts": 0,
+  "run_id": "OV1-USDT-OFFLINE-6d0b4fb175cd099a"
+}

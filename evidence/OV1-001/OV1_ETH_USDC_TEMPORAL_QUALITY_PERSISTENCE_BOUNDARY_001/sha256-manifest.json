@@ -1,0 +1,18 @@
+{
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "file": "report.md",
+      "sha256": "9f6412b412bafa56ead74a0c5eae08d1bd1bd2bbb77cd18426e02680cee8df6c"
+    },
+    {
+      "file": "incident-verification.json",
+      "sha256": "9e7f52d944103e5d44134449d6a3851765ffce5acc2981852fcd1a578b18501f"
+    },
+    {
+      "file": "verification.json",
+      "sha256": "cbcc2c91ef93bcc2819206b85295d22fc749d928dfb056a9bffab4a4436ccfaf"
+    }
+  ],
+  "scope": "mission evidence files only; excludes this manifest and PROJECT_STATUS.md"
+}

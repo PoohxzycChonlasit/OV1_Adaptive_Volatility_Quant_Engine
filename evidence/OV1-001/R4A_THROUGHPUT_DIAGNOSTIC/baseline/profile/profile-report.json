@@ -1,0 +1,29 @@
+{
+  "elapsed_seconds": 0.0,
+  "failure": "RuntimeError: R4 receipt does not authorize this exact diagnostic spool",
+  "mode": "baseline",
+  "process_cpu_seconds": 0.0,
+  "profiler": {
+    "prefixes": [
+      10000,
+      25000,
+      50000,
+      100000
+    ],
+    "profile_window_steps": 2048,
+    "progress_every_seconds": 5.0,
+    "progress_every_steps": 1024,
+    "progress_fsync_per_checkpoint": true,
+    "segment_budget_seconds": 180.0,
+    "timer": "time.process_time",
+    "tool": "cProfile",
+    "views_during_step_ladder": false,
+    "watchdog_seconds": 1500
+  },
+  "result": "FAIL",
+  "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+  "source_run_id": "20260930T120436Z-8d299d9396",
+  "source_session_id": "20260930T120436Z-adc7adb1b7",
+  "spool_manifest_sha256": "3a9a6aee9c3b82966b4d42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+  "task_id": "OV1-001-R4A_CPU_BOUND_REPLAY_PROFILING_AND_BOUNDED_THROUGHPUT_REPAIR"
+}

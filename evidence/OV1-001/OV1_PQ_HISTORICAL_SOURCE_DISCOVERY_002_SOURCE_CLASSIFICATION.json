@@ -1,0 +1,155 @@
+{
+  "assessed_at_utc": "2026-10-10T13:43:47Z",
+  "btc_usdc_index_verdict": {
+    "causal_warning": "The last point is 19m40s after HTTP Date and 19m39.732s after capture completion. Last two values are equal. A forward bucket label or provisional value is plausible but unverified; do not use that point causally without a separately authorized timestamp rule/source guarantee.",
+    "observed_sample": "744 hourly points from 2026-09-09T15:00:00Z through 2026-10-10T14:00:00Z, observed extent 30.9583 days, no duplicates or hourly gap candidates.",
+    "operational_access": "VERIFIED for the exact one-use public endpoint/query request: HTTPS 200, production host, TLS hostname validation, response testnet=false, full 21,614 bytes retained.",
+    "published_identity": "btc_usdc is a documented index name; response docs describe timestamp/average-index-price pairs in chronological order.",
+    "range_semantics": "Observed timestamps imply an approximately 31-day response extent for this one call. The official enum meaning of 1m remains UNKNOWN; no stable duration is inferred."
+  },
+  "causal_and_revision_limits": {
+    "current_returned_bytes_replayable": "VERIFIED",
+    "historical_publication_time": "UNKNOWN",
+    "historical_vintage": "UNKNOWN",
+    "independent_repeat_fetch_reproducibility": "UNKNOWN (one request per endpoint, no repeat authorized)",
+    "revision_or_correction_policy": "UNKNOWN"
+  },
+  "cross_source_overlap": {
+    "duration_days": 7.0,
+    "end_utc": "2026-10-08T00:00:00.000Z",
+    "exact_timestamp_intersections": 8,
+    "start_utc": "2026-10-01T00:00:00.000Z",
+    "status": "VERIFIED_OBSERVATION; not evidence of product-universe equivalence"
+  },
+  "disposition_meaning": "The bounded discovery package is ready for owner review. This does not qualify or admit either source for research, forecast scoring, a variance diagnostic, strategy EV, or trading.",
+  "economic_relevance": {
+    "not_established": [
+      "original short-horizon S2 performance",
+      "full physical or risk-neutral distributions",
+      "transaction-cost-adjusted performance",
+      "executable quotes/fills",
+      "validated executable expected value",
+      "live or paper authority"
+    ],
+    "possible_future_relevance": "The successful endpoints and observed overlap may motivate an owner decision on a separately scoped source/timestamp investigation or diagnostic data acquisition. No such continuation is authorized here.",
+    "separately_approved_30_day_variance_diagnostic": "NOT JUSTIFIED BY THIS SAMPLE. Only seven aligned days and eight daily DVOL observations are present; a full subsequent 30-day realized window is absent. No return/variance computation or forecast scoring was performed."
+  },
+  "final_discovery_disposition": "QUALIFIED_FOR_OWNER_REVIEW",
+  "independent_read_only_critique": {
+    "conclusion": "The future point is verified temporal ambiguity and blocks causal admission; identical adjacent prices are compatible with but do not prove bucket labeling or provisional publication. The seven-day overlap cannot support a 30-day matched diagnostic. Recommend QUALIFIED_FOR_OWNER_REVIEW for the discovery package only; NOT_QUALIFIED_PATH_CLOSED would overstate evidence against the source path.",
+    "files_modified": false,
+    "reviewer": "sol_critic"
+  },
+  "mode": "read-only source interpretation of preserved bytes and published official documentation; no new API requests",
+  "options_dvol_verdict": {
+    "authority_limit": "This does not prove current methodology parameters, exact BTC linear USDC product universe, source-wide retention, historical vintage, revision policy, or publication-time availability.",
+    "operational_access": "VERIFIED for the exact one-use public endpoint/query request: HTTPS 200, production host, TLS hostname validation, response testnet=false, full 452 bytes retained.",
+    "published_identity_and_methodology": "Official publication identifies DVOL as a 30-day forward-looking annualized BTC options volatility index and describes a methodology; the method-page response selector itself is BTC currency volatility data.",
+    "sample_observation": "8 valid daily candles from Oct 1 through Oct 8 UTC, 7-day span, no daily gaps/duplicates, continuation null."
+  },
+  "owner_action": "No immediate owner action is required to accept this evidence package. Any additional endpoint request, causal-timestamp clarification, 30-day diagnostic, source admission, or strategy test requires its own explicit owner authorization; no successor task is created.",
+  "resource_and_cutoff_assessment": {
+    "aggregate_limit_bytes": 4194304,
+    "background_jobs": 0,
+    "continuations_followed": 0,
+    "decompression_performed": false,
+    "evidence_file_times": {
+      "dvol": {
+        "evidence_file_path": "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_DVOL_CAPTURE.json",
+        "file_mtime_utc": "2026-10-10T13:39:37.284Z",
+        "file_size_bytes": 2319,
+        "http_date": "Sat, 10 Oct 2026 13:39:37 GMT",
+        "response_completion_utc": "2026-10-10T13:39:37.282Z"
+      },
+      "index": {
+        "evidence_file_path": "evidence/OV1-001/OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002_INDEX_CAPTURE.json",
+        "file_mtime_utc": "2026-10-10T13:40:20.268Z",
+        "file_size_bytes": 30402,
+        "http_date": "Sat, 10 Oct 2026 13:40:20 GMT",
+        "response_completion_utc": "2026-10-10T13:40:20.268Z"
+      }
+    },
+    "heavy_concurrency": 1,
+    "largest_response_bytes": 21614,
+    "per_response_limit_bytes": 2097152,
+    "raw_bytes_retained": 22066,
+    "redirects_followed": 0,
+    "request_body_bytes": 0,
+    "request_count": "2/2; one per endpoint",
+    "request_durations_seconds": {
+      "dvol": 0.406,
+      "index": 0.313
+    },
+    "request_timeouts_seconds_each": 20,
+    "response_bodies_complete": true,
+    "retries": 0
+  },
+  "source_authority_matrix": [
+    {
+      "claim": "The current published method schemas list the authorized GET parameters, including DVOL resolution=1D and index_name=btc_usdc/range=1m.",
+      "evidence": "Official method pages and OFFICIAL_SOURCE_REVIEW.json; both one-use production GET requests also returned HTTP 200.",
+      "status": "VERIFIED"
+    },
+    {
+      "claim": "The DVOL method documentation consistently names the resolution field.",
+      "evidence": "The query parameter table and examples use resolution; a separate prose sentence says vix_resolution. The submitted request used resolution as authorized.",
+      "status": "CONTRADICTED"
+    },
+    {
+      "claim": "The captured BTC volatility-index series covers the requested UTC interval in the returned sample.",
+      "evidence": "8 valid daily candles from 2026-10-01T00:00:00Z through 2026-10-08T00:00:00Z, no duplicates, 7 exact 24-hour intervals, no out-of-window rows, continuation=null.",
+      "status": "VERIFIED"
+    },
+    {
+      "claim": "The captured btc_usdc index response contains the observed extent and hourly cadence.",
+      "evidence": "744 valid chronological points from 2026-09-09T15:00:00Z through 2026-10-10T14:00:00Z; 743 intervals of 1 hour; no duplicates or gap candidates.",
+      "status": "VERIFIED"
+    },
+    {
+      "claim": "The enum literal range=1m has an exact one-month, one-minute, or other documented duration.",
+      "evidence": "The official enum lists 1m and describes only a range of data. The observed span is 30.9583 days; that observation does not define stable enum semantics.",
+      "status": "UNKNOWN"
+    },
+    {
+      "claim": "The final BTC_USDC index timestamp is no later than the time returned by the source.",
+      "evidence": "One point is timestamped 2026-10-10T14:00:00Z, 1,180,000 ms after the response HTTP Date 13:40:20Z and 1,179,732 ms after request completion 13:40:20.268Z. The immediately preceding 13:00Z point has the same price; a bucket-label/provisional interpretation remains unproven.",
+      "status": "CONTRADICTED"
+    },
+    {
+      "claim": "The cause and semantic meaning of the future-dated final index point are established.",
+      "evidence": "Published response docs say the timestamp indicates when the price was recorded but do not specify bucket boundaries/finalization; no official clarification or additional request was authorized.",
+      "status": "UNKNOWN"
+    },
+    {
+      "claim": "The published DVOL methodology describes a 30-day forward-looking annualized implied-volatility index based on Deribit BTC options.",
+      "evidence": "Official Deribit Insights overview describes 2 expiries bracketing 30 days, option depth with trade/mark fallbacks, variance-swap calculation/interpolation, and EMA smoothing.",
+      "status": "VERIFIED"
+    },
+    {
+      "claim": "The published methodology parameters are guaranteed to be the current or historical parameters used for these values.",
+      "evidence": "The same official overview says the listed parameters are examples/defaults and subject to change; no effective-date or response vintage is present.",
+      "status": "UNKNOWN"
+    },
+    {
+      "claim": "The DVOL series maps exactly to the BTC linear USDC options universe or the btc_usdc index for every historical date.",
+      "evidence": "Method pages identify BTC volatility-index data and the btc_usdc index separately; they do not establish exact product-universe or historical mapping.",
+      "status": "UNKNOWN"
+    },
+    {
+      "claim": "Historical point-in-time availability, revision policy, and exact vintage are established by these responses.",
+      "evidence": "One current response per method preserves present-returned historical bytes, but neither response nor published method docs provide historical publication timestamps or immutable revision guarantees.",
+      "status": "UNKNOWN"
+    },
+    {
+      "claim": "The response bytes can be deterministically re-read and normalized from this retained capture.",
+      "evidence": "Both raw SHA-256 readbacks passed; two offline parses per response produced matching normalized SHA-256 values.",
+      "status": "VERIFIED"
+    },
+    {
+      "claim": "The captured overlap is sufficient for a 30-day variance-calibration diagnostic.",
+      "evidence": "Only 7 days and 8 daily DVOL observations overlap. The index has 30.9583 days but the same complete 30-day forward realized window cannot be formed for these DVOL observations; no variance was calculated.",
+      "status": "CONTRADICTED"
+    }
+  ],
+  "task_id": "OV1_PQ_HISTORICAL_SOURCE_DISCOVERY_002"
+}

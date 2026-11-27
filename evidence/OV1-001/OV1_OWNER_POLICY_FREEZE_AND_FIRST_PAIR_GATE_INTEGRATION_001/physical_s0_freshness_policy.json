@@ -1,0 +1,18 @@
+{
+  "effective_boundary": "PROSPECTIVE_ONLY_NO_RETROACTIVE_RECLASSIFICATION",
+  "owner_approval_provenance": {
+    "approval_time_utc": null,
+    "attachment_sha256": "6701d7ff7b4dfaa02c5a62b7039eacbda5d2a09afae17b052df6ed0adfb7dcc2",
+    "cryptographic_owner_identity_claim": false,
+    "mission_id": "OV1_OWNER_POLICY_FREEZE_AND_FIRST_PAIR_GATE_INTEGRATION_001",
+    "source": "explicit current owner instruction"
+  },
+  "parameter_name": "Delta_phys_seconds",
+  "policy_sha256": "2f3326d9694f7e5f7ef0c710da8fce8060670ac3fafb62e5c8352134f8ec2b2d",
+  "policy_version": "ov1.prospective.physical_s0_freshness_policy.v1",
+  "qualification_evidence_present": false,
+  "related_contract_identity": "OV1_FIRST_PROSPECTIVE_PQ_CAPTURE_V1",
+  "scope": "PHYSICAL_S0_ONLY",
+  "unit": "seconds",
+  "value": "5.0"
+}

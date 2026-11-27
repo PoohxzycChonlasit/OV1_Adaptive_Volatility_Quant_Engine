@@ -1,0 +1,32 @@
+{
+  "command": "$env:PYTHONPATH='src'; pytest -q tests/test_eth_usdc_precommit_recorder_integration_001.py -k 'callback_processing_lateness_uses_timely_frozen_inputs or async_sleep_overshoot_reproduces_exact_cutoff_equality_failure'",
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001",
+  "next_action": "Use the authorized repair attempt to remove only the scheduler-time rejection, retain source cutoff validation, enforce the original snapshot deadline, and record actual selection computation time and lateness.",
+  "preserved_invariants": {
+    "T_SELECT_input_cutoff": "unchanged",
+    "actionability": "PARKED",
+    "aggregate_risk_usdc": "0",
+    "late_data": "still rejected",
+    "orders": 0,
+    "paper_cash_usdc": "100",
+    "snapshot_deadline": "not relaxed"
+  },
+  "result": "FAILED_AS_EXPECTED_FROM_SECONDARY_PRECHECK_DEFECT",
+  "summary": {
+    "async_sleep_overshoot_cases_ns": [
+      1,
+      1000000,
+      1000000000
+    ],
+    "callback_processing_lateness_cases_ns": [
+      1,
+      1000000,
+      1000000000
+    ],
+    "cause": "Removing exact monotonic equality allowed delayed wakeups while source/availability remained pre-cutoff.",
+    "failed": 3,
+    "passed": 3
+  },
+  "transport": "Fake REST/WebSocket; zero network acquisition.",
+  "verification_attempt": 1
+}

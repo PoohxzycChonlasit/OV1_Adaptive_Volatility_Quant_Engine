@@ -1,0 +1,65 @@
+{
+  "recorded_at_utc": "2026-10-21T22:10:47Z",
+  "attempt": 2,
+  "attempt_verdict": "FAIL / PARTIAL EVIDENCE PRESERVED",
+  "completed_cycles": 100,
+  "scenario_counts": {
+    "ADVERSE": 0,
+    "FAVORABLE": 100
+  },
+  "current_attempt_active_runtime_seconds": 58.875,
+  "cumulative_active_runtime_seconds_including_attempt_01": 64.188,
+  "completed_cycle_copy_audit": {
+    "result": "PASS",
+    "cycles": 100,
+    "favorable": 100,
+    "adverse": 0,
+    "unique_sessions": 100,
+    "unique_journals": 100,
+    "unique_fill_command_ids": 200,
+    "all_sqlite_accounting_hash_checks_passed": true,
+    "receipt_sha256": "73172c880812ae8d25d3c9510f494f46efb7e55f102b17daf911bdd672fd627e"
+  },
+  "harness_failure": {
+    "type": "WINDOWS_CONTROL_MARKER_REPLACEMENT_RACE",
+    "exception": "PermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\OV1_P1K_OFFLINE_SOAK_20261021_2206_attempt02\\\\logs\\\\current-app-process.tmp' -> 'C:\\\\Users\\\\POOHXYZ\\\\AppData\\\\Local\\\\Temp\\\\OV1_P1K_OFFLINE_SOAK_20261021_2206_attempt02\\\\logs\\\\current-app-process.json'",
+    "root_cause": "The runner atomically replaced one fixed progress-marker file while the PowerShell monitor could still hold that file open, producing WinError 5. The monitor marker is not product state or SQLite data.",
+    "product_runtime_defect_established": false,
+    "planned_test_harness_fix": "Write monotonically versioned immutable progress snapshots and have the monitor read the latest complete snapshot."
+  },
+  "safety": {
+    "http_requests": 1480,
+    "network_blocked_attempts": 0,
+    "socket_events_loopback": true,
+    "non_loopback_events": 0,
+    "all_six_app_processes_exited_zero": true,
+    "all_six_ports_released": true,
+    "forced_termination_count": 0,
+    "resource_thresholds_passed": true,
+    "resource_samples": 209,
+    "peak_working_set_mib": 4.676,
+    "peak_private_mib": 0.789,
+    "max_working_set_growth_mib": 0.0,
+    "max_5_second_cpu_percent": 0.0,
+    "runtime_db_integrity": true,
+    "runtime_failure_events": 0
+  },
+  "emergency_stop": {
+    "http_status": 200,
+    "persisted_latch": true,
+    "events": 1,
+    "blocked_start_restart": true,
+    "position_not_liquidated": true,
+    "reset_events": 0
+  },
+  "remaining_budget": {
+    "prior_completed_cycles": 100,
+    "remaining_cycles": 100,
+    "cumulative_active_runtime_seconds": 64.188,
+    "remaining_active_runtime_seconds": 1135.812
+  },
+  "launch_runner_sha256": "1946ecdb4887ae6d8ca1813c84fe954cd44edf5695b1f10a2e5a859fe563c11d",
+  "summary_sha256": "4fc2d1ba575fa5fdb1ae873736809e5786b267fcb48d6ae49f35cf723ede0511",
+  "copy_manifest_sha256": "57a2d949085e019ed02acd6f7c69768295a405b574bd4832ddd987530e04ac6a",
+  "source_product_changes": 0
+}

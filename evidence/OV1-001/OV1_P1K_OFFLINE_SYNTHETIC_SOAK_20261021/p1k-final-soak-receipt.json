@@ -1,0 +1,262 @@
+{
+  "accounting": {
+    "ADVERSE": {
+      "fees": "0.20",
+      "per_cycle_cash": "998.55",
+      "pnl": "-1.45",
+      "position": "0"
+    },
+    "FAVORABLE": {
+      "fees": "0.20",
+      "per_cycle_cash": "1000.80",
+      "pnl": "0.80",
+      "position": "0"
+    },
+    "sqlite_integrity": "ok for all audited DBs",
+    "unique_event_commands": 609,
+    "unique_fill_ids": 403,
+    "unique_sessions": 206,
+    "verified_events": 609,
+    "verified_paper_databases": 206
+  },
+  "authorization": {
+    "expires_at_utc": "2026-11-04T16:59:00Z",
+    "owner_authorized": true,
+    "scope": "Offline synthetic reliability soak only; no source acquisition, market data, external services, exchange orders, credentials, wallets, signing, Git mutation, Frozen S2, or M033.",
+    "validated_before_expiry": true
+  },
+  "cleanup": {
+    "P1K_runner_monitor_remaining": 0,
+    "all_exit_zero": true,
+    "app_process_count": 11,
+    "cleanup_audit_sha256": "bacc267289991747e0fbb599655337232ccdaa5e6c0b8f0d16501bf51bd9c9f8",
+    "forced_terminations": 0,
+    "owner_8766_preserved_pid_16648": true,
+    "test_ports_released": 11,
+    "test_processes_remaining": 0
+  },
+  "evidence_hashes": [
+    {
+      "path": "p1k-preflight.json",
+      "sha256": "1c5022cc180e969361e26e40f4418fe3e63be2fc8f707136f1188469571f150a"
+    },
+    {
+      "path": "p1k-launch-preflight-attempt-04.json",
+      "sha256": "c4e338cc56f55b540374fd396cad3c001d8af33484354830bffe2a3ed3df8714"
+    },
+    {
+      "path": "p1j-retained\\p1j-copy-manifest.json",
+      "sha256": "f6127e00e0ba071057e6bcddd9df513ea9e9a5f52c960413cbcae43f33bb06f0"
+    },
+    {
+      "path": "p1k-cleanup-audit.json",
+      "sha256": "bacc267289991747e0fbb599655337232ccdaa5e6c0b8f0d16501bf51bd9c9f8"
+    },
+    {
+      "path": "attempts\\p1k-combined-cycle-audit.json",
+      "sha256": "8bd6d1246fa14b294fc75fd57575544f1b9867a85d06cb70ca830bcf5a4b2f0d"
+    },
+    {
+      "path": "attempts\\p1k-all-journals-audit.json",
+      "sha256": "443a2ec8878d19bab2369ac6bb9fe820631510b98879a1a80b4367a838cefe99"
+    },
+    {
+      "path": "attempts\\attempt-03-orphan-audit.json",
+      "sha256": "c4be5276dbbe675bd0895fc39b21f284f020a1e38b3ff6d83c4cb2ceadfd1667"
+    },
+    {
+      "path": "attempts\\attempt-03-orphan-audit-correction.json",
+      "sha256": "fb7f11f5b9c1fc4b8e81c359e4f105d8f17ba74186e4511627f4b13bf95d00ce"
+    },
+    {
+      "path": "attempts\\attempt-01\\output\\p1k-soak-summary.json",
+      "sha256": "a99a6e88c4de70704d718388a6917e0f7745066cf1a1656ae06f16d00c194f99"
+    },
+    {
+      "path": "attempts\\attempt-02\\output\\p1k-soak-summary.json",
+      "sha256": "4fc2d1ba575fa5fdb1ae873736809e5786b267fcb48d6ae49f35cf723ede0511"
+    },
+    {
+      "path": "attempts\\attempt-03\\output\\p1k-soak-summary.json",
+      "sha256": "9d53f2d133bd6b50c048ea04fa2d63006bd52c4c8e36d2e8ecf398891028c10c"
+    },
+    {
+      "path": "attempts\\attempt-04\\output\\p1k-soak-summary.json",
+      "sha256": "29b6827bebfe2fa2690333ac8f359444f7e45e5d0e6201c4e182db00d4048601"
+    },
+    {
+      "path": "attempts\\attempt-01\\attempt-01-copy-manifest.json",
+      "sha256": "4838e6d05bbb83055d23e78faf918aadfa546cdd452760e4dd673f8c7ad6c7eb"
+    },
+    {
+      "path": "attempts\\attempt-02\\attempt-02-copy-manifest.json",
+      "sha256": "57a2d949085e019ed02acd6f7c69768295a405b574bd4832ddd987530e04ac6a"
+    },
+    {
+      "path": "attempts\\attempt-03\\attempt-03-copy-manifest.json",
+      "sha256": "8673e80679983dcf1faaed90cd2a633deeabafe018293ae07d4c16157dbf32fb"
+    },
+    {
+      "path": "attempts\\attempt-04\\attempt-04-copy-manifest.json",
+      "sha256": "6d53b696f5bbb37062ec0f5299621e1e57994d22efcc993074067d29420aa40f"
+    }
+  ],
+  "execution": {
+    "active_app_seconds": 113.797,
+    "actual_completed_cycles": 200,
+    "additional_HTTP_and_SQLite_verified_completion": 1,
+    "attempts": [
+      {
+        "active_seconds": 5.313,
+        "cycles": 0,
+        "harness_issue": "Restart assertion inspected the new empty journal rather than the preserved interrupted journal.",
+        "name": "attempt-01",
+        "verdict": "FAIL"
+      },
+      {
+        "active_seconds": 58.875,
+        "cycles": 100,
+        "harness_issue": "Windows monitor marker replacement race after all favorable cycles.",
+        "name": "attempt-02",
+        "verdict": "FAIL"
+      },
+      {
+        "active_seconds": 35.078,
+        "database_HTTP_completions": 76,
+        "harness_issue": "Completion poll observed STOPPING after replay.complete=true; one adverse completion was independently verified without reconstructing its missing trace.",
+        "name": "attempt-03",
+        "trace_rows": 75,
+        "verdict": "FAIL"
+      },
+      {
+        "active_seconds": 14.531,
+        "cycles": 24,
+        "harness_issue": null,
+        "name": "attempt-04",
+        "verdict": "PASS"
+      }
+    ],
+    "cycle_cap_reached": true,
+    "end_utc": "2026-10-21T22:17:35.560126Z",
+    "full_cycle_trace_records": 199,
+    "max_cycles": 200,
+    "max_seconds": 1200,
+    "scenario_counts": {
+      "ADVERSE": 100,
+      "FAVORABLE": 100
+    },
+    "start_utc": "2026-10-21T22:03:46.043283Z",
+    "wall_seconds": 829.516843
+  },
+  "isolation": {
+    "HTTP_requests": 2872,
+    "all_HTTP_hosts_loopback": true,
+    "authority": "NO_TRADE",
+    "blocked_network_attempts": 0,
+    "credentials_wallet_signing": false,
+    "exchange_orders": 0,
+    "market_data_requests": 0,
+    "mode": "OFFLINE_PAPER",
+    "nonloopback_events": 0,
+    "provenance": "SYNTHETIC_FIXTURE",
+    "socket_audit_events": 5788
+  },
+  "limitations": [
+    "Finite synthetic reliability only; no market or economic inference.",
+    "199 cycles have full decision-trace records. One additional adverse cycle is verified by HTTP replay completion and a complete exact SQLite journal, but its cycle-trace row is absent due to the recorded harness race.",
+    "No validated alpha, executable net EV, or live-trading readiness follows."
+  ],
+  "mission": "OV1_P1K_OFFLINE_SYNTHETIC_RELIABILITY_SOAK",
+  "next_product_experiment": "No successor started. If source rights materially change and are separately authorized, conduct one bounded options-quote-to-paper input qualification using a legally admitted source.",
+  "p1j_preservation": {
+    "artifact_bytes": 12331647,
+    "copy_manifest_sha256": "f6127e00e0ba071057e6bcddd9df513ea9e9a5f52c960413cbcae43f33bb06f0",
+    "missing_originals": 0,
+    "original_and_copied_entries_verified": 30,
+    "original_artifact_count": 28,
+    "source_receipt_sha256": "6db88027ec5fcd1c4047829df7fd5be5a02f4162063e2ea71365661c2db29058"
+  },
+  "product_status": {
+    "P1J_readiness": "historically CLOSED",
+    "alpha": "NOT_VALIDATED",
+    "executable_net_EV": "NOT_VALIDATED",
+    "live_authority": "NO",
+    "offline_synthetic_reliability": "PASS"
+  },
+  "recorded_at_utc": "2026-10-21T22:26:27.865970Z",
+  "reliability": {
+    "control_transitions": {
+      "emergency-stop": 1,
+      "pause": 2,
+      "restart": 197,
+      "resume": 2,
+      "shutdown": 11,
+      "start": 11,
+      "stop": 200
+    },
+    "emergency_stop": {
+      "HTTP_200": true,
+      "Restart_blocked_before_and_after_reopen": true,
+      "Start_blocked_before_and_after_reopen": true,
+      "durable_latch": true,
+      "latch_reset_events": 0,
+      "open_synthetic_position_liquidated": false,
+      "persisted_events": 1,
+      "survives_refresh_and_store_reopen": true
+    },
+    "interrupted_open_position_preserved": true,
+    "runtime_failure_events": 0,
+    "runtime_safety_databases_verified": 6
+  },
+  "repository": {
+    "all_additions_confined_to_p1k_evidence": true,
+    "baseline_entries_missing": 0,
+    "baseline_status_modes_changed": 0,
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "final_baseline_entries_missing": 0,
+    "final_new_paths_outside_evidence": 0,
+    "final_new_paths_since_initial": 476,
+    "final_staged_entries": 0,
+    "final_status_entries_all": 662,
+    "final_status_mode_changes": 0,
+    "final_status_sha256": "1724ed0cf53172f1a4c579cedab17b4952db017845c93c1bbb5a792e3f6302f2",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "initial_dirty_entries": 186,
+    "initial_modified": 29,
+    "initial_staged": 0,
+    "initial_untracked": 157,
+    "new_paths_outside_p1k_evidence": 0,
+    "production_source_hashes": {
+      "src/ov1/accounting/paper_ledger.py": "c1e0e7ba4077a87b67e88680896a6cc36a2ce8278b7254b97afd9ace6ec127a0",
+      "src/ov1/cli.py": "8f753fb59f3c908e9eebcce271233ed668fa2900645eff7c8afd4c721f56e1d5",
+      "src/ov1/runtime/control_api.py": "34a5a729ada88ac3156d560af3989ff3deb3bce85468d72ca6b97741dfe69fe5",
+      "src/ov1/runtime/control_center.html": "857f52705389eaf821470fd961c1ffaf623f534d9f74496e941fd07ce5f13556",
+      "src/ov1/runtime/offline_paper_app.py": "ad8428ca8c12cd1d82397a03a0cbc94b874b800aeaf7218d6c9273418e14e24f",
+      "src/ov1/runtime/store.py": "2d049e92913c8a89db8dcbce14269a4783cc784ba7dfd1929e15194daeac487c",
+      "src/ov1/runtime/supervisor.py": "7bcbf56e29bf7d80a55a6bdffa81e5ac3a1681caef158be959079f5f00c9bf69",
+      "tests/test_offline_paper_app.py": "c80ad18cff171a77c5a24c1216fe1c0681cf807a7015a8f6c2664d5ff9c5e000",
+      "tests/test_paper_journal_api.py": "8bee410e5efb5671afb5939611e4b431d83b1915cf30cd25abf046b12d872675",
+      "tests/test_runtime_control_api.py": "cd4720817095577712fab15087288e238f5450d5bd114909ba086f863716ddf7",
+      "tests/test_runtime_supervisor.py": "bdfe266ba207772f0b4ab11da7f1258360e358ad2ced98cee895eabd097af9b7"
+    },
+    "production_source_hashes_unchanged": true,
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "staged_entries": 0,
+    "status_entries_before_final_receipt": 660
+  },
+  "resources": {
+    "bounds": {
+      "cpu_pct": 80,
+      "private_mib": 512,
+      "working_set_growth_mib": 128,
+      "working_set_mib": 512
+    },
+    "max_five_second_one_core_cpu_pct": 30.024,
+    "max_post_warmup_working_set_growth_mib": 0.008,
+    "peak_private_mib": 31.52,
+    "peak_working_set_mib": 43.68,
+    "resource_samples_passed_for_attempts_02_to_04": true
+  },
+  "status": "CLOSED",
+  "verdict": "PASS"
+}

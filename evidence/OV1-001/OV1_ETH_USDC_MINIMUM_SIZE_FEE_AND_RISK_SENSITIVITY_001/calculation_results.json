@@ -1,0 +1,3379 @@
+{
+  "classification": "OFFLINE_SYNTHETIC_ECONOMIC_FEASIBILITY_ONLY",
+  "contract_and_fee_status": {
+    "account_effective_fees": "UNKNOWN",
+    "daily_eth_delivery_fee_applicability": "UNKNOWN",
+    "exact_call_contract_multiplier_eth_per_contract": "1.0",
+    "exact_call_minimum_quantity_eth": "0.1",
+    "exact_call_tick_steps": [
+      {
+        "above_price_usdc_per_eth": "50.0",
+        "tick_usdc_per_eth": "1.0"
+      }
+    ],
+    "exact_call_tick_usdc_per_eth": "0.2",
+    "matching_put_instrument_metadata": "UNKNOWN_NOT_CAPTURED_IN_ADMISSIBLE_EXACT_INSTRUMENT_RECEIPT",
+    "minimum_quantity_contracts": "0.1",
+    "premium_denomination": "USDC per ETH",
+    "published_standard_taker_fee_status": "REPORTED_STANDARD_SCENARIO; instrument taker_commission field is 0.0003",
+    "quote_and_settlement_currency": "USDC",
+    "settlement_mechanics": "REPORTED for linear USDC product; ETH-specific fee applicability and standalone liabilities remain UNKNOWN"
+  },
+  "entry_scenarios": [
+    {
+      "adverse_entry_execution_cost_usdc": "0.02",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "0.605000",
+      "cash_after_entry_usdc": "99.415000",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "0.5",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "0.585000",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "0.5",
+          "ask_usdc_per_eth": "5",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.065000",
+          "maximum_loss_usdc": "0.585000",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "0.605000",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "5.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.065000",
+      "risk_headroom_usdc": "4.395000",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "CALL_5",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.02",
+      "structure": "CALL"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.02",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "2.112600",
+      "cash_after_entry_usdc": "97.907400",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "2.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "2.092600",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "2.0",
+          "ask_usdc_per_eth": "20",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "2.092600",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "2.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "20.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.072600",
+      "risk_headroom_usdc": "2.887400",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "CALL_20",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.02",
+      "structure": "CALL"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.02",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "4.112600",
+      "cash_after_entry_usdc": "95.907400",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "4.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "4.092600",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "4.0",
+          "ask_usdc_per_eth": "40",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "4.092600",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "4.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "40.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.072600",
+      "risk_headroom_usdc": "0.887400",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "CALL_40",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.02",
+      "structure": "CALL"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.02",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "0.605000",
+      "cash_after_entry_usdc": "99.415000",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "0.5",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "0.585000",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "0.5",
+          "ask_usdc_per_eth": "5",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.065000",
+          "maximum_loss_usdc": "0.585000",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "0.605000",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "5.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.065000",
+      "risk_headroom_usdc": "4.395000",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "PUT_5",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.02",
+      "structure": "PUT"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.02",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "2.112600",
+      "cash_after_entry_usdc": "97.907400",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "2.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "2.092600",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "2.0",
+          "ask_usdc_per_eth": "20",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "2.092600",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "2.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "20.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.072600",
+      "risk_headroom_usdc": "2.887400",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "PUT_20",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.02",
+      "structure": "PUT"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.02",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "4.112600",
+      "cash_after_entry_usdc": "95.907400",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "4.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "4.092600",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "4.0",
+          "ask_usdc_per_eth": "40",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "4.092600",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "4.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "40.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.072600",
+      "risk_headroom_usdc": "0.887400",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "PUT_40",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.02",
+      "structure": "PUT"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "1.210000",
+      "cash_after_entry_usdc": "98.830000",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "1.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "1.170000",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "0.5",
+          "ask_usdc_per_eth": "5",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.065000",
+          "maximum_loss_usdc": "0.585000",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "0.605000",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "5.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "0.5",
+          "ask_usdc_per_eth": "5",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.065000",
+          "maximum_loss_usdc": "0.585000",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "0.605000",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "5.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.130000",
+      "risk_headroom_usdc": "3.790000",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "STRADDLE_C5_P5",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "2.717600",
+      "cash_after_entry_usdc": "97.322400",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "2.5",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "2.677600",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "0.5",
+          "ask_usdc_per_eth": "5",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.065000",
+          "maximum_loss_usdc": "0.585000",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "0.605000",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "5.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "2.0",
+          "ask_usdc_per_eth": "20",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "2.092600",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "2.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "20.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.137600",
+      "risk_headroom_usdc": "2.282400",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "STRADDLE_C5_P20",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "4.717600",
+      "cash_after_entry_usdc": "95.322400",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "4.5",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "4.677600",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "0.5",
+          "ask_usdc_per_eth": "5",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.065000",
+          "maximum_loss_usdc": "0.585000",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "0.605000",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "5.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "4.0",
+          "ask_usdc_per_eth": "40",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "4.092600",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "4.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "40.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.137600",
+      "risk_headroom_usdc": "0.282400",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "STRADDLE_C5_P40",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "2.717600",
+      "cash_after_entry_usdc": "97.322400",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "2.5",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "2.677600",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "2.0",
+          "ask_usdc_per_eth": "20",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "2.092600",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "2.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "20.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "0.5",
+          "ask_usdc_per_eth": "5",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.065000",
+          "maximum_loss_usdc": "0.585000",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "0.605000",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "5.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.137600",
+      "risk_headroom_usdc": "2.282400",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "STRADDLE_C20_P5",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "4.225200",
+      "cash_after_entry_usdc": "95.814800",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "4.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "4.185200",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "2.0",
+          "ask_usdc_per_eth": "20",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "2.092600",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "2.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "20.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "2.0",
+          "ask_usdc_per_eth": "20",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "2.092600",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "2.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "20.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.145200",
+      "risk_headroom_usdc": "0.774800",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "STRADDLE_C20_P20",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "6.225200",
+      "cash_after_entry_usdc": "93.814800",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "6.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "6.185200",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "2.0",
+          "ask_usdc_per_eth": "20",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "2.092600",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "2.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "20.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "4.0",
+          "ask_usdc_per_eth": "40",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "4.092600",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "4.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "40.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.145200",
+      "risk_headroom_usdc": "-1.225200",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": false,
+      "scenario_id": "STRADDLE_C20_P40",
+      "scenario_risk_pass": false,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "4.717600",
+      "cash_after_entry_usdc": "95.322400",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "4.5",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "4.677600",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "4.0",
+          "ask_usdc_per_eth": "40",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "4.092600",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "4.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "40.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "0.5",
+          "ask_usdc_per_eth": "5",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.065000",
+          "maximum_loss_usdc": "0.585000",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "0.605000",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "5.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.137600",
+      "risk_headroom_usdc": "0.282400",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": true,
+      "scenario_id": "STRADDLE_C40_P5",
+      "scenario_risk_pass": true,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "6.225200",
+      "cash_after_entry_usdc": "93.814800",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "6.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "6.185200",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "4.0",
+          "ask_usdc_per_eth": "40",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "4.092600",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "4.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "40.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "2.0",
+          "ask_usdc_per_eth": "20",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "2.092600",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "2.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "20.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.145200",
+      "risk_headroom_usdc": "-1.225200",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": false,
+      "scenario_id": "STRADDLE_C40_P20",
+      "scenario_risk_pass": false,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    },
+    {
+      "adverse_entry_execution_cost_usdc": "0.04",
+      "aggregate_risk_cap_usdc": "5",
+      "aggregate_risk_load_usdc": "8.225200",
+      "cash_after_entry_usdc": "91.814800",
+      "classification": "SYNTHETIC_ESTIMATE; conditional on reported fee scenario and one-tick assumptions",
+      "displayed_ask_debit_usdc": "8.0",
+      "entry_cash_debit_and_otm_maximum_loss_usdc": "8.185200",
+      "existing_aggregate_risk_usdc": "0",
+      "legs": [
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "4.0",
+          "ask_usdc_per_eth": "40",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "4.092600",
+          "option_type": "CALL",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "4.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "40.2"
+        },
+        {
+          "adverse_execution_cost_usdc": "0.02",
+          "ask_debit_usdc": "4.0",
+          "ask_usdc_per_eth": "40",
+          "effective_tick_usdc_per_eth": "0.2",
+          "entry_fee_usdc": "0.072600",
+          "maximum_loss_usdc": "4.092600",
+          "option_type": "PUT",
+          "quantity_contracts": "0.1",
+          "quantity_eth": "0.1",
+          "risk_load_usdc": "4.112600",
+          "risk_reserve_usdc": "0.02",
+          "stressed_entry_fill_usdc_per_eth": "40.2"
+        }
+      ],
+      "published_standard_taker_entry_fee_scenario_usdc": "0.145200",
+      "risk_headroom_usdc": "-3.225200",
+      "scenario_cash_pass": true,
+      "scenario_feasible_under_modeled_costs": false,
+      "scenario_id": "STRADDLE_C40_P40",
+      "scenario_risk_pass": false,
+      "separate_risk_reserve_usdc_not_cash_debit": "0.04",
+      "structure": "STRADDLE"
+    }
+  ],
+  "exit_cost_sensitivities": [
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.835000",
+      "entry_cash_debit_usdc": "0.585000",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.060000",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "0.48",
+          "net_exit_proceeds_usdc": "0.420000",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.420000",
+      "scenario_id": "CALL_5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.165000"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.817500",
+      "entry_cash_debit_usdc": "0.585000",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.057500",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "0.46",
+          "net_exit_proceeds_usdc": "0.402500",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.402500",
+      "scenario_id": "CALL_5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.182500"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.800000",
+      "entry_cash_debit_usdc": "0.585000",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.055000",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "0.44",
+          "net_exit_proceeds_usdc": "0.385000",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.385000",
+      "scenario_id": "CALL_5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.200000"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.814800",
+      "entry_cash_debit_usdc": "2.092600",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "1.98",
+          "net_exit_proceeds_usdc": "1.907400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "1.907400",
+      "scenario_id": "CALL_20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.185200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.794800",
+      "entry_cash_debit_usdc": "2.092600",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "1.96",
+          "net_exit_proceeds_usdc": "1.887400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "1.887400",
+      "scenario_id": "CALL_20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.205200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.774800",
+      "entry_cash_debit_usdc": "2.092600",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "1.94",
+          "net_exit_proceeds_usdc": "1.867400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "1.867400",
+      "scenario_id": "CALL_20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.225200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.814800",
+      "entry_cash_debit_usdc": "4.092600",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "3.98",
+          "net_exit_proceeds_usdc": "3.907400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.907400",
+      "scenario_id": "CALL_40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.185200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.794800",
+      "entry_cash_debit_usdc": "4.092600",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "3.96",
+          "net_exit_proceeds_usdc": "3.887400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.887400",
+      "scenario_id": "CALL_40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.205200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.774800",
+      "entry_cash_debit_usdc": "4.092600",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "3.94",
+          "net_exit_proceeds_usdc": "3.867400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.867400",
+      "scenario_id": "CALL_40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "CALL",
+      "synthetic_round_trip_pnl_usdc": "-0.225200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.835000",
+      "entry_cash_debit_usdc": "0.585000",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.060000",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "0.48",
+          "net_exit_proceeds_usdc": "0.420000",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.420000",
+      "scenario_id": "PUT_5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.165000"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.817500",
+      "entry_cash_debit_usdc": "0.585000",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.057500",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "0.46",
+          "net_exit_proceeds_usdc": "0.402500",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.402500",
+      "scenario_id": "PUT_5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.182500"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.800000",
+      "entry_cash_debit_usdc": "0.585000",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.055000",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "0.44",
+          "net_exit_proceeds_usdc": "0.385000",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.385000",
+      "scenario_id": "PUT_5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.200000"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.814800",
+      "entry_cash_debit_usdc": "2.092600",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "1.98",
+          "net_exit_proceeds_usdc": "1.907400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "1.907400",
+      "scenario_id": "PUT_20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.185200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.794800",
+      "entry_cash_debit_usdc": "2.092600",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "1.96",
+          "net_exit_proceeds_usdc": "1.887400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "1.887400",
+      "scenario_id": "PUT_20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.205200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.774800",
+      "entry_cash_debit_usdc": "2.092600",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "1.94",
+          "net_exit_proceeds_usdc": "1.867400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "1.867400",
+      "scenario_id": "PUT_20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.225200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.814800",
+      "entry_cash_debit_usdc": "4.092600",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "3.98",
+          "net_exit_proceeds_usdc": "3.907400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.907400",
+      "scenario_id": "PUT_40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.185200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.794800",
+      "entry_cash_debit_usdc": "4.092600",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "3.96",
+          "net_exit_proceeds_usdc": "3.887400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.887400",
+      "scenario_id": "PUT_40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.205200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.774800",
+      "entry_cash_debit_usdc": "4.092600",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "3.94",
+          "net_exit_proceeds_usdc": "3.867400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.867400",
+      "scenario_id": "PUT_40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "PUT",
+      "synthetic_round_trip_pnl_usdc": "-0.225200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.670000",
+      "entry_cash_debit_usdc": "1.170000",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.060000",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "0.48",
+          "net_exit_proceeds_usdc": "0.420000",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.060000",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "0.48",
+          "net_exit_proceeds_usdc": "0.420000",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.840000",
+      "scenario_id": "STRADDLE_C5_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.330000"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.635000",
+      "entry_cash_debit_usdc": "1.170000",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.057500",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "0.46",
+          "net_exit_proceeds_usdc": "0.402500",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.057500",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "0.46",
+          "net_exit_proceeds_usdc": "0.402500",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.805000",
+      "scenario_id": "STRADDLE_C5_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.365000"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.600000",
+      "entry_cash_debit_usdc": "1.170000",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.055000",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "0.44",
+          "net_exit_proceeds_usdc": "0.385000",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.055000",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "0.44",
+          "net_exit_proceeds_usdc": "0.385000",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "0.770000",
+      "scenario_id": "STRADDLE_C5_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.400000"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.649800",
+      "entry_cash_debit_usdc": "2.677600",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.060000",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "0.48",
+          "net_exit_proceeds_usdc": "0.420000",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "1.98",
+          "net_exit_proceeds_usdc": "1.907400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "2.327400",
+      "scenario_id": "STRADDLE_C5_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.350200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.612300",
+      "entry_cash_debit_usdc": "2.677600",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.057500",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "0.46",
+          "net_exit_proceeds_usdc": "0.402500",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "1.96",
+          "net_exit_proceeds_usdc": "1.887400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "2.289900",
+      "scenario_id": "STRADDLE_C5_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.387700"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.574800",
+      "entry_cash_debit_usdc": "2.677600",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.055000",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "0.44",
+          "net_exit_proceeds_usdc": "0.385000",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "1.94",
+          "net_exit_proceeds_usdc": "1.867400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "2.252400",
+      "scenario_id": "STRADDLE_C5_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.425200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.649800",
+      "entry_cash_debit_usdc": "4.677600",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.060000",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "0.48",
+          "net_exit_proceeds_usdc": "0.420000",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "3.98",
+          "net_exit_proceeds_usdc": "3.907400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "4.327400",
+      "scenario_id": "STRADDLE_C5_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.350200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.612300",
+      "entry_cash_debit_usdc": "4.677600",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.057500",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "0.46",
+          "net_exit_proceeds_usdc": "0.402500",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "3.96",
+          "net_exit_proceeds_usdc": "3.887400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "4.289900",
+      "scenario_id": "STRADDLE_C5_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.387700"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.574800",
+      "entry_cash_debit_usdc": "4.677600",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.055000",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "0.44",
+          "net_exit_proceeds_usdc": "0.385000",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "3.94",
+          "net_exit_proceeds_usdc": "3.867400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "4.252400",
+      "scenario_id": "STRADDLE_C5_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.425200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.649800",
+      "entry_cash_debit_usdc": "2.677600",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "1.98",
+          "net_exit_proceeds_usdc": "1.907400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.060000",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "0.48",
+          "net_exit_proceeds_usdc": "0.420000",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "2.327400",
+      "scenario_id": "STRADDLE_C20_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.350200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.612300",
+      "entry_cash_debit_usdc": "2.677600",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "1.96",
+          "net_exit_proceeds_usdc": "1.887400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.057500",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "0.46",
+          "net_exit_proceeds_usdc": "0.402500",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "2.289900",
+      "scenario_id": "STRADDLE_C20_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.387700"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.574800",
+      "entry_cash_debit_usdc": "2.677600",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "1.94",
+          "net_exit_proceeds_usdc": "1.867400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.055000",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "0.44",
+          "net_exit_proceeds_usdc": "0.385000",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "2.252400",
+      "scenario_id": "STRADDLE_C20_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.425200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.629600",
+      "entry_cash_debit_usdc": "4.185200",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "1.98",
+          "net_exit_proceeds_usdc": "1.907400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "1.98",
+          "net_exit_proceeds_usdc": "1.907400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.814800",
+      "scenario_id": "STRADDLE_C20_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.370400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.589600",
+      "entry_cash_debit_usdc": "4.185200",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "1.96",
+          "net_exit_proceeds_usdc": "1.887400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "1.96",
+          "net_exit_proceeds_usdc": "1.887400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.774800",
+      "scenario_id": "STRADDLE_C20_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.410400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.549600",
+      "entry_cash_debit_usdc": "4.185200",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "1.94",
+          "net_exit_proceeds_usdc": "1.867400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "1.94",
+          "net_exit_proceeds_usdc": "1.867400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "3.734800",
+      "scenario_id": "STRADDLE_C20_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.450400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.629600",
+      "entry_cash_debit_usdc": "6.185200",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "1.98",
+          "net_exit_proceeds_usdc": "1.907400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "3.98",
+          "net_exit_proceeds_usdc": "3.907400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "5.814800",
+      "scenario_id": "STRADDLE_C20_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.370400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.589600",
+      "entry_cash_debit_usdc": "6.185200",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "1.96",
+          "net_exit_proceeds_usdc": "1.887400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "3.96",
+          "net_exit_proceeds_usdc": "3.887400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "5.774800",
+      "scenario_id": "STRADDLE_C20_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.410400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.549600",
+      "entry_cash_debit_usdc": "6.185200",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "1.94",
+          "net_exit_proceeds_usdc": "1.867400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "3.94",
+          "net_exit_proceeds_usdc": "3.867400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "5.734800",
+      "scenario_id": "STRADDLE_C20_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.450400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.649800",
+      "entry_cash_debit_usdc": "4.677600",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "3.98",
+          "net_exit_proceeds_usdc": "3.907400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.060000",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "0.48",
+          "net_exit_proceeds_usdc": "0.420000",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "4.327400",
+      "scenario_id": "STRADDLE_C40_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.350200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.612300",
+      "entry_cash_debit_usdc": "4.677600",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "3.96",
+          "net_exit_proceeds_usdc": "3.887400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.057500",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "0.46",
+          "net_exit_proceeds_usdc": "0.402500",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "4.289900",
+      "scenario_id": "STRADDLE_C40_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.387700"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.574800",
+      "entry_cash_debit_usdc": "4.677600",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "3.94",
+          "net_exit_proceeds_usdc": "3.867400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.055000",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "0.44",
+          "net_exit_proceeds_usdc": "0.385000",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "5",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "4.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "4.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "4.252400",
+      "scenario_id": "STRADDLE_C40_P5",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.425200"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.629600",
+      "entry_cash_debit_usdc": "6.185200",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "3.98",
+          "net_exit_proceeds_usdc": "3.907400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "1.98",
+          "net_exit_proceeds_usdc": "1.907400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "5.814800",
+      "scenario_id": "STRADDLE_C40_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.370400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.589600",
+      "entry_cash_debit_usdc": "6.185200",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "3.96",
+          "net_exit_proceeds_usdc": "3.887400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "1.96",
+          "net_exit_proceeds_usdc": "1.887400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "5.774800",
+      "scenario_id": "STRADDLE_C40_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.410400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.549600",
+      "entry_cash_debit_usdc": "6.185200",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "3.94",
+          "net_exit_proceeds_usdc": "3.867400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "1.94",
+          "net_exit_proceeds_usdc": "1.867400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "20",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "19.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "19.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "5.734800",
+      "scenario_id": "STRADDLE_C40_P20",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.450400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.629600",
+      "entry_cash_debit_usdc": "8.185200",
+      "extra_market_impact_ticks_below_bid": 0,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "3.98",
+          "net_exit_proceeds_usdc": "3.907400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.8"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "0",
+          "gross_exit_proceeds_usdc": "3.98",
+          "net_exit_proceeds_usdc": "3.907400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.8"
+        }
+      ],
+      "net_exit_proceeds_usdc": "7.814800",
+      "scenario_id": "STRADDLE_C40_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.370400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.589600",
+      "entry_cash_debit_usdc": "8.185200",
+      "extra_market_impact_ticks_below_bid": 1,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "3.96",
+          "net_exit_proceeds_usdc": "3.887400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.6"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "1",
+          "gross_exit_proceeds_usdc": "3.96",
+          "net_exit_proceeds_usdc": "3.887400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.6"
+        }
+      ],
+      "net_exit_proceeds_usdc": "7.774800",
+      "scenario_id": "STRADDLE_C40_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.410400"
+    },
+    {
+      "cash_after_synthetic_round_trip_usdc": "99.549600",
+      "entry_cash_debit_usdc": "8.185200",
+      "extra_market_impact_ticks_below_bid": 2,
+      "fill_status": "SYNTHETIC_ESTIMATE_ONLY; no quote touch or fill inferred",
+      "legs": [
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "3.94",
+          "net_exit_proceeds_usdc": "3.867400",
+          "option_type": "CALL",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.4"
+        },
+        {
+          "exit_taker_fee_deducted_from_proceeds_usdc": "0.072600",
+          "extra_market_impact_ticks_below_bid": "2",
+          "gross_exit_proceeds_usdc": "3.94",
+          "net_exit_proceeds_usdc": "3.867400",
+          "option_type": "PUT",
+          "synthetic_entry_displayed_ask_usdc_per_eth": "40",
+          "synthetic_exit_displayed_bid_usdc_per_eth": "39.8",
+          "synthetic_exit_price_estimate_usdc_per_eth": "39.4"
+        }
+      ],
+      "net_exit_proceeds_usdc": "7.734800",
+      "scenario_id": "STRADDLE_C40_P40",
+      "spread_treatment": "Entry bought at ask and exit sold at bid; no separate spread deduction is added",
+      "structure": "STRADDLE",
+      "synthetic_round_trip_pnl_usdc": "-0.450400"
+    }
+  ],
+  "expiry_sensitivities": [
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "99.415000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "99.415000",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-0.585000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-0.585000",
+      "scenario_id": "CALL_5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "99.415000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "99.415000",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-0.585000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-0.585000",
+      "scenario_id": "CALL_5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "149.415000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "149.371200",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "49.415000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "49.371200",
+      "scenario_id": "CALL_5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "97.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "97.907400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-2.092600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-2.092600",
+      "scenario_id": "CALL_20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "97.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "97.907400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-2.092600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-2.092600",
+      "scenario_id": "CALL_20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "147.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "147.863600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "47.907400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "47.863600",
+      "scenario_id": "CALL_20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "95.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "95.907400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-4.092600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-4.092600",
+      "scenario_id": "CALL_40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "95.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "95.907400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-4.092600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-4.092600",
+      "scenario_id": "CALL_40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "145.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "145.863600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "45.907400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "45.863600",
+      "scenario_id": "CALL_40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "CALL",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "149.415000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "149.386200",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "49.415000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "49.386200",
+      "scenario_id": "PUT_5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "99.415000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "99.415000",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-0.585000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-0.585000",
+      "scenario_id": "PUT_5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "99.415000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "99.415000",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-0.585000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-0.585000",
+      "scenario_id": "PUT_5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "147.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "147.878600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "47.907400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "47.878600",
+      "scenario_id": "PUT_20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "97.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "97.907400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-2.092600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-2.092600",
+      "scenario_id": "PUT_20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "97.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "97.907400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-2.092600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-2.092600",
+      "scenario_id": "PUT_20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "145.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "145.878600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "45.907400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "45.878600",
+      "scenario_id": "PUT_40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "95.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "95.907400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-4.092600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-4.092600",
+      "scenario_id": "PUT_40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "95.907400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "95.907400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-4.092600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-4.092600",
+      "scenario_id": "PUT_40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "PUT",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "148.830000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "148.801200",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "48.830000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "48.801200",
+      "scenario_id": "STRADDLE_C5_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "98.830000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "98.830000",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-1.170000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-1.170000",
+      "scenario_id": "STRADDLE_C5_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "148.830000",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "148.786200",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "48.830000",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "48.786200",
+      "scenario_id": "STRADDLE_C5_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "147.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "147.293600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "47.322400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "47.293600",
+      "scenario_id": "STRADDLE_C5_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "97.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "97.322400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-2.677600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-2.677600",
+      "scenario_id": "STRADDLE_C5_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "147.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "147.278600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "47.322400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "47.278600",
+      "scenario_id": "STRADDLE_C5_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "145.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "145.293600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "45.322400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "45.293600",
+      "scenario_id": "STRADDLE_C5_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "95.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "95.322400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-4.677600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-4.677600",
+      "scenario_id": "STRADDLE_C5_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "145.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "145.278600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "45.322400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "45.278600",
+      "scenario_id": "STRADDLE_C5_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "147.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "147.293600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "47.322400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "47.293600",
+      "scenario_id": "STRADDLE_C20_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "97.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "97.322400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-2.677600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-2.677600",
+      "scenario_id": "STRADDLE_C20_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "147.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "147.278600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "47.322400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "47.278600",
+      "scenario_id": "STRADDLE_C20_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "145.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "145.786000",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "45.814800",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "45.786000",
+      "scenario_id": "STRADDLE_C20_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "95.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "95.814800",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-4.185200",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-4.185200",
+      "scenario_id": "STRADDLE_C20_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "145.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "145.771000",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "45.814800",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "45.771000",
+      "scenario_id": "STRADDLE_C20_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "143.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "143.786000",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "43.814800",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "43.786000",
+      "scenario_id": "STRADDLE_C20_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "93.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "93.814800",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-6.185200",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-6.185200",
+      "scenario_id": "STRADDLE_C20_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "143.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "143.771000",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "43.814800",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "43.771000",
+      "scenario_id": "STRADDLE_C20_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "145.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "145.293600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "45.322400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "45.293600",
+      "scenario_id": "STRADDLE_C40_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "95.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "95.322400",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-4.677600",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-4.677600",
+      "scenario_id": "STRADDLE_C40_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "145.322400",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "145.278600",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "45.322400",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "45.278600",
+      "scenario_id": "STRADDLE_C40_P5",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "143.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "143.786000",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "43.814800",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "43.786000",
+      "scenario_id": "STRADDLE_C40_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "93.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "93.814800",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-6.185200",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-6.185200",
+      "scenario_id": "STRADDLE_C40_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "143.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "143.771000",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "43.814800",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "43.771000",
+      "scenario_id": "STRADDLE_C40_P20",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "141.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "141.786000",
+      "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.028800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "41.814800",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "41.786000",
+      "scenario_id": "STRADDLE_C40_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "1920"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "91.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "91.814800",
+      "delivery_fee_if_reported_row_applies_usdc": "0",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "0.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "-8.185200",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "-8.185200",
+      "scenario_id": "STRADDLE_C40_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2420"
+    },
+    {
+      "additional_standalone_liabilities": "UNKNOWN; no extra amount inferred from the reported immediate USDC cash-settlement description",
+      "cash_after_expiry_if_exemption_applies_usdc": "141.814800",
+      "cash_after_expiry_if_reported_delivery_row_applies_usdc": "141.771000",
+      "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+      "delivery_fee_zero_if_daily_exemption_usdc": "0",
+      "gross_intrinsic_settlement_sensitivity_usdc": "50.0",
+      "legs": [
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0.043800",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "50.0",
+          "intrinsic_usdc_per_eth": "500",
+          "option_type": "CALL"
+        },
+        {
+          "additional_standalone_liability_status": "UNKNOWN",
+          "delivery_fee_if_reported_row_applies_usdc": "0",
+          "delivery_fee_is_deducted_from_proceeds": "true",
+          "delivery_fee_zero_if_daily_exemption_usdc": "0",
+          "gross_intrinsic_proceeds_usdc": "0.0",
+          "intrinsic_usdc_per_eth": "0",
+          "option_type": "PUT"
+        }
+      ],
+      "net_pnl_if_exemption_applies_usdc": "41.814800",
+      "net_pnl_if_reported_delivery_row_applies_usdc": "41.771000",
+      "scenario_id": "STRADDLE_C40_P40",
+      "settlement_classification": "SYNTHETIC payoff estimate; ETH daily settlement/delivery fee applicability is UNKNOWN",
+      "structure": "STRADDLE",
+      "terminal_underlying_usdc_per_eth": "2920"
+    }
+  ],
+  "final_decision": "COST_BOUND_INSUFFICIENT",
+  "final_decision_quantity_contracts": "0",
+  "final_decision_quantity_eth": "0",
+  "hashes": {
+    "preregistration_sha256_at_calculation": "7e67fde9eed6a8782d6b810de154a2c663bb29e53ac441c47a12714cb6a3d377",
+    "source_exact_call_raw_sha256": "6d9cefe9099f04a5ce0c52f7fc7350ac144a1e56f4e72818ce3a9b9bdcc16d94",
+    "source_manifest_expected_hash": "6d9cefe9099f04a5ce0c52f7fc7350ac144a1e56f4e72818ce3a9b9bdcc16d94"
+  },
+  "invariants": {
+    "actual_additional_liabilities": "UNKNOWN; not set to zero for final decision",
+    "aggregate_risk_cap_usdc": "5",
+    "decision_quantity_is_zero_when_cost_bounds_are_insufficient": true,
+    "existing_aggregate_risk_and_reserves_usdc": "0 per latest PROJECT_STATUS checkpoint",
+    "exit_fees_deducted_from_proceeds": true,
+    "initial_cash_usdc": "100",
+    "maker_fill_assumed": false,
+    "network_http_requests": 0,
+    "protected_data_access": false,
+    "risk_reserve_is_not_cash_debit": true,
+    "websocket_sessions": 0
+  },
+  "mission": "OV1_ETH_USDC_MINIMUM_SIZE_FEE_AND_RISK_SENSITIVITY_001",
+  "reason": "Fee minimum/rounding/account-effective charges, ETH daily delivery applicability, exact matching Put metadata, and maximum exit impact/depth are not sufficiently bounded by admissible evidence.",
+  "scenario_screen": {
+    "all_results_are_synthetic_estimates": true,
+    "cases_exceeding_5_usdc_risk_cap_under_modeled_costs": 3,
+    "cases_within_5_usdc_risk_cap_under_modeled_costs": 12,
+    "entry_cases": 15,
+    "no_market_or_profitability_inference": true
+  },
+  "thresholds": {
+    "equal_premium_straddle_combined_ask_usdc_per_eth": "47.6",
+    "equal_premium_straddle_max_ask_per_leg_usdc_under_reported_standard_costs": "23.8",
+    "equal_premium_straddle_next_tick_risk_load_usdc": "5.025200",
+    "equal_premium_straddle_next_valid_tick_per_leg_that_fails_usdc_per_eth": "24.0",
+    "equal_premium_straddle_risk_at_threshold_usdc": "4.985200",
+    "single_leg_max_ask_usdc_per_eth_under_reported_standard_costs": "48.8",
+    "single_leg_next_tick_risk_load_usdc": "5.012600",
+    "single_leg_next_valid_tick_that_fails_usdc_per_eth": "49.0",
+    "single_leg_risk_at_threshold_usdc": "4.992600",
+    "threshold_scope": "Conditional synthetic threshold only; account-effective charges, delivery applicability, pair metadata, and maximum execution costs remain unresolved"
+  }
+}

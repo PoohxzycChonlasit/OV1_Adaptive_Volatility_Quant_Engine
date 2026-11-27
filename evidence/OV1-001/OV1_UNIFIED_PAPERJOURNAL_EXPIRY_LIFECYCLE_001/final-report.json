@@ -1,0 +1,116 @@
+{
+  "authorization": {
+    "approval_id": "OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001_OWNER_AUTH_20261022",
+    "approved_at_utc": "2026-10-22T16:27:19Z",
+    "authorization_expires_at_utc": "2026-10-23T16:00:00Z",
+    "authorization_valid_at_finalization": true,
+    "owner_authorization_sha256": "e6f8a365c3fd8f153844874201262e2d5c9b55b2c6c2a7ba3408d26f8f6a7df6"
+  },
+  "captured_at_utc": "2026-10-22T16:54:22.915853Z",
+  "cash_reconciliation_usdc": {
+    "ATM_final": "98.8750; PnL=-1.1250; total fees=0.1250",
+    "ITM_call": "intrinsic=250.00; delivery-fee scenario=0.1875; final=348.6875; PnL=248.6875; total fees=0.3125",
+    "ITM_put": "intrinsic=250.00; delivery-fee scenario=0.1125; final=348.7625; PnL=248.7625; total fees=0.2375",
+    "OTM_final": "98.8750; PnL=-1.1250; total fees=0.1250",
+    "delivery_fee_cap": "not binding in these oracle fixtures; cap behavior is delegated to the existing settlement primitive.",
+    "entry_fee": "0.1250 synthetic oracle input",
+    "entry_premium": "1.00 synthetic fixture",
+    "generated_future_delivery_fee": "0.0000",
+    "opening_cash": "100.00"
+  },
+  "changed_paths": {
+    "mission_evidence": [
+      "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/owner-authorization.txt",
+      "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/mission-contract.json",
+      "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/mission-progress.json",
+      "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/preflight.json",
+      "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/implementation.json",
+      "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/verification.json",
+      "evidence/OV1-001/OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001/final-report.json"
+    ],
+    "source": [
+      "src/ov1/execution/paper.py",
+      "src/ov1/accounting/paper_ledger.py",
+      "src/ov1/runtime/control_api.py"
+    ],
+    "tests": [
+      "tests/test_unified_paper_journal_expiry.py"
+    ]
+  },
+  "implementation": [
+    "Typed synthetic BTC_USDC option contract metadata supports call and put while legacy event payload replay remains compatible.",
+    "Main PaperJournal gained normalized OTM, ATM, ITM conversion and future-to-USDC cash settlement event reduction and command path.",
+    "ITM conversion and generated-future cash settlement append atomically; stable identity and exact TWAP digest prevent duplicate/different-evidence application.",
+    "Generated future fee is explicitly zero; option delivery fee is charged once; premium and entry fee remain the original opening debit.",
+    "Read-only /api/paper now projects authoritative PaperJournal state, including UNKNOWN open-position liquidation valuation."
+  ],
+  "limitations": [
+    "Future conversion and cash settlement are synthetic normalized internal events; they do not assert Deribit private transaction-log event names.",
+    "There is no coherent pre-existing-future position model in the main PaperJournal; matching/netting an existing future remains unsupported and was not simulated.",
+    "Journal persistence was tested by closing and reopening a PaperJournal instance and replaying SQLite in the same Python OS process; a separate OS-process restart was not tested.",
+    "Published fee formulas are scenario inputs only. The fixture entry fee is explicitly synthetic; actual owner account fees remain unknown.",
+    "No market data, exchange API, credentials, orders, wallet, signing, risk-authority change, Frozen S2 or M033 operation occurred.",
+    "This engineering verification establishes no trading profitability, Alpha or executable net EV."
+  ],
+  "mission_id": "OV1_UNIFIED_PAPERJOURNAL_EXPIRY_LIFECYCLE_001",
+  "mission_result": "CLOSED / VERIFIED FOR DECLARED SYNTHETIC SCOPE",
+  "next_product_experiment": {
+    "id": "BTC_USDC_MIN_LOT_QUOTE_TO_PAPER_001",
+    "started": false,
+    "status": "WAITING FOR ADMISSIBLE WRITTEN DATA RIGHTS AND SEPARATE BOUNDED ACQUISITION AUTHORIZATION WITH UTC EXPIRY"
+  },
+  "repository": {
+    "baseline_modified": 32,
+    "baseline_reported_entries": 737,
+    "baseline_untracked": 705,
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "git_mutations": 0,
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "porcelain_v2_all_untracked_entries": 744,
+    "reconciliation": "Before the final report, 744 entries were observed: 32 tracked modified and 712 untracked, 0 staged. The difference from the prior 737 count is seven mission-owned untracked files: owner authorization, contract, progress, preflight, implementation receipt, verification receipt, and the new focused test file. The final report adds one more untracked mission evidence file. No pre-existing path-level manifest was provided, so preservation is evidenced by unchanged baseline count composition plus no Git cleanup/reset/restore/stash/stage operations and scope-limited file edits; the baseline itself was not a path-by-path snapshot.",
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "staged_entries": 0,
+    "worktree_sha256": "dd1bce344da499bf1ba02ae96bce6008719cb7ba7e78946d3730b1337d88ccb4"
+  },
+  "verification": {
+    "cases": [
+      "OTM",
+      "ATM",
+      "ITM call",
+      "ITM put",
+      "exact Decimal accounting",
+      "duplicate after journal reopen",
+      "changed TWAP rejection",
+      "atomic rollback",
+      "incomplete conversion replay rejection",
+      "legacy replay",
+      "read-only API before/after settlement",
+      "GET does not change database/WAL/SHM bytes"
+    ],
+    "focused_command": "python -m pytest -o addopts='' -q -p no:cacheprovider tests/test_unified_paper_journal_expiry.py tests/test_linear_usdc_settlement_ledger.py tests/test_paper_round_trip.py tests/test_paper_journal_api.py tests/test_offline_paper_app.py tests/test_paper_decision_loop.py tests/test_control_room_adapter.py",
+    "mypy": "Not available (module absent); no installation.",
+    "result": "92 passed, 0 failed; pytest reported 56.73s",
+    "ruff": "Not available (module absent); no installation."
+  },
+  "verified_vs_unknown": {
+    "REPORTED": [
+      "The separate settlement component and prior preflight evidence were retained from earlier mission artifacts."
+    ],
+    "UNKNOWN": [
+      "owner account fee tier and effective fees",
+      "whether daily expiry exemption applies to this account/specific future state beyond the retained local schedule assessment",
+      "real venue transaction record names",
+      "real fills and executable net EV",
+      "open-position liquidation value"
+    ],
+    "VERIFIED": [
+      "PaperJournal is the sole cash/equity source used by the API",
+      "atomic synthetic expiry event sequence",
+      "exact tested cash/fee/PnL oracles",
+      "idempotent repeated settlement",
+      "journal reopen and replay",
+      "read-only GET behavior and authoritative API values",
+      "no order or external market-data operation in this work package"
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "mission": "OV1_INSTALLED_CONTROL_ROOM_ACCEPTANCE_001",
+  "state": "CLOSED",
+  "verdict": "PASS_WITH_SCREENSHOT_FILE_EXPORT_LIMITATION",
+  "completed_at_utc": "2026-10-22T04:47:41Z",
+  "repository": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+  "branch": "task/ov1-001-historical-live-readonly-feasibility",
+  "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+  "worktree_before_receipt": {
+    "deleted": 0,
+    "untracked": 638,
+    "status_entries": 668,
+    "staged": 0,
+    "tracked_modified": 30
+  },
+  "worktree_after_receipt": {
+    "git_mutations": 0,
+    "expected_status_entries": 679,
+    "staged": 0,
+    "new_evidence_files": 11
+  },
+  "changes": [
+    "src/ov1/cli.py",
+    "src/ov1/runtime/offline_paper_app.py",
+    "tests/test_offline_paper_app.py",
+    "evidence/OV1-001/OV1_INSTALLED_CONTROL_ROOM_ACCEPTANCE_001/*"
+  ],
+  "installed_wheel": {
+    "installed_without_dependencies": true,
+    "HTML_equal_to_source": true,
+    "installed_from_temp_venv": true,
+    "file": "ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+    "imports_and_HTML_from_site_packages": true,
+    "sha256": "28aedd6d4594e1f83176d169febcff5504a250924d31be0320e5754091475acc",
+    "bytes": 501181
+  },
+  "runtime": {
+    "session_id": "offline-no_opportunity-e5f4fc1239ce439f8c34c292069f3b0e",
+    "scenario": "NO_OPPORTUNITY",
+    "command": "ov1.exe paper-app --scenario no-opportunity --data-dir <temp-root>\\runtime-state --port 0 --pace-seconds 0.05 --evidence-root F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001",
+    "synthetic_cash_usdc": "1000.00",
+    "url": "http://127.0.0.1:55876/control-room",
+    "authority": "NO_TRADE",
+    "mode": "OFFLINE_PAPER",
+    "bind": "127.0.0.1",
+    "actual_research_bankroll": "NOT_REPRESENTED"
+  },
+  "HTTP": {
+    "same_origin": "127.0.0.1",
+    "GET_control_room": "200 text/html; 33400 bytes",
+    "GET_api_control_room": "200 application/json",
+    "browser_page_uses": "same-origin GET only"
+  },
+  "allowlisted_evidence": {
+    "p1k_sidecar": "MATCH",
+    "p1j_sidecar": "MATCH",
+    "available": 4,
+    "p1i_sidecar": "NOT_CONFIGURED",
+    "p1a_sidecar": "MATCH",
+    "frozen_s2_gate": "UNKNOWN",
+    "source_rights_gate": "UNKNOWN"
+  },
+  "journal": {
+    "status": "AVAILABLE",
+    "position_quantity": "0",
+    "SHM": false,
+    "WAL": false,
+    "events": 1,
+    "copy_sha256": "B5A62B30FA2F9313123374C813ADB06AB77D3616E6A50827AB02B96DA57371AC",
+    "realized_fixture_pnl": "0",
+    "cash_balance": "1000.00",
+    "synthetic_fees": "0",
+    "source_sha256": "B5A62B30FA2F9313123374C813ADB06AB77D3616E6A50827AB02B96DA57371AC"
+  },
+  "missing_journal": {
+    "API_status": "UNAVAILABLE",
+    "no_database_created_by_GET": true,
+    "provenance": "UNKNOWN",
+    "accounting": "NULL / UNKNOWN"
+  },
+  "corrupt_journal": {
+    "API_status": "CORRUPT",
+    "provenance": "UNKNOWN",
+    "copy_sha256": "0CF14B67E5EEAD5BD3742449C9233843CC79CE5BA94A3245BEBAC670C1156A02",
+    "source_sha256": "0CF14B67E5EEAD5BD3742449C9233843CC79CE5BA94A3245BEBAC670C1156A02",
+    "accounting": "NULL / UNKNOWN"
+  },
+  "read_only": {
+    "runtime_state_tree_hashes_unchanged_across_GETs": true,
+    "allowlisted_receipt_hashes_and_timestamps_unchanged_across_GET": true
+  },
+  "safety": {
+    "browser_control_posts": "0",
+    "credentials": "empty",
+    "external_market_requests": "0 observed; fixture-only runtime path; app process exposed only a 127.0.0.1 listener",
+    "test_controller_local_shutdown_POSTs": 1,
+    "owner_live_authorized": false,
+    "live_trading_enabled": false,
+    "private_execution": "NOT_IMPLEMENTED",
+    "exchange_orders": "0"
+  },
+  "browser": {
+    "page_console_warnings": 0,
+    "page_console_errors": 0,
+    "mobile_light_screenshot_sha256": "39da99300489a50fc5153f1e8966bcdf12c62b5c1cfeadca34a25aacf9535e2c",
+    "screenshot_files_written": 0,
+    "desktop_dark_screenshot_sha256": "8215ecabb07357dff764410a4274377b6693befff1c464d3a2c342b98a3d6306",
+    "screens": [
+      "Control Room",
+      "Paper Runs",
+      "Evidence Vault",
+      "Data & Safety Gates"
+    ],
+    "screenshot_captures_inline": true
+  },
+  "shutdown": {
+    "local_shutdown_http_status": 200,
+    "process_tree_terminated": true,
+    "loopback_port_55876_released": true,
+    "response_state": "STOPPED",
+    "test_controller_shutdown_posts_total": 2,
+    "old_wheel_diagnostic_shutdown_http_status": 200
+  },
+  "tests": {
+    "mypy": "PASS; 3 source files",
+    "ruff": "PASS",
+    "focused_pytest": "29 passed (latest 18.18s; prior run 29 passed)",
+    "ruff_format": "PASS"
+  },
+  "limitations": [
+    "This is synthetic offline paper evidence, not market performance or trading alpha. The $1000 fixture balance is not the $100 research bankroll.",
+    "The exact browser-background GET poll count was not instrumented; the page code uses same-origin GET only.",
+    "Screenshot images were captured and displayed inline with hashes but could not be written as local files because the approved browser URL policy rejected the data: export route; no workaround was attempted.",
+    "The installed package requires --evidence-root to locate repository evidence; without it, the wrong default root is derived from site-packages."
+  ],
+  "final_reconciled_at_utc": "2026-10-22T04:52:23Z"
+}

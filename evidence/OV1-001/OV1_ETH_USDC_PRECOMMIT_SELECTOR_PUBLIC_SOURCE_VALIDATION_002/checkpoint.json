@@ -1,0 +1,282 @@
+{
+  "approval_provenance_sha256": "c9d4123db41e451706f76d13f02d8232ffa6cabd3ae26ae7a06af13dca6a3e6a",
+  "cancellation": null,
+  "contract_sha256": "bae9cc86f05ccf103dcf9fc34feb7898e9ec2f76acf56cf340bd12f50c967260",
+  "evidence_hashes": [
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/capture-verification.json",
+      "sha256": "4e71772bfea96f377f5daa666abf1e586a8b1357d73ba8f8690d6e63f80c82d2"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/capture.json",
+      "sha256": "781b0117b5b5d1c9060d95ea3c76901cfc162216b329549c01858bb55930489b"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/final-receipt.json",
+      "sha256": "8c79ef4a1eb6f5219d79f13f203b743ded03ed201959a0d10165b1f6242136b5"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/implementation.json",
+      "sha256": "a17b13ea2b683159dbd906b22feed9761719415c546549ddffbceeb64b0aa3c1"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/preflight.json",
+      "sha256": "f682321308a89fd2e7a2c98873c1d723bf936448eb662a6347499d1763b444ee"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/repair.json",
+      "sha256": "de0ed752d06613cb3b53400cea35e867def6e74ef352e65bdaed549f134e50b1"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/sha256-manifest.json",
+      "sha256": "a0a69429603e5813edfec2546a4dd6f7556dc9bf8ac7c33b32573d04e03d2c57"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/verification-retry.json",
+      "sha256": "5c16afcedfb7b696e090698dd908571429485f30c5535fc7a4c7e680ae013d11"
+    },
+    {
+      "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/verification.json",
+      "sha256": "74bbc37c551e68df9b6186df397a5a86ab51f3a1ec0bfb16bcba7944439e81e4"
+    }
+  ],
+  "metrics": {
+    "automatic_repairs": 1,
+    "cancellation_cleanup_attempts": 0,
+    "internal_steps_completed": 7,
+    "internal_steps_started": 8,
+    "owner_attention_seconds": "UNKNOWN",
+    "owner_handoffs": 0,
+    "resume_count": 0,
+    "resume_elapsed_seconds": 0.0,
+    "runtime_seconds": 474.25559899999996,
+    "tests_passed": 162,
+    "token_usage": "UNKNOWN",
+    "unexpected_handoffs": 0
+  },
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002",
+  "next_step_id": null,
+  "open_blockers": [],
+  "repository_identity": {
+    "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "worktree_sha256": "b868d7e82f1edd749a856a11f0810a6eec2f5d6c3a453b6d02c84dea7b470b46",
+    "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+    "fingerprint_paths": [
+      "PROJECT_STATUS.md",
+      "src/ov1/market/deribit/public_capture.py",
+      "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+    ]
+  },
+  "single_writer_id": "codex-local-01a1ce59-precommit-public-validation-002",
+  "step_attempts": [
+    {
+      "attempt": 1,
+      "elapsed_seconds": 5.0,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/preflight.json",
+          "sha256": "f682321308a89fd2e7a2c98873c1d723bf936448eb662a6347499d1763b444ee"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": [
+          "PROJECT_STATUS.md",
+          "src/ov1/market/deribit/public_capture.py",
+          "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+        ],
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "37a364aa92d30a9ff0b877b2c1420c505825d1e321f630e1c2e19f6b61b78a14"
+      },
+      "status": "VERIFIED",
+      "step_id": "preflight",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 120.0,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/implementation.json",
+          "sha256": "a17b13ea2b683159dbd906b22feed9761719415c546549ddffbceeb64b0aa3c1"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": [
+          "PROJECT_STATUS.md",
+          "src/ov1/market/deribit/public_capture.py",
+          "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+        ],
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "066c0926fc430e2f325a4f67fde6c7f1ca7d2eb7e1a9087a13f0a2df08c973c5"
+      },
+      "status": "VERIFIED",
+      "step_id": "implement",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 4.1,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/verification.json",
+          "sha256": "74bbc37c551e68df9b6186df397a5a86ab51f3a1ec0bfb16bcba7944439e81e4"
+        }
+      ],
+      "reason": "Test collection required PYTHONPATH=src; correcting invocation via predeclared repair step.",
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": [
+          "PROJECT_STATUS.md",
+          "src/ov1/market/deribit/public_capture.py",
+          "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+        ],
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "066c0926fc430e2f325a4f67fde6c7f1ca7d2eb7e1a9087a13f0a2df08c973c5"
+      },
+      "status": "FAILED",
+      "step_id": "verify",
+      "tests_passed": 0
+    },
+    {
+      "attempt": 1,
+      "elapsed_seconds": 32.0,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/repair.json",
+          "sha256": "de0ed752d06613cb3b53400cea35e867def6e74ef352e65bdaed549f134e50b1"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": [
+          "PROJECT_STATUS.md",
+          "src/ov1/market/deribit/public_capture.py",
+          "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+        ],
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "066c0926fc430e2f325a4f67fde6c7f1ca7d2eb7e1a9087a13f0a2df08c973c5"
+      },
+      "status": "VERIFIED",
+      "step_id": "repair",
+      "tests_passed": 54
+    },
+    {
+      "attempt": 2,
+      "elapsed_seconds": 42.0,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/verification-retry.json",
+          "sha256": "5c16afcedfb7b696e090698dd908571429485f30c5535fc7a4c7e680ae013d11"
+        }
+      ],
+      "repository_identity": {
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": [
+          "PROJECT_STATUS.md",
+          "src/ov1/market/deribit/public_capture.py",
+          "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+        ],
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "worktree_sha256": "066c0926fc430e2f325a4f67fde6c7f1ca7d2eb7e1a9087a13f0a2df08c973c5"
+      },
+      "status": "VERIFIED",
+      "step_id": "verify",
+      "tests_passed": 54
+    },
+    {
+      "attempt": 1,
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/capture.json",
+          "sha256": "781b0117b5b5d1c9060d95ea3c76901cfc162216b329549c01858bb55930489b"
+        }
+      ],
+      "status": "VERIFIED",
+      "step_id": "capture",
+      "repository_identity": {
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "worktree_sha256": "066c0926fc430e2f325a4f67fde6c7f1ca7d2eb7e1a9087a13f0a2df08c973c5",
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": [
+          "PROJECT_STATUS.md",
+          "src/ov1/market/deribit/public_capture.py",
+          "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+        ]
+      },
+      "tests_passed": 0,
+      "elapsed_seconds": 248.155599
+    },
+    {
+      "step_id": "verify_capture",
+      "attempt": 1,
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/capture-verification.json",
+          "sha256": "4e71772bfea96f377f5daa666abf1e586a8b1357d73ba8f8690d6e63f80c82d2"
+        }
+      ],
+      "repository_identity": {
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "worktree_sha256": "066c0926fc430e2f325a4f67fde6c7f1ca7d2eb7e1a9087a13f0a2df08c973c5",
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": [
+          "PROJECT_STATUS.md",
+          "src/ov1/market/deribit/public_capture.py",
+          "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+        ]
+      },
+      "tests_passed": 54,
+      "elapsed_seconds": 22.0
+    },
+    {
+      "step_id": "finalize",
+      "attempt": 1,
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/final-receipt.json",
+          "sha256": "8c79ef4a1eb6f5219d79f13f203b743ded03ed201959a0d10165b1f6242136b5"
+        },
+        {
+          "path": "evidence/OV1-001/OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002/sha256-manifest.json",
+          "sha256": "a0a69429603e5813edfec2546a4dd6f7556dc9bf8ac7c33b32573d04e03d2c57"
+        }
+      ],
+      "repository_identity": {
+        "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+        "branch": "task/ov1-001-historical-live-readonly-feasibility",
+        "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+        "worktree_sha256": "b868d7e82f1edd749a856a11f0810a6eec2f5d6c3a453b6d02c84dea7b470b46",
+        "fingerprint_mode": "SCOPED_EXPLICIT_FILES",
+        "fingerprint_paths": [
+          "PROJECT_STATUS.md",
+          "src/ov1/market/deribit/public_capture.py",
+          "tests/test_eth_usdc_precommit_recorder_integration_001.py"
+        ]
+      },
+      "tests_passed": 0,
+      "elapsed_seconds": 1.0
+    }
+  ],
+  "terminal_outcome": "COMPLETED",
+  "updated_at_utc": "2026-11-12T07:00:39Z"
+}

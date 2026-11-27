@@ -1,0 +1,27 @@
+{
+  "schema": "ov1.r4b1c2.runtime-eligibility-production-nonlaunch-qualification.v1",
+  "result": "PASS",
+  "package_id": "OV1-001-SYNTHETIC-RUNTIME-ELIGIBILITY-QUALIFICATION",
+  "package_sha256": "fdff7d3c876d38edd666de0c99a0cc4915b3236c3d8359e08d15084a06e6e531",
+  "launch_head": "99109fac8a5de6338ea3a3eba2bab662cf55101c",
+  "authorization_eligibility": "ELIGIBLE",
+  "runtime_observations_sha256": "2dc16427f6bb0827619c3dbb1bf162875d88137f75d0c3e3cb50e5da01bfa2e4",
+  "device_mapping_contract": "ov1.r4b1c2.device-mapping.v1",
+  "device_mapping_signature_algorithm": "SHA256",
+  "device_mapping_signature": "e1708fd4ef32a77f52f225ce41c8fcb849665c14623a9772cefe9aabc27e37c8",
+  "relevant_events": [],
+  "reason_codes": [],
+  "event_query_succeeded": true,
+  "host_memory_guard_state": "HOST_MEMORY_OK",
+  "host_guard_state": "HOST_GUARD_OK",
+  "measured_volume_roles": [
+    "existing_spool",
+    "output",
+    "source"
+  ],
+  "measurement_child_started": false,
+  "authorization_created": false,
+  "heavy_workload_started": false,
+  "r4b2_ready": false,
+  "live_status": "BLOCKED"
+}

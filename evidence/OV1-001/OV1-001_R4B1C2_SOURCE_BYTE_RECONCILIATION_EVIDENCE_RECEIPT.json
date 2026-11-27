@@ -1,0 +1,906 @@
+{
+  "adjudication": {
+    "artifact_set": "46 raw chunks, normalized.jsonl, capture-manifest.json, session-manifest.json, pilot-finalization.json, resource-observation.jsonl.",
+    "cause": "The shared _source_hashes total and Package008 guard add capture-manifest.json after it is already counted in sizes. Runtime computes 2,489,920,261 against correct pin 2,489,906,215; excess is 14,046 bytes.",
+    "correct_current_total": 2489906215,
+    "failure_kind": "Accounting mismatch, not demonstrated source integrity change.",
+    "manifest_filesystem": "Package008 hash checks passed at attempt time; present file selection and total match historical evidence. Manifests declare no full-tree size.",
+    "pin_wrong": false,
+    "primary_classification": "OTHER_EVIDENCED_ACCOUNTING_DEFECT",
+    "repair_target": "Fix the duplicate capture-manifest addition in qualify_r4_replay.py::_source_hashes and profile_r4b1c2_resource_gap.py SOURCE_PRE_HASH; name the aggregate accurately. No code changed.",
+    "source_altered": "No alteration evidenced: Package008 expected-hash precheck returned before arithmetic exception; current file selection and sizes match. This audit did not freshly rehash source payloads.",
+    "successor_can_use_unchanged_source": "Yes after a separately reviewed runtime accounting fix; none prepared here."
+  },
+  "arithmetic": {
+    "delta": "+14,046",
+    "filesystem": "2,487,727,736 + 2,178,479 = 2,489,906,215",
+    "raw_plus_normalized": "1,138,396,986 + 1,349,330,750 = 2,487,727,736",
+    "runtime": "2,489,906,215 + 14,046 = 2,489,920,261",
+    "support": "14,046 + 14,386 + 1,225 + 2,148,822 = 2,178,479"
+  },
+  "artifact_selection": {
+    "definition": "46 capture-manifest raw_artifacts[].file_name plus five fixed names: capture-manifest.json, session-manifest.json, normalized.jsonl, pilot-finalization.json, resource-observation.jsonl.",
+    "file_count": 51,
+    "filesystem_check": {
+      "actual_entries": 51,
+      "directories": [],
+      "extra": [],
+      "missing": [],
+      "unsafe": []
+    },
+    "inventory": [
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "c983911ddb7076b05754e4f7cda79498081c7e2caafabbb852b43f81efbcad43",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00001.jsonl",
+        "stat_bytes": 25165272,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "40850eed027e2096c0bfceae7709400d89edebbe1fe10142cbb2530630e7e7f7",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00002.jsonl",
+        "stat_bytes": 25164579,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "8c218a2a59136ccfd7d57d4afd23e3e6fe2d389da7cb06b7f29080c8455826af",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00003.jsonl",
+        "stat_bytes": 25164911,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "c15ae68aa1ee4dc41a7b450a286fe875aea6fc252f2bda601adb6784ba7c6f4f",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00004.jsonl",
+        "stat_bytes": 25164067,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "283148880c04c40137ba6c6f5f552f99177e0bcefb523c08c43781a64ec57c19",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00005.jsonl",
+        "stat_bytes": 25164602,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "2917633768c188ee489e9bf13e06d714ba1e1a6084d2e7e43444a09f276ef3b8",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00006.jsonl",
+        "stat_bytes": 25165069,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "b9019b056789914589c4a2f19e4607d7afad698a39e263073258a02229873569",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00007.jsonl",
+        "stat_bytes": 25165325,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "25273a918c00528b4a092a7145f84de7b289675d6338bfb73528527b6d71e0b1",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00008.jsonl",
+        "stat_bytes": 25162627,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "db826047172d5eeefebb224ab4f63097292fc2d301929cf47c08860826c21be9",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00009.jsonl",
+        "stat_bytes": 25165178,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "08c211c4c760427d039fef3dcb2ba9cec55ea07f3c8634c0076b95585caa4c5d",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00010.jsonl",
+        "stat_bytes": 25164965,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "4fec656010165e249456a8e0b3bcf219e619e533849a9dab8bd84b980eae0beb",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00011.jsonl",
+        "stat_bytes": 25164865,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "d34a700da077bb9a32c9f604ce7245551cb9c0128051c9ea34ccf06c4736573a",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00012.jsonl",
+        "stat_bytes": 25165211,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "b01de2bd070059d49d3db68b41ad60467ac6861f8013df51ecc75d91b577a52f",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00013.jsonl",
+        "stat_bytes": 25165653,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "994b371d97cc1c68d52bc2e024f26667063dac3ab7a2416748e4718199ff5ed8",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00014.jsonl",
+        "stat_bytes": 25164857,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "347920fdf33fbbabf2ee566894c6305d1ea0aab6685d59768ff3600edf17cb68",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00015.jsonl",
+        "stat_bytes": 25164721,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "4e33ae6cdde712ce11b9503780fc5ce3c9c65a31aaccbd04cb953a31e7b25984",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00016.jsonl",
+        "stat_bytes": 25165507,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "601e5015d688fbe43076ba7c3f4810c75f657f1422c0253854dc52894f6663d3",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00017.jsonl",
+        "stat_bytes": 25164522,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "78f4082357f7dad9764d8bf2365c69670d45620d52c31af6c2a858e6c75b17d0",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00018.jsonl",
+        "stat_bytes": 25165589,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "f319d9af7b0b36526fdcc171e2aff951bb5aff92e68496001c1f4d450644d042",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00019.jsonl",
+        "stat_bytes": 25164778,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "380cc0a93a622612988f61ead9d4fb9db48f8cda8f17990ef28499ab6a730b31",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00020.jsonl",
+        "stat_bytes": 25165217,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "e1721d0be51b8fd128baf3d14b4810544ef7f84a307253011d36793a08ae343e",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00021.jsonl",
+        "stat_bytes": 25164657,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "8c67c65f695d32581a08bdb09cf83972762892ab6a5611811e0d239ba6b20d1f",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00022.jsonl",
+        "stat_bytes": 25165695,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "30fc137796641d455fd0f349c711a0f7dd9e92fe40a11cc5fa89e72dc7275dac",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00023.jsonl",
+        "stat_bytes": 25164496,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "5b3d89baad9968058f7e93904057a5cc446692013052c2969282e6a3624a8458",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00024.jsonl",
+        "stat_bytes": 25165025,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "6472938b4ee321b6ad6b920e7c51b3ed47554b52c894b8e3d3c45165b0bc4f5a",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00025.jsonl",
+        "stat_bytes": 25164510,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "5eeb9021b9ac02629252b8aea07163932c12148f6cef782fa946e076d76999c8",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00026.jsonl",
+        "stat_bytes": 25165447,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "71fd4c827b034c7f11d22254e9fe8694df4246a5f69cc2f9c65c9b006fd02e6f",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00027.jsonl",
+        "stat_bytes": 25165339,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "e2edad63a088daac7b506a5ec0f1b27fc74f7355a0b5cfc3a2b55ca7debcc4f2",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00028.jsonl",
+        "stat_bytes": 25164857,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "4104fbf10d402569c43896295792521440b21039a4eac96aa42401ffc4db3af7",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00029.jsonl",
+        "stat_bytes": 25164676,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "75196bf14588a24f788a81a04762de78df860fd9c8f9e845f8ef643c7a0a8eee",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00030.jsonl",
+        "stat_bytes": 25165576,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "a0b8d40c7f3dad0d987148eb3603134421f4abb7976b82c38714176cfa9d76ae",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00031.jsonl",
+        "stat_bytes": 25164795,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "8e1bb4bece2c6d7157b17343735be655b6c5617652853d7af2a4d5ed5c4ddf8d",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00032.jsonl",
+        "stat_bytes": 25165093,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "fc1f63b0c7568e5c9146cf02c4c84445bae27be10701bf0223285b5394f7904b",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00033.jsonl",
+        "stat_bytes": 25165498,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "a518f06a50a4b9b82d5af3ad408e7aad9ce48462929651986f16f1aa00db1cfb",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00034.jsonl",
+        "stat_bytes": 25164791,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "25120e39c28b5fb724af044503f0e0848260a9b5f66fbc90f17f931e87cccc0a",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00035.jsonl",
+        "stat_bytes": 25163935,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "d58997d7c730d5dbb4a0ab4250348150036fd5bdb8a36e1ef0c9af0e8c13017c",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00036.jsonl",
+        "stat_bytes": 25164910,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "5203a25ec0f7a5f56bf3edc9dae0049dad85adc393b1a58406dfeb0a090c60fb",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00037.jsonl",
+        "stat_bytes": 25164532,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "842329034e86fb207896098e8dd9605b82789c5034ea66d24f926a59526e0d45",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00038.jsonl",
+        "stat_bytes": 25164847,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "dea48d5aaa4a7c21e63c635242cd8a5ff076b7d54002304c4c6d4a2d6d4abb72",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00039.jsonl",
+        "stat_bytes": 25164438,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "68f9a5e9fba82da183fe0a924e8fbc65b9da3c3f8560b14a0179cda9bb54251c",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00040.jsonl",
+        "stat_bytes": 25165649,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "b75988300ed5d4a746f4a52d1eb492b2701a4ab9c1e84503e5272e6f935da29a",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00041.jsonl",
+        "stat_bytes": 25165762,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "0d9e210dae8c299ab5a0a77fbeac36a0bbd3623e2b3106586ab65e67c30a9b17",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00042.jsonl",
+        "stat_bytes": 25164740,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "15d8880b70a3a379b6729e046ba4b6d83a2242680b411d2a141b931e7f2e98f9",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00043.jsonl",
+        "stat_bytes": 25164616,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "0101c7d4eeb4799e75e75aeb9c6202dc8792f06efec4bec032aa5dd38c59d660",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00044.jsonl",
+        "stat_bytes": 25165465,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "81f85c51bcecc42c2de7a38769c0177979722d8c8d00a54d55912733a1cbad9b",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00045.jsonl",
+        "stat_bytes": 25163895,
+        "symlink": false
+      },
+      {
+        "class": "raw_chunk",
+        "exists": true,
+        "expected_sha256": "c8bf760d91f21aa0cfcefae76a79ad0402a72d9fb941a0f94772b2c29f1c7003",
+        "manifest_declared_bytes": null,
+        "path": "chunk-00046.jsonl",
+        "stat_bytes": 5976227,
+        "symlink": false
+      },
+      {
+        "class": "capture_manifest",
+        "exists": true,
+        "expected_sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+        "manifest_declared_bytes": null,
+        "path": "capture-manifest.json",
+        "stat_bytes": 14046,
+        "symlink": false
+      },
+      {
+        "class": "session_manifest",
+        "exists": true,
+        "expected_sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+        "manifest_declared_bytes": null,
+        "path": "session-manifest.json",
+        "stat_bytes": 14386,
+        "symlink": false
+      },
+      {
+        "class": "normalized_payload",
+        "exists": true,
+        "expected_sha256": "28ce24798bcae1810692241a687126b98d85269776a8d7a9679d30c737065313",
+        "manifest_declared_bytes": null,
+        "path": "normalized.jsonl",
+        "stat_bytes": 1349330750,
+        "symlink": false
+      },
+      {
+        "class": "finalization_metadata",
+        "exists": true,
+        "expected_sha256": "22db3a61b8db353680c6e83d3789d80d1f4487ab10d1106b1286052017f253e7",
+        "manifest_declared_bytes": null,
+        "path": "pilot-finalization.json",
+        "stat_bytes": 1225,
+        "symlink": false
+      },
+      {
+        "class": "resource_observation_metadata",
+        "exists": true,
+        "expected_sha256": "bedfb913848f2cad508d7fa41e24ea3ada7b8c035bfe1a76f7cf392efff0b897",
+        "manifest_declared_bytes": null,
+        "path": "resource-observation.jsonl",
+        "stat_bytes": 2148822,
+        "symlink": false
+      }
+    ],
+    "tree_contract": "_verify_file_tree requires exact immediate entries and rejects symlinks/non-files."
+  },
+  "artifact_sha256": {
+    "evidence/OV1-001/OV1-001_FOUR_HOUR_CAPTURE_EVIDENCE_RECEIPT.json": "300ff9568b760bd905e3e5c406f225aeb27786c7256d63874d2b00132153370e",
+    "evidence/OV1-001/OV1-001_R2_EVIDENCE_RECEIPT.json": "4ca4a977959d8f90127d5c0df9dbedfaebbd9a01b20b11f2407bac0aa0204500",
+    "evidence/OV1-001/OV1-001_R4B1C2_PACKAGE008_TERMINAL_ADJUDICATION_RECEIPT.json": "89f487a19696712b529e1e6fe78163dfdcdfbf5a7f5aebc088105a9ded7ed0d3",
+    "evidence/OV1-001/R2_NONPROMOTABLE_DIAGNOSTIC/replay-resource-qualification.json": "b469f6a65b5d9f6af62cf63e9abd17b039794902141939ea6401fae591ea66c9",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREPARATION_EVIDENCE_RECEIPT.json": "c0b1c483d465607d2ecc663d14fccaf32eab4fe0b2ae14e5f9d273696f978e37",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_005_PREP/owner-run-package.json": "7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREPARATION_EVIDENCE_RECEIPT.json": "ddb3a5c99dfd4603e110baad721ec747dd5ebe2500c20ad5115cea9a77f53b65",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_006_PREP/owner-run-package.json": "6b934dad3850aa19eabdcc44286963148308a4045ace8f7a60095f2849d162b1",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_007_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_007_PREPARATION_EVIDENCE_RECEIPT.json": "270d268f410f66cbacf525f2c7efd151c743eda9c39ce77ac2d855d0fc186e0f",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_007_PREP/owner-run-package.json": "a1ef33f6210de6496f4803e10da12a3deae66a9c2485e6d1faa8c5c15c6c22e6",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREP/OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREPARATION_EVIDENCE_RECEIPT.json": "3bb256955c3f66e7339d3cefa76eb2bb8eeba1437c285eb4b8d0e20861dd8eb7",
+    "evidence/OV1-001/R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREP/owner-run-package.json": "3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9",
+    "evidence/OV1-001/R4B1C2_PACKAGE_004_ATTEMPT/OV1-001_R4B1C2_PACKAGE_004_ATTEMPT_EVIDENCE_RECEIPT.json": "11ce8c5abcaa5f4aa889e9241a5744712417d16d87a725dd62cc119f168746dc",
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/OV1-001_R4B1C2_PACKAGE_004_PREP_EVIDENCE_RECEIPT.json": "481e35519279cd31d69a2abd87c00b1a2796468db2d99a5d36234abd65bdd1bb",
+    "evidence/OV1-001/R4B1C2_RESOURCE_PACKAGE_004_PREP/owner-run-package.json": "712e3107bc0968bec0fbf30e7f2a5653d74387232d9ab714935add4bf9c2bd34",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-failure-receipt.json": "ed2cf1c67d7b5ea7f3617957a00ac63940c27ebdcc99e961cc09ea0a806aa885",
+    "evidence/OV1-001/owner_pilot_runs/R4B1C2-INSTRUMENTED-RESOURCE-GAP-008/resource-gap-progress.json": "12bee6cd40086dea482b1dda463616dbabb7adbe3f3dff7994c4b3bee37c2171",
+    "evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7/capture-manifest.json": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+    "evidence/OV1-001/public_four_hour_rerun/20260930T120436Z-adc7adb1b7/session-manifest.json": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091"
+  },
+  "byte_totals": {
+    "current_filesystem": {
+      "files": 51,
+      "normalized": 1349330750,
+      "raw": 1138396986,
+      "support_files": 2178479,
+      "total": 2489906215
+    },
+    "manifest_full_total": null,
+    "package004_rehash": {
+      "bytes_each_endpoint": 2489906215,
+      "files_each_endpoint": 51,
+      "pre_post_hashes_match": true
+    },
+    "package008_pin": 2489906215,
+    "preparer": "Package008 prep loads Package005 as package template and does not stat/recompute source bytes.",
+    "r2_historical_directory": 2489906215,
+    "r2_payload": {
+      "normalized_bytes": 1349330750,
+      "normalized_files": 1,
+      "raw_bytes": 1138396986,
+      "raw_files": 46,
+      "total": 2487727736
+    },
+    "runtime_formula": {
+      "computed": 2489920261,
+      "delta_from_pin": 14046,
+      "duplicate_capture_manifest_bytes": 14046,
+      "files": 51,
+      "sum_once": 2489906215
+    }
+  },
+  "code_sha256": {
+    "tools/market_data/prepare_r4b1c2_package008.py": "0829032b929a1c5cc4bfa3c9fc1478923cc197af85f722c56ac0536fb6acd55d",
+    "tools/market_data/profile_r4b1c2_resource.py": "af269f36cf779142dbd27cfd2b3ef3e0971fec97d7318025435d879b1f25cc10",
+    "tools/market_data/profile_r4b1c2_resource_gap.py": "fa18b7aae7e068be2f6ef722d38a02996ab8f19d6b31ffaafc68b849b83359bc",
+    "tools/market_data/qualify_r4_replay.py": "91ea1e1b3254cce50edcf3e1f06e03fb26c9131946b18cbf6c8b03fb18950e53"
+  },
+  "commands_read_modes": [
+    {
+      "command": "git identity/status checks",
+      "mode": "repository metadata"
+    },
+    {
+      "command": "Get-CimInstance filtered to OV1 heavy entry points",
+      "mode": "process metadata only; zero jobs"
+    },
+    {
+      "command": "Read AGENTS, AI_HARNESS, PROJECT_STATUS, HANDOFF, SKILLS and relevant skills",
+      "mode": "documentation reads"
+    },
+    {
+      "command": "rg/Get-Content runtime and preparer code; git log -S",
+      "mode": "code/history reads, no edits"
+    },
+    {
+      "command": "Parse/hash manifests, packages, receipts, code",
+      "mode": "small control/evidence artifacts only"
+    },
+    {
+      "command": "Enumerate source-root files and stat exact 51 selected names",
+      "mode": "metadata only; source payloads not read"
+    },
+    {
+      "command": "Verify 18 adjudicated Package008 artifacts by SHA-256 and length",
+      "mode": "attempt evidence only"
+    },
+    {
+      "command": "No test, capture, replay, measurement or package preparation command executed",
+      "mode": "scope assertion"
+    }
+  ],
+  "created_at_utc": "2026-10-03T14:49:37.076552+00:00",
+  "historical": {
+    "first_recorded_total": "Commit ed39bebc5059edbaf35c0f1cbce5a692d576f812, R2 replay-resource-qualification.json: total_session_directory_bytes=2,489,906,215; input_bytes=2,487,727,736.",
+    "independent_recomputation": "Package004 hashed 51 source files and recorded 2,489,906,215 bytes at both endpoints with matching hashes.",
+    "propagation": "Packages005–008 carry source_bytes=2,489,906,215; Package006/007/008 preparation code loads Package005 and does not recompute this field.",
+    "same_identity": "source_identity 6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367; session 20260930T120436Z-adc7adb1b7."
+  },
+  "manifest_semantics": {
+    "capture_manifest_file_sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+    "full_source_bytes_declared": null,
+    "normalized_bytes_declared": false,
+    "note": "Manifests bind names, hashes and counts, not per-file lengths or a full tree total. R2 separately records payload extents and historical directory total.",
+    "raw_artifact_count": 46,
+    "raw_lists_equal": true,
+    "raw_per_file_bytes_declared": false,
+    "session_manifest_file_sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091"
+  },
+  "package004_hashes": {
+    "attempt_receipt": "11ce8c5abcaa5f4aa889e9241a5744712417d16d87a725dd62cc119f168746dc",
+    "package": "712e3107bc0968bec0fbf30e7f2a5653d74387232d9ab714935add4bf9c2bd34",
+    "prep_receipt": "481e35519279cd31d69a2abd87c00b1a2796468db2d99a5d36234abd65bdd1bb"
+  },
+  "package008_frozen_artifacts": [
+    {
+      "bytes": 0,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\measurement.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\measurement.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 914,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\one-use-consumption.json",
+      "sha256": "ebf2034f2d36c0f1b09086deee64d8e597017d4394b2ddf5b305b5161fc94c69"
+    },
+    {
+      "bytes": 7086,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\owner-resource-terminal-receipt.json",
+      "sha256": "9808aac7db210acc0389d299fca0fbe6134f8998a657cda696bee99cd636d4b2"
+    },
+    {
+      "bytes": 6787,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\owner-wrapper-heartbeat-history.jsonl",
+      "sha256": "6417a3871fa5e7b99abfe16732673ef051239aa854bcbcc4aaa93c46af2f98b1"
+    },
+    {
+      "bytes": 1762,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\owner-wrapper-heartbeat.json",
+      "sha256": "57e20427ff9e4cc56502058a642f7ba4a44197768cb84c293c1a82deb1736c3b"
+    },
+    {
+      "bytes": 81038,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\process-tree-resource-samples.jsonl",
+      "sha256": "4bfbd47c6ce96329c3d2f7aea6ad3f1fedde43acc967518feda2a90708cb561a"
+    },
+    {
+      "bytes": 1032,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\resource-gap-failure-receipt.json",
+      "sha256": "ed2cf1c67d7b5ea7f3617957a00ac63940c27ebdcc99e961cc09ea0a806aa885"
+    },
+    {
+      "bytes": 2401,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\resource-gap-os-peak-process-tree.json",
+      "sha256": "9f9c9bd603c7a7c1d6222bf55a9380bdf5faa4d72954c2b93932b880e2262c4d"
+    },
+    {
+      "bytes": 2434,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\resource-gap-output-manifest.json",
+      "sha256": "d35e25940aa6460b378cda267ade7b2a24f3b7113223b77e1021a53bd7c7697b"
+    },
+    {
+      "bytes": 730,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\resource-gap-progress.json",
+      "sha256": "12bee6cd40086dea482b1dda463616dbabb7adbe3f3dff7994c4b3bee37c2171"
+    },
+    {
+      "bytes": 51953,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\resource-gap-wrapper-io-ledger.json",
+      "sha256": "7f846ff26df649a77cc9d37b04b5347a9aa4f65018a0bffaad31c01dbe5c57c9"
+    },
+    {
+      "bytes": 1260,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\owner_pilot_runs\\R4B1C2-INSTRUMENTED-RESOURCE-GAP-008\\resource-gap-wrapper-phase-timing.json",
+      "sha256": "f24bc301d91ae60dcadb084f9846ebd2a30c8d14e3ef87b98559aefa0351b494"
+    },
+    {
+      "bytes": 1598,
+      "matches": true,
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-authorization.json",
+      "sha256": "acb3763b3c36bcdf10f2454874c6014d2b67a734366133de86bf4c7aaf1e2d61"
+    },
+    {
+      "bytes": 815,
+      "matches": true,
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9.consumed.json",
+      "sha256": "553023448836ca55c7f89b4d7f034b0cef8361bff1fc9035a361599e3b8abc93"
+    },
+    {
+      "bytes": 3109,
+      "matches": true,
+      "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-PRELAUNCH-3e574d6d37164e9dc4f150b5c4377ede2972eade.json",
+      "sha256": "213fe6bc52626f9ce122207fb5c46c2f73b0750244f86dd7e6c675eeade1e3ca"
+    },
+    {
+      "bytes": 35340,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREP\\owner-run-package.json",
+      "sha256": "3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9"
+    },
+    {
+      "bytes": 16865,
+      "matches": true,
+      "path": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREP\\OV1-001_R4B1C2_INSTRUMENTED_RESOURCE_GAP_008_PREPARATION_EVIDENCE_RECEIPT.json",
+      "sha256": "3bb256955c3f66e7339d3cefa76eb2bb8eeba1437c285eb4b8d0e20861dd8eb7"
+    }
+  ],
+  "packages005_to_008": {
+    "005": {
+      "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-005",
+      "package_sha256": "7f6f8fb30df55363aff08ea3024754b41255d82dcdc2f1e4efe1c369ba70cdd3",
+      "prep_receipt_sha256": "c0b1c483d465607d2ecc663d14fccaf32eab4fe0b2ae14e5f9d273696f978e37",
+      "session_id": "20260930T120436Z-adc7adb1b7",
+      "source_bytes": 2489906215,
+      "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367"
+    },
+    "006": {
+      "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-006",
+      "package_sha256": "6b934dad3850aa19eabdcc44286963148308a4045ace8f7a60095f2849d162b1",
+      "prep_receipt_sha256": "ddb3a5c99dfd4603e110baad721ec747dd5ebe2500c20ad5115cea9a77f53b65",
+      "session_id": "20260930T120436Z-adc7adb1b7",
+      "source_bytes": 2489906215,
+      "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367"
+    },
+    "007": {
+      "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-007",
+      "package_sha256": "a1ef33f6210de6496f4803e10da12a3deae66a9c2485e6d1faa8c5c15c6c22e6",
+      "prep_receipt_sha256": "270d268f410f66cbacf525f2c7efd151c743eda9c39ce77ac2d855d0fc186e0f",
+      "session_id": "20260930T120436Z-adc7adb1b7",
+      "source_bytes": 2489906215,
+      "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367"
+    },
+    "008": {
+      "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-008",
+      "package_sha256": "3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9",
+      "prep_receipt_sha256": "3bb256955c3f66e7339d3cefa76eb2bb8eeba1437c285eb4b8d0e20861dd8eb7",
+      "session_id": "20260930T120436Z-adc7adb1b7",
+      "source_bytes": 2489906215,
+      "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367"
+    }
+  },
+  "reconciliation_table": [
+    {
+      "bytes": 2489906215,
+      "definition": "Locked preserved source tree; runtime selects 51 files",
+      "file_count": 51,
+      "method": "Package005 value propagated",
+      "status": "PINNED",
+      "view": "Package008 pinned"
+    },
+    {
+      "bytes": null,
+      "definition": "46 raw names/hashes plus normalized id/hash; no sizes or full total",
+      "file_count": 47,
+      "method": "Manifest inspection",
+      "status": "NO_TOTAL_DECLARED",
+      "view": "Capture/session manifests"
+    },
+    {
+      "bytes": 2487727736,
+      "definition": "46 raw plus normalized; excludes four support artifacts",
+      "file_count": 47,
+      "method": "Historical byte aggregates; current stats match",
+      "status": "MATCH",
+      "view": "R2 payload"
+    },
+    {
+      "bytes": 2489906215,
+      "definition": "Exact runtime-selected names; no missing/extra/unsafe entries",
+      "file_count": 51,
+      "method": "Directory enumeration/stat only",
+      "status": "MATCHES_PIN",
+      "view": "Current filesystem selected set"
+    },
+    {
+      "bytes": 2489920261,
+      "definition": "Same 51 files, capture manifest added twice",
+      "file_count": 51,
+      "method": "Current stat and exact runtime arithmetic",
+      "status": "OVERCOUNTS_BY_14046",
+      "view": "Runtime formula equivalent"
+    },
+    {
+      "bytes": 2489906215,
+      "definition": "51 files hashed at each endpoint",
+      "file_count": 51,
+      "method": "Independent historical pre/post hashes",
+      "status": "MATCHES",
+      "view": "Package004 historical source hashes"
+    },
+    {
+      "bytes": 2489906215,
+      "definition": "Historical full directory aggregate",
+      "file_count": null,
+      "method": "R2 resource diagnostic",
+      "status": "MATCHES",
+      "view": "R2 full session directory"
+    }
+  ],
+  "repository_updates": {
+    "manifest_entry_count": 1370,
+    "manifest_verification": "PASS",
+    "only_evidence_documentation_manifest_changed": true,
+    "status_and_handoff_updated": true
+  },
+  "runtime_pre_hash": {
+    "caller": "profile_r4b1c2_resource_gap.py SOURCE_PRE_HASH",
+    "failure_receipt_observed_source_size": null,
+    "function": "qualify_r4_replay.py::_source_hashes",
+    "function_formula": "sum(sizes.values()) + sizes['capture-manifest.json']; capture manifest is already in sizes.",
+    "guard_formula": "sum(source_sizes_before.values()) + source_sizes_before['capture-manifest.json'] != SOURCE_BYTES.",
+    "logical_io_counter_note": "logical_io_read_bytes=2,491,018,462 is not the source-tree aggregate.",
+    "reconstructed_value": 2489920261,
+    "selection_same_51_files": true,
+    "tree_helper": "qualify_r4_replay.py::_verify_file_tree",
+    "tuple_alias": "Package008 assigns the computed total to source_read_bytes; this is not a separate read-byte count."
+  },
+  "safety": {
+    "account_or_trading_actions": false,
+    "active_heavy_ov1_processes": 0,
+    "all_match": true,
+    "attempt_artifacts_verified": 18,
+    "external_auth_marker_prelaunch": [
+      {
+        "bytes": 1598,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-authorization.json",
+        "sha256": "acb3763b3c36bcdf10f2454874c6014d2b67a734366133de86bf4c7aaf1e2d61"
+      },
+      {
+        "bytes": 815,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9.consumed.json",
+        "sha256": "553023448836ca55c7f89b4d7f034b0cef8361bff1fc9035a361599e3b8abc93"
+      },
+      {
+        "bytes": 3109,
+        "path": "C:\\Users\\POOHXYZ\\AppData\\Local\\OV1\\R4B1C2-Package008-PRELAUNCH-3e574d6d37164e9dc4f150b5c4377ede2972eade.json",
+        "sha256": "213fe6bc52626f9ce122207fb5c46c2f73b0750244f86dd7e6c675eeade1e3ca"
+      }
+    ],
+    "live": "BLOCKED",
+    "measurement_or_replay_launched": false,
+    "package008": {
+      "attempt_id": "d5b7fdab-0f9e-4c6e-aaf1-b0b806f17de3",
+      "consumed": true,
+      "incomplete": true,
+      "launch_head": "3e574d6d37164e9dc4f150b5c4377ede2972eade",
+      "nonreusable": true,
+      "package_id": "OV1-001-R4B1C2-INSTRUMENTED-RESOURCE-GAP-008",
+      "retry_permitted": false,
+      "sha256": "3cee81a6ed75a31ca862086fc60a8cddcd4db6a86aed0d4465637f478310c4a9"
+    },
+    "package009_preparation_absent": true,
+    "package_max_heavy_concurrency": 1,
+    "r4b2_launched": "NO",
+    "r4b2_ready": "NO",
+    "source_or_spool_mutated": false,
+    "source_payload_read": false
+  },
+  "schema": "OV1_READ_ONLY_SOURCE_BYTE_RECONCILIATION_V1",
+  "scope": {
+    "objective": "Reconcile Package008 pinned source bytes against manifests, historical evidence, runtime/preparer semantics, and current filesystem metadata.",
+    "out_of_scope": [
+      "source/spool mutation or payload reads",
+      "measurement/replay/capture",
+      "Package009 preparation",
+      "any retry",
+      "runtime repair",
+      "network/account/orders/trading/promotion"
+    ],
+    "verification": "Manifest/receipt/code inspection; current source-root enumeration/stat only; historical receipts; verify 18 Package008 artifacts."
+  },
+  "source_identity": {
+    "capture_manifest_embedded_sha256": "685d00d9e992cab4307ff42213dc2703bdc816dac85fd97c612d76175310c3a1",
+    "capture_manifest_file_sha256": "eeab713e21c993406b417a9275733968fe9edca7dd37dac0d73474c10035ddee",
+    "capture_run_id": "20260930T120436Z-8d299d9396",
+    "normalized_sha256": "28ce24798bcae1810692241a687126b98d85269776a8d7a9679d30c737065313",
+    "session_id": "20260930T120436Z-adc7adb1b7",
+    "session_manifest_embedded_sha256": "811287dab8089d8938759c2e0c0ba72bc0679ca958598df96fc5e5dd52c1c435",
+    "session_manifest_file_sha256": "7a0222cc33b4d40fb22471eb2b3c493d926157f8d04592439b2de465e1942091",
+    "source_id": "20260930T120436Z-adc7adb1b7",
+    "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "source_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine\\evidence\\OV1-001\\public_four_hour_rerun\\20260930T120436Z-adc7adb1b7"
+  },
+  "starting_repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "8df6f72405b3954b0004bfb285c4fd9b6152b283",
+    "worktree_clean": true
+  },
+  "task_id": "OV1-001_R4B1C2_READ_ONLY_PINNED_SOURCE_BYTE_TOTAL_RECONCILIATION",
+  "unresolved": [
+    "Manifests declare no per-file bytes/full-tree total; R2 and Package004 provide historical complete aggregate evidence.",
+    "No new full-source payload hash was computed after Package008."
+  ],
+  "verdict": "PASS_EXACT_ACCOUNTING_CAUSE_IDENTIFIED"
+}

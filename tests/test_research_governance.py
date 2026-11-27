@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-import os
 import re
 import subprocess
 import tempfile
@@ -90,68 +89,6 @@ class ResearchGovernanceTests(unittest.TestCase):
     def _seed(self, **kwargs: Any) -> tuple[Any, ...]:
         ledger_path = kwargs.pop("ledger_path", self.ledger_path)
         return seed_governance(ledger_path, **kwargs)
-
-    def _create_synthetic_git_repository(self, name: str) -> tuple[Path, str]:
-        repository = self.temp_path / name
-        repository.mkdir()
-        repository_environment = os.environ.copy()
-        for variable in (
-            "GIT_DIR",
-            "GIT_WORK_TREE",
-            "GIT_INDEX_FILE",
-            "GIT_COMMON_DIR",
-            "GIT_OBJECT_DIRECTORY",
-            "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-        ):
-            repository_environment.pop(variable, None)
-        repository_environment.update(
-            {
-                "GIT_AUTHOR_NAME": "OV1 Test",
-                "GIT_AUTHOR_EMAIL": "test@example.invalid",
-                "GIT_COMMITTER_NAME": "OV1 Test",
-                "GIT_COMMITTER_EMAIL": "test@example.invalid",
-                "GIT_AUTHOR_DATE": "2000-01-01T00:00:00+00:00",
-                "GIT_COMMITTER_DATE": "2000-01-01T00:00:00+00:00",
-            }
-        )
-        subprocess.run(
-            ["git", "init", "-q"],
-            cwd=repository,
-            env=repository_environment,
-            check=True,
-        )
-        (repository / "fixture.txt").write_text(
-            f"deterministic OV1 test fixture: {name}\n", encoding="utf-8"
-        )
-        subprocess.run(
-            ["git", "add", "fixture.txt"],
-            cwd=repository,
-            env=repository_environment,
-            check=True,
-        )
-        subprocess.run(
-            [
-                "git",
-                "-c",
-                "commit.gpgsign=false",
-                "commit",
-                "-m",
-                f"synthetic fixture: {name}",
-            ],
-            cwd=repository,
-            env=repository_environment,
-            capture_output=True,
-            check=True,
-        )
-        commit = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=repository,
-            env=repository_environment,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        return repository, commit
 
     def test_schema_is_draft_2020_12_and_matches_typed_event_contracts(self) -> None:
         from ov1.research.models import EVENT_ADAPTER
@@ -506,6 +443,8 @@ class ResearchGovernanceTests(unittest.TestCase):
                     end_utc=datetime(2020, 1, 7, tzinfo=UTC),
                 ),
                 frozen_at_utc=when(3),
+                purge_window_seconds=0,
+                embargo_window_seconds=0,
             )
         with self.assertRaises(ValidationError):
             SearchParameter(
@@ -689,6 +628,7 @@ class ResearchGovernanceTests(unittest.TestCase):
             locked_oos=split.locked_oos,
             frozen_at_utc=when(7),
             purge_window_seconds=1,
+            embargo_window_seconds=0,
         )
         governance.freeze_split(same_period_split)
         plan2 = make_plan(
@@ -718,6 +658,8 @@ class ResearchGovernanceTests(unittest.TestCase):
             validation=data_range(4, 6),
             locked_oos=data_range(6, 7),
             frozen_at_utc=when(9),
+            purge_window_seconds=0,
+            embargo_window_seconds=0,
         )
         governance.freeze_split(new_split)
         plan3 = make_plan(
@@ -792,6 +734,7 @@ class ResearchGovernanceTests(unittest.TestCase):
             locked_oos=split.locked_oos,
             frozen_at_utc=when(7),
             purge_window_seconds=1,
+            embargo_window_seconds=0,
         )
         governance.register_dataset_spec(renamed_spec)
         governance.materialize_dataset(renamed_dataset)
@@ -848,6 +791,7 @@ class ResearchGovernanceTests(unittest.TestCase):
             locked_oos=split.locked_oos,
             frozen_at_utc=when(10),
             purge_window_seconds=2,
+            embargo_window_seconds=0,
         )
         child_plan = make_plan(
             child_split,
@@ -998,6 +942,7 @@ class ResearchGovernanceTests(unittest.TestCase):
                     locked_oos=locked_range,
                     frozen_at_utc=when(7),
                     purge_window_seconds=index + 1,
+                    embargo_window_seconds=0,
                 )
                 governance.register_dataset_spec(renamed_spec)
                 governance.materialize_dataset(renamed_dataset)
@@ -1076,6 +1021,8 @@ class ResearchGovernanceTests(unittest.TestCase):
             validation=split.validation,
             locked_oos=later_oos,
             frozen_at_utc=when(8),
+            purge_window_seconds=0,
+            embargo_window_seconds=0,
         )
         governance.materialize_dataset(extended_dataset)
         governance.freeze_split(later_split)
@@ -1167,12 +1114,16 @@ class ResearchGovernanceTests(unittest.TestCase):
                 validation=data_range(12, 13),
                 locked_oos=data_range(13, 14),
                 frozen_at_utc=when(3),
+                purge_window_seconds=0,
+                embargo_window_seconds=0,
             ),
             make_split_plan(
                 development=data_range(1, 4),
                 validation=data_range(4, 5),
                 locked_oos=data_range(9, 11),
                 frozen_at_utc=when(3),
+                purge_window_seconds=0,
+                embargo_window_seconds=0,
             ),
         )
         for index, split in enumerate(cases):
@@ -1257,6 +1208,7 @@ class ResearchGovernanceTests(unittest.TestCase):
             locked_oos=split.locked_oos,
             frozen_at_utc=when(6),
             purge_window_seconds=1,
+            embargo_window_seconds=0,
         )
         governance.freeze_split(changed_split)
         plan2 = make_plan(
@@ -1659,7 +1611,7 @@ class ResearchGovernanceTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             TrialLedger(self.ledger_path, anchor_provider=witness)  # type: ignore[call-arg]
         with self.assertRaises(TypeError):
-            TrialLedger(self.ledger_path, repo_root=self.temp_path)  # type: ignore[call-arg]
+            TrialLedger(self.ledger_path, repo_root=ROOT.parent)  # type: ignore[call-arg]
         with self.assertRaises(TypeError):
             ResearchGovernance(TrialLedger(self.ledger_path), anchor_provider=witness)  # type: ignore[call-arg]
         self.assertIsNone(
@@ -1680,14 +1632,48 @@ class ResearchGovernanceTests(unittest.TestCase):
         inner = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
         ).stdout.strip()
-        _, outer = self._create_synthetic_git_repository("outer-git")
+        outer_result = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        outer = outer_result.stdout.strip()
         self.assertTrue(identity.is_canonical_ov1)
         self.assertTrue(git_commit_exists(inner, identity))
         self.assertFalse(git_commit_exists(outer, identity))
         self.assertFalse(git_commit_exists(inner[:12], identity))
         self.assertFalse(git_commit_exists("f" * 40, identity))
 
-        unrelated, foreign = self._create_synthetic_git_repository("unrelated-git")
+        unrelated = self.temp_path / "unrelated-git"
+        unrelated.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=unrelated, check=True)
+        subprocess.run(
+            [
+                "git",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "user.name=OV1 Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "--allow-empty",
+                "-m",
+                "fixture",
+            ],
+            cwd=unrelated,
+            capture_output=True,
+            check=True,
+        )
+        foreign = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=unrelated,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
         test_identity = ProjectRepositoryIdentity.for_synthetic_test(unrelated)
         self.assertFalse(test_identity.is_canonical_ov1)
         self.assertTrue(git_commit_exists(foreign, test_identity))
@@ -1728,15 +1714,21 @@ class ResearchGovernanceTests(unittest.TestCase):
 
     def test_removed_initializer_rejects_audit_003_trust_injection(self) -> None:
         provider = SyntheticTestWitness()
-        outer_root, outer_commit = self._create_synthetic_git_repository("outer-git")
-        outer_identity = ProjectRepositoryIdentity.for_synthetic_test(outer_root)
+        outer_identity = ProjectRepositoryIdentity.for_synthetic_test(ROOT.parent)
+        outer_commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
         production = TrialLedger(self.temp_path / "production-no-injection.jsonl")
 
         with self.assertRaises(AttributeError):
             production._initialize(  # type: ignore[attr-defined]
                 production.path,
                 ledger_id="audit-003-direct-initializer-repro",
-                artifact_root=outer_root,
+                artifact_root=ROOT.parent,
                 repository_identity=outer_identity,
                 execution_trust_domain=ExecutionTrustDomain.PRODUCTION,
                 anchor_provider=provider,

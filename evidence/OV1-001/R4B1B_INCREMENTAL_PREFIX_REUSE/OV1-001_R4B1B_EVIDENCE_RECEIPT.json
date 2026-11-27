@@ -1,0 +1,180 @@
+{
+  "task_id": "OV1-001-R4B1B_INCREMENTAL_NESTED_PREFIX_OBSERVATION_REUSE",
+  "recorded_at": "2026-10-01",
+  "result": "IMPLEMENTATION_AND_EQUIVALENCE_PASS_WITH_METHOD_CHANGE_BLOCKER",
+  "status_id": "OV1-001_R4B1B_METHOD_CHANGE_REQUIRED",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "95571060c83b763759ddc9ce5e3d8373c3b217a6",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "starting_worktree": "clean",
+    "starting_relation": "5 local commits ahead, 0 behind; no fetch performed"
+  },
+  "preserved_data": {
+    "capture_session_id": "20260930T120436Z-adc7adb1b7",
+    "verified_source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "source_artifacts": 51,
+    "source_bytes": 2489906215,
+    "spool_files": 646,
+    "spool_bytes": 2544727389,
+    "spool_rebuilt": false,
+    "pre_and_post_source_hashes_match": true,
+    "preserved_source_or_spool_mutated": false
+  },
+  "implementation": {
+    "files": [
+      "tools/market_data/qualify_r4_replay.py",
+      "tests/test_r4_qualification_proof.py",
+      "tools/market_data/profile_r4b1b_incremental.py"
+    ],
+    "design": "Traversal A feeds an issuer-local qualification-only typed accumulator from each completed replay step. It retains latest Q/000F instrument, quote, ticker, and future/perpetual state; fixed record-type counts; and the ordered BTC index/GAP_UNKNOWN P* history. Four frozen-extent immutable snapshots are bound to the exact replay, authoritative view, source/session, prefix digest, transcript checkpoint, causal contract, and qualification-only disposition. Traversal B receives no observer.",
+    "retained_state_scaling": {
+      "fixed_counts": "O(1) for the finite normalized record-type set",
+      "latest_metadata_quotes_and_hedge_state": "O(instruments), including same-sequence ties",
+      "gap_state": "O(gaps), retained only when represented in P* required history",
+      "p_star_history": "O(P* required ordered BTC index and GAP_UNKNOWN history); the estimator requires its complete causal history through each cutoff",
+      "whole_normalized_prefix_copy": false
+    },
+    "authority_boundary": "Qualification-only; no replay/source/canonical truth, strategy, promotion, or trading authority. Consumers still revalidate the original replay and authoritative view."
+  },
+  "profile_evidence": {
+    "bounded_only": true,
+    "no_full_r4b2": true,
+    "no_network_or_capture": true,
+    "raw_cutoffs": [10000, 25000, 50000, 100000],
+    "normalized_extents": [10463, 26115, 53739, 112893],
+    "attempts": [
+      {"attempt": 1, "result": "preserved failure; original item_index is not contiguous after normalization filters; assumption removed"},
+      {"attempt": 2, "result": "preserved failure; profiler instrumentation counter initialization defect; corrected"},
+      {"attempt": 3, "result": "all same-view outputs matched; paired timing/RSS superseded because per-step metric snapshots added measurement overhead"},
+      {"attempt": 4, "result": "all same-view outputs matched; paired RSS superseded because equivalence scans ran earlier in the same process"},
+      {"attempt": 5, "result": "PASS; fresh-process baseline/observer measurement without equivalence scans; preserved source/spool hashes unchanged"}
+    ],
+    "exact_output_equivalence": [
+      {"raw_cutoff": 10000, "normalized_extent": 10463, "exact": true, "incremental_output_sha256": "a27383fe11c2266b793b5ae6b849e85402cc8d12ad14e2ee908ad6c8f0023c05"},
+      {"raw_cutoff": 25000, "normalized_extent": 26115, "exact": true, "incremental_output_sha256": "5432b5d2424f7fa5a0e73775a1b7bb912601c4909f8bb26cd6465fde54e99575"},
+      {"raw_cutoff": 50000, "normalized_extent": 53739, "exact": true, "incremental_output_sha256": "d57989b1a659742532806ce57cfe5b19bf737a785ee5a20ff36816e480c1f845"},
+      {"raw_cutoff": 100000, "normalized_extent": 112893, "exact": true, "incremental_output_sha256": "1968cf5149e1164b7c519ba36b07917c632404a8c0c35eb58a3832aa9227876f"}
+    ],
+    "shared_scan_seconds_by_cutoff": [6.089, 13.521, 27.721, 70.137],
+    "incremental_snapshot_evaluation_seconds_by_cutoff": [0.581, 0.842, 1.424, 3.365],
+    "shared_scan_source_view_record_visits": [10463, 26115, 53739, 112893],
+    "snapshot_bounded_common_view_visits": [6, 6, 6, 24],
+    "fresh_paired_100k_measurement": {
+      "baseline_wall_seconds": 78.457233,
+      "baseline_cpu_seconds": 74.8125,
+      "baseline_peak_rss_bytes": 116994048,
+      "observer_path_wall_seconds_including_snapshots": 79.640880,
+      "observer_path_cpu_seconds_including_snapshots": 77.890625,
+      "observer_path_peak_rss_bytes": 157454336,
+      "diagnostic_snapshot_evaluation_wall_seconds_total": 6.211957,
+      "diagnostic_snapshot_evaluation_cpu_seconds_total": 5.96875,
+      "direct_observer_update_wall_seconds": 1.612745,
+      "direct_observer_update_cpu_seconds": 1.34375,
+      "snapshot_freeze_seconds": "under 0.001 seconds total",
+      "adjusted_paired_delta_after_snapshot_evaluation_seconds": -5.028311,
+      "adjusted_paired_delta_percent": -6.408983,
+      "adjusted_paired_cpu_delta_seconds": -2.890625,
+      "negative_delta_interpretation": "run-to-run timing variation; not claimed as a speedup. Budget uses positive direct observer and snapshot costs instead."
+    },
+    "replay_io": {
+      "baseline_logical_bytes": 1138790929,
+      "observer_logical_bytes_excluding_snapshot_evaluation": 1138790929,
+      "additional_observer_logical_bytes": 0,
+      "additional_observer_block_page_reads_or_index_lookups": 0,
+      "four_snapshot_evaluations_authenticated_file_read_bytes": 129552,
+      "four_snapshot_evaluations_index_lookups": 48,
+      "snapshot_evaluation_logical_data_bytes": 0
+    },
+    "memory": {
+      "observer_peak_delta_at_100k_bytes": 40460288,
+      "retained_state_shallow_container_bytes_at_100k": 41655,
+      "per_snapshot_shallow_container_bytes_excluding_shared_history": 2352,
+      "p_star_history_records_at_cutoffs": [347, 885, 1547, 2470],
+      "coarse_full_cutoff_rss_projection_bytes": 386179164,
+      "576_mib_gate_bytes": 603979776,
+      "coarse_projected_headroom_bytes": 217800612,
+      "projection_upper_bound": false
+    },
+    "profile_reports": {
+      "attempt3": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/incremental-profile-attempt-3.json",
+      "attempt4": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/incremental-profile-attempt-4.json",
+      "attempt5_clean": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/incremental-profile-attempt-5.json",
+      "attempt5_report_sha256": "cb7515a7bc81fdb129ced2ee69228021515c7285ea2561dc0686d7d2e78eb8df"
+    }
+  },
+  "r4b2_budget": {
+    "watchdog_seconds": 1800,
+    "prior_source_hash_spool_subtotal_seconds": 478.588,
+    "prior_proof_phases_4_to_11_seconds_range": [1024, 1134],
+    "prior_nested_diagnostic_projection_removed_seconds": 825.995,
+    "replacement_observer_update_projection_seconds": 11.422,
+    "replacement_snapshot_evaluation_projection_seconds": 105.390,
+    "replacement_diagnostics_plus_observer_seconds": 116.812,
+    "updated_known_subtotal_before_contingency_seconds_range": [1619.400, 1729.400],
+    "known_subtotal_with_20_percent_contingency_seconds_range": [1943.280, 2075.280],
+    "amount_over_1800_seconds_range_before_unallocated_work": [143.280, 275.280],
+    "unallocated": ["Traversal-A bounded probes", "Traversal-B bounded probes", "receipt/report generation"],
+    "phase_budget_16": [
+      {"phase": 1, "name": "source pre-hashing", "seconds": 7.985, "basis": "measured; prior accepted source/hash/spool budget"},
+      {"phase": 2, "name": "spool pre-verification", "seconds": 7.638, "basis": "measured; prior accepted source/hash/spool budget"},
+      {"phase": 3, "name": "complete semantic source verification", "seconds": 439.493, "basis": "measured; prior accepted source/hash/spool budget"},
+      {"phase": 4, "name": "Traversal A including observer overhead", "seconds": 11.422, "basis": "observer increment projected to final frozen extent; base Traversal A is included in proof aggregate below"},
+      {"phase": 5, "name": "Traversal-A canonical digest scans", "seconds": null, "basis": "not separately attributed; included in prior proof aggregate phases 4-11"},
+      {"phase": 6, "name": "Traversal-A bounded view probes", "seconds": null, "basis": "excluded from prior proof aggregate; unallocated"},
+      {"phase": 7, "name": "observation snapshot and diagnostic evaluation", "seconds": 105.390, "basis": "maximum measured bounded seconds-per-normalized-record slope applied to sum of four frozen extents"},
+      {"phase": 8, "name": "Traversal B", "seconds": null, "basis": "not separately attributed; included in prior proof aggregate phases 4-11"},
+      {"phase": 9, "name": "Traversal-B canonical digest scans", "seconds": null, "basis": "not separately attributed; included in prior proof aggregate phases 4-11"},
+      {"phase": 10, "name": "Traversal-B bounded probes", "seconds": null, "basis": "excluded from prior proof aggregate; unallocated"},
+      {"phase": 11, "name": "A/B proof comparison", "seconds": null, "basis": "not separately attributed; included in prior proof aggregate phases 4-11"},
+      {"phase": 12, "name": "cross-issuer rejection", "seconds": null, "basis": "not separately attributed; included in prior proof aggregate phases 4-11"},
+      {"phase": 13, "name": "source post-hashing", "seconds": 8.171, "basis": "measured; prior accepted source/hash/spool budget"},
+      {"phase": 14, "name": "spool post-verification", "seconds": 15.301, "basis": "measured; prior accepted source/hash/spool budget"},
+      {"phase": 15, "name": "receipt/report generation", "seconds": null, "basis": "unmeasured and unallocated"},
+      {"phase": 16, "name": "20 percent contingency", "seconds_range": [323.880, 345.880], "basis": "20 percent applied to updated known subtotal range; excludes unallocated probes/reporting"}
+    ],
+    "proof_aggregate_not_separately_attributed_seconds_range": [1024, 1134],
+    "budget_arithmetic": "source/hash/spool 478.588 + proof aggregate 1,024-1,134 + observer 11.422 + snapshot/evaluation 105.390 = known subtotal 1,619.400-1,729.400; 20% contingency gives 1,943.280-2,075.280 before unallocated phases 6, 10, and 15.",
+    "projection_method": "For snapshot evaluation, maximum measured wall seconds per normalized record across the four bounded cutoffs multiplied by the sum of the four frozen normalized extents (1,897,440); observer update uses the maximum measured per-record update slope to final extent 751,085. Engineering extrapolations, not upper bounds.",
+    "complete_cumulative_io_64_gib": "UNPROVEN",
+    "high_cutoff_rss": "Coarse projection is below 576 MiB with about 208 MiB headroom; not a certified upper bound.",
+    "R4B2_READY": false
+  },
+  "sol61_checkpoint": {
+    "recommended": true,
+    "required_model": "GPT-6.1 Sol",
+    "required_effort": "LOW",
+    "configured_alias_found": false,
+    "direct_exact_model_attempted": true,
+    "result": "SOL61_ADVISOR_UNAVAILABLE",
+    "reason": "Codex CLI returned HTTP 400: GPT-6.1 Sol is not supported when using Codex with this ChatGPT account. No alternate model was substituted.",
+    "decision_made": false
+  },
+  "verification": {
+    "focused_proof_tests": "PASS; 13 tests",
+    "direct_relevant_regressions": "PASS; 205 tests across replay/capture, causal bridge, P*, Q, execution/hedge and research governance",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "strict_mypy": "PASS on tools/market_data/qualify_r4_replay.py and tools/market_data/profile_r4b1b_incremental.py",
+    "python_compile": "PASS",
+    "data_contracts": "PASS; 5 Draft 2020-12 schemas, 14 YAML files loaded twice",
+    "repository_preflight": "PASS; tools/ai_harness/preflight.py",
+    "integrity_manifest": "PASS; 558 entries; no mismatches, missing, unexpected, or untracked files",
+    "integrity_manifest_sha256": "159820cc00db61e66600d29d0098e18f01c8157b72d3d3e33e3f2c2d1c4e543f",
+    "git_diff_check": "PASS"
+  },
+  "safety_and_gates": {
+    "R4B2_READY": false,
+    "FOUR_HOUR_RERUN_READY": false,
+    "OWNER_CAPTURE_AUTHORIZATION_PRESENT": false,
+    "LAUNCH_PERMITTED": false,
+    "full_R4B2_executed": false,
+    "capture_or_network_activity": false,
+    "private_api_credentials_orders_transfers_or_trading": false,
+    "promotion": false,
+    "OV1_000A_through_OV1_000G_reopened": false
+  },
+  "next_task": "OV1-001-R4B1B-SOL61-WATCHDOG-CONTRACT-CHECKPOINT"
+}

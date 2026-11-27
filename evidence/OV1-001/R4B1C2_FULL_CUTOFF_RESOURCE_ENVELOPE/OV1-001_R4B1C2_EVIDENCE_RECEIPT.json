@@ -1,0 +1,168 @@
+{
+  "task_id": "OV1-001-R4B1C2_COMBINED_FULL_CUTOFF_RESOURCE_ENVELOPE_CLOSURE",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "status": "OV1-001_R4B1C2_OWNER_RUN_REQUIRED_R4B2_NOT_READY",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "starting_head": "32b56655ab34da848af4c700e2ff560cbb088a12",
+    "implementation_head": "1871ec53482041363f5fa1ce1a7c603a9206106a",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "starting_worktree": "clean",
+    "starting_cached_upstream_relation": {
+      "ahead": 9,
+      "behind": 0,
+      "upstream": "origin/task/ov1-001-historical-live-readonly-feasibility"
+    },
+    "delivery_head_binding": "The Stage A delivery must be the clean direct child of implementation_head, with changed paths exactly matching the package allowlist. The exact delivery HEAD is verified from Git and supplied to the owner command.",
+    "git_network_operations": false
+  },
+  "preflight_resources": {
+    "available_ram_bytes": 14161805312,
+    "free_disk_bytes": 319576547328,
+    "active_ov1_or_heavy_jobs_excluding_inspection_shell": 0,
+    "observed_at_utc": "2026-10-01T21:36:06.659471Z",
+    "owner_wrapper_repeats_preflight": true
+  },
+  "resource_plan": {
+    "path": "evidence/OV1-001/R4B1C_RESOURCE_CONTRACT/r4b2-resource-plan-v1.json",
+    "canonical_sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+    "raw_file_sha256": "f35149407c978d913b57392425dae38ad05a54fcf7d02d94b443faba83a3418e",
+    "modified": false,
+    "executable": false,
+    "t_limit_seconds": null
+  },
+  "pinned_data": {
+    "source_run_id": "20260930T120436Z-8d299d9396",
+    "source_session_id": "20260930T120436Z-adc7adb1b7",
+    "source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "source_artifact_count": 51,
+    "source_artifact_tree_bytes": 2489906215,
+    "raw_records": 671670,
+    "raw_bytes": 1138396986,
+    "normalized_records": 751085,
+    "normalized_bytes": 1349330750,
+    "full_cutoff_pstar_history_records": 14172,
+    "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "spool_file_count": 646,
+    "spool_total_bytes": 2544727389,
+    "r4_source_receipt_sha256": "1751677ef50cb42d34878c1e5d1ee71f59733d00fd69ee1d59929569c5b85209",
+    "source_or_spool_rehashed_during_stage_a": false,
+    "source_or_spool_mutated": false
+  },
+  "why_empirical_measurement_is_required": {
+    "rss": "The 100k profile and the 386179164-byte coarse full-cutoff screen do not bound the simultaneous final observer/P* state, retained views, diagnostic temporaries, replay caches, process tree, and report serialization.",
+    "authenticated_io": "High-cutoff authenticated cache behavior and complete future-attempt A/B, digest, and probe I/O remain unresolved under the 68719476736-byte cap.",
+    "timing": "The reconciled 1619.4–1729.4-second historical subtotal does not provide phase-specific upper bounds; probe and reporting allowances remain unresolved, so no finite R4B2 T_limit can be derived."
+  },
+  "owner_run_package": {
+    "package_id": "OV1-001-R4B1C2-FULL-CUTOFF-RESOURCE-001",
+    "path": "evidence/OV1-001/R4B1C2_FULL_CUTOFF_RESOURCE_ENVELOPE/owner-run-package.json",
+    "sha256": "1926a9504c9f9cd39a7d09fb6e670fa5145b6fb61fde76212ceb747112fd5787",
+    "expected_code_head": "1871ec53482041363f5fa1ce1a7c603a9206106a",
+    "expected_package_parent": "1871ec53482041363f5fa1ce1a7c603a9206106a",
+    "target_cutoff": 671670,
+    "measurement_mode": "TRAVERSAL_A_FULL_CUTOFF_EOF_WITH_DIAGNOSTICS",
+    "measurement_watchdog_seconds": 3459,
+    "watchdog_semantics": "Finite administrative stop derived as ceil(2 * 1729.4 seconds); not an R4B2 T_limit or planning upper bound.",
+    "rss_cap_bytes": 603979776,
+    "logical_io_cap_bytes": 68719476736,
+    "minimum_free_ram_bytes": 1140850688,
+    "minimum_free_disk_during_run_bytes": 5905580032,
+    "free_disk_required_bytes": 9126805504,
+    "max_heavy_concurrency": 1,
+    "heartbeat_interval_seconds": 5,
+    "external_sample_interval_milliseconds": 250,
+    "exact_command_template": "& .\\tools\\market_data\\run_r4b1c2_resource.ps1 -Repository 'F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine' -ExpectedHead '<exact delivery HEAD>' -PackageSha256 '1926a9504c9f9cd39a7d09fb6e670fa5145b6fb61fde76212ceb747112fd5787'",
+    "allowed_delivery_paths": [
+      "HANDOFF.md",
+      "MANIFEST_SHA256.json",
+      "PROJECT_STATUS.md",
+      "evidence/OV1-001/R4B1C2_FULL_CUTOFF_RESOURCE_ENVELOPE/OV1-001_R4B1C2_EVIDENCE_RECEIPT.json",
+      "evidence/OV1-001/R4B1C2_FULL_CUTOFF_RESOURCE_ENVELOPE/owner-run-package.json"
+    ],
+    "package_validator": "PASS"
+  },
+  "measurement_design": {
+    "scope": [
+      "Verify pinned source and reuse the authenticated spool.",
+      "Perform semantic source verification and deterministic normalization.",
+      "Run Traversal A through EOF and the exact raw cutoff, feeding the real incremental diagnostic observer.",
+      "Freeze four required snapshots, compute four canonical prefix digests, and run bounded probes and Q/P*/OV1-000F diagnostics.",
+      "Retain full proof through source/spool post-verification and full proof/report serialization."
+    ],
+    "measured": [
+      "250 ms process-tree RSS/resource time series and phase peaks",
+      "cumulative authenticated logical I/O, block/index opens, cache counters, and phase reads",
+      "phase wall/CPU timing, traversal rate, observer and snapshot work, digests, probes, diagnostics, heartbeat overhead, and reporting"
+    ],
+    "expected_worst_concurrent_state": "At final cutoff retain complete observer and P* history, four authoritative views plus snapshot/checkpoint bindings, completed diagnostic results, the current immutable observation snapshot while evaluating, replay caches and estimator temporary/output overlap; retain the completed full Traversal-A proof through endpoint verification and report serialization. Snapshot bindings persist, but only the current snapshot object is live during a diagnostic call.",
+    "traversal_b": false,
+    "network": false,
+    "private_api": false,
+    "account_access": false,
+    "orders": false,
+    "transfers": false,
+    "paper_or_shadow_trading": false,
+    "promotion": false,
+    "automatic_restart_or_retry": false
+  },
+  "owner_measurement": {
+    "performed": false,
+    "stage": "A_PACKAGE_PREPARED_OWNER_EXECUTION_REQUIRED",
+    "full_cutoff_rss": "UNMEASURED",
+    "authenticated_io_envelope": "UNMEASURED",
+    "timing_plan": "UNRESOLVED",
+    "automatic_launch": false,
+    "automatic_retry": false
+  },
+  "verification": {
+    "prescribed_regression_batch": "PASS: 200 tests in 335.88 seconds, before the final small per-authenticated-read guard refinement.",
+    "final_targeted_resource_plan_proof_batch": "PASS: 30 tests in 8.33 seconds after the final guard and failure-stage refinements.",
+    "ruff_and_format": "PASS",
+    "strict_mypy": "PASS",
+    "python_compileall": "PASS",
+    "powershell_parse": "PASS",
+    "resource_plan_validation": "PASS; exact hash, executable=false, T_limit=null",
+    "data_contract_validation": "PASS; five Draft 2020-12 schemas and 14 YAML documents loaded twice; raw/normalized records read 0",
+    "package_hash_and_invariant_validation": "PASS; package SHA-256 and exact source/spool/plan/code pins validated without running measurement",
+    "repository_preflight": "PASS at implementation commit; clean committed code state, expected branch/main, upstream relation and resource guards checked",
+    "owner_measurement": "NOT RUN"
+  },
+  "gates": {
+    "R4B2_READY": "NO",
+    "FOUR_HOUR_RERUN_READY": "NO",
+    "OWNER_CAPTURE_AUTHORIZATION_PRESENT": "NO",
+    "LAUNCH_PERMITTED": "NO",
+    "AUTOMATIC_LUNA_LAUNCH": "NO",
+    "SOL_6_1_CHECKPOINT_RECOMMENDED": "NO",
+    "ov1_000a_through_ov1_000g": "CLOSED_UNCHANGED"
+  },
+  "next_action": "Owner explicitly runs this exact one-use package once and returns all output files for Stage B. Any stop/failure is preserved and not retried.",
+  "commands": [
+    ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q [prescribed R4B1C2 regression batch]: 200 passed in 335.88s",
+    ".venv\\Scripts\\python.exe -m pytest -o addopts='' -q [resource/plan/proof targeted batch]: 30 passed in 8.33s",
+    ".venv\\Scripts\\python.exe -c \"from pathlib import Path; from tools.market_data.profile_r4b1c2_resource import validate_package; import hashlib; p=Path('evidence/OV1-001/R4B1C2_FULL_CUTOFF_RESOURCE_ENVELOPE/owner-run-package.json'); h=hashlib.sha256(p.read_bytes()).hexdigest(); print(validate_package(p,h)['package_id'])\": PASS"
+  ],
+  "artifacts": [
+    "tools/market_data/profile_r4b1c2_resource.py",
+    "tools/market_data/run_r4b1c2_resource.ps1",
+    "tests/test_r4b1c2_resource.py",
+    "evidence/OV1-001/R4B1C2_FULL_CUTOFF_RESOURCE_ENVELOPE/owner-run-package.json",
+    "evidence/OV1-001/R4B1C2_FULL_CUTOFF_RESOURCE_ENVELOPE/OV1-001_R4B1C2_EVIDENCE_RECEIPT.json"
+  ],
+  "claims": [
+    {
+      "claim": "The one-use package is pinned and validated for a combined full-cutoff Traversal-A RSS, authenticated-I/O, and timing measurement under existing limits.",
+      "evidence": "owner-run-package.json; package SHA-256 1926a9504c9f9cd39a7d09fb6e670fa5145b6fb61fde76212ceb747112fd5787; validate_package returned package ID successfully."
+    },
+    {
+      "claim": "No owner measurement, R4B2 qualification, network access, source/spool mutation, or automatic retry occurred in Stage A.",
+      "evidence": "Stage A execution record and no-run status; measurement entry point was not invoked."
+    },
+    {
+      "claim": "R4B2 remains blocked until owner measurement evidence supports RSS, full-attempt I/O, and timing bounds.",
+      "evidence": "Plan v1 remains non-executable with null T_limit; prior R4B1C1 receipt identifies missing full-cutoff RSS, high-cutoff authenticated I/O, and phase timing evidence."
+    }
+  ]
+}

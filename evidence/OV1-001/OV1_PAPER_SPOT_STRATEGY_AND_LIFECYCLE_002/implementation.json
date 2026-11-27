@@ -1,0 +1,86 @@
+{
+  "captured_at_utc": "2026-11-03T13:52:29.380814Z",
+  "compile_check": {
+    "command": "PYTHONPATH=src python -m py_compile [mission spot source files and test_paper_live_spot.py]",
+    "exit_code": 0
+  },
+  "git_operations": {
+    "commit": false,
+    "merge": false,
+    "pr": false,
+    "push": false,
+    "stage": false,
+    "worktree_cleanup": false
+  },
+  "implementation_notes": [
+    "Completed closed 5-minute candle validation requires 100 contiguous candles ending at the last interval closed by Binance server time.",
+    "Market minimum-notional reference uses /api/v3/avgPrice only when the effective market filter requires a nonzero average window; avgPriceMins=0 uses the fresh last public trade.",
+    "The persistent hash-chained journal recovers one long strategy position and suppresses duplicate candle cycles and fill intents.",
+    "Public REST depth sequence continuity is unproven because no venue event timestamp or streaming updates are available.",
+    "One-shot execution is explicit while PAPER_LIVE_ENABLED remains false; live trading gates remain false."
+  ],
+  "market_reader_bounds": {
+    "max_bytes_per_cycle": 2097152,
+    "max_bytes_per_response": 524288,
+    "redirects": 0,
+    "requests_per_cycle": 7,
+    "retries": 0
+  },
+  "mission_id": "OV1_PAPER_SPOT_STRATEGY_AND_LIFECYCLE_002",
+  "paper_nav_quote": "100",
+  "pre_public_api_calls_in_implementation_step": 0,
+  "risk_cap_quote": "5",
+  "rules_frozen_before_public_evaluation": true,
+  "source_paths": [
+    "src/ov1/market/binance_spot_public.py",
+    "src/ov1/execution/spot_paper.py",
+    "src/ov1/accounting/spot_paper_journal.py",
+    "src/ov1/strategies/ethusdt_spot_ema_baseline.py",
+    "src/ov1/runtime/paper_live_spot.py",
+    "tests/test_paper_live_spot.py",
+    "docs/research/OV1_ETHUSDT_SPOT_EMA9_21_ENGINE_BASELINE_V1.md"
+  ],
+  "source_sha256": {
+    "docs/research/OV1_ETHUSDT_SPOT_EMA9_21_ENGINE_BASELINE_V1.md": "745e19b74a75b6fcdabcb0f2eccf4573f52612841d4f971df0c23f455353c9ee",
+    "src/ov1/accounting/spot_paper_journal.py": "59113e2aa985f4e9f95b16d37edec0876923781adf2007f25d2a63c059f7af7c",
+    "src/ov1/execution/spot_paper.py": "9f4d06ba3d7c9640cffc3803462f053fdc02f31776482b69421c8a2d510d378b",
+    "src/ov1/market/binance_spot_public.py": "59ec4dc59beea80978c8c6f568c1609c9a0ef2d69e5e6d2380a056f15a686851",
+    "src/ov1/runtime/paper_live_spot.py": "455e0ec416df4d6ebac458c32ae57b689e35922e33c10b045ffb66dab733ceeb",
+    "src/ov1/strategies/ethusdt_spot_ema_baseline.py": "235c7bda5de051cd90c6434d34f54fab4be2812f9d8ac8336fcef1eb96207c2c",
+    "tests/test_paper_live_spot.py": "0c8584d5c8d34db2c693fe50bf1282f85db479124d5516a6f0cabcbc8912e82c"
+  },
+  "status": "VERIFIED",
+  "step_id": "IMPLEMENT",
+  "strategy_contract": {
+    "entry": "PREVIOUS_EMA9_LESS_OR_EQUAL_EMA21_AND_LATEST_EMA9_GREATER_THAN_EMA21",
+    "execution": "ALL_OR_NONE_VISIBLE_PUBLIC_BOOK; NO_EXCHANGE_ORDER",
+    "exit_priority": [
+      "CLOSE_AT_OR_BELOW_STOP",
+      "CLOSE_AT_OR_ABOVE_TAKE_PROFIT",
+      "OPPOSITE_EMA_CROSS",
+      "MAX_HOLD"
+    ],
+    "input": {
+      "completed_candles_only": true,
+      "ema_alpha": "2/(period+1)",
+      "ema_seed": "SMA_OF_FIRST_N_CLOSED_CANDLES_THEN_RECURSIVE_EMA",
+      "required_contiguous_candle_count": 100
+    },
+    "market": "BINANCE_SPOT",
+    "maximum_holding_candles_after_entry": 12,
+    "risk": {
+      "default_slippage_bps": "5",
+      "default_taker_fee_bps": "10",
+      "maximum_possible_loss_quote": "5",
+      "maximum_possible_loss_semantics": "ALL_IN_BUY_CASH_DEBIT; LONG_ASSET_VALUE_MAY_FALL_TO_ZERO"
+    },
+    "stop_fraction": "0.01",
+    "strategy_id": "ETHUSDT_SPOT_EMA9_21_ENGINE_BASELINE_V1",
+    "symbol": "ETHUSDT",
+    "take_profit_fraction": "0.02",
+    "timeframe": "5m",
+    "version": "1.0.0"
+  },
+  "strategy_contract_sha256": "cc5f3b6f6c6baf04dfd08ff2e3b91762435c3aeb77febac8cc013122e4026242",
+  "strategy_id": "ETHUSDT_SPOT_EMA9_21_ENGINE_BASELINE_V1"
+}

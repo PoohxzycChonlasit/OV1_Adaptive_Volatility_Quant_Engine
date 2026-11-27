@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import signal
+import sys
 from argparse import Namespace
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -77,6 +79,221 @@ def _manifest_summary(path: Path) -> dict[str, Any]:
 
 
 def run_data_command(args: Namespace) -> int:
+    if args.data_cmd == "recorder-eth":
+        from threading import Event
+
+        from ov1.market.deribit.public_capture import (
+            capture_public_eth_usdc_recorder_session_sync,
+        )
+
+        try:
+            approved_at = datetime.fromisoformat(
+                args.approved_at_utc.replace("Z", "+00:00")
+            )
+            expires_at = datetime.fromisoformat(
+                args.authorization_expires_at_utc.replace("Z", "+00:00")
+            )
+            stop_event = Event()
+            previous_sigint = signal.getsignal(signal.SIGINT)
+
+            def request_safe_stop(_signum: int, _frame: object) -> None:
+                stop_event.set()
+
+            signal.signal(signal.SIGINT, request_safe_stop)
+            try:
+                outcome = capture_public_eth_usdc_recorder_session_sync(
+                    output_root=Path(args.output_dir),
+                    duration_seconds=args.duration_seconds,
+                    approved_at_utc=approved_at,
+                    authorization_expires_at_utc=expires_at,
+                    stop_event=stop_event,
+                )
+            finally:
+                signal.signal(signal.SIGINT, previous_sigint)
+        except (OSError, ValueError, TypeError) as exc:
+            _print(
+                {
+                    "result": "DATA_RECORDER_PILOT_FAIL",
+                    "error": f"{type(exc).__name__}: {str(exc)[:256]}",
+                    "public_network_started": False,
+                }
+            )
+            return 3
+        _print(
+            {
+                "result": outcome.status,
+                "session_id": outcome.session_id,
+                "session_directory": str(outcome.session_directory.resolve()),
+                "sha256_manifest": outcome.manifest_sha256,
+                "elapsed_seconds": round(outcome.elapsed_seconds, 3),
+                "public_rest_request_attempts": outcome.public_request_attempts,
+                "websocket_connections_opened": outcome.websocket_connections,
+                "websocket_reconnect_attempts": outcome.reconnect_attempts,
+                "raw_archive_bytes": outcome.raw_archive_bytes,
+                "stop_reason": outcome.stop_reason,
+                "selected_instruments": outcome.selected_instruments,
+                "error": outcome.error,
+                "authenticated": False,
+                "strategy_evaluations": 0,
+                "paper_orders": 0,
+                "exchange_orders": 0,
+                "fills": 0,
+                "live_trading_enabled": False,
+            }
+        )
+        return 0 if outcome.status == "DATA_RECORDER_PILOT_PASS" else 3
+    if args.data_cmd == "prepare-prospective":
+        from ov1.market.deribit.prospective_capture import prepare_diagnostic_profile
+
+        try:
+            receipt = prepare_diagnostic_profile(Path(args.output_dir))
+        except (OSError, ValueError, TypeError) as exc:
+            _print(
+                {
+                    "result": "NO_GO_TECHNICAL_PREFLIGHT",
+                    "error": f"{type(exc).__name__}: {str(exc)[:256]}",
+                    "market_requests_started": "UNKNOWN",
+                    "retry_allowed": False,
+                }
+            )
+            return 3
+        _print(receipt)
+        return 0 if receipt.get("classification") == "PREPARED_WAITING_OWNER_TRIGGER" else 3
+    if args.data_cmd == "capture-prospective":
+        from threading import Event
+
+        from ov1.market.deribit.prospective_capture import (
+            DIAGNOSTIC_SESSION_OUTPUT_DIR,
+            METADATA_PREFLIGHT_OUTPUT_DIR,
+            capture_prepared_profile_once_sync,
+            load_prepared_profile,
+            owner_start_window_state,
+            reserve_one_session_output,
+        )
+
+        try:
+            profile_path = Path(args.profile)
+            if profile_path.resolve(strict=False) != (
+                METADATA_PREFLIGHT_OUTPUT_DIR / "profile.json"
+            ).resolve(strict=False):
+                raise ValueError("capture must use the mission-fixed prepared profile")
+            if Path(args.output_dir).resolve(strict=False) != (
+                DIAGNOSTIC_SESSION_OUTPUT_DIR.resolve(strict=False)
+            ):
+                raise ValueError("capture must use its mission-fixed one-use output directory")
+            profile = load_prepared_profile(profile_path)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _print(
+                {
+                    "result": "CAPTURE_BLOCKED_PROFILE_INTEGRITY",
+                    "error": f"{type(exc).__name__}: {str(exc)[:256]}",
+                    "session_started": False,
+                }
+            )
+            return 3
+        start_state = owner_start_window_state(datetime.now(UTC))
+        if start_state != "START_WINDOW_OPEN":
+            _print({"result": start_state, "session_started": False})
+            return 3
+        if not sys.stdin.isatty():
+            _print(
+                {
+                    "result": "OWNER_MANUAL_TERMINAL_REQUIRED",
+                    "session_started": False,
+                }
+            )
+            return 3
+        try:
+            confirmation = input("Type START OV1 DIAGNOSTIC SESSION 001 to start: ")
+        except (EOFError, KeyboardInterrupt):
+            _print({"result": "OWNER_START_CANCELLED", "session_started": False})
+            return 3
+        start_observed = datetime.now(UTC)
+        start_state = owner_start_window_state(start_observed)
+        if start_state != "START_WINDOW_OPEN":
+            _print({"result": start_state, "session_started": False})
+            return 3
+        stop_event = Event()
+        previous_sigint = signal.getsignal(signal.SIGINT)
+        try:
+            reserve_one_session_output(
+                Path(args.output_dir),
+                owner_confirmation=confirmation,
+                start_observed_at_utc=start_observed,
+            )
+        except (OSError, ValueError) as exc:
+            _print(
+                {
+                    "result": "CAPTURE_BLOCKED_SINGLE_USE_RESERVATION",
+                    "error": f"{type(exc).__name__}: {str(exc)[:256]}",
+                    "session_started": False,
+                }
+            )
+            return 3
+
+        def request_safe_stop(_signum: int, _frame: object) -> None:
+            stop_event.set()
+
+        signal.signal(signal.SIGINT, request_safe_stop)
+        try:
+            prospective_outcome = capture_prepared_profile_once_sync(
+                output_root=Path(args.output_dir), profile=profile, stop_event=stop_event
+            )
+        except Exception as exc:
+            _print(
+                {
+                    "result": "DIAGNOSTIC_CAPTURE_FAILED",
+                    "error": f"{type(exc).__name__}: {str(exc)[:256]}",
+                    "session_started": True,
+                    "retry_allowed": False,
+                }
+            )
+            return 3
+        finally:
+            signal.signal(signal.SIGINT, previous_sigint)
+        _print(
+            {
+                "result": prospective_outcome.status,
+                "capture_session_id": prospective_outcome.session_id,
+                "session_directory": str(prospective_outcome.session_directory.resolve()),
+                "manifest_sha256": prospective_outcome.manifest_sha256,
+                "normalized_record_count": prospective_outcome.normalized_record_count,
+                "elapsed_seconds": round(prospective_outcome.elapsed_seconds, 3),
+                "finalization_state": prospective_outcome.finalization_state,
+                "error": prospective_outcome.error,
+                "owner_started_manually": True,
+                "authenticated": False,
+                "orders_placed": False,
+                "live_trading_enabled": False,
+                "retry_allowed": False,
+            }
+        )
+        return 0 if prospective_outcome.status == "RAW_CAPTURE_SEALED_NORMALIZED" else 3
+    if args.data_cmd == "pilot-owner":
+        from ov1.config.paths import default_owner_run_root
+        from ov1.market.process_lifetime import (
+            inspect_and_print,
+            launch_owner_pilot,
+            stop_and_print,
+        )
+
+        if args.pilot_owner_cmd == "inspect":
+            return inspect_and_print(Path(args.run_dir))
+        if args.pilot_owner_cmd == "stop":
+            return stop_and_print(Path(args.run_dir))
+        try:
+            result = launch_owner_pilot(
+                authorization_path=Path(args.authorization_receipt),
+                duration_seconds=args.duration_seconds,
+                output_root=Path(args.output_dir),
+                config_path=Path(args.config),
+                run_root=Path(args.run_root) if args.run_root else default_owner_run_root(),
+            )
+        except (OSError, ValueError, TypeError) as exc:
+            _print({"result": "LAUNCH_BLOCKED", "error": str(exc), "child_spawned": False})
+            return 3
+        _print(result)
+        return 0
     if args.data_cmd == "capture":
         if not 1 <= args.duration_seconds <= MAX_CAPTURE_SECONDS:
             _print(
@@ -86,26 +303,138 @@ def run_data_command(args: Namespace) -> int:
                 }
             )
             return 2
-        outcome = capture_public_session_sync(
+        regular_capture_outcome = capture_public_session_sync(
             output_root=Path(args.output_dir),
             duration_seconds=args.duration_seconds,
         )
         _print(
             {
-                "result": outcome.status,
-                "capture_session_id": outcome.session_id,
-                "session_directory": str(outcome.session_directory.resolve()),
-                "manifest_sha256": outcome.manifest_sha256,
-                "normalized_record_count": outcome.normalized_record_count,
-                "elapsed_seconds": round(outcome.elapsed_seconds, 3),
-                "error": outcome.error,
+                "result": regular_capture_outcome.status,
+                "capture_session_id": regular_capture_outcome.session_id,
+                "session_directory": str(regular_capture_outcome.session_directory.resolve()),
+                "manifest_sha256": regular_capture_outcome.manifest_sha256,
+                "normalized_record_count": regular_capture_outcome.normalized_record_count,
+                "elapsed_seconds": round(regular_capture_outcome.elapsed_seconds, 3),
+                "error": regular_capture_outcome.error,
                 "live_trading_enabled": False,
                 "owner_live_authorized": False,
                 "authenticated": False,
                 "orders_placed": False,
             }
         )
-        return 0 if outcome.status == "PASS" else 3
+        return 0 if regular_capture_outcome.status == "PASS" else 3
+    if args.data_cmd == "pilot-config":
+        from ov1.market.deribit.ov1_001_pilot import load_pilot_config
+
+        try:
+            config, config_sha256 = load_pilot_config(Path(args.config))
+        except (OSError, ValueError) as exc:
+            _print({"result": "FAIL", "error": str(exc)})
+            return 2
+        _print(
+            {
+                "result": "PASS",
+                "configuration_sha256": config_sha256,
+                "configuration": config.model_dump(mode="json"),
+                "four_hour_run_started": False,
+            }
+        )
+        return 0
+    if args.data_cmd == "pilot":
+        from ov1.market.deribit.ov1_001_pilot import (
+            PilotResourcePreflightBlocked,
+            capture_public_pilot_session_sync,
+        )
+        from ov1.market.process_lifetime import validate_owner_pilot_child
+
+        owner_run_dir = getattr(args, "owner_run_dir", None)
+        if owner_run_dir is None:
+            _print(
+                {
+                    "result": "OWNER_WRAPPER_REQUIRED",
+                    "error": "public OV1-001 pilot capture must be launched by pilot-owner",
+                    "four_hour_run_started": False,
+                }
+            )
+            return 3
+        try:
+            validate_owner_pilot_child(
+                Path(owner_run_dir),
+                duration_seconds=args.duration_seconds,
+                output_root=Path(args.output_dir),
+                config_path=Path(args.config),
+                session_id=getattr(args, "session_id", None),
+            )
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _print(
+                {
+                    "result": "OWNER_LAUNCH_VALIDATION_FAILED",
+                    "error": str(exc),
+                    "four_hour_run_started": False,
+                }
+            )
+            return 3
+        try:
+            pilot_outcome = capture_public_pilot_session_sync(
+                output_root=Path(args.output_dir),
+                duration_seconds=args.duration_seconds,
+                config_path=Path(args.config),
+                **(
+                    {"session_id": args.session_id}
+                    if getattr(args, "session_id", None) is not None
+                    else {}
+                ),
+            )
+        except PilotResourcePreflightBlocked as exc:
+            _print({"result": "RESOURCE_PREFLIGHT_BLOCKED", "error": str(exc)})
+            return 3
+        except Exception as exc:
+            _print(
+                {
+                    "result": "PILOT_START_FAILED",
+                    "error": f"{type(exc).__name__}: {str(exc)[:512]}",
+                    "four_hour_run_started": False,
+                }
+            )
+            return 2
+        _print(
+            {
+                "result": pilot_outcome.status,
+                "capture_session_id": pilot_outcome.session_id,
+                "session_directory": str(pilot_outcome.session_directory.resolve()),
+                "manifest_sha256": pilot_outcome.manifest_sha256,
+                "completion_state": pilot_outcome.completion_state,
+                "stop_reason": pilot_outcome.stop_reason,
+                "finalization_state": pilot_outcome.finalization_state,
+                "finalization_report": str(pilot_outcome.finalization_report_path.resolve()),
+                "normalized_record_count": pilot_outcome.normalized_record_count,
+                "elapsed_seconds": round(pilot_outcome.elapsed_seconds, 3),
+                "selection": pilot_outcome.selection.to_dict() if pilot_outcome.selection else None,
+                "channel_count": pilot_outcome.channel_count,
+                "error": pilot_outcome.error,
+                "private_api_allowed": False,
+                "authenticated": False,
+                "orders_enabled": False,
+                "paper_execution_enabled": False,
+                "live_trading_enabled": False,
+                "owner_live_authorized": False,
+            }
+        )
+        if pilot_outcome.status == "PASS":
+            return 0
+        if pilot_outcome.status in {"FINALIZATION_FAILED", "UNSEALABLE"}:
+            return 4
+        return 3
+    if args.data_cmd == "pilot-validate":
+        from ov1.market.deribit.ov1_001_pilot import validate_pilot_session
+
+        try:
+            summary = validate_pilot_session(Path(args.session_dir), smoke_only=args.smoke)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            _print({"result": "FAIL", "error": str(exc)})
+            return 3
+        _print(summary)
+        return 0
     session_path = Path(args.session_dir)
     if args.data_cmd == "validate":
         raw = verify_raw_session(session_path)
@@ -152,7 +481,7 @@ def run_data_command(args: Namespace) -> int:
         except (TypeError, ValueError) as exc:
             _print({"result": "FAIL", "error": str(exc)})
             return 2
-        records = inspection.records
+        inspection_records = inspection.records
         _print(
             {
                 "result": "INSPECTION_ONLY",
@@ -166,8 +495,8 @@ def run_data_command(args: Namespace) -> int:
                 "verified_source_identity": inspection.verified_source_identity,
                 "capture_session_id": inspection.capture_session_id,
                 "inspection_arrival_sequence": inspection.arrival_sequence,
-                "record_count": len(records),
-                "record_ids": [record.record_id for record in records],
+                "record_count": len(inspection_records),
+                "record_ids": [record.record_id for record in inspection_records],
                 "session": _manifest_summary(session_path),
             }
         )

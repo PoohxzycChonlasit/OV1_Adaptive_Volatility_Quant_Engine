@@ -1,0 +1,87 @@
+{
+  "task_id": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003",
+  "verification_status": "PASS_WITH_COMMIT_CHECKS_PENDING",
+  "repository_state": {
+    "baseline_head": "90a77a1384373d06322746eb997f7dfee5beb3d9",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "preflight": "PASS: python tools/ai_harness/preflight.py; live trading remains blocked, canonical context present, starter secrets blank.",
+    "tracked_modified_files_before_commit": ["HANDOFF.md", "PROJECT_STATUS.md"],
+    "tracked_diff_check": "PASS: git diff --check returned exit code 0.",
+    "code_changes": false,
+    "tests": "NOT RUN; this task made documentation and evidence changes only, with no code change requiring tests."
+  },
+  "mission_contract_and_receipt": {
+    "contract_validation": "PASS: tools.ai_harness.mission_workflow.validate_contract returned no errors.",
+    "mission_progress_schema": "PASS: persisted mission_progress validates against the existing MissionProgress schema.",
+    "overall_receipt_schema": "PASS: Draft 2020-12 validation against .ai/harness/evidence_receipt.schema.json.",
+    "reserved_step": "FINAL_VERIFY attempt 1 was persisted before this verification and remains the single consumed attempt."
+  },
+  "request_budget_and_response_integrity": {
+    "authorized_requests": 2,
+    "observed_http_calls": 2,
+    "complete_responses": 2,
+    "retries": 0,
+    "redirects": 0,
+    "continuations": 0,
+    "aggregate_raw_bytes": 42743,
+    "per_response_limit_bytes": 2097152,
+    "aggregate_limit_bytes": 4194304,
+    "readback_hash_size_and_capture_cross_reference": "PASS for both responses; decoded raw bytes, response hashes, byte counts, capture-file hashes, request timestamps, and attempt identities match the retained capture records and mission checkpoint.",
+    "responses": [
+      {
+        "endpoint": "public/get_volatility_index_data",
+        "attempt_identity": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003:DVOL_GET#1",
+        "raw_bytes": 454,
+        "raw_sha256": "4ad7dec06bd1671afb09f6ac2e625c40a82a20212d74305c182f1b785738c716",
+        "capture_file_sha256": "d3304a0b37def6a58fec15271a0b830bcc0a984cae057ae0a4bc41b447ec43d3",
+        "rows": 8,
+        "cadence": "Seven intervals of 24 hours."
+      },
+      {
+        "endpoint": "public/get_index_chart_data",
+        "attempt_identity": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003:INDEX_GET#1",
+        "raw_bytes": 42289,
+        "raw_sha256": "fb8c6d2b38cb80786a457320ea87434c1c4d79f1b0d0291a5bb7862e266df7bb",
+        "capture_file_sha256": "4c6e9a00a39e4b5568c53d2eab3bcf03a0167fb3af15d099240297c13bdf9a5a",
+        "rows": 1460,
+        "cadence": "1,459 intervals of exactly six hours; no observed duplicates or gap candidates."
+      }
+    ],
+    "availability_timestamp_provenance": {
+      "method": "Checkpoint evidence_available_utc values are cross-referenced to the two capture-file hashes after atomic publication.",
+      "dvol": "2026-10-10T14:38:16.591Z",
+      "index": "2026-10-10T14:39:06.981Z",
+      "capture_placeholder": "Both immutable capture JSON files retain evidence_available_utc=null. This is explained, not edited. Checkpoint pre-dispatch markers are distinct from actual HTTP request start times."
+    }
+  },
+  "offline_reconstruction": {
+    "existing_deterministic_replay": "PASS: OFFLINE_COVERAGE_RECONSTRUCTION records both_replay_match=true, with normalized DVOL and index row hashes.",
+    "final_readback_and_parse": "PASS: both retained raw bodies were decoded, JSON-parsed, and independently checked for row counts, strictly increasing timestamps, exact observed cadence, finite positive index prices, and exact closed-window endpoints.",
+    "nominal_matured_windows": "PASS: all eight 30-calendar-day closed windows have 121 points, 120 six-hour intervals, exact endpoints, and no interpolation.",
+    "causal_windows": "UNVERIFIED: all eight, because DVOL availability/finalization and index point-in-time semantics are unresolved.",
+    "cutoff_anomaly": "PRESERVED: final index timestamp is 12,053 seconds after HTTP Date and 12,053.024 seconds after retrieval completion; cause is UNKNOWN and the point is outside all candidate windows.",
+    "scientific_calculations": "None; no realized variance, returns, correlations, forecast errors, or strategy results were calculated."
+  },
+  "decision_and_safety": {
+    "terminal_decision": "FEASIBLE_FOR_FURTHER_QUALIFICATION",
+    "source_admission": "NOT_ADMITTED",
+    "s2_and_research_oos_paper_live_gates": "Unchanged and not promoted.",
+    "support_contact": false,
+    "additional_market_data_requests": 0,
+    "strategy_trials_or_backtests": false,
+    "locked_oos_access": false,
+    "trading_or_live_authorization": false,
+    "automatic_successor_mission": false
+  },
+  "manifest_and_commit": {
+    "status": "PENDING_COMMIT_EVIDENCE",
+    "reason": "The final tracked file set must first be staged and fixed. Manifest generation and verification will be recorded in the ignored COMMIT artifact after staging; this verification does not claim a manifest pass."
+  },
+  "commands": [
+    "python tools/ai_harness/preflight.py",
+    "Draft 2020-12 receipt-schema validation",
+    "mission workflow contract and MissionProgress schema validation",
+    "offline raw-body readback/hash/size/row/cadence/window checks",
+    "git diff --check"
+  ]
+}

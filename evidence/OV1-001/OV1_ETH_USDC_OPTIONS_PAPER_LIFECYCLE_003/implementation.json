@@ -1,0 +1,105 @@
+{
+  "mission_id": "OV1_ETH_USDC_OPTIONS_PAPER_LIFECYCLE_003",
+  "disposition": "IMPLEMENTED_AND_TESTED_OFFLINE",
+  "repository": {
+    "root": "F:/quant/OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "staged_paths": 0,
+    "worktree_records_at_preflight": 8,
+    "worktree_cleanup": false
+  },
+  "authorization": {
+    "expires_at_utc": "2026-11-05T00:00:00Z",
+    "offline_implementation_and_verification": "AUTHORIZED",
+    "new_public_data_requests": "REQUIRES_SEPARATE_OWNER_AUTHORIZATION",
+    "private_access_orders_wallets_capital_and_m033_oos": "NOT_AUTHORIZED"
+  },
+  "public_data": {
+    "requests_made": 0,
+    "network_access": false,
+    "response_bytes": 0,
+    "raw_data_or_cache_reads": 0,
+    "orders": 0,
+    "paid_spend_usd": 0,
+    "public_cycle_result": "NOT_RUN"
+  },
+  "bounded_reader_contract": {
+    "maximum_get_requests": 12,
+    "maximum_inventory_body_bytes": 16777216,
+    "maximum_aggregate_body_bytes": 20971520,
+    "default_timeout_seconds": 10,
+    "maximum_timeout_seconds": 30,
+    "redirects": false,
+    "automatic_retries": false,
+    "environment_proxy_discovery": false,
+    "identity_content_encoding_only": true,
+    "full_response_sha256_required": true,
+    "expected_initial_snapshot_gets": 6,
+    "expected_exit_snapshot_gets": 3,
+    "expected_full_cycle_gets": 9
+  },
+  "fixture_lifecycle": {
+    "instrument": "ETH_USDC-5NOV26-2420-C",
+    "quantity_eth": "0.1",
+    "entry_ask_usdc_per_eth": "3.8",
+    "entry_ask_premium_usdc": "0.38",
+    "entry_adverse_tick_usdc": "0.02",
+    "entry_fee_assumption_usdc": "0.05",
+    "maximum_possible_loss_usdc": "0.45",
+    "separate_risk_reserve_usdc": "0.02",
+    "total_stressed_risk_usdc": "0.47",
+    "risk_cap_usdc": "5",
+    "headroom_usdc": "4.53",
+    "entry_cash_usdc": "99.55",
+    "entry_cost_basis_usdc": "0.45",
+    "entry_mark_equity_usdc": "99.85",
+    "exit_bid_usdc_per_eth": "5.0",
+    "exit_adverse_tick_usdc_per_eth": "0.2",
+    "exit_fill_usdc_per_eth": "4.8",
+    "exit_fee_assumption_usdc": "0.06",
+    "final_cash_usdc": "99.97",
+    "realized_net_pnl_usdc": "-0.03",
+    "total_fees_usdc": "0.11",
+    "open_quantity_after_exit_eth": "0",
+    "evidence_class": "SYNTHETIC_CONTROLLED_FIXTURE_ONLY"
+  },
+  "verification": {
+    "pytest_command": "& { $env:PYTHONPATH = 'src'; python -m pytest tests/test_eth_usdc_options_paper_003.py tests/test_eth_usdc_public_cycle_003.py tests/test_paper_round_trip.py tests/test_paper_journal_api.py tests/test_paper_decision_loop.py tests/test_unified_paper_journal_expiry.py tests/test_domain_contracts.py tests/test_risk_numeric_contract.py tests/test_bankroll_risk.py -q }",
+    "collected_tests": 155,
+    "result": "PASS",
+    "compileall": "PASS",
+    "ruff_available": false,
+    "mypy_available": false,
+    "dependencies_installed": false
+  },
+  "readiness": {
+    "implemented": true,
+    "tested": true,
+    "options_paper_lifecycle_verified": "CONTROLLED_FIXTURES_ONLY",
+    "options_public_cycle_verified": false,
+    "paper_engine_ready": false,
+    "strategy_paper_ready": false,
+    "alpha_validated": false
+  },
+  "checkpoint": {
+    "mission_receipt_state": "IMPLEMENT_RESERVATION_UNRESOLVED",
+    "reason": "The matching mission-contract JSON is not present in the mission evidence directory; the checkpoint was not rewritten without a hash-matching contract."
+  },
+  "mission_touched_paths": [
+    ".env.example",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "src/ov1/accounting/paper_ledger.py",
+    "src/ov1/execution/paper.py",
+    "src/ov1/risk/authority.py",
+    "src/ov1/market/deribit/eth_usdc_options.py",
+    "src/ov1/execution/eth_usdc_options_paper.py",
+    "src/ov1/runtime/eth_usdc_options_paper.py",
+    "tests/test_eth_usdc_options_paper_003.py",
+    "tests/test_eth_usdc_public_cycle_003.py",
+    "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_PAPER_LIFECYCLE_003/implementation.json",
+    "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_PAPER_LIFECYCLE_003/offline-report.md",
+    "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_PAPER_LIFECYCLE_003/SHA256SUMS.txt"
+  ]
+}

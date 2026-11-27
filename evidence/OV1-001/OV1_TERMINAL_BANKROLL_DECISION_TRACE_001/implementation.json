@@ -1,0 +1,27 @@
+{
+  "changed_paths_by_mission": [
+    "src/ov1/cli.py",
+    "tests/test_offline_paper_app.py",
+    "tests/test_paper_bankroll_projection.py"
+  ],
+  "current_status_entry_count": 780,
+  "git_mutations": false,
+  "implementation_status": "IMPLEMENTED_PENDING_VERIFICATION",
+  "market_data_accessed": false,
+  "mission_id": "OV1_TERMINAL_BANKROLL_DECISION_TRACE_001",
+  "objective": "Expose authoritative per-run PaperJournal projections and the existing quantitative paper risk-gate results in the current terminal operator, without adding risk authority or changing journal balances.",
+  "preexisting_dirty_entries_reported_before_edits": 777,
+  "scope_summary": [
+    "Added reducer-derived BANKROLL_PROJECTION JSONL records with per-run sequence, event/command/source identity, previous/current hash, COMPLETE/PENDING and actionability.",
+    "Added PAPER_RISK_GATE output from the existing evaluate_paper_action_gate for BUY and CLOSE, preserving NO_TRADE and risk-reducing CLOSE reasons.",
+    "Separated FIXTURE_ACTION from QUANT_ENTRY_AUTHORIZATION; fixture actions do not grant quant entries.",
+    "Added explicit UNKNOWN capital tier/reason, equity reason when open, and UNKNOWN NAV/reserves/collateral.",
+    "Kept legacy DECISION, JOURNAL_EVENT, ACCOUNT and FINAL records and their existing field meanings; new output is additive."
+  ],
+  "sha256_after_implementation": {
+    "src/ov1/cli.py": "802579d71a547eadf201a2213333753412654002c9df6e31ed38d3354d69d94b",
+    "tests/test_offline_paper_app.py": "d70556b2ded98633609851e75c094eed27c2225bbadb4a86da04044c13e7b16f",
+    "tests/test_paper_bankroll_projection.py": "2730524d44db09797ce3fe05b28084a4187f493375f4198c1db4de81e380454b"
+  },
+  "verification_not_yet_run": true
+}

@@ -1,0 +1,116 @@
+{
+  "mission_id": "OV1_SETTLEMENT_FEE_CORRECTNESS_011",
+  "recorded_date": "2026-10-12",
+  "checks": [
+    {
+      "name": "focused settlement-fee regressions",
+      "command": ".venv/Scripts/python.exe -m pytest tests/test_s2_cost_evaluator.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "65 passed"
+    },
+    {
+      "name": "focused Ruff",
+      "command": ".venv/Scripts/ruff.exe check tests/test_s2_cost_evaluator.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "All checks passed"
+    },
+    {
+      "name": "focused formatting",
+      "command": ".venv/Scripts/ruff.exe format --check tests/test_s2_cost_evaluator.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "1 file already formatted"
+    },
+    {
+      "name": "repository Ruff",
+      "command": ".venv/Scripts/ruff.exe check src tests tools",
+      "exit_code": 1,
+      "result": "FAIL",
+      "summary": "75 findings in two inherited Tardis streaming files; zero findings in tests/test_s2_cost_evaluator.py"
+    },
+    {
+      "name": "strict mypy for settlement implementation",
+      "command": ".venv/Scripts/mypy.exe src/ov1/execution/s2_cost_evaluator.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "Success: no issues found in 1 source file"
+    },
+    {
+      "name": "strict repository mypy",
+      "command": ".venv/Scripts/mypy.exe src tests",
+      "exit_code": 1,
+      "result": "FAIL",
+      "summary": "472 errors in 22 files; the 48 findings in the settlement test file are in unchanged pre-existing regions, with no findings in the added regression block"
+    },
+    {
+      "name": "compile",
+      "command": ".venv/Scripts/python.exe -m compileall -q src tests/test_s2_cost_evaluator.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "No compile errors"
+    },
+    {
+      "name": "JSON schema validation",
+      "command": ".venv/Scripts/python.exe -m pytest tests/test_json_schema_validation.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "6 passed"
+    },
+    {
+      "name": "AI harness project preflight",
+      "command": ".venv/Scripts/python.exe tools/ai_harness/preflight.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "Canonical context present; live trading remains blocked; starter secrets blank"
+    },
+    {
+      "name": "task-scoped whitespace check",
+      "command": "git diff --check -- tests/test_s2_cost_evaluator.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "No whitespace errors"
+    },
+    {
+      "name": "M007 and source-review preservation",
+      "command": "SHA-256 readback of M007 economic-snapshot.json, final-report.json, implementation.json, scoped-manifest.json, and the 2026-10-07 official source review",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "All five hashes match the pre-edit readback"
+    },
+    {
+      "name": "mission evidence JSON parsing",
+      "command": "json.loads readback of mission-preflight.json, independent-review.json, and verification.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "summary": "All three files parse as JSON objects"
+    },
+    {
+      "name": "global integrity manifest",
+      "command": ".venv/Scripts/python.exe tools/ai_harness/manifest.py verify",
+      "exit_code": 1,
+      "result": "FAIL",
+      "summary": "2734/2736 entries; two missing entries; three inherited hash mismatches plus the current task test hash mismatch; 103 nonignored untracked files at this check. These integrity failures prevent a legal scoped commit.",
+      "missing_entries": [
+        "src/ov1/market/deribit/current_market_capture.py",
+        "tests/test_current_market_capture.py"
+      ],
+      "hash_mismatch_paths": [
+        "src/ov1/market/tardis_recovery.py",
+        "tests/test_mission_workflow.py",
+        "tests/test_s2_cost_evaluator.py",
+        "tests/test_tardis_recovery.py"
+      ]
+    }
+  ],
+  "scope_observations": {
+    "production_fee_logic_changed": false,
+    "m007_evidence_changed": false,
+    "market_api_or_support_requests": 0,
+    "trading_actions": 0,
+    "oos_access": 0,
+    "staged_paths": [],
+    "commit_created": false
+  }
+}

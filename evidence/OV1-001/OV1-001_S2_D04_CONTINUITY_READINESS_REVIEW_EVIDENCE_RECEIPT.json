@@ -1,0 +1,236 @@
+{
+  "task_id": "OV1-001-S2-D04-CONTINUITY-RECOVERY-READINESS",
+  "verdict": "PASS_WITH_BLOCKERS",
+  "recorded_at_utc": "2026-10-08T03:17:55Z",
+  "repository_state": {
+    "review_baseline_head": "c12c26e766ef12302eb17ac39456defd67e067b4",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "worktree_clean_before_review_edits": true,
+    "reported_head_verified": true
+  },
+  "commands": [
+    "git status --short -> empty; clean worktree at review baseline",
+    "git rev-parse HEAD -> c12c26e766ef12302eb17ac39456defd67e067b4",
+    "git branch --show-current -> task/ov1-001-historical-live-readonly-feasibility",
+    "git log -5 --date=iso-strict --format=%H%x09%ad%x09%s -> latest commit c12c26e766ef12302eb17ac39456defd67e067b4 (2026-10-08T09:13:18+07:00)",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\preflight.py -> PRE-FLIGHT PASS; live blocked, canonical context present, starter secrets blank",
+    ".venv\\Scripts\\python.exe tools\\ai_harness\\manifest.py verify -> PASS; 2,669 expected tracked entries, no missing/unexpected/untracked/hash-mismatched files (baseline before this receipt)",
+    ".venv\\Scripts\\python.exe -m ov1 research verify-ledger -> PASS_EMPTY; zero events, trials, and OOS accesses",
+    "Official Deribit documentation opened read-only in browser on 2026-10-08 UTC; source response bytes were not retained, so no page-body hash is claimed",
+    "No test suite run: this was a documentation/readiness review with no implementation change; latest prior D-04 receipt retains 280 bounded regressions and 16 focused synthetic cases as historical results"
+  ],
+  "artifacts": [
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "docs/research/OV1_S2_D04_SOURCE_AUTHORITY_QUESTION_PACKET.md",
+    "docs/research/OV1_S2_PRE_CAPTURE_READINESS_MATRIX.md",
+    "docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md",
+    "docs/research/OV1_S2_DIAGNOSTIC_PILOT_MINIMUM_PACKAGE_SPEC.md",
+    "docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md",
+    "evidence/OV1-001/OV1-001_S2_GROUPED_BOOK_SEMANTICS_EVIDENCE_RECEIPT.json",
+    "evidence/OV1-001/OV1-001_S2_PRE_CAPTURE_READINESS_EVIDENCE_RECEIPT.json"
+  ],
+  "claims": [
+    {
+      "claim": "The reported review baseline exactly matched HEAD c12c26e766ef12302eb17ac39456defd67e067b4 on the expected branch and was clean.",
+      "evidence": "Git state commands recorded above; no mutation occurred before baseline verification."
+    },
+    {
+      "claim": "Current official documentation verifies grouped payload shape, aggregation interval, depth truncation, notification ID, and timestamp field meaning, but not grouped replacement or message-continuity authority.",
+      "evidence": "https://docs.deribit.com/subscriptions/orderbook/bookinstrument_namegroupdepthinterval; current source-claim matrix in docs/research/OV1_S2_D04_SOURCE_AUTHORITY_QUESTION_PACKET.md."
+    },
+    {
+      "claim": "Ungrouped initial snapshot, later action-tuple increments, and prev_change_id gap matching are documented for the distinct full-depth channel only.",
+      "evidence": "https://docs.deribit.com/subscriptions/orderbook/bookinstrument_nameinterval; the page's channel form is book.{instrument_name}.{interval}."
+    },
+    {
+      "claim": "General notification and options guidance leave grouped-channel applicability ambiguous; this does not establish D-04.",
+      "evidence": "https://docs.deribit.com/articles/notifications; https://docs.deribit.com/articles/options-data-collection-best-practices; packet source matrix."
+    },
+    {
+      "claim": "D-04 remains BLOCKED and support remains NOT_SENT; the existing packet is ready for owner submission and contains seven technical questions and response-admission rules.",
+      "evidence": "docs/research/OV1_S2_D04_SOURCE_AUTHORITY_QUESTION_PACKET.md; evidence/OV1-001/OV1-001_S2_GROUPED_BOOK_SEMANTICS_EVIDENCE_RECEIPT.json."
+    },
+    {
+      "claim": "The diagnostic package is not launchable; formal accrual is not started; there are zero eligible S2 decision/outcome pairs; P* adequacy is not assessed; no candidate rule or formal trial is frozen/registered; locked OOS is untouched.",
+      "evidence": "docs/research/OV1_S2_PRE_CAPTURE_READINESS_MATRIX.md; PROJECT_STATUS.md; evidence/OV1-001/OV1-001_S2_PRE_CAPTURE_READINESS_EVIDENCE_RECEIPT.json."
+    },
+    {
+      "claim": "No historical S2 strategy backtest can be admitted from current evidence; repository status lacks eligible S2 books and the official historical-data list does not identify an order-book history archive.",
+      "evidence": "PROJECT_STATUS.md; docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md; https://docs.deribit.com/articles/market-data-collection-best-practices. Availability of other vendors/archives remains unknown."
+    },
+    {
+      "claim": "An ungrouped alternative is a separate review: current profile emits grouped channels, S2 pre-arm parses grouped states, and ungrouped delta reconstruction and resource feasibility are not established for this S2 contract.",
+      "evidence": "src/ov1/execution/s2_capture_profile.py:_prearm_channels; src/ov1/execution/s2_prearm.py:_parse_grouped_book; src/ov1/market/normalize.py:_levels; docs/research/OV1_S2_PRE_CAPTURE_READINESS_MATRIX.md."
+    },
+    {
+      "claim": "No API request, WebSocket connection, capture, outcome acquisition, strategy trial, OOS inspection, private/account access, order, trade, or authorization change occurred.",
+      "evidence": "Scope of this review and unchanged existing S2 safety receipts; no runtime/capture command was run."
+    }
+  ],
+  "official_source_claim_matrix": [
+    {
+      "source_type": "official_grouped",
+      "url": "https://docs.deribit.com/subscriptions/orderbook/bookinstrument_namegroupdepthinterval",
+      "supported": "100ms interval aggregation; grouped/rounded prices; configured depth truncation; [price, amount] pairs; instrument_name and integer change_id; timestamp described as last-change epoch milliseconds and not marked required.",
+      "not_established": "Initial/subsequent replacement behavior, omitted-level semantics, prev_change_id requirements, sequence continuity, missed-notification detection, recovery authority."
+    },
+    {
+      "source_type": "official_ungrouped",
+      "url": "https://docs.deribit.com/subscriptions/orderbook/bookinstrument_nameinterval",
+      "supported": "First full unrestricted snapshot; subsequent action-tuple incremental changes; later prev_change_id comparison against preceding change_id; generic units text says futures in USD and options in cryptocurrency contracts.",
+      "scope_limit": "Distinct ungrouped channel; not a guarantee for book.{instrument_name}.none.10.100ms. The page does not identify linear-future units; the grouped page says linear futures use underlying coin, so resolve product/channel scope before any ungrouped future-book use."
+    },
+    {
+      "source_type": "official_general_notifications",
+      "url": "https://docs.deribit.com/articles/notifications",
+      "supported": "JSON-RPC envelope; broad order-book initial/delta, ordering, change-ID, and resubscription guidance.",
+      "scope_limit": "Detailed examples use book.BTC-PERPETUAL.100ms; grouped pair/depth semantics are not reconciled."
+    },
+    {
+      "source_type": "official_options_guidance",
+      "url": "https://docs.deribit.com/articles/options-data-collection-best-practices",
+      "supported": "Both full-depth and grouped/capped option channels are listed; shared snapshot/incremental/change-ID mechanics are asserted for option books.",
+      "scope_limit": "Does not state whether shared mechanics apply to both channels."
+    },
+    {
+      "source_type": "official_market_data_guidance",
+      "url": "https://docs.deribit.com/articles/market-data-collection-best-practices",
+      "supported": "General per-instrument ordering and aggregation guidance; historical methods listed for candles, trades, marks, funding, and delivery.",
+      "scope_limit": "No exact grouped predecessor/gap guarantee or identified historical order-book archive."
+    },
+    {
+      "source_type": "third_party_corroboration",
+      "url": "https://nautilustrader.io/docs/nightly/integrations/deribit/",
+      "supported": "Prior D-04 receipt records a third-party implementation claim that grouped notifications are complete depth-limited replacement states.",
+      "scope_limit": "Corroboration only; not Deribit authority."
+    }
+  ],
+  "unresolved_grouped_guarantees": [
+    "Complete initial depth-10 state after subscribe and resubscribe.",
+    "Whether every subsequent notification is a replacement or delta; meaning of omitted levels and empty sides.",
+    "Presence and meaning of prev_change_id on the grouped channel.",
+    "change_id scope, order, monotonicity/consecutiveness, aggregation jumps, and reset/resubscription behavior.",
+    "Venue-defined detection of a published grouped notification that was not received.",
+    "Supported recovery/current-book authority after suspected loss.",
+    "Timestamp presence and event semantics for a 100ms aggregate."
+  ],
+  "support_submission": {
+    "status": "NOT_SENT",
+    "draft_path": "docs/research/OV1_S2_D04_SOURCE_AUTHORITY_QUESTION_PACKET.md",
+    "technical_question_count": 7,
+    "products": [
+      "BTC linear USDC options",
+      "matching BTC USDC expiry futures"
+    ],
+    "exact_channel": "book.{instrument_name}.none.10.100ms",
+    "ticket_id": null,
+    "response_timestamp_utc": null,
+    "response_hash": null,
+    "admission_requirements": [
+      "verified official origin",
+      "stable ticket/correspondence identity",
+      "UTC response timestamp and conversion provenance where needed",
+      "complete relevant written response, submitted question, and attachments",
+      "exact channel and product scope",
+      "version, effective date, and exceptions",
+      "preserved provenance and exact-byte SHA-256 where export permits"
+    ]
+  },
+  "readiness": {
+    "diagnostic": "NOT_LAUNCHABLE",
+    "diagnostic_pass_gates": ["D-01", "D-02", "D-03", "D-06", "D-08"],
+    "diagnostic_blocked_gates": ["D-04", "D-05", "D-07", "D-09", "D-10", "D-11", "D-12"],
+    "formal_accrual": "NOT_STARTED",
+    "formal_blocked_gates": ["F-01", "F-02", "F-03", "F-04", "F-05", "F-06", "F-07", "F-08", "F-09"],
+    "eligible_s2_decision_outcome_pairs": 0,
+    "observed_delivery_records_total": 1672,
+    "single_response_authority_limit": 1000,
+    "multi_page_atomicity": "UNPROVEN_FAIL_CLOSED",
+    "candidate_rule": "NOT_FROZEN",
+    "first_formal_trial": "NONE",
+    "ledger": "PASS_EMPTY",
+    "locked_oos": "UNTOUCHED",
+    "pstar_adequacy": "NOT_ASSESSED",
+    "launch_ready": "NO",
+    "live": "BLOCKED",
+    "validated_alpha": "NO",
+    "validated_executable_ev": "NO"
+  },
+  "ungrouped_alternative": {
+    "verdict": "SEPARATE_READ_ONLY_FEASIBILITY_REVIEW_REQUIRED",
+    "drop_in_replacement": false,
+    "current_profile_channel": "Grouped book.{instrument}.none.10.100ms only",
+    "requirements_before_use": [
+      "separate product/channel source-authority adjudication",
+      "delta state reconstruction with exact prev_change_id behavior",
+      "deterministic snapshot/delta/gap/cutoff tests",
+      "preserved raw/session integrity and causal availability",
+      "full-depth resource and cap feasibility evidence",
+      "resolve the linear-future amount-unit scope for this channel"
+    ]
+  },
+  "historical_milestones": [
+    {
+      "date": "2026-09-29",
+      "commit": "2f4c250",
+      "evidence": "60.186-second minimum-data smoke; deterministic validation/replay passed; one GAP_UNKNOWN; P* adequacy and executable economics not established."
+    },
+    {
+      "date": "2026-09-30",
+      "commit": "2c70973",
+      "evidence": "Early stop after about 5,179 heartbeat seconds; disconnect and later bad-file-descriptor error; incomplete session evidence failed closed."
+    },
+    {
+      "date": "2026-09-30",
+      "commit": "8401109",
+      "evidence": "Synthetic finalization repair; original historical traceback was not retained."
+    },
+    {
+      "date": "2026-09-30",
+      "commit": "a75d127",
+      "evidence": "348,500-record unsealed forensic prefix; cause, exit time, and code unknown; replay not permitted."
+    },
+    {
+      "date": "2026-09-30",
+      "commit": "3de0997",
+      "evidence": "Owner-wrapper identity failure before capture; no connection/data; one-use authorization consumed."
+    },
+    {
+      "date": "2026-10-01",
+      "commit": "d8daeca",
+      "evidence": "Legacy four-hour capture exceeded the 14,400-second bound by 0.219 seconds; terminal validation failed; no dataset materialized."
+    },
+    {
+      "date": "2026-10-08",
+      "commits": [
+        "e025595da280cee24204ee244cf9c3853ad0e8ed",
+        "e7c931b2ec3ae442304dc04bc83ce30116c24684",
+        "6e539c538a2fac0164d10a555398814fd6db2f7b",
+        "c12c26e766ef12302eb17ac39456defd67e067b4"
+      ],
+      "evidence": "S2 runtime implemented; readiness gates frozen; grouped parser/gap repairs committed; D-04 packet prepared but unsent."
+    }
+  ],
+  "source_artifact_sha256": {
+    "docs/research/OV1_S2_D04_SOURCE_AUTHORITY_QUESTION_PACKET.md": "6c69ac8e2be0bdb7facc65e99a35e00e5660656fcec478c61915b2894a698410",
+    "docs/research/OV1_S2_PRE_CAPTURE_READINESS_MATRIX.md": "ebb356cc520cfa42678922597d5be7e07d248b4409fbd1dfa8dbc63f947f46b1",
+    "evidence/OV1-001/OV1-001_S2_GROUPED_BOOK_SEMANTICS_EVIDENCE_RECEIPT.json": "424797cda3b92f7584428a5023130d21453d03ee1cda9c2db8de0052ba2662bf",
+    "evidence/OV1-001/OV1-001_S2_PRE_CAPTURE_READINESS_EVIDENCE_RECEIPT.json": "cb1d5d628155896c1e08510798114d9921ba3459a3d906f9850a72d0bf494cb9"
+  },
+  "safety_and_scope": {
+    "deribit_api_requests": 0,
+    "websocket_connections": 0,
+    "market_capture_sessions_started": 0,
+    "official_support_contact_sent": false,
+    "research_trials_registered": 0,
+    "oos_accesses": 0,
+    "private_or_account_access": 0,
+    "orders_or_trades": 0,
+    "owner_authorization_changed": false,
+    "research_contract_changed": false,
+    "grouped_parser_or_gap_semantics_changed": false,
+    "no_test_suite_run_for_this_documentation_review": true
+  },
+  "exact_next_action": "OBTAIN AND ADJUDICATE THE OFFICIAL DERIBIT TECHNICAL RESPONSE."
+}

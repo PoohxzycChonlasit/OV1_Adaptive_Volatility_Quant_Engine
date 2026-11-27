@@ -1,0 +1,32 @@
+{
+  "mission_id": "OV1_OPTIONS_5H_AUTONOMOUS_PAPER_RUNTIME_V2_001",
+  "classification": "OFFLINE_CONTROLLED_FIXTURE_ENGINEERING_ONLY",
+  "missions": [
+    {"id": "M00", "status": "DONE", "evidence": "preflight.json; baseline_git_status.txt; verified prior manifest and fixture receipt identities; initial dirty snapshot count 848"},
+    {"id": "M01", "status": "DONE", "evidence": "architecture_and_acceptance.md; architecture_invocation_map.md"},
+    {"id": "M02", "status": "DONE", "evidence": "tests/test_options_paper_offline_runtime.py; deterministic fixture and negative tests"},
+    {"id": "M03", "status": "DONE", "evidence": "src/ov1/runtime/options_paper_offline.py; runnable fixture-only CLI"},
+    {"id": "M04", "status": "DONE", "evidence": "UTC causal timestamp and event ordering tests; 80-hour event stream"},
+    {"id": "M05", "status": "DONE", "evidence": "NO_TRADE, stale quote, unadmitted source, unknown fee and malformed metadata rejection tests"},
+    {"id": "M06", "status": "DONE", "evidence": "actual USDT authority calls; current-NAV, currency, cash, risk cap, borrowing and unknown-open-NAV tests"},
+    {"id": "M07", "status": "DONE", "evidence": "actual adapter, journal and pinned payoff v2; five settlement oracles and conditional non-daily fee test"},
+    {"id": "M08", "status": "DONE", "evidence": "80-hour multi-cycle CLI run and independent NAV reconciliation"},
+    {"id": "M09", "status": "DONE", "evidence": "process crash/restart tests at risk, entry, settlement, replay and shutdown boundaries"},
+    {"id": "M10", "status": "DONE", "evidence": "duplicate event, settlement, cycle, corruption, writer collision and exact-once replay tests"},
+    {"id": "M11", "status": "DONE", "evidence": "durable CLI stop, halt-before-risk race regression, unknown NAV, clock, corruption and simulated disk-full tests"},
+    {"id": "M12", "status": "DONE", "evidence": "80.0 simulated-hour CLI session; 10 fixture events; final CLI receipt and journals"},
+    {"id": "M13", "status": "SKIPPED", "evidence": "optional 15-60 minute real wall-clock heartbeat not run; simulated duration is not represented as wall-clock uptime"},
+    {"id": "M14", "status": "DONE", "evidence": "append-only event log, run manifest, per-cycle journals, CLI outputs, test log, independent reconciliation and final hash manifest"},
+    {"id": "M15", "status": "DONE", "evidence": "operator_quickstart.md; run, resume, inspect and stop CLI commands executed"},
+    {"id": "M16", "status": "DONE", "evidence": "read-only architecture, risk/currency and safety adversarial reviews; findings fixed and regressions added"},
+    {"id": "M17", "status": "DONE", "evidence": "final-focused-regressions.log; 191 passed, 1 skipped, 85 subtests passed; py_compile exit 0; independent Decimal oracle"},
+    {"id": "M18", "status": "DONE", "evidence": "final_report.md G1-G4 product gate scorecard"},
+    {"id": "M19", "status": "DONE", "evidence": "final_report.md; operator_quickstart.md; changed_paths_vs_baseline.json; final_manifest.json and SHA-256 receipt"}
+  ],
+  "gates": {
+    "G1_mechanics": {"status": "VERIFIED", "closure": "CLOSED", "scope": "controlled offline USDT options mechanics; prior broader receipt remains previously reported"},
+    "G2_offline_runtime": {"status": "VERIFIED", "closure": "CLOSED"},
+    "G3_executable_net_ev": {"status": "NOT_ESTABLISHED", "closure": "NOT_CLOSED", "blocker": "Bybit source admission and independent executable net-EV evidence remain blocked"},
+    "G4_live_readiness": {"status": "NOT_AUTHORIZED", "closure": "NOT_CLOSED"}
+  }
+}

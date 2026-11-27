@@ -1,0 +1,440 @@
+{
+  "schema": "ov1.r4b2-resource-plan",
+  "version": 1,
+  "plan_id": "OV1-001-R4B1C-R4B2-RESOURCE-PLAN-V1",
+  "plan_sha256": "4b5e239c0d3d489ee548403fe9d06101010e025bb0858a337707a4a617868616",
+  "repository": {
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "evidence_base_head": "f97e039305866f79366de0426121b0428b40159f",
+    "main": "9daab97bfa9952436a649cceec78319cba2cb8bb",
+    "expected_task_head_semantics": "The plan is evidence-bound to the R4B1C implementation lineage; an exact executable HEAD must be pinned in a later owner-run package after all readiness blockers close.",
+    "expected_executable_head": null
+  },
+  "watchdog_provenance": {
+    "original_seconds": 1800,
+    "first_repository_commit": "2fd0ae38fff80e4bb74d786fdd15a688857ffda6",
+    "classification": "TASK_LOCAL_OPERATIONAL_GUARD",
+    "canonical_invariant": false,
+    "selected_method": "REVISE_SINGLE_RUN_WATCHDOG_TO_AN_EVIDENCE_DERIVED_BOUNDED_VALUE",
+    "source": "Sol 6.1 read-only watchdog-contract checkpoint; method decision locked before R4B1C."
+  },
+  "source_identity": {
+    "capture_session_id": "20260930T120436Z-adc7adb1b7",
+    "verified_source_identity": "6ae97bf0d0f9284e545cf6b95f3da055eeafb95388a23ae9509f4dddb598a367",
+    "source_artifact_count": 51,
+    "source_bytes": 2489906215,
+    "raw_bytes": 1138396986,
+    "normalized_bytes": 1349330750,
+    "spool_manifest_sha256": "3a9a6aee9c3b82966d4b42dffeacf4c191e09fd8c1ccb215361d7c99f79524f5",
+    "spool_file_count": 646,
+    "spool_bytes": 2544727389,
+    "source_and_spool_mutated": false
+  },
+  "frozen_cutoffs": [
+    {
+      "raw": 167918,
+      "normalized": 191944
+    },
+    {
+      "raw": 335835,
+      "normalized": 385159
+    },
+    {
+      "raw": 503753,
+      "normalized": 569252
+    },
+    {
+      "raw": 671670,
+      "normalized": 751085
+    }
+  ],
+  "phase_ledger": [
+    {
+      "phase_id": "01",
+      "required_operation": "Preflight and pinned run-package validation",
+      "timing_classification": "UNRESOLVED",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "No comparable end-to-end qualification startup timing; preflight must be inside one future run deadline.",
+      "inclusion_relationship": "Belongs to the historical 1,024-1,134-second reduced replay-proof aggregate once; no separate phase value is added."
+    },
+    {
+      "phase_id": "02",
+      "required_operation": "Source artifact pre-hashing",
+      "timing_classification": "MEASURED_POINT_ONLY",
+      "central_seconds": 7.985,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget.phase_budget_16",
+      "uncertainty_derivation": "Single historical measured point; no accepted dispersion or upper-bound evidence.",
+      "inclusion_relationship": "Included once in historical 478.588-second source/hash/spool subtotal; excluded from the separate 1,024-1,134-second replay-proof aggregate."
+    },
+    {
+      "phase_id": "03",
+      "required_operation": "Spool pre-verification",
+      "timing_classification": "MEASURED_POINT_ONLY",
+      "central_seconds": 7.638,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget.phase_budget_16",
+      "uncertainty_derivation": "Single historical measured point; no accepted dispersion or upper-bound evidence.",
+      "inclusion_relationship": "Included once in historical 478.588-second source/hash/spool subtotal; excluded from the separate 1,024-1,134-second replay-proof aggregate."
+    },
+    {
+      "phase_id": "04",
+      "required_operation": "Complete semantic source verification, deterministic normalization, and verified-source construction",
+      "timing_classification": "MEASURED_POINT_ONLY",
+      "central_seconds": 439.493,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget.phase_budget_16",
+      "uncertainty_derivation": "Single historical measured point; operation is full-cutoff, but no accepted dispersion or upper-bound evidence.",
+      "inclusion_relationship": "Included once in historical 478.588-second source/hash/spool subtotal; excluded from the separate 1,024-1,134-second replay-proof aggregate."
+    },
+    {
+      "phase_id": "05",
+      "required_operation": "Traversal A setup",
+      "timing_classification": "HISTORICAL_AGGREGATE_UNATTRIBUTED",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "Included in proof aggregate phases 05-13; per-phase attribution is absent.",
+      "inclusion_relationship": "Belongs to the historical 1,024-1,134-second reduced replay-proof aggregate once; no separate phase value is added."
+    },
+    {
+      "phase_id": "06",
+      "required_operation": "Complete Traversal A including transcript, diagnostic observer, snapshots, and resource progress",
+      "timing_classification": "AGGREGATE_PLUS_PROJECTED_COMPONENT",
+      "central_seconds": 11.422,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:profile_evidence and r4b2_budget",
+      "uncertainty_derivation": "Observer update projection is a separately added engineering extrapolation; base traversal belongs to aggregate phases 05-13.",
+      "inclusion_relationship": "Observer and snapshot projection are separately added to the proof subtotal; no global 20% contingency is retained."
+    },
+    {
+      "phase_id": "07",
+      "required_operation": "Four Traversal-A canonical prefix digest scans",
+      "timing_classification": "HISTORICAL_AGGREGATE_UNATTRIBUTED",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "Included in proof aggregate phases 05-13; per-phase attribution is absent.",
+      "inclusion_relationship": "Belongs to the historical 1,024-1,134-second reduced replay-proof aggregate once; no separate phase value is added."
+    },
+    {
+      "phase_id": "08",
+      "required_operation": "Bounded retained-view probes",
+      "timing_classification": "UNALLOCATED",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "Explicitly excluded from prior proof subtotal; no accepted probe timing.",
+      "inclusion_relationship": "Explicitly outside historical aggregates and unallocated; cannot be set to zero."
+    },
+    {
+      "phase_id": "09",
+      "required_operation": "Snapshot diagnostic evaluation",
+      "timing_classification": "PROJECTED_ENGINEERING_SENSITIVITY",
+      "central_seconds": 105.39,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:profile_evidence and r4b2_budget",
+      "uncertainty_derivation": "Maximum bounded seconds-per-normalized-record slope multiplied by frozen extents; not an upper bound.",
+      "inclusion_relationship": "Observer and snapshot projection are separately added to the proof subtotal; no global 20% contingency is retained."
+    },
+    {
+      "phase_id": "10",
+      "required_operation": "Traversal B setup with a distinct issuer",
+      "timing_classification": "HISTORICAL_AGGREGATE_UNATTRIBUTED",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "Included in proof aggregate phases 05-13; per-phase attribution is absent.",
+      "inclusion_relationship": "Belongs to the historical 1,024-1,134-second reduced replay-proof aggregate once; no separate phase value is added."
+    },
+    {
+      "phase_id": "11",
+      "required_operation": "Complete Traversal B without a diagnostic observer",
+      "timing_classification": "HISTORICAL_AGGREGATE_UNATTRIBUTED",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "Included in proof aggregate phases 05-13; per-phase attribution is absent.",
+      "inclusion_relationship": "Belongs to the historical 1,024-1,134-second reduced replay-proof aggregate once; no separate phase value is added."
+    },
+    {
+      "phase_id": "12",
+      "required_operation": "Four Traversal-B canonical prefix digest scans",
+      "timing_classification": "HISTORICAL_AGGREGATE_UNATTRIBUTED",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "Included in proof aggregate phases 05-13; per-phase attribution is absent.",
+      "inclusion_relationship": "Belongs to the historical 1,024-1,134-second reduced replay-proof aggregate once; no separate phase value is added."
+    },
+    {
+      "phase_id": "13",
+      "required_operation": "Bounded B probes, cross-issuer tests, and A/B comparison",
+      "timing_classification": "AGGREGATE_WITH_PROBE_GAP",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "A/B comparison and issuer rejection belong to aggregate phases 05-13; bounded B probes are explicitly unallocated.",
+      "inclusion_relationship": "Belongs to the historical 1,024-1,134-second reduced replay-proof aggregate once; no separate phase value is added."
+    },
+    {
+      "phase_id": "14",
+      "required_operation": "Source artifact post-hashing",
+      "timing_classification": "MEASURED_POINT_ONLY",
+      "central_seconds": 8.171,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget.phase_budget_16",
+      "uncertainty_derivation": "Single historical measured point; no accepted dispersion or upper-bound evidence.",
+      "inclusion_relationship": "Included once in historical 478.588-second source/hash/spool subtotal; excluded from the separate 1,024-1,134-second replay-proof aggregate."
+    },
+    {
+      "phase_id": "15",
+      "required_operation": "Spool post-verification",
+      "timing_classification": "MEASURED_POINT_ONLY",
+      "central_seconds": 15.301,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget.phase_budget_16",
+      "uncertainty_derivation": "Single historical measured point; no accepted dispersion or upper-bound evidence.",
+      "inclusion_relationship": "Included once in historical 478.588-second source/hash/spool subtotal; excluded from the separate 1,024-1,134-second replay-proof aggregate."
+    },
+    {
+      "phase_id": "16",
+      "required_operation": "Durable receipt, terminal reporting, and finalization",
+      "timing_classification": "UNALLOCATED",
+      "central_seconds": null,
+      "uncertainty_seconds": null,
+      "upper_seconds": null,
+      "evidence_source": "evidence/OV1-001/R4B1B_INCREMENTAL_PREFIX_REUSE/OV1-001_R4B1B_EVIDENCE_RECEIPT.json:r4b2_budget and current R4B2 harness",
+      "uncertainty_derivation": "Explicitly excluded from prior proof subtotal; no accepted reporting allowance.",
+      "inclusion_relationship": "Explicitly outside historical aggregates and unallocated; cannot be set to zero."
+    }
+  ],
+  "timing_contract": {
+    "formula": "ceil(sum(phase T_work_i + phase U_i) + T_probes + T_reporting)",
+    "prior_known_subtotal_seconds_range": [
+      1619.4,
+      1729.4
+    ],
+    "prior_subtotal_reconciliation": {
+      "source_hash_spool_seconds": 478.588,
+      "reduced_replay_proof_aggregate_seconds": [
+        1024,
+        1134
+      ],
+      "observer_update_projection_seconds": 11.422,
+      "snapshot_evaluation_projection_seconds": 105.39,
+      "arithmetic": "478.588 + 1,024..1,134 + 11.422 + 105.390 = 1,619.400..1,729.400",
+      "proof_aggregate_excludes": [
+        "source and spool hashing",
+        "bounded probes",
+        "Q/P*/000F diagnostics",
+        "reporting",
+        "contingency"
+      ],
+      "double_count_review": "Source/spool measurement values are added once outside the explicitly separate proof aggregate. Observer and snapshot values are additions recorded once. The historical 20% contingency is excluded."
+    },
+    "probes_seconds": null,
+    "reporting_seconds": null,
+    "t_limit_seconds": null,
+    "t_limit_unresolved_reason": "No phase-specific upper bounds or uncertainty are evidenced for proof phases 05-13; measured source/spool single points have no accepted variation bound; retained-view probe and terminal-reporting allowances are unallocated. Assigning a finite value would be arbitrary."
+  },
+  "io_contract": {
+    "cap_bytes": 68719476736,
+    "projected_total_bytes": null,
+    "decision": "UNRESOLVED_NOT_READY",
+    "operation_ledger": [
+      {
+        "operation": "source_pre_hash",
+        "count": 1,
+        "bytes_basis": "complete source file tree: 51 artifacts; measured harness endpoint was 2,489,906,215 bytes",
+        "classification": "MEASURED_ENDPOINT_BYTES",
+        "uncertainty": "file set is pinned; timing does not bound future storage read amplification",
+        "contribution_bytes": 2489906215
+      },
+      {
+        "operation": "semantic_source_verification_and_normalization",
+        "count": 2,
+        "bytes_basis": "current harness admission formula: 2*raw_bytes + normalized_bytes plus small manifest reads; raw=1,138,396,986 and normalized=1,349,330,750",
+        "classification": "INSPECTABLE_FORMULA_WITH_SOURCE_BYTES",
+        "uncertainty": "manifest and verification implementation reads must be reconciled against per-file instrumentation; not promoted to a certified whole-run bound",
+        "contribution_bytes": null
+      },
+      {
+        "operation": "spool_pre_verification",
+        "count": 1,
+        "bytes_basis": "complete spool tree: 646 files; measured total 2,544,727,389 bytes",
+        "classification": "MEASURED_ENDPOINT_BYTES",
+        "uncertainty": "file set is pinned; no independent bounded read-amplification measurement",
+        "contribution_bytes": 2544727389
+      },
+      {
+        "operation": "authenticated_replay_reads_including_digests_probes_and_diagnostics",
+        "count": 2,
+        "bytes_basis": "one paired 100,000-raw measurement recorded 1,138,790,929 authenticated bytes; four snapshot evaluations read 129,552 authenticated file bytes within that observed access path",
+        "classification": "BOUNDED_MEASUREMENT_NOT_HIGH_CUTOFF_BOUND",
+        "uncertainty": "full frozen cutoff cache-miss/read-amplification envelope is not established; do not linearly promote this observation to an upper bound",
+        "contribution_bytes": null
+      },
+      {
+        "operation": "source_post_hash",
+        "count": 1,
+        "bytes_basis": "complete source file tree: 51 artifacts; measured harness endpoint was 2,489,906,215 bytes",
+        "classification": "MEASURED_ENDPOINT_BYTES",
+        "uncertainty": "same pinned tree; endpoint measurement is not a future runtime guarantee",
+        "contribution_bytes": 2489906215
+      },
+      {
+        "operation": "spool_post_verification",
+        "count": 1,
+        "bytes_basis": "complete spool tree: 646 files; measured total 2,544,727,389 bytes",
+        "classification": "MEASURED_ENDPOINT_BYTES",
+        "uncertainty": "same pinned spool; endpoint measurement is not a future runtime guarantee",
+        "contribution_bytes": 2544727389
+      }
+    ],
+    "runtime_guard": "Existing 64-GiB total includes source hashes, semantic/source-spool construction reads, authenticated replay reads, and pre/post spool verification; the R4B2 harness aborts if its cumulative logical-read calculation exceeds the cap. Runtime abort is not a prelaunch upper bound."
+  },
+  "rss_contract": {
+    "cap_bytes": 603979776,
+    "full_cutoff_bound_bytes": null,
+    "decision": "UNRESOLVED_NOT_READY",
+    "observed_100k_baseline_peak_bytes": 116994048,
+    "observed_100k_observer_peak_bytes": 157454336,
+    "prior_coarse_full_cutoff_screen_bytes": 386179164,
+    "prior_screen_is_certified_upper_bound": false,
+    "retained_state_review": [
+      {
+        "structure": "verified replay backend and caches",
+        "bound": "spool caches are capped by code, but simultaneous retained backing and transient decode buffers are not jointly measured at full cutoff"
+      },
+      {
+        "structure": "spool/index buffers",
+        "bound": "file-backed indices plus bounded caches; exact concurrent peak with model objects is unmeasured"
+      },
+      {
+        "structure": "Traversal-A observer and four snapshots",
+        "bound": "P* ordered history and frozen snapshot retention scale with causal history; only shallow containers were reported"
+      },
+      {
+        "structure": "P* history",
+        "bound": "2,470 relevant records at the 100k profile cutoff; full frozen cutoff content-object and nested Python allocation bound not established"
+      },
+      {
+        "structure": "canonical digest/transcript buffers",
+        "bound": "streaming hashes and finite checkpoints; interpreter/transient allocation contribution not isolated"
+      },
+      {
+        "structure": "qualification orchestration and reporting",
+        "bound": "same process plus external PowerShell sampler; full concurrent-state high-water mark not measured"
+      }
+    ],
+    "uncertainty": "386,179,164 bytes is a coarse extrapolation, not a certified upper bound; no high-cutoff RSS readiness claim."
+  },
+  "resource_guards": {
+    "process_tree_rss_cap_bytes": 603979776,
+    "cumulative_logical_io_cap_bytes": 68719476736,
+    "minimum_free_ram_bytes": 1140850688,
+    "startup_free_disk_reserve_bytes": 5905580032,
+    "estimated_spool_bytes": 3221225472,
+    "raw_artifact_hard_limit_bytes": 2684354560,
+    "normalized_artifact_hard_limit_bytes": 1610612736,
+    "max_heavy_concurrency": 1
+  },
+  "progress_contract": {
+    "internal_durable_heartbeat_seconds": 5,
+    "external_resource_sample_milliseconds": 250,
+    "phases": [
+      "source verification",
+      "spool verification",
+      "Traversal A",
+      "canonical digest",
+      "Traversal B",
+      "post-verification",
+      "finalization"
+    ],
+    "fields": [
+      "monotonic_elapsed_ns",
+      "phase",
+      "raw_cursor",
+      "normalized_count",
+      "cumulative_logical_io_bytes",
+      "process_tree_rss_bytes",
+      "terminal_state"
+    ]
+  },
+  "timeout_contract": {
+    "deadline_origin": "one monotonic start timestamp captured by the external wrapper and passed unchanged to the internal process",
+    "limit_source": "t_limit_seconds in the exact pinned resource plan only",
+    "extension": false,
+    "phase_reset": false,
+    "timeout_result": "TIMEOUT_INCOMPLETE",
+    "process_tree_termination": "taskkill /T /F, then tracked-process termination fallback",
+    "terminal_receipt": "wrapper records an INCOMPLETE terminal receipt if child dies before its durable receipt"
+  },
+  "restart_contract": {
+    "automatic_luna_launch": false,
+    "owner_initiated": true,
+    "restart": "new attempt revalidates pinned inputs and recreates verified source capability and distinct replay issuers from the beginning",
+    "durable_progress_is_authority": false,
+    "forbidden_restore": [
+      "replay cursor",
+      "issuer",
+      "authoritative view",
+      "verified capability",
+      "diagnostic observer authority"
+    ]
+  },
+  "proof_requirements": {
+    "eight_existing_canonical_prefix_digests_retained": true,
+    "formulas_changed": false,
+    "qualification_witnesses_retained": [
+      "source pre/post hashes",
+      "semantic source verification",
+      "spool pre/post verification",
+      "Traversal A",
+      "incremental observer",
+      "four immutable diagnostic snapshots",
+      "four A digests",
+      "A transcript checkpoints and EOF",
+      "bounded old-view probes",
+      "Traversal B distinct issuer",
+      "four B digests",
+      "B transcript checkpoints and EOF",
+      "A/B comparison",
+      "cross-issuer rejection",
+      "final integrity verification"
+    ]
+  },
+  "technical_readiness": false,
+  "readiness_blockers": [
+    "No evidence-derived finite T_limit: phase-specific upper bounds, probes, and reporting allowance are unresolved.",
+    "Cumulative logical-I/O estimate lacks a defensible high-cutoff authenticated-read upper bound.",
+    "Full-cutoff process-tree RSS remains an unbounded extrapolation above measured 100k evidence."
+  ],
+  "owner_run_package": null,
+  "owner_policy": {
+    "owner_initiated": true,
+    "automatic_luna_launch": false,
+    "owner_capture_authorization_present": false,
+    "launch_permitted": false,
+    "four_hour_rerun_ready": false
+  }
+}

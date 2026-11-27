@@ -1,0 +1,63 @@
+{
+  "authorization": {
+    "approval_message_id": "01a1ce0c-5a74-7552-8620-9251de1f335b",
+    "approved_at_utc": "2026-11-12T04:37:58Z",
+    "authorization_expires_at_utc": "2026-11-16T12:00:00Z",
+    "provenance_sha256": "60eba26bf4d8256b975e116c47093f24045ecfea0f360a1674d37a4e7be97c79"
+  },
+  "claims_excluded": [
+    "real-market acceptance",
+    "successful public capture",
+    "trading readiness",
+    "S1 admission",
+    "Alpha",
+    "PAPER_ENGINE_READY"
+  ],
+  "decision": "SCHEDULING_REPAIR_VERIFIED",
+  "implementation_paths": [
+    "src/ov1/market/deribit/public_capture.py",
+    "src/ov1/market/deribit/eth_usdc_precommit.py",
+    "tests/test_eth_usdc_precommit_recorder_integration_001.py",
+    "tests/test_eth_usdc_precommitted_forward_pair_feasibility_001.py",
+    "PROJECT_STATUS.md"
+  ],
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_CUTOFF_SCHEDULING_OFFLINE_REPAIR_001",
+  "next_product_experiment": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002 (requires a separate applicable owner grant; not started)",
+  "parent_preservation": {
+    "capture_allowance": "CONSUMED; not reused",
+    "checkpoint_sha256": "f6d7406f8b6adb11c2dbd964ed63d1b92339b23c904869194c8246e3b529bb23",
+    "contract_sha256": "a81443409e0d21f8a1ab2510a68c20866c6a7e7ba49292f29d4937448ce1576a",
+    "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_001",
+    "terminal_outcome": "BLOCKED"
+  },
+  "safety": {
+    "Alpha": "NOT_VALIDATED",
+    "S1_windows": "0/100",
+    "aggregate_risk_usdc": "0",
+    "decision_quantity": "0",
+    "end_cash_usdc": "100",
+    "fills": 0,
+    "hard_bound_actionability": "PARKED",
+    "orders": 0,
+    "start_cash_usdc": "100",
+    "strategy_evaluations": 0
+  },
+  "schema": "ov1.cutoff_scheduling_repair_receipt.v1",
+  "sha256_manifest": "sha256-manifest.json",
+  "sha256_manifest_sha256": "ba54192c30b77e96f0394d99ee0bbbbe407fcaec4e50f7fbe16758b7983efc2a",
+  "verification": {
+    "compileall": "PASS",
+    "focused_tests_passed": 53,
+    "mypy": "39 findings across four targets; none in changed logic ranges",
+    "real_http_requests": 0,
+    "real_websocket_sessions": 0,
+    "ruff_core_select_E4_E7_E9_F": "PASS",
+    "ruff_full": "111 findings (110 E501 and 1 SIM102); no new findings in changed logic ranges"
+  },
+  "verification_record_correction": {
+    "correction": "The stored placeholder text \"112? see below\" is a reporting typo. The contemporaneous full Ruff output was 111 findings: 110 E501 and 1 SIM102; the verification retry static_check_detail already records the exact count. I001 had been resolved before finalization.",
+    "field": "commands[3].result",
+    "verification_retry_file_sha256": "27f76fa8085147f07082b1c6cb6405528d65bf333e7d262d05ce8090ddca46b2"
+  },
+  "workflow_checkpoint": "finalize step is being resolved by the repository workflow; checkpoint is authoritative for terminal outcome"
+}

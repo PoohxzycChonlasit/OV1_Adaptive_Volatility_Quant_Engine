@@ -1,0 +1,627 @@
+{
+  "analysis_mode": "OFFLINE_ONLY",
+  "decision": "RESEARCH_RECONSTRUCTION_FEASIBLE",
+  "incidents": [
+    {
+      "action_counts": {
+        "change": 5,
+        "delete": 4,
+        "new": 5
+      },
+      "change_id": 221300559529,
+      "connection_id": "eth-ws-000",
+      "continuity_id": "continuity-001",
+      "existing_observation_epoch": "continuity-001:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T17:46:29.747927Z",
+      "original_capture_action": "FORCE_FRESH_SNAPSHOT_RECONNECT",
+      "original_capture_reason_code": "EVENT_TIMESTAMP_REGRESSION",
+      "payload_hash_verified": true,
+      "prev_change_id": 221300553623,
+      "prev_link_matches": true,
+      "previous_change_id": 221300553623,
+      "previous_local_receive_utc": "2026-11-10T17:46:29.312448Z",
+      "previous_record_sequence": 9103,
+      "previous_venue_timestamp_ms": 1794332788639,
+      "raw_payload_sha256": "35ff62c9aa79969f5c9a34e57cdd1ce3b65e3246285966a61b3731406789c55b",
+      "record_sequence": 9111,
+      "regression_ms": -74,
+      "research_replay": {
+        "accepted": true,
+        "book_state_sha256": "26d53d1c298e5f4058337ba1d189fad980ecddbff6778b63f9f45b6b7ec899b0",
+        "depth": {
+          "ask_depth_at_least_minimum": true,
+          "ask_depth_eth": "2606.6",
+          "ask_level_count": 12,
+          "bid_depth_at_least_minimum": true,
+          "bid_depth_eth": "2662.0",
+          "bid_level_count": 8,
+          "both_sides_minimum_depth": true,
+          "two_sided": true
+        },
+        "quality": "TEMPORALLY_UNQUALIFIED",
+        "state_change_id": 221300559529,
+        "state_timestamp_ms_preserved": 1794332788565
+      },
+      "venue_timestamp_ms": 1794332788565
+    },
+    {
+      "action_counts": {
+        "change": 6,
+        "delete": 3,
+        "new": 1
+      },
+      "change_id": 221308130340,
+      "connection_id": "eth-ws-001",
+      "continuity_id": "continuity-002",
+      "existing_observation_epoch": "continuity-002:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T18:01:57.471057Z",
+      "original_capture_action": "FORCE_FRESH_SNAPSHOT_RECONNECT",
+      "original_capture_reason_code": "EVENT_TIMESTAMP_REGRESSION",
+      "payload_hash_verified": true,
+      "prev_change_id": 221308125588,
+      "prev_link_matches": true,
+      "previous_change_id": 221308125588,
+      "previous_local_receive_utc": "2026-11-10T18:01:56.805666Z",
+      "previous_record_sequence": 25446,
+      "previous_venue_timestamp_ms": 1794333716334,
+      "raw_payload_sha256": "f73d9ba05b1ac30b30df88f9bb15c0576c02b68cef9e9060100dc8833cd5c97f",
+      "record_sequence": 25456,
+      "regression_ms": -127,
+      "research_replay": {
+        "accepted": true,
+        "book_state_sha256": "5709ae0a1f25a90bad8fceb982eb71f1b8ad5633f82cb64adea5032614ff2de3",
+        "depth": {
+          "ask_depth_at_least_minimum": true,
+          "ask_depth_eth": "2269.6",
+          "ask_level_count": 9,
+          "bid_depth_at_least_minimum": true,
+          "bid_depth_eth": "2978.2",
+          "bid_level_count": 10,
+          "both_sides_minimum_depth": true,
+          "two_sided": true
+        },
+        "quality": "TEMPORALLY_UNQUALIFIED",
+        "state_change_id": 221308130340,
+        "state_timestamp_ms_preserved": 1794333716207
+      },
+      "venue_timestamp_ms": 1794333716207
+    },
+    {
+      "action_counts": {
+        "change": 2,
+        "delete": 2,
+        "new": 3
+      },
+      "change_id": 221309816302,
+      "connection_id": "eth-ws-002",
+      "continuity_id": "continuity-003",
+      "existing_observation_epoch": "continuity-003:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T18:05:01.716077Z",
+      "original_capture_action": "RAW_ONLY_RECONNECT_BUDGET_EXHAUSTED",
+      "original_capture_reason_code": "EVENT_TIMESTAMP_REGRESSION",
+      "payload_hash_verified": true,
+      "prev_change_id": 221309812319,
+      "prev_link_matches": true,
+      "previous_change_id": 221309812319,
+      "previous_local_receive_utc": "2026-11-10T18:05:01.020323Z",
+      "previous_record_sequence": 28985,
+      "previous_venue_timestamp_ms": 1794333900747,
+      "raw_payload_sha256": "aa31d2302a6c8845583945b03c1af2e55e5a0a14642ad5147f68f80052428315",
+      "record_sequence": 29001,
+      "regression_ms": -30,
+      "research_replay": {
+        "accepted": true,
+        "book_state_sha256": "208cb771852a0d4da9d3828303d67d57ff66b5f070d0a147cf22e0cac74d36e8",
+        "depth": {
+          "ask_depth_at_least_minimum": true,
+          "ask_depth_eth": "2352.2",
+          "ask_level_count": 11,
+          "bid_depth_at_least_minimum": true,
+          "bid_depth_eth": "1815.2",
+          "bid_level_count": 8,
+          "both_sides_minimum_depth": true,
+          "two_sided": true
+        },
+        "quality": "TEMPORALLY_UNQUALIFIED",
+        "state_change_id": 221309816302,
+        "state_timestamp_ms_preserved": 1794333900717
+      },
+      "venue_timestamp_ms": 1794333900717
+    },
+    {
+      "action_counts": {
+        "change": 5,
+        "delete": 3,
+        "new": 1
+      },
+      "change_id": 221325072675,
+      "connection_id": "eth-ws-002",
+      "continuity_id": "continuity-003",
+      "existing_observation_epoch": "continuity-003:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T18:36:48.149248Z",
+      "payload_hash_verified": true,
+      "prev_change_id": 221325063089,
+      "prev_link_matches": true,
+      "previous_change_id": 221325063089,
+      "previous_local_receive_utc": "2026-11-10T18:36:47.495265Z",
+      "previous_record_sequence": 59187,
+      "previous_venue_timestamp_ms": 1794335806508,
+      "raw_payload_sha256": "ed02db51bbfe740d3d31d40211832fbd03940bbb301dfd74ea9ce0def6888e6f",
+      "record_sequence": 59201,
+      "regression_ms": -67,
+      "venue_timestamp_ms": 1794335806441
+    },
+    {
+      "action_counts": {
+        "change": 3,
+        "delete": 3,
+        "new": 2
+      },
+      "change_id": 221362653381,
+      "connection_id": "eth-ws-002",
+      "continuity_id": "continuity-003",
+      "existing_observation_epoch": "continuity-003:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T20:05:44.984051Z",
+      "payload_hash_verified": true,
+      "prev_change_id": 221362647947,
+      "prev_link_matches": true,
+      "previous_change_id": 221362647947,
+      "previous_local_receive_utc": "2026-11-10T20:05:43.946449Z",
+      "previous_record_sequence": 126556,
+      "previous_venue_timestamp_ms": 1794341143753,
+      "raw_payload_sha256": "e1f16479960ee232a1b66c7374fd8837f01fd3c02b859c395434c9d8e7c294a7",
+      "record_sequence": 126572,
+      "regression_ms": -144,
+      "venue_timestamp_ms": 1794341143609
+    },
+    {
+      "action_counts": {
+        "change": 3,
+        "delete": 3,
+        "new": 1
+      },
+      "change_id": 221376697495,
+      "connection_id": "eth-ws-002",
+      "continuity_id": "continuity-003",
+      "existing_observation_epoch": "continuity-003:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T20:38:06.347776Z",
+      "payload_hash_verified": true,
+      "prev_change_id": 221376690735,
+      "prev_link_matches": true,
+      "previous_change_id": 221376690735,
+      "previous_local_receive_utc": "2026-11-10T20:38:05.931937Z",
+      "previous_record_sequence": 152367,
+      "previous_venue_timestamp_ms": 1794343085417,
+      "raw_payload_sha256": "b63dd87104999eb7f0aa0e91bb4528729fe68fe953b80710a34e8c06dd21c2fd",
+      "record_sequence": 152377,
+      "regression_ms": -27,
+      "venue_timestamp_ms": 1794343085390
+    },
+    {
+      "action_counts": {
+        "change": 5,
+        "delete": 1
+      },
+      "change_id": 221381633989,
+      "connection_id": "eth-ws-002",
+      "continuity_id": "continuity-003",
+      "existing_observation_epoch": "continuity-003:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T20:50:01.746451Z",
+      "payload_hash_verified": true,
+      "prev_change_id": 221381625294,
+      "prev_link_matches": true,
+      "previous_change_id": 221381625294,
+      "previous_local_receive_utc": "2026-11-10T20:50:01.081482Z",
+      "previous_record_sequence": 161301,
+      "previous_venue_timestamp_ms": 1794343800482,
+      "raw_payload_sha256": "5658352c32549f3c8cbf09af2e62e4627e1aa36e85b3c7226e9c9221740c7eae",
+      "record_sequence": 161315,
+      "regression_ms": -134,
+      "venue_timestamp_ms": 1794343800348
+    },
+    {
+      "action_counts": {
+        "change": 2,
+        "delete": 9
+      },
+      "change_id": 221388754807,
+      "connection_id": "eth-ws-002",
+      "continuity_id": "continuity-003",
+      "existing_observation_epoch": "continuity-003:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T21:05:20.877999Z",
+      "payload_hash_verified": true,
+      "prev_change_id": 221388749620,
+      "prev_link_matches": true,
+      "previous_change_id": 221388749620,
+      "previous_local_receive_utc": "2026-11-10T21:05:20.163831Z",
+      "previous_record_sequence": 174749,
+      "previous_venue_timestamp_ms": 1794344719110,
+      "raw_payload_sha256": "12f79fc13949d1b869e633f79c231b2ecec049878de53065d61e02efde2b0a85",
+      "record_sequence": 174763,
+      "regression_ms": -66,
+      "venue_timestamp_ms": 1794344719044
+    },
+    {
+      "action_counts": {
+        "change": 3,
+        "delete": 1,
+        "new": 2
+      },
+      "change_id": 221390084073,
+      "connection_id": "eth-ws-002",
+      "continuity_id": "continuity-003",
+      "existing_observation_epoch": "continuity-003:ETH_USDC-11NOV26-2020-P",
+      "instrument_id": "ETH_USDC-11NOV26-2020-P",
+      "local_receive_order_after_previous": true,
+      "local_receive_utc": "2026-11-10T21:07:56.851777Z",
+      "payload_hash_verified": true,
+      "prev_change_id": 221390078224,
+      "prev_link_matches": true,
+      "previous_change_id": 221390078224,
+      "previous_local_receive_utc": "2026-11-10T21:07:56.329729Z",
+      "previous_record_sequence": 177235,
+      "previous_venue_timestamp_ms": 1794344875783,
+      "raw_payload_sha256": "a475cd3bd0787b5deaba56e42f2fd4f9dd044faec30b9298f812901d6ea34d0d",
+      "record_sequence": 177247,
+      "regression_ms": -83,
+      "venue_timestamp_ms": 1794344875700
+    }
+  ],
+  "integrity": {
+    "book_payload_order": "original record_sequence; not reordered",
+    "book_record_count": 32146,
+    "capture_manifest_sha256": "965aa34fc18a14e155c09a9291d859ffab18f46ea3c3f5198c8bfe7970178feb",
+    "raw_market_message_count": 97009,
+    "raw_record_count": 194226,
+    "raw_stream_verifier": "PASS",
+    "selected_market_payload_hash_failures": 0,
+    "session_sha256_manifest_entries": 99,
+    "session_sha256_manifest_failures": [],
+    "session_sha256_manifest_file_sha256": "766ecd6685fc559de1a46e504327caa89ff31d607a18d110e8ceeba68066f77b"
+  },
+  "limits": [
+    "Research spans are local receive-time diagnostics within one snapshot epoch, not independent S1 windows or expiry outcomes.",
+    "The strict 2000 ms freshness guard and absolute clock-bound blocker remain unchanged.",
+    "No cross-leg event-time or absolute-clock qualification follows from sequence-contiguous reconstruction.",
+    "The official documentation review is an existing report without page-body hashes; current source text was not re-fetched under the zero-network boundary."
+  ],
+  "market_feature_availability": {
+    "depth_note": "Displayed depth is quote state only; not execution, fill, or simultaneous executability evidence.",
+    "eth_usdc_index_observations": 13043,
+    "minimum_quantity_eth_for_depth_screen": "0.1",
+    "pair_two_sided_and_depth_counts": [
+      {
+        "connection_id": "eth-ws-000",
+        "research_both_legs_minimum_depth_checkpoints": 1778,
+        "research_two_sided_checkpoints": 1778,
+        "strict_both_legs_minimum_depth_checkpoints": 1777,
+        "strict_two_sided_checkpoints": 1777
+      },
+      {
+        "connection_id": "eth-ws-001",
+        "research_both_legs_minimum_depth_checkpoints": 3051,
+        "research_two_sided_checkpoints": 3051,
+        "strict_both_legs_minimum_depth_checkpoints": 3050,
+        "strict_two_sided_checkpoints": 3050
+      },
+      {
+        "connection_id": "eth-ws-002",
+        "research_both_legs_minimum_depth_checkpoints": 27312,
+        "research_two_sided_checkpoints": 27312,
+        "strict_both_legs_minimum_depth_checkpoints": 677,
+        "strict_two_sided_checkpoints": 677
+      }
+    ],
+    "quote_only_ticker_counts_by_instrument": {
+      "ETH_USDC-11NOV26-2020-C": {
+        "full_greeks_count": 15576,
+        "iv_count": 15576,
+        "ticker_count": 15576,
+        "two_sided_ticker_quote_count": 15576
+      },
+      "ETH_USDC-11NOV26-2020-P": {
+        "full_greeks_count": 10025,
+        "iv_count": 10025,
+        "ticker_count": 10025,
+        "two_sided_ticker_quote_count": 10025
+      }
+    }
+  },
+  "mission_id": "OV1_ETH_USDC_BOOK_EVENT_TIMESTAMP_SEMANTICS_QUALIFICATION_001",
+  "network": {
+    "http_requests": 0,
+    "websocket_sessions": 0
+  },
+  "raw_book_integrity": {
+    "action_types_observed": {
+      "change": 34,
+      "delete": 29,
+      "new": 15
+    },
+    "book_level_actions_accepted_by_existing_reducer": true,
+    "diagnostic_accepts_every_selected_book_frame": true,
+    "local_monotonic_order_failures": 0,
+    "local_receive_order_failures": 0,
+    "nonincreasing_change_ids": 0,
+    "sequence_link_mismatches": 0
+  },
+  "research_only_diagnostic": {
+    "accepted_book_frames": 32146,
+    "complete_nonoverlapping_diagnostic_60m_spans": 3,
+    "epoch_results": [
+      {
+        "connection_id": "eth-ws-000",
+        "continuity_id": "continuity-001",
+        "first_pair_book_received_at_utc": "2026-11-10T17:38:55.751361Z",
+        "first_pair_book_record_sequence": 34,
+        "last_pair_book_received_at_utc": "2026-11-10T17:46:29.747927Z",
+        "last_pair_book_record_sequence": 9111,
+        "research_both_legs_minimum_0_1_eth_depth_checkpoints": 1778,
+        "research_both_legs_two_sided_checkpoints": 1778,
+        "research_level_state_counts": {
+          "ETH_USDC-11NOV26-2020-C": {
+            "ask_min_depth": 910,
+            "bid_min_depth": 910,
+            "states": 910,
+            "two_sided": 910
+          },
+          "ETH_USDC-11NOV26-2020-P": {
+            "ask_min_depth": 869,
+            "bid_min_depth": 869,
+            "states": 869,
+            "two_sided": 869
+          }
+        },
+        "research_nonoverlapping_60m_spans": 0,
+        "research_pair_checkpoints": 1778,
+        "research_pair_diagnostic_span_seconds": 453.98399999999674,
+        "research_temporally_unqualified_pair_checkpoints": 1,
+        "strict_both_legs_minimum_0_1_eth_depth_checkpoints": 1777,
+        "strict_both_legs_two_sided_checkpoints": 1777,
+        "strict_level_state_counts": {
+          "ETH_USDC-11NOV26-2020-C": {
+            "ask_min_depth": 910,
+            "bid_min_depth": 910,
+            "states": 910,
+            "two_sided": 910
+          },
+          "ETH_USDC-11NOV26-2020-P": {
+            "ask_min_depth": 868,
+            "bid_min_depth": 868,
+            "states": 868,
+            "two_sided": 868
+          }
+        },
+        "strict_nonoverlapping_60m_windows": 0,
+        "strict_pair_checkpoints": 1777,
+        "strict_valid_pair_span_seconds": 453.5469999999623
+      },
+      {
+        "connection_id": "eth-ws-001",
+        "continuity_id": "continuity-002",
+        "first_pair_book_received_at_utc": "2026-11-10T17:46:31.034489Z",
+        "first_pair_book_record_sequence": 9130,
+        "last_pair_book_received_at_utc": "2026-11-10T18:01:57.471057Z",
+        "last_pair_book_record_sequence": 25456,
+        "research_both_legs_minimum_0_1_eth_depth_checkpoints": 3051,
+        "research_both_legs_two_sided_checkpoints": 3051,
+        "research_level_state_counts": {
+          "ETH_USDC-11NOV26-2020-C": {
+            "ask_min_depth": 1499,
+            "bid_min_depth": 1499,
+            "states": 1499,
+            "two_sided": 1499
+          },
+          "ETH_USDC-11NOV26-2020-P": {
+            "ask_min_depth": 1553,
+            "bid_min_depth": 1553,
+            "states": 1553,
+            "two_sided": 1553
+          }
+        },
+        "research_nonoverlapping_60m_spans": 0,
+        "research_pair_checkpoints": 3051,
+        "research_pair_diagnostic_span_seconds": 926.3910000000033,
+        "research_temporally_unqualified_pair_checkpoints": 1,
+        "strict_both_legs_minimum_0_1_eth_depth_checkpoints": 3050,
+        "strict_both_legs_two_sided_checkpoints": 3050,
+        "strict_level_state_counts": {
+          "ETH_USDC-11NOV26-2020-C": {
+            "ask_min_depth": 1499,
+            "bid_min_depth": 1499,
+            "states": 1499,
+            "two_sided": 1499
+          },
+          "ETH_USDC-11NOV26-2020-P": {
+            "ask_min_depth": 1552,
+            "bid_min_depth": 1552,
+            "states": 1552,
+            "two_sided": 1552
+          }
+        },
+        "strict_nonoverlapping_60m_windows": 0,
+        "strict_pair_checkpoints": 3050,
+        "strict_valid_pair_span_seconds": 925.75
+      },
+      {
+        "connection_id": "eth-ws-002",
+        "continuity_id": "continuity-003",
+        "first_pair_book_received_at_utc": "2026-11-10T18:01:59.292726Z",
+        "first_pair_book_record_sequence": 25475,
+        "last_pair_book_received_at_utc": "2026-11-10T21:38:50.431760Z",
+        "last_pair_book_record_sequence": 194209,
+        "research_both_legs_minimum_0_1_eth_depth_checkpoints": 27312,
+        "research_both_legs_two_sided_checkpoints": 27312,
+        "research_level_state_counts": {
+          "ETH_USDC-11NOV26-2020-C": {
+            "ask_min_depth": 14613,
+            "bid_min_depth": 14613,
+            "states": 14613,
+            "two_sided": 14613
+          },
+          "ETH_USDC-11NOV26-2020-P": {
+            "ask_min_depth": 12701,
+            "bid_min_depth": 12702,
+            "states": 12702,
+            "two_sided": 12701
+          }
+        },
+        "research_nonoverlapping_60m_spans": 3,
+        "research_pair_checkpoints": 27314,
+        "research_pair_diagnostic_span_seconds": 12976.406000000017,
+        "research_temporally_unqualified_pair_checkpoints": 26637,
+        "strict_both_legs_minimum_0_1_eth_depth_checkpoints": 677,
+        "strict_both_legs_two_sided_checkpoints": 677,
+        "strict_level_state_counts": {
+          "ETH_USDC-11NOV26-2020-C": {
+            "ask_min_depth": 14613,
+            "bid_min_depth": 14613,
+            "states": 14613,
+            "two_sided": 14613
+          },
+          "ETH_USDC-11NOV26-2020-P": {
+            "ask_min_depth": 341,
+            "bid_min_depth": 341,
+            "states": 341,
+            "two_sided": 341
+          }
+        },
+        "strict_nonoverlapping_60m_windows": 0,
+        "strict_pair_checkpoints": 677,
+        "strict_valid_pair_span_seconds": 181.28100000001723
+      }
+    ],
+    "per_connection_pair_spans_seconds": [
+      453.98399999999674,
+      926.3910000000033,
+      12976.406000000017
+    ],
+    "policy": "Apply raw payloads in original receive record order with the existing reducer; bypass only event-time monotonicity, retain original timestamps, mark affected states and descendants TEMPORALLY_UNQUALIFIED; all other reducer validation remains fail-closed.",
+    "quality_label_after_first_regression": "TEMPORALLY_UNQUALIFIED",
+    "raw_timestamp_regression_count": 9,
+    "reconnect_gaps": [
+      {
+        "actual_outage_duration": "UNKNOWN",
+        "book_state_bridged": false,
+        "connection_id": "eth-ws-000",
+        "continuity_id": "continuity-001",
+        "event_time_utc": "2026-11-10T17:46:29.975405Z",
+        "first_pair_book_receive_after_gap_utc": "2026-11-10T17:46:31.034489Z",
+        "gap_class": "GAP_UNKNOWN",
+        "gap_record_to_next_pair_receive_seconds": 1.059084,
+        "last_pair_book_receive_before_gap_utc": "2026-11-10T17:46:29.747927Z",
+        "last_to_next_pair_receive_seconds": 1.286562,
+        "next_connection_id": "eth-ws-001",
+        "next_continuity_id": "continuity-002",
+        "record_sequence": 9115
+      },
+      {
+        "actual_outage_duration": "UNKNOWN",
+        "book_state_bridged": false,
+        "connection_id": "eth-ws-001",
+        "continuity_id": "continuity-002",
+        "event_time_utc": "2026-11-10T18:01:57.756892Z",
+        "first_pair_book_receive_after_gap_utc": "2026-11-10T18:01:59.292726Z",
+        "gap_class": "GAP_UNKNOWN",
+        "gap_record_to_next_pair_receive_seconds": 1.535834,
+        "last_pair_book_receive_before_gap_utc": "2026-11-10T18:01:57.471057Z",
+        "last_to_next_pair_receive_seconds": 1.821669,
+        "next_connection_id": "eth-ws-002",
+        "next_continuity_id": "continuity-003",
+        "record_sequence": 25460
+      }
+    ],
+    "research_rejections": [],
+    "state_invalidation_incident_count": 3,
+    "total_pair_diagnostic_span_seconds": 14356.781,
+    "unknown_reconnect_gaps_bridged": 0
+  },
+  "safety": {
+    "actionability": "PARKED",
+    "aggregate_risk_usdc": "0",
+    "alpha_claim": false,
+    "decision_quantity": "ZERO",
+    "fills": 0,
+    "orders": 0,
+    "paper_cash_usdc": "100",
+    "production_recorder_changed": false,
+    "research_admission_policy_changed": false,
+    "s1_admission": false,
+    "strategy_evaluations": 0,
+    "strict_trading_reducer_changed": false
+  },
+  "session_id": "20261110T173851Z-6df64a5bb0",
+  "source_semantics": {
+    "claims_from_local_review": [
+      "Book timestamp denotes last-change time in Unix milliseconds and is not documented as publication, receive, durable-write, or strategy-availability time.",
+      "timestamp is not marked required in the reviewed schema.",
+      "Exact prev_change_id equality with the preceding accepted change_id is the documented continuity check; numeric +1 adjacency is not promised.",
+      "The reviewed documentation provides no terminal delivery watermark or guarantee that timestamp is monotonic."
+    ],
+    "limitations": "The existing review says rendered official pages were reviewed, but raw page bytes and page-body hashes were not retained. No HTTP was performed here; current page changes remain UNKNOWN.",
+    "official_sources": [
+      {
+        "title": "Deribit order-book channel documentation",
+        "url": "https://docs.deribit.com/subscriptions/orderbook/bookinstrument_nameinterval"
+      },
+      {
+        "title": "Deribit notifications and subscriptions",
+        "url": "https://docs.deribit.com/articles/notifications"
+      },
+      {
+        "title": "Deribit options data collection",
+        "url": "https://docs.deribit.com/articles/options-data-collection-best-practices"
+      }
+    ],
+    "review_file": "docs/research/OV1_S2_UNGROUPED_BOOK_SOURCE_ADOPTION_FEASIBILITY.md",
+    "reviewed_date": "2026-10-08",
+    "status": "REPORTED_FROM_EXISTING_OFFICIAL_SOURCE_REVIEW"
+  },
+  "strict_baseline": {
+    "original_historical_verdict_preserved": "ZERO_QUALIFIED_60_MINUTE_WINDOWS",
+    "strict_accepted_book_frames": 19783,
+    "strict_complete_nonoverlapping_60m_windows": 0,
+    "strict_rejection_counts": {
+      "EVENT_TIMESTAMP_REGRESSION": 3
+    },
+    "strict_total_pair_valid_seconds": 1560.578,
+    "strict_valid_pair_epoch_spans_seconds": [
+      453.5469999999623,
+      925.75,
+      181.28100000001723
+    ],
+    "timestamp_guard_invalidations": 3
+  },
+  "synthetic_policy_controls": {
+    "duplicate_change_id_rejected": true,
+    "duplicate_rejection_did_not_mutate_state": true,
+    "fixture_classification": "CONTROLLED_SYNTHETIC_FIXTURE",
+    "later_linked_change_accepted": true,
+    "malformed_action_did_not_mutate_state": true,
+    "malformed_action_rejected": true,
+    "missing_snapshot_rejected": true,
+    "research_accepts_linked_regression": true,
+    "research_applies_level_action": true,
+    "research_marks_temporal_unqualification": true,
+    "research_retains_original_timestamp": true,
+    "sequence_gap_rejected": true,
+    "strict_rejects_timestamp_regression": true,
+    "unqualified_label_stays_sticky": true
+  }
+}

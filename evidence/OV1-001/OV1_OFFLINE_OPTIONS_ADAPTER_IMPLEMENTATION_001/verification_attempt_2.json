@@ -1,0 +1,102 @@
+{
+  "accounting_examples": {
+    "BUY": {
+      "ask_depth_vwap_usdc_per_btc": "5050",
+      "cash_after_usdc": "49.200000",
+      "equity": "UNKNOWN",
+      "fee_usdc": "0.300000",
+      "position_btc": "0.01",
+      "premium_debit_usdc": "50.50",
+      "quantity_btc": "0.01"
+    },
+    "round_trip": {
+      "bid_depth_vwap_usdc_per_btc": "5140",
+      "close_proceeds_usdc": "51.40",
+      "exit_fee_usdc": "0.300000",
+      "final_cash_usdc": "100.300000",
+      "position_btc": "0",
+      "realized_pnl_usdc": "0.300000",
+      "total_fees_usdc": "0.600000"
+    },
+    "small_premium_fee_cap": {
+      "cash_after_usdc": "98.87500",
+      "fee_usdc": "0.12500",
+      "premium_usdc": "1.00"
+    },
+    "unaffordable": {
+      "cash_usdc": "100.00",
+      "fee_usdc": "0.300000",
+      "fill_event": false,
+      "minimum_lot_premium_usdc": "120.00",
+      "position_btc": "0",
+      "reason": "INSUFFICIENT_100_USDC_PAPER_CASH",
+      "status": "NO_TRADE"
+    }
+  },
+  "attempt": 2,
+  "captured_at_utc": "2026-10-23T14:03:19Z",
+  "cleanup_pending": [
+    "Remove only this mission's pytest-17355 and pytest-17356 temp trees after cleanup reservation; leave pytest-17357 and unrelated processes untouched."
+  ],
+  "elapsed_seconds_for_attempt": 226.827788,
+  "mission_id": "OV1_OFFLINE_OPTIONS_ADAPTER_IMPLEMENTATION_001",
+  "network_and_execution": {
+    "adapter_network_client_imports": "NONE_OBSERVED",
+    "exchange_orders": 0,
+    "external_market_requests": 0,
+    "live_enabled": false,
+    "private_api_wallet_or_signing": 0
+  },
+  "pytest": {
+    "acceptance": "Adapter validation, exact 100.00 USDC affordability, depth-walk fills, journal idempotence/restart, and existing paper/journal/API regressions passed.",
+    "command": ".venv\\Scripts\\python.exe -m pytest -p no:cacheprovider tests/test_options_paper_adapter.py tests/test_paper_round_trip.py tests/test_paper_journal_api.py tests/test_offline_paper_app.py",
+    "duration_seconds": 59.4,
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 83
+  },
+  "recovery": {
+    "buy_event_count": 1,
+    "cash_usdc": "100.300000",
+    "close_event_count": 1,
+    "duplicate_buy_already_applied": true,
+    "event_count": 5,
+    "fees_usdc": "0.600000",
+    "position_btc": "0",
+    "realized_pnl_usdc": "0.300000",
+    "same_run_id": "options-fixture-paper-session"
+  },
+  "static_checks": {
+    "gating": "Static checks were not acceptance predicates in this mission contract; results are disclosed and no code was changed for them under the exhausted single-repair budget.",
+    "mypy_strict": {
+      "errors": [
+        "src/ov1/execution/options_paper_adapter.py:142: Incompatible types in assignment (str vs Literal['SYNTHETIC_FIXTURE'])",
+        "src/ov1/runtime/paper_session.py:160: tuple length mismatch in assignment"
+      ],
+      "exit_code": 1
+    },
+    "ruff_check": {
+      "diagnostics": 27,
+      "exit_code": 1,
+      "scope": "adapter, economics, paper_session and adapter tests; findings include existing formatting/import/test-style items"
+    },
+    "ruff_format_check": {
+      "exit_code": 1,
+      "paths": [
+        "src/ov1/execution/options_paper_adapter.py",
+        "tests/test_options_paper_adapter.py"
+      ],
+      "reformatted_candidates": 2
+    }
+  },
+  "status": "VERIFIED",
+  "step_id": "VERIFY",
+  "worktree_at_capture": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "staged": 0,
+    "status_entries": 767,
+    "tracked_modified": 33,
+    "untracked": 734
+  }
+}

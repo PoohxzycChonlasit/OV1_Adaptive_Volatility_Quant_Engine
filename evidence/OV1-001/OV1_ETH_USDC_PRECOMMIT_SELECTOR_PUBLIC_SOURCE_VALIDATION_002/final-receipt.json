@@ -1,0 +1,43 @@
+{
+  "schema_version": "ov1.precommit_public_source_validation_final_receipt.v1",
+  "mission_id": "OV1_ETH_USDC_PRECOMMIT_SELECTOR_PUBLIC_SOURCE_VALIDATION_002",
+  "finalized_at_utc": "2026-11-12T07:00:39Z",
+  "mission_status": "CLOSED",
+  "verdict": "PRECOMMIT_SOURCE_VALIDATION_PASS",
+  "acceptance_scope": "bounded public source selection, exact six-channel acknowledgment, initial book snapshots and sequence-linked updates only",
+  "capture_attempt_consumed": true,
+  "session_id": "20261112T064059Z-63c2509d5c",
+  "capture_result": "PRECOMMIT_SOURCE_VALIDATION_ONLY_COMPLETE",
+  "source_validation_result": "PASS_SOURCE_SELECTION_ACK_SNAPSHOTS_AND_BOTH_BOOK_SEQUENCE_UPDATES",
+  "authorization": {
+    "approved_at_utc": "2026-11-12T06:01:53Z",
+    "authorization_expires_at_utc": "2026-11-15T12:00:00Z",
+    "approval_provenance_sha256": "c9d4123db41e451706f76d13f02d8232ffa6cabd3ae26ae7a06af13dca6a3e6a"
+  },
+  "verification": {
+    "focused_tests_passed": 54,
+    "targeted_compileall": "PASS",
+    "session_manifest_entries_verified": 20,
+    "sqlite_integrity_checks_passed": 4,
+    "public_requests": 6,
+    "websocket_sessions": 1,
+    "subscriptions": 1,
+    "channels": 6,
+    "reconnects": 0,
+    "strategy_evaluations": 0,
+    "orders": 0,
+    "fills": 0,
+    "final_cash_usdc": "100",
+    "aggregate_risk_usdc": "0"
+  },
+  "limitations": [
+    "No continuous full index pre-roll was recorded.",
+    "T0 and T0+60-minute outcome were not assessed; research_observation_complete=false.",
+    "Absolute clock confidence is UNKNOWN; data remain TEMPORALLY_UNQUALIFIED and actionability remains PARKED.",
+    "HTTP status codes were not captured in the request receipts.",
+    "This observation is not admitted to S1 or Alpha and does not establish PAPER_ENGINE_READY."
+  ],
+  "sha256_manifest_file": "sha256-manifest.json",
+  "sha256_manifest_sha256": "a0a69429603e5813edfec2546a4dd6f7556dc9bf8ac7c33b32573d04e03d2c57",
+  "hash_scope_note": "The manifest excludes itself and this receipt to avoid circular hashes; the repository workflow checkpoint binds both expected final artifact hashes."
+}

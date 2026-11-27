@@ -1,0 +1,135 @@
+{
+  "authorization": {
+    "approval_provenance_sha256": "dcc1a67f663c4d2446c92d00afeefcc63b6ce31a609df3dca08cb4ee3417dd63",
+    "approved_at_utc": "2026-10-22T05:28:04Z",
+    "expires_at_utc": "2026-10-24T00:00:00Z",
+    "validated_before_expiry": true
+  },
+  "changed_paths": [
+    "src/ov1/runtime/offline_paper_app.py",
+    "src/ov1/runtime/paper_session.py",
+    "src/ov1/cli.py",
+    "run-paper.bat",
+    "src/ov1/runtime/control_api.py",
+    "src/ov1/runtime/control_room_adapter.py",
+    "src/ov1/runtime/control_room.html",
+    "tests/test_offline_paper_app.py",
+    "tests/test_paper_journal_api.py",
+    "tests/test_control_room_adapter.py",
+    "docs/engineering/OFFLINE_PAPER_BOT.md",
+    "PROJECT_STATUS.md"
+  ],
+  "control_room": {
+    "browser_blocker": "Local browser use is disabled in Work settings; no attempt was made to bypass it.",
+    "browser_visual": "NOT_VERIFIED",
+    "control_room_accounting_initial_cash": "100.00",
+    "control_room_cash_balance": "100.80",
+    "dynamic_tier_reason_binding_tested": true,
+    "fees_match": "0.20",
+    "html_resource_http_200": true,
+    "paper_api_cash_balance": "100.80",
+    "paper_api_initial_cash": "100.00",
+    "positions_flat": true,
+    "realized_pnl_matches": "0.80"
+  },
+  "evidence_hashes": {
+    "cleanup-verification.json": "821c3d6dfce0a49a5e19b99027ef3e3b2c98ae6210c4f6fe37be6a96e722aac5",
+    "implementation.json": "3b524e092dc77fafd96dcc1f149684b3faab7a7b61ca3e915d4927b18d492d82",
+    "mission-contract.json": "0c34ae78c4532d7f7771b68df36863b1bd23d38b40b03d11edb73f16d1a08252",
+    "ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl": "027fbecb8303bdd2fb4dff5227bcaaa7dda587f7bad8e2044ebd3626dba0baa2",
+    "owner-authorization.txt": "dcc1a67f663c4d2446c92d00afeefcc63b6ce31a609df3dca08cb4ee3417dd63",
+    "package-build-install.json": "f8b00f41909840e69d5dacbfc4a9e345392ba5e54b8dc6a9fee36362457ced77",
+    "paper-journal.sqlite3": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+    "post-shutdown-check.json": "824802e3573ca500e04875260e62921d7f124388f91e529c50cdad7223b0013a",
+    "preflight.json": "e26f4f406a8865c592008c01014fcea59eb662e0ece87b758317b42f13f804ac",
+    "repair-test-output.log": "914192d0b998765b000418f37d07a01536c2ae674628eb5a10b106f2b50ebb92",
+    "repair.json": "428b764fda7bfed87e46aaa5b6107a0b1fbf8c4ddbef5aaa00dea2b483a89554",
+    "verification-retry-1.focused-tests.log": "08b8e8ea0867eedb76a3c94d7d7d3c3bc61496e46536ed7ffb8556734a27433d",
+    "verification-retry-1.json": "ac6a5db1d20788b9ca7a23dbca209cae90be4f73abd8075b27c5eb37b39252f5",
+    "verification.json": "d506b65151a589131868c8b0dd877be7b8c97cd768cd412b517ff1edd510cc7b",
+    "verification.json.test-output.log": "3995542d060c6990fd3a0858f9b13158f26b81399359eb4d0056046ad28905bf"
+  },
+  "focused_tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest -q tests/test_offline_paper_app.py tests/test_paper_journal_api.py tests/test_control_room_adapter.py tests/test_paper_round_trip.py tests/test_paper_decision_loop.py",
+    "failed": 0,
+    "first_verification_failure": "one over-specific test assertion expected a dynamic API reason as static HTML literal; test was corrected to assert the exact API reason and UI binding; no production defect was found",
+    "passed": 56,
+    "targeted_repair_test_passed": 1
+  },
+  "installed_offline_run": {
+    "authority": "NO_TRADE",
+    "completed_round_trips": 1,
+    "credentials_or_wallet_used": false,
+    "decisions": [
+      "BUY",
+      "HOLD",
+      "CLOSE"
+    ],
+    "ending_cash_usdc": "100.80",
+    "exchange_orders": 0,
+    "external_requests": 0,
+    "journal_events": [
+      "SESSION_OPENED",
+      "PAPER_BUY_OPEN",
+      "PAPER_SELL_CLOSE"
+    ],
+    "journal_sha256": "b0d712ae4e636f30927cb5abbfee5388b483f5c7e2317eb919d4487c26e09aad",
+    "journal_status_after_shutdown": "AVAILABLE",
+    "live_trading_enabled": false,
+    "market_data_requests": 0,
+    "position_quantity": "0",
+    "provenance": "SYNTHETIC_FIXTURE",
+    "realized_fixture_pnl_usdc": "0.80",
+    "run_id": "508165c58fea45fd8163bf7f13eb4820",
+    "scenario": "FAVORABLE synthetic fixture",
+    "session_id": "offline-favorable-508165c58fea45fd8163bf7f13eb4820",
+    "sqlite_integrity": "ok",
+    "starting_cash_usdc": "100.00",
+    "synthetic_fees_usdc": "0.20"
+  },
+  "limits": [
+    "The favorable result is synthetic fixture arithmetic, not a market trade, alpha, executable EV, or permission to trade.",
+    "No market data, Frozen S2, or M033 were accessed or changed.",
+    "Local visual browser acceptance was not observed; P0B remains NOT_CLOSED.",
+    "No T04 capital-tier mapping or risk budget was inferred from 100 USDC."
+  ],
+  "mission_id": "OV1_100_USDC_PAPER_BANKROLL_001",
+  "next_product_experiment": "After lawful BTC_USDC options-source admission and separate authorization, qualify one minimum-lot quote-to-paper observation using verified instrument identity, bid/ask depth, fees, and timestamps; not started.",
+  "packaging": {
+    "build_and_install_network_disabled": true,
+    "dependencies_added": false,
+    "installed_imports_from_outside_source_tree": true,
+    "wheel": "evidence/OV1-001/OV1_100_USDC_PAPER_BANKROLL_001/ov1_adaptive_volatility_quant_engine-0.1.0-py3-none-any.whl",
+    "wheel_sha256": "027fbecb8303bdd2fb4dff5227bcaaa7dda587f7bad8e2044ebd3626dba0baa2"
+  },
+  "recorded_at_utc": "2026-10-22T05:47:12.648162Z",
+  "repository": {
+    "branch": "task/ov1-001-historical-live-readonly-feasibility",
+    "final_dirty_entries": 729,
+    "git_mutations": 0,
+    "head": "4e83eff006ba53cd236db75bdb5a23eca3696d4d",
+    "only_new_status_paths_are_mission_evidence": true,
+    "preflight_dirty_entries": 714,
+    "preflight_paths_missing": 0,
+    "preflight_status_mode_changes": 0,
+    "root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+    "staged_paths": 0,
+    "unrelated_preexisting_dirty_paths_preserved": true
+  },
+  "result": {
+    "affordability": "BUY including fee above free cash becomes reason-coded NO_TRADE; no risk-limit override; nonnegative-cash invariant retained",
+    "canonical_tier": "UNKNOWN; canonical tiers are USD denominated and no USDC/USD conversion is configured; T04 and risk budget not inferred",
+    "journal_persistence": "initial cash stored in SESSION_OPENED event and retained on isolated app restart",
+    "legacy_1000_fixtures": "preserved and covered by focused regression",
+    "normal_owner_facing_default_usdc": "100.00",
+    "validated_input": "exact positive cent-denominated Decimal USDC, rejected before filesystem creation if invalid"
+  },
+  "shutdown": {
+    "graceful_ctrl_c_handler_message": "Offline paper application received Ctrl+C; stopping safely.",
+    "paper_journal_copy_hash_matches": true,
+    "port_52969_listeners_after_shutdown": 0,
+    "test_process_matches_after_shutdown": 0,
+    "wheel_copy_hash_matches": true
+  },
+  "status": "IMPLEMENTED_VERIFIED_CLOSED_FOR_SCOPED_BANKROLL_CHANGE"
+}

@@ -1,0 +1,392 @@
+{
+  "deliverables": [
+    "Recovery mission contract and separate workflow receipt/checkpoint.",
+    "Preflight snapshot with hashes of all parent artifacts and the new authorization.",
+    "Root-cause and deterministic raw-evidence replay record.",
+    "Scientific claim matrix and exactly one permitted path verdict.",
+    "Independent critique and reconciliation.",
+    "Evidence-backed PROJECT_STATUS.md and HANDOFF.md update, final verification, manifest, cleanup, commit, and clean-state evidence."
+  ],
+  "mission": {
+    "acceptance_predicates": [
+      "p_preflight",
+      "p_rootcause",
+      "p_decision",
+      "p_review",
+      "p_state",
+      "p_verify",
+      "p_cleanup",
+      "p_commit",
+      "p_cleanup_complete"
+    ],
+    "authorization": {
+      "approval_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001",
+      "approved_at_utc": "2026-10-10T15:19:26.408Z",
+      "approved_by": "owner",
+      "approved_operations": [
+        "repository_verification",
+        "evidence_write",
+        "retained_evidence_review",
+        "source_authority_assessment",
+        "independent_review",
+        "status_update",
+        "git_commit"
+      ],
+      "provenance_path": "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_OWNER_AUTHORIZATION.txt",
+      "provenance_reference": "Owner-submitted recovery authorization attachment. The artifact does not contain the exact personal submission timestamp; approved_at_utc records first receipt by this recovery run.",
+      "provenance_sha256": "82af04813b6633ca306a9c1b19924a2a62de0c18428178d2132f787687062566",
+      "status": "AUTHORIZED"
+    },
+    "authorized_operations": [
+      "repository_verification",
+      "evidence_write",
+      "retained_evidence_review",
+      "source_authority_assessment",
+      "independent_review",
+      "status_update",
+      "git_commit"
+    ],
+    "baseline": {
+      "branch": "task/ov1-001-historical-live-readonly-feasibility",
+      "head": "76854ecec34900f5163d0eecd674f447ff5bb468",
+      "repository_root": "F:\\quant\\OV1_Adaptive_Volatility_Quant_Engine",
+      "worktree_sha256": "76fee13229e9fefcd286e02b7cbcc8074080fa3c2eb41db866ace1860b38d811"
+    },
+    "budgets": {
+      "max_cancellation_cleanup_attempts": 1,
+      "max_heavy_concurrency": 1,
+      "max_internal_steps": 14,
+      "max_repair_attempts": 2,
+      "max_wall_clock_seconds": 2700
+    },
+    "cancel_cleanup_step_id": "CLEANUP",
+    "cancellation_cleanup_operations": [
+      "evidence_write"
+    ],
+    "checkpoint_artifact": ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_EVIDENCE_RECEIPT.json",
+    "forbidden_actions": [
+      "web_or_network_request",
+      "market_data_api",
+      "http_request",
+      "websocket",
+      "support_contact",
+      "market_data_capture",
+      "new_source_data",
+      "historical_archive_expansion",
+      "source_admission",
+      "realized_return_calculation",
+      "realized_variance_calculation",
+      "forecast_scoring",
+      "strategy_pnl_calculation",
+      "statistical_evaluation",
+      "formal_trial_registration",
+      "strategy_trial",
+      "backtest",
+      "locked_oos_access",
+      "s2_reopening",
+      "source_migration",
+      "research_gate_promotion",
+      "paper_gate_promotion",
+      "live_gate_promotion",
+      "trading",
+      "order_placement",
+      "production_source_switch",
+      "destructive_git",
+      "push",
+      "merge",
+      "package_installation",
+      "new_parser_framework",
+      "automatic_successor_mission"
+    ],
+    "mission_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001",
+    "objective": "Complete the approved bounded offline recovery and close only this recovery mission.",
+    "predicates": [
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_preflight",
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_rootcause",
+        "step_id": "ROOT_CAUSE_REPLAY"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_decision",
+        "step_id": "SCIENTIFIC_DECISION"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_review",
+        "step_id": "INDEPENDENT_REVIEW"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_repair",
+        "step_id": "REVIEW_REPAIR"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_state",
+        "step_id": "STATE_UPDATE"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_verify",
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_cleanup",
+        "step_id": "CLEANUP"
+      },
+      {
+        "kind": "STEP_VERIFIED",
+        "predicate_id": "p_commit",
+        "step_id": "COMMIT_EVIDENCE"
+      },
+      {
+        "kind": "CLEANUP_COMPLETE",
+        "predicate_id": "p_cleanup_complete",
+        "step_id": "CLEANUP"
+      }
+    ],
+    "resume_preconditions": [
+      "APPROVAL_PROVENANCE_HASH_MATCHES",
+      "CUMULATIVE_BUDGETS_REMAIN",
+      "EVIDENCE_HASHES_MATCH",
+      "MISSION_CONTRACT_HASH_MATCHES",
+      "SAME_BRANCH",
+      "SAME_HEAD",
+      "SAME_REPOSITORY",
+      "SINGLE_WRITER_CONFIRMED",
+      "WORKTREE_FINGERPRINT_MATCHES"
+    ],
+    "single_writer_id": "primary-luna",
+    "steps": [
+      {
+        "depends_on": [],
+        "exit_predicates": [
+          "p_preflight"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_MISSION_CONTRACT.json",
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_PREFLIGHT.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "repository_verification",
+          "evidence_write"
+        ],
+        "order": 1,
+        "owner_approval_required": false,
+        "step_id": "PREFLIGHT"
+      },
+      {
+        "depends_on": [
+          "PREFLIGHT"
+        ],
+        "exit_predicates": [
+          "p_rootcause"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_ROOT_CAUSE_REPLAY.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "retained_evidence_review",
+          "evidence_write"
+        ],
+        "order": 2,
+        "owner_approval_required": false,
+        "step_id": "ROOT_CAUSE_REPLAY"
+      },
+      {
+        "depends_on": [
+          "ROOT_CAUSE_REPLAY"
+        ],
+        "exit_predicates": [
+          "p_decision"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_SCIENTIFIC_DECISION.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "retained_evidence_review",
+          "source_authority_assessment",
+          "evidence_write"
+        ],
+        "order": 3,
+        "owner_approval_required": false,
+        "step_id": "SCIENTIFIC_DECISION"
+      },
+      {
+        "depends_on": [
+          "SCIENTIFIC_DECISION"
+        ],
+        "exit_predicates": [
+          "p_review"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_INDEPENDENT_REVIEW.json"
+        ],
+        "kind": "VERIFICATION",
+        "operations": [
+          "independent_review",
+          "evidence_write"
+        ],
+        "order": 4,
+        "owner_approval_required": false,
+        "retry_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_INDEPENDENT_REVIEW_RETRY.json"
+        ],
+        "step_id": "INDEPENDENT_REVIEW"
+      },
+      {
+        "depends_on": [
+          "INDEPENDENT_REVIEW"
+        ],
+        "exit_predicates": [
+          "p_repair"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_REVIEW_RECONCILIATION.json"
+        ],
+        "kind": "REPAIR",
+        "operations": [
+          "retained_evidence_review",
+          "source_authority_assessment",
+          "evidence_write"
+        ],
+        "order": 5,
+        "owner_approval_required": false,
+        "repair_of": "INDEPENDENT_REVIEW",
+        "retry_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_REVIEW_RECONCILIATION_RETRY.json"
+        ],
+        "step_id": "REVIEW_REPAIR"
+      },
+      {
+        "depends_on": [
+          "INDEPENDENT_REVIEW"
+        ],
+        "exit_predicates": [
+          "p_state"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_STATE_UPDATE.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "status_update",
+          "evidence_write"
+        ],
+        "order": 6,
+        "owner_approval_required": false,
+        "step_id": "STATE_UPDATE"
+      },
+      {
+        "depends_on": [
+          "STATE_UPDATE"
+        ],
+        "exit_predicates": [
+          "p_verify"
+        ],
+        "expected_evidence": [
+          "evidence/OV1-001/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_FINAL_VERIFICATION.json"
+        ],
+        "kind": "VERIFICATION",
+        "operations": [
+          "repository_verification",
+          "evidence_write"
+        ],
+        "order": 7,
+        "owner_approval_required": false,
+        "step_id": "FINAL_VERIFY"
+      },
+      {
+        "depends_on": [
+          "FINAL_VERIFY"
+        ],
+        "exit_predicates": [
+          "p_cleanup"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_CLEANUP.json"
+        ],
+        "kind": "CLEANUP",
+        "operations": [
+          "evidence_write"
+        ],
+        "order": 8,
+        "owner_approval_required": false,
+        "step_id": "CLEANUP"
+      },
+      {
+        "depends_on": [
+          "CLEANUP"
+        ],
+        "exit_predicates": [
+          "p_commit"
+        ],
+        "expected_evidence": [
+          ".ai/generated/OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001_COMMIT.json"
+        ],
+        "kind": "ACTION",
+        "operations": [
+          "git_commit",
+          "repository_verification",
+          "evidence_write"
+        ],
+        "order": 9,
+        "owner_approval_required": false,
+        "step_id": "COMMIT_EVIDENCE"
+      }
+    ],
+    "stop_conditions": [
+      "Any change to parent hashes, parent FAILED state, baseline HEAD/branch, authorization hash, or source evidence stops recovery.",
+      "Any evidence that cannot be authenticated, any missing required authority beyond this offline scope, or any prohibited operation causes a documented stop with no scientific verdict when required integrity gates fail.",
+      "A required verifier failure without an eligible declared repair, exhausted wall-clock/step/repair budget, or unexpected external modification stops closure.",
+      "No source admission, scientific trial, strategy test, or gate promotion can be inferred from the path disposition."
+    ]
+  },
+  "objective": "Recover the interrupted offline scientific-admissibility assessment under a separate bounded checkpoint, verify the transient evidence-reader failure, preserve the parent FAILED mission, and issue one evidence-backed scientific disposition without source admission or research activity.",
+  "out_of_scope": [
+    "Any public/private API or network request, Support contact, WebSocket, capture, or data acquisition.",
+    "Any realized return/variance computation, forecast score, strategy P&L, backtest, trial, or locked-OOS access.",
+    "Any source admission, S2 reopening, source migration, research/OOS/paper/live gate promotion, order, or trading.",
+    "Any change to the failed parent checkpoint, its receipt, its zero repair budget, or its consumed attempt.",
+    "Any new parser framework, unrelated refactor, package install, push, merge, reset, clean, or destructive Git action."
+  ],
+  "risks": [
+    "The failed one-shot script and stack trace were not persisted as a repository file; traceability must distinguish the available prior-run expression from unavailable file/line metadata.",
+    "Retained historical chart labels do not establish causal publication or revision semantics.",
+    "Nominal coverage and deterministic replay do not admit sources or establish scientific validity.",
+    "Eight overlapping windows are not independent observations."
+  ],
+  "scope": [
+    "Preserve and hash the original failed parent artifacts before recovery writes.",
+    "Verify repository identity, parent checkpoint immutability, and recovery authorization.",
+    "Authenticate and deterministically reconstruct retained 002/003 raw responses offline using their actual JSON-RPC shapes.",
+    "Reconcile retained official-source reviews, nominal coverage evidence, and canonical research constraints.",
+    "Obtain and reconcile an independent read-only Sol critique.",
+    "Update current status/handoff only to record this recovery conclusion, verify all artifacts, and commit atomically."
+  ],
+  "success_criteria": [
+    "Recovery checkpoint reaches COMPLETED and all required acceptance predicates pass.",
+    "Parent mission remains FAILED with its original contract, checkpoint, receipt, and evidence hashes unchanged.",
+    "The KeyError is attributed only to the verified transient local normalized-map reuse defect; no raw evidence is altered or fabricated.",
+    "All official-source and causal claims retain VERIFIED/INFERENCE/CONTRADICTED/UNKNOWN distinctions; no source admission or gate promotion occurs.",
+    "Independent review is recorded; final checks pass; one commit leaves a clean index and worktree."
+  ],
+  "task_id": "OV1_PQ_DVOL_SCIENTIFIC_ADMISSIBILITY_004_RECOVERY_001",
+  "verification": [
+    "Validate this contract and initialize a separate checkpoint through tools/ai_harness/mission_workflow.py with the new authorization hash and budget before repairable steps.",
+    "Verify parent files and receipt remain byte-identical; verify discovery-002/003 raw response hashes and observed schemas; repeat bounded offline row reconstruction deterministically.",
+    "Run the focused mission workflow tests, receipt schema validation, repository preflight, manifest generation/verification, and Git diff checks.",
+    "Obtain a separate read-only sol_critic review and record reconciliation.",
+    "Verify current status, gates, artifact hashes, single atomic commit, final HEAD, and clean index/worktree."
+  ]
+}

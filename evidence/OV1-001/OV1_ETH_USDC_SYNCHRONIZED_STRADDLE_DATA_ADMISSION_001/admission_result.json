@@ -1,0 +1,74 @@
+{
+  "mission_id": "OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001",
+  "evaluated_utc": "2026-11-09T07:29:34Z",
+  "admission_status": "DATA_INSUFFICIENT",
+  "admitted_observation_count": 0,
+  "candidate_observation": null,
+  "acquisition": {
+    "status": "NOT_ATTEMPTED",
+    "market_data_requests": 0,
+    "websocket_subscriptions": 0,
+    "reason": "Independence cannot be established from the existing incident metadata, and the inspected local collector cannot produce the required synchronized pair plus 60-minute outcome. No live observation was requested or captured."
+  },
+  "independence": {
+    "m033_oos_material_opened_this_mission": false,
+    "mission013_quarantined_records_opened_this_mission": false,
+    "assessment_source": "Existing incident metadata only",
+    "m033_oos_date_exclusion": "UNKNOWN",
+    "mission013_date_exclusion": "UNKNOWN",
+    "candidate_date_independent": "UNKNOWN",
+    "admission_effect": "Do not admit or evaluate a candidate observation until independent date separation is established without accessing quarantined data."
+  },
+  "entry_observability": {
+    "status": "NOT_OBSERVED",
+    "exact_same_expiry_strike_call_put": "MISSING",
+    "synchronized_bid_ask_depth": "MISSING",
+    "venue_event_and_local_availability_timestamps": "MISSING",
+    "sequence_continuity_and_freshness": "MISSING",
+    "underlying_index_returns": "MISSING",
+    "validated_same_expiry_forward": "MISSING",
+    "option_iv_and_validated_greeks": "MISSING",
+    "executable_entry_cost": "MISSING"
+  },
+  "later_outcome_completeness": {
+    "status": "NOT_OBSERVED",
+    "fixed_60_minute_exit_event": "MISSING",
+    "full_size_exit_bid_depth": "MISSING",
+    "supported_net_outcome": "MISSING"
+  },
+  "contract_pair_screen": {
+    "existing_exact_call_metadata": {
+      "instrument": "ETH_USDC-11NOV26-2420-C",
+      "contract_size_eth_per_contract": 1.0,
+      "minimum_amount_eth": 0.1,
+      "quote_currency": "USDC",
+      "settlement_currency": "USDC",
+      "tick_size": 0.2,
+      "tick_step_above_price_50": 1.0,
+      "source": "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/raw/004_exact_instrument.raw",
+      "sha256_recorded_in_manifest": true
+    },
+    "put_metadata_for_same_expiry_and_strike": "NOT_PRESENT_IN_ADMITTED_EVIDENCE",
+    "minimum_size_per_leg": "0.1 ETH = 0.1 contracts at the evidenced 1 ETH/contract multiplier; official options documentation states option amounts are in underlying units.",
+    "minimum_pair_premium_debit_formula_usdc": "0.1 * (call_ask_usdc_per_eth + put_ask_usdc_per_eth)",
+    "aggregate_risk_cap_test_formula": "0.1 * (call_ask_usdc_per_eth + put_ask_usdc_per_eth) + modeled_lifetime_entry_and_exit_fees + adverse_entry_and_exit_cost_assumptions <= 5 USDC",
+    "exit_cost_inputs": "Full-size call and put bid depth, adverse exit tick, and modeled exit fees at the fixed 60-minute exit are required.",
+    "published_fee_scenario": "Use the frozen S1 standard 3 bps taker scenario, capped at 12.5% of each option premium; preserve 0-4 bps sensitivities. This is a paper scenario, not an account-effective fee.",
+    "daily_delivery_fee_applicability_for_eth": "UNKNOWN; S1 requires exit before expiry or abstention.",
+    "liquidity_status": "UNSUPPORTED; no call or put executable depth was observed.",
+    "aggregate_risk_fit": "UNKNOWN; no asks, size-resolved depth, or fee amounts are available. Do not infer that minimum-size legs fit the 5 USDC cap."
+  },
+  "s1_preregistration": {
+    "changed": false,
+    "minimum_outcome_windows": 100,
+    "minimum_distinct_dates": 30,
+    "minimum_calendar_months": 3,
+    "horizon_minutes": 60,
+    "source": "evidence/OV1-001/OV1_ETH_USDC_S1_SELECTIVE_LONG_GAMMA_NET_EV_FEASIBILITY_001/preregistration.md"
+  },
+  "protected_data_policy": {
+    "m033_oos_opened_or_searched": false,
+    "mission013_quarantined_data_opened_or_searched": false,
+    "only_existing_incident_metadata_used_for_contamination_assessment": true
+  }
+}

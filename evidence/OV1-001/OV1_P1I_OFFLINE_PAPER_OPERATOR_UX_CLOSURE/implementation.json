@@ -1,0 +1,44 @@
+{
+  "mission_id": "OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE",
+  "step_id": "IMPLEMENT",
+  "attempt": 1,
+  "status": "VERIFIED",
+  "started_at_utc": "2026-10-21T19:59:34.866712Z",
+  "recorded_at_utc": "2026-10-21T20:09:15.703071Z",
+  "elapsed_seconds": 580.836,
+  "objective_result": "Control Center now separates local server, paper runtime, replay and E-stop status; explains each control and application shutdown; shows progress, scenario, last decision/reason, and actionable disabled/rejection messages.",
+  "changes": [
+    "Offline status API now emits paper_state, emergency_stop_state, and paper_replay active/status fields derived from persisted supervisor state and replay completion.",
+    "Control Center renders SERVER_ONLINE independently from PAPER_* / REPLAY_* / EMERGENCY_STOP_*; status-fetch errors no longer overwrite paper runtime state and disable controls fail-closed.",
+    "Operator text differentiates Pause/Resume, paper Stop, Restart, Emergency Stop, and Ctrl+C application shutdown; it clarifies that E-stop does not liquidate fixture positions or terminate HTTP.",
+    "Focused regressions cover state mapping, HTTP E-stop during active replay, durable latch/status reads, rejected post-latch Start, unchanged journal after latch, and UI labels/messages.",
+    "Runbook and current status/handoff updated additively; old P1H/recovery evidence preserved."
+  ],
+  "paths_touched_by_p1i": [
+    "src/ov1/runtime/offline_paper_app.py",
+    "src/ov1/runtime/control_center.html",
+    "tests/test_offline_paper_app.py",
+    "docs/engineering/OFFLINE_PAPER_BOT.md",
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence\\OV1-001\\OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE\\control-center.inline.js"
+  ],
+  "sha256": {
+    "src/ov1/runtime/offline_paper_app.py": "ad8428ca8c12cd1d82397a03a0cbc94b874b800aeaf7218d6c9273418e14e24f",
+    "src/ov1/runtime/control_center.html": "e63c173872b193c93b9a5df8991e15add8ae424520bf90cff4bed4bb5a1ba6fa",
+    "tests/test_offline_paper_app.py": "c80ad18cff171a77c5a24c1216fe1c0681cf807a7015a8f6c2664d5ff9c5e000",
+    "docs/engineering/OFFLINE_PAPER_BOT.md": "e23e652fcf17eba22b93e04d46b9fc68fe2cad5a365f3c5edd2b90c371c8bee9",
+    "PROJECT_STATUS.md": "6174290e6e3fe7bc28713e349bece5a29b8293f88e4822207cf0a20e78944d38",
+    "HANDOFF.md": "dab273e3136aac3973c76e8b158c3a2408694f93aa8cbb1f1b70c787bb047b1f",
+    "evidence\\OV1-001\\OV1_P1I_OFFLINE_PAPER_OPERATOR_UX_CLOSURE\\control-center.inline.js": "8ca67dfb5032848cbd8e240f963e0f3499c1de6c06dc2e4c046c70f43b61c9d7"
+  },
+  "historical_p1h_evidence_preserved": true,
+  "browser_session_launched": false,
+  "browser_acceptance": "NOT_OBSERVED",
+  "no_external_market_data_orders_credentials_wallet_or_signing": true,
+  "git_mutations": 0,
+  "known_limitations": [
+    "No browser was launched because the recorded Work browser transport restriction remains in effect; direct visual rendering and owner acceptance are not claimed.",
+    "The owner-reported HTTP 200 Emergency Stop observation remains reported, not independently authenticated by this task."
+  ]
+}

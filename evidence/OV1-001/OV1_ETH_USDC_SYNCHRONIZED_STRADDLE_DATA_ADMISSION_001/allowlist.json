@@ -1,0 +1,59 @@
+{
+  "mission_id": "OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001",
+  "created_before_market_observation_inspection_utc": "2026-11-09T07:20:38Z",
+  "updated_utc": "2026-11-09T07:33:28Z",
+  "allowed_local_paths": [
+    "PROJECT_STATUS.md",
+    "HANDOFF.md",
+    "evidence/OV1-001/OV1_ETH_USDC_S1_SELECTIVE_LONG_GAMMA_NET_EV_FEASIBILITY_001/allowlist.json",
+    "evidence/OV1-001/OV1_ETH_USDC_S1_SELECTIVE_LONG_GAMMA_NET_EV_FEASIBILITY_001/incident_impact.md",
+    "evidence/OV1-001/OV1_ETH_USDC_S1_SELECTIVE_LONG_GAMMA_NET_EV_FEASIBILITY_001/preregistration.md",
+    "evidence/OV1-001/OV1_ETH_USDC_PRIMARY_CONTRACT_AND_FEE_SOURCE_CAPTURE_001/raw/004_exact_instrument.raw",
+    "evidence/OV1-001/OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001/allowlist.json",
+    "evidence/OV1-001/OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001/source_feasibility.json",
+    "evidence/OV1-001/OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001/admission_result.json",
+    "evidence/OV1-001/OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001/report.md",
+    "evidence/OV1-001/OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001/verification.json",
+    "evidence/OV1-001/OV1_ETH_USDC_SYNCHRONIZED_STRADDLE_DATA_ADMISSION_001/SHA256SUMS.txt",
+    "docs/research/OV1_001_HISTORICAL_LIVE_READONLY_FEASIBILITY.md",
+    "docs/research/OV1_S2_EXECUTION_COST_EVIDENCE_CONTRACT.md",
+    "docs/market_truth/deribit/FEES.md",
+    "src/ov1/market/deribit/eth_usdc_options.py",
+    "src/ov1/market/deribit/eth_usdc_options_stream.py",
+    "src/ov1/execution/eth_usdc_options_paper.py",
+    "tests/test_eth_usdc_options_book_stream_008.py",
+    "tests/test_eth_usdc_options_paper_003.py",
+    "tests/test_linear_usdc_settlement_ledger.py",
+    "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_BOOK_STREAM_008/report.md (exact-path existence check only)",
+    "evidence/OV1-001/OV1_ETH_USDC_OPTIONS_BOOK_STREAM_008/verification.json (exact-path existence check only)",
+    "evidence/OV1-001/OV1_ETH_USDC_EVENT_DRIVEN_PUBLIC_ACCEPTANCE_010/report.md (exact-path existence check only)",
+    "evidence/OV1-001/OV1_ETH_USDC_EVENT_DRIVEN_PUBLIC_ACCEPTANCE_010/verification.json (exact-path existence check only)"
+  ],
+  "allowed_public_documentation_urls": [
+    "https://docs.deribit.com/api-reference/market-data/public-get_order_book",
+    "https://docs.deribit.com/articles/market-data-collection-best-practices",
+    "https://docs.deribit.com/articles/options-data-collection-best-practices",
+    "https://docs.deribit.com/articles/accessing-historical-trades-orders",
+    "https://docs.deribit.com/subscriptions/orderbook/bookinstrument_nameinterval",
+    "https://docs.deribit.com/subscriptions/market-data/tickerinstrument_nameinterval",
+    "https://support.deribit.com/hc/en-us/articles/29636577934365-Account-Setup-Guide",
+    "https://insights.deribit.com/partners/",
+    "https://insights.deribit.com/exchange-updates/celebrating-our-tardis-dev-partnership-get-free-historical-data/",
+    "https://docs.tardis.dev/historical-data-details/deribit"
+  ],
+  "prohibited_local_paths": [
+    "evidence/OV1-001/OV1_M033_PROSPECTIVE_MOMENTUM_OOS/**",
+    "F:/quant/reports/OV1_ETH_USDC_REAL_EXPIRY_PAIR_013_PREPARED_20261104/**",
+    "F:/quant/reports/OV1_ETH_USDC_REAL_EXPIRY_PAIR_013_20261106/**",
+    "any protected or quarantined outcome dataset",
+    "unlisted recursive evidence searches"
+  ],
+  "market_data_acquisition": {
+    "status": "NOT_ATTEMPTED",
+    "reason": "Existing incident metadata does not establish a date range disjoint from the protected M033/OOS holdout, so independence cannot be certified. The local REST adapter yields a single snapshot; the existing stream collector is limited to one option book plus optional index for at most 120 seconds and lacks paired call/put books, ticker IV/Greeks, a same-expiry forward input, and the preregistered 60-minute outcome. No market observation was acquired.",
+    "credentials": false,
+    "private_api": false,
+    "orders_or_capital": false
+  },
+  "access_rule": "Read only listed local paths and official documentation URLs. Do not inspect any M033/OOS or Mission013 quarantined records. If independence cannot be established from existing incident metadata, do not acquire or admit a market observation."
+}

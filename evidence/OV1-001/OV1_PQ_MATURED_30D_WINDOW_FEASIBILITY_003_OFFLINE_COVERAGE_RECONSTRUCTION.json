@@ -1,0 +1,321 @@
+{
+  "daily_realized_variance_sampling_compatibility": {
+    "classification": "INFERENCE; only a coarse 6-hourly sampled daily target could be considered, subject to a separately frozen estimand and source-semantic qualification.",
+    "not_compatible_with": "Any daily realized-variance definition that requires finer-than-six-hour observations or a continuous/instantaneous index path.",
+    "observed_intervals_per_30_calendar_days": 120,
+    "observed_points_per_24_hours": 4,
+    "uncertainty": "The API calls these average index prices at timestamps; bucket/aggregation and point-in-time availability are not established. No realized variance, return, correlation, or forecast score was calculated."
+  },
+  "dvol": {
+    "candle_fields": [
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "candle_finalization_authority": "UNKNOWN",
+    "candles": [
+      {
+        "close": 35.55,
+        "high": 35.8,
+        "low": 35.32,
+        "open": 35.63,
+        "timestamp_utc": "2026-08-01T00:00:00Z"
+      },
+      {
+        "close": 35.05,
+        "high": 35.62,
+        "low": 34.86,
+        "open": 35.55,
+        "timestamp_utc": "2026-08-02T00:00:00Z"
+      },
+      {
+        "close": 34.76,
+        "high": 35.86,
+        "low": 34.54,
+        "open": 35.05,
+        "timestamp_utc": "2026-08-03T00:00:00Z"
+      },
+      {
+        "close": 34.04,
+        "high": 34.82,
+        "low": 33.85,
+        "open": 34.76,
+        "timestamp_utc": "2026-08-04T00:00:00Z"
+      },
+      {
+        "close": 34.66,
+        "high": 34.93,
+        "low": 33.94,
+        "open": 34.04,
+        "timestamp_utc": "2026-08-05T00:00:00Z"
+      },
+      {
+        "close": 34.98,
+        "high": 35.07,
+        "low": 34.36,
+        "open": 34.66,
+        "timestamp_utc": "2026-08-06T00:00:00Z"
+      },
+      {
+        "close": 33.94,
+        "high": 35.0,
+        "low": 33.83,
+        "open": 34.98,
+        "timestamp_utc": "2026-08-07T00:00:00Z"
+      },
+      {
+        "close": 34.23,
+        "high": 34.28,
+        "low": 33.84,
+        "open": 33.94,
+        "timestamp_utc": "2026-08-08T00:00:00Z"
+      }
+    ],
+    "daily_gap_candidates": [],
+    "daily_intervals": 7,
+    "duplicate_timestamps": 0,
+    "elapsed_timestamp_span_days": 7.0,
+    "non_daily_intervals": 0,
+    "observed_first_candle_timestamp_utc": "2026-08-01T00:00:00Z",
+    "observed_last_candle_timestamp_utc": "2026-08-08T00:00:00Z",
+    "publication_time_authority": "UNKNOWN",
+    "request_window_utc": [
+      "2026-08-01T00:00:00Z",
+      "2026-08-08T00:00:00Z"
+    ],
+    "row_count": 8,
+    "source_timestamp_interpretation": "candle timestamp label only; not an established availability or finalization time"
+  },
+  "index": {
+    "cadence_hours": 6,
+    "cadence_interval_ms": 21600000,
+    "duplicate_timestamps": 0,
+    "exact_range_duration": "UNKNOWN from enum; observed response extent only",
+    "first_timestamp_utc": "2025-10-11T00:00:00Z",
+    "gap_candidates_over_1_5x_cadence": 0,
+    "gap_details": [],
+    "http_date_utc": "2026-10-10T14:39:07Z",
+    "index_name": "btc_usdc",
+    "interval_count": 1459,
+    "irregular_interval_count": 0,
+    "last_timestamp_utc": "2026-10-10T18:00:00Z",
+    "latest_point_after_http_date_seconds": 12053.0,
+    "latest_point_after_retrieval_completion_seconds": 12053.024,
+    "latest_point_causal_status": "UNVERIFIED; do not infer boundary labeling or provisional publication",
+    "observed_extent_days": 364.75,
+    "point_count": 1460,
+    "positive_finite_prices": true,
+    "range_literal_documented": "VERIFIED",
+    "request_completion_utc": "2026-10-10T14:39:06.976Z",
+    "requested_range_literal": "1y",
+    "source_observations": "documented average index price samples; do not treat as exact instantaneous values or fill gaps",
+    "timestamp_order": "strictly increasing",
+    "timestamps_after_http_date": 1,
+    "timestamps_after_retrieval_completion": 1
+  },
+  "matured_forward_windows": {
+    "all_endpoint_samples_exact": true,
+    "all_windows_gap_free_at_observed_six_hour_cadence": true,
+    "candidate_count": 8,
+    "causal_forward_windows_unverified": 8,
+    "causal_forward_windows_verified": 0,
+    "complete_nominal_windows": 8,
+    "evaluation_time_utc": "2026-10-10T14:39:06.976Z",
+    "nominal_horizon_calendar_days": 30,
+    "reason_causal_unverified": "DVOL candle availability/publication and finalization times are not documented by these response bytes or retained source evidence.",
+    "window_details": [
+      {
+        "already_matured_at_index_retrieval": true,
+        "causal_forward_window_status": "UNVERIFIED; DVOL candle publication/finalization time is unknown",
+        "dvol_candle_timestamp_utc": "2026-08-01T00:00:00Z",
+        "dvol_candle_values": {
+          "close": 35.55,
+          "high": 35.8,
+          "low": 35.32,
+          "open": 35.63
+        },
+        "index_end_endpoint_exact": true,
+        "index_first_sample_utc": "2026-08-01T00:00:00Z",
+        "index_last_sample_utc": "2026-08-31T00:00:00Z",
+        "index_samples_in_closed_window": 121,
+        "index_start_endpoint_exact": true,
+        "index_window_interval": "closed endpoints [candle timestamp, timestamp + 30 calendar days]; no values interpolated",
+        "nominal_30_calendar_day_maturity_utc": "2026-08-31T00:00:00Z",
+        "nominal_coverage_complete": true,
+        "non_six_hour_intervals_in_window": 0,
+        "six_hour_intervals_in_window": 120
+      },
+      {
+        "already_matured_at_index_retrieval": true,
+        "causal_forward_window_status": "UNVERIFIED; DVOL candle publication/finalization time is unknown",
+        "dvol_candle_timestamp_utc": "2026-08-02T00:00:00Z",
+        "dvol_candle_values": {
+          "close": 35.05,
+          "high": 35.62,
+          "low": 34.86,
+          "open": 35.55
+        },
+        "index_end_endpoint_exact": true,
+        "index_first_sample_utc": "2026-08-02T00:00:00Z",
+        "index_last_sample_utc": "2026-09-01T00:00:00Z",
+        "index_samples_in_closed_window": 121,
+        "index_start_endpoint_exact": true,
+        "index_window_interval": "closed endpoints [candle timestamp, timestamp + 30 calendar days]; no values interpolated",
+        "nominal_30_calendar_day_maturity_utc": "2026-09-01T00:00:00Z",
+        "nominal_coverage_complete": true,
+        "non_six_hour_intervals_in_window": 0,
+        "six_hour_intervals_in_window": 120
+      },
+      {
+        "already_matured_at_index_retrieval": true,
+        "causal_forward_window_status": "UNVERIFIED; DVOL candle publication/finalization time is unknown",
+        "dvol_candle_timestamp_utc": "2026-08-03T00:00:00Z",
+        "dvol_candle_values": {
+          "close": 34.76,
+          "high": 35.86,
+          "low": 34.54,
+          "open": 35.05
+        },
+        "index_end_endpoint_exact": true,
+        "index_first_sample_utc": "2026-08-03T00:00:00Z",
+        "index_last_sample_utc": "2026-09-02T00:00:00Z",
+        "index_samples_in_closed_window": 121,
+        "index_start_endpoint_exact": true,
+        "index_window_interval": "closed endpoints [candle timestamp, timestamp + 30 calendar days]; no values interpolated",
+        "nominal_30_calendar_day_maturity_utc": "2026-09-02T00:00:00Z",
+        "nominal_coverage_complete": true,
+        "non_six_hour_intervals_in_window": 0,
+        "six_hour_intervals_in_window": 120
+      },
+      {
+        "already_matured_at_index_retrieval": true,
+        "causal_forward_window_status": "UNVERIFIED; DVOL candle publication/finalization time is unknown",
+        "dvol_candle_timestamp_utc": "2026-08-04T00:00:00Z",
+        "dvol_candle_values": {
+          "close": 34.04,
+          "high": 34.82,
+          "low": 33.85,
+          "open": 34.76
+        },
+        "index_end_endpoint_exact": true,
+        "index_first_sample_utc": "2026-08-04T00:00:00Z",
+        "index_last_sample_utc": "2026-09-03T00:00:00Z",
+        "index_samples_in_closed_window": 121,
+        "index_start_endpoint_exact": true,
+        "index_window_interval": "closed endpoints [candle timestamp, timestamp + 30 calendar days]; no values interpolated",
+        "nominal_30_calendar_day_maturity_utc": "2026-09-03T00:00:00Z",
+        "nominal_coverage_complete": true,
+        "non_six_hour_intervals_in_window": 0,
+        "six_hour_intervals_in_window": 120
+      },
+      {
+        "already_matured_at_index_retrieval": true,
+        "causal_forward_window_status": "UNVERIFIED; DVOL candle publication/finalization time is unknown",
+        "dvol_candle_timestamp_utc": "2026-08-05T00:00:00Z",
+        "dvol_candle_values": {
+          "close": 34.66,
+          "high": 34.93,
+          "low": 33.94,
+          "open": 34.04
+        },
+        "index_end_endpoint_exact": true,
+        "index_first_sample_utc": "2026-08-05T00:00:00Z",
+        "index_last_sample_utc": "2026-09-04T00:00:00Z",
+        "index_samples_in_closed_window": 121,
+        "index_start_endpoint_exact": true,
+        "index_window_interval": "closed endpoints [candle timestamp, timestamp + 30 calendar days]; no values interpolated",
+        "nominal_30_calendar_day_maturity_utc": "2026-09-04T00:00:00Z",
+        "nominal_coverage_complete": true,
+        "non_six_hour_intervals_in_window": 0,
+        "six_hour_intervals_in_window": 120
+      },
+      {
+        "already_matured_at_index_retrieval": true,
+        "causal_forward_window_status": "UNVERIFIED; DVOL candle publication/finalization time is unknown",
+        "dvol_candle_timestamp_utc": "2026-08-06T00:00:00Z",
+        "dvol_candle_values": {
+          "close": 34.98,
+          "high": 35.07,
+          "low": 34.36,
+          "open": 34.66
+        },
+        "index_end_endpoint_exact": true,
+        "index_first_sample_utc": "2026-08-06T00:00:00Z",
+        "index_last_sample_utc": "2026-09-05T00:00:00Z",
+        "index_samples_in_closed_window": 121,
+        "index_start_endpoint_exact": true,
+        "index_window_interval": "closed endpoints [candle timestamp, timestamp + 30 calendar days]; no values interpolated",
+        "nominal_30_calendar_day_maturity_utc": "2026-09-05T00:00:00Z",
+        "nominal_coverage_complete": true,
+        "non_six_hour_intervals_in_window": 0,
+        "six_hour_intervals_in_window": 120
+      },
+      {
+        "already_matured_at_index_retrieval": true,
+        "causal_forward_window_status": "UNVERIFIED; DVOL candle publication/finalization time is unknown",
+        "dvol_candle_timestamp_utc": "2026-08-07T00:00:00Z",
+        "dvol_candle_values": {
+          "close": 33.94,
+          "high": 35.0,
+          "low": 33.83,
+          "open": 34.98
+        },
+        "index_end_endpoint_exact": true,
+        "index_first_sample_utc": "2026-08-07T00:00:00Z",
+        "index_last_sample_utc": "2026-09-06T00:00:00Z",
+        "index_samples_in_closed_window": 121,
+        "index_start_endpoint_exact": true,
+        "index_window_interval": "closed endpoints [candle timestamp, timestamp + 30 calendar days]; no values interpolated",
+        "nominal_30_calendar_day_maturity_utc": "2026-09-06T00:00:00Z",
+        "nominal_coverage_complete": true,
+        "non_six_hour_intervals_in_window": 0,
+        "six_hour_intervals_in_window": 120
+      },
+      {
+        "already_matured_at_index_retrieval": true,
+        "causal_forward_window_status": "UNVERIFIED; DVOL candle publication/finalization time is unknown",
+        "dvol_candle_timestamp_utc": "2026-08-08T00:00:00Z",
+        "dvol_candle_values": {
+          "close": 34.23,
+          "high": 34.28,
+          "low": 33.84,
+          "open": 33.94
+        },
+        "index_end_endpoint_exact": true,
+        "index_first_sample_utc": "2026-08-08T00:00:00Z",
+        "index_last_sample_utc": "2026-09-07T00:00:00Z",
+        "index_samples_in_closed_window": 121,
+        "index_start_endpoint_exact": true,
+        "index_window_interval": "closed endpoints [candle timestamp, timestamp + 30 calendar days]; no values interpolated",
+        "nominal_30_calendar_day_maturity_utc": "2026-09-07T00:00:00Z",
+        "nominal_coverage_complete": true,
+        "non_six_hour_intervals_in_window": 0,
+        "six_hour_intervals_in_window": 120
+      }
+    ]
+  },
+  "mode": "offline only; no API requests during reconstruction",
+  "no_interpolation": true,
+  "no_realized_variance_calculated": true,
+  "prior_cutoff_evidence": "Discovery-002 range=1m response also contained one final timestamp later than HTTP Date; the repeated anomaly does not establish a bucket-label or provisional-value rule.",
+  "raw_integrity": {
+    "aggregate_cap_bytes": 4194304,
+    "aggregate_raw_bytes": 42743,
+    "both_complete": true,
+    "both_jsonrpc_2": true,
+    "both_testnet_false": true,
+    "deterministic_replay": {
+      "both_replay_match": true,
+      "dvol_normalized_rows_sha256": "a10e8a0e5dbfd7a8fb38d5469e9d1662420c34ad8c784a727e402a11905e4a05",
+      "index_normalized_rows_sha256": "9ec98160d1e6c0ca7c79cf1d28605c12ce0321ef917237924f3de5c5eb222b4d"
+    },
+    "dvol_bytes": 454,
+    "dvol_sha256": "4ad7dec06bd1671afb09f6ac2e625c40a82a20212d74305c182f1b785738c716",
+    "index_bytes": 42289,
+    "index_sha256": "fb8c6d2b38cb80786a457320ea87434c1c4d79f1b0d0291a5bb7862e266df7bb",
+    "per_response_cap_bytes": 2097152
+  },
+  "reconstructed_at_utc": "2026-10-10T14:41:01.119Z",
+  "task_id": "OV1_PQ_MATURED_30D_WINDOW_FEASIBILITY_003"
+}
