@@ -1,5 +1,8 @@
 # OV1 — Adaptive Cross-Market Volatility Quant Engine
 
+**At a glance:** Research scaffold for BTC options volatility. The repository documents hypotheses, mathematics, and safety checks; it is not evidence of a validated edge or live readiness.
+
+
 Personal, owner-operated quantitative options-volatility research/trading system.
 
 > **Current safety state:** research/template only. Live trading is intentionally disabled.
